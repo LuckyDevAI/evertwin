@@ -82,20 +82,56 @@ Deno.serve(async (req) => {
     // Extract content from the scraped data
     const contentItems: any[] = [];
     
+    // Try to extract dates from content
+    const extractDate = (text: string): string | null => {
+      // Common date patterns in social media
+      const patterns = [
+        /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/,  // DD/MM/YYYY or DD-MM-YYYY
+        /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/,  // YYYY/MM/DD or YYYY-MM-DD
+        /(\w+)\s+(\d{1,2}),?\s+(\d{4})/i,          // Month DD, YYYY
+        /(\d{1,2})\s+(\w+)\s+(\d{4})/i,            // DD Month YYYY
+      ];
+      
+      for (const pattern of patterns) {
+        const match = text.match(pattern);
+        if (match) {
+          try {
+            const dateStr = match[0];
+            const parsed = new Date(dateStr);
+            if (!isNaN(parsed.getTime())) {
+              return parsed.toISOString();
+            }
+          } catch {
+            // Continue to next pattern
+          }
+        }
+      }
+      return null;
+    };
+    
     // Parse markdown content to extract posts/content
     if (scrapedData.markdown) {
       // Split by common delimiters for social posts
       const sections = scrapedData.markdown.split(/\n---\n|\n\n\n/);
       
-      for (const section of sections) {
-        const trimmed = section.trim();
+      // Assign incrementing dates for ordering (oldest first based on position)
+      const baseDate = new Date();
+      baseDate.setFullYear(baseDate.getFullYear() - 10); // Start from 10 years ago
+      
+      for (let i = 0; i < sections.length; i++) {
+        const trimmed = sections[i].trim();
         if (trimmed.length > 50) { // Only meaningful content
+          // Try to extract date from content, or use position-based date
+          const extractedDate = extractDate(trimmed);
+          const positionDate = new Date(baseDate.getTime() + (i * 24 * 60 * 60 * 1000)); // Add days
+          
           contentItems.push({
             user_id: user.id,
             social_link_id: social_link_id,
             content_type: "post",
             content_text: trimmed.substring(0, 5000), // Limit text length
             content_url: socialLink.url,
+            original_date: extractedDate || positionDate.toISOString(),
             scraped_at: new Date().toISOString(),
             is_visible: true,
           });
@@ -121,6 +157,7 @@ Deno.serve(async (req) => {
         content_type: "screenshot",
         content_text: `Screenshot of ${socialLink.platform} profile`,
         media_urls: [scrapedData.screenshot],
+        original_date: new Date().toISOString(),
         scraped_at: new Date().toISOString(),
         is_visible: true,
       });
@@ -134,6 +171,7 @@ Deno.serve(async (req) => {
         content_type: "photos",
         content_text: `${mediaUrls.length} photos from ${socialLink.platform}`,
         media_urls: mediaUrls.slice(0, 50), // Limit to 50 images
+        original_date: new Date().toISOString(),
         scraped_at: new Date().toISOString(),
         is_visible: true,
       });
