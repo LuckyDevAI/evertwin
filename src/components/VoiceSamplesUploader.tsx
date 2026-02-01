@@ -1,0 +1,374 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { 
+  Mic, 
+  Upload, 
+  Trash2, 
+  Loader2, 
+  CheckCircle, 
+  AlertCircle,
+  Play,
+  Pause,
+  Volume2,
+  Info
+} from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+
+interface VoiceSample {
+  id: string;
+  file_name: string;
+  file_path: string;
+  file_type: string;
+  duration_seconds: number | null;
+  status: string;
+  created_at: string;
+}
+
+const VoiceSamplesUploader = () => {
+  const [samples, setSamples] = useState<VoiceSample[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [cloning, setCloning] = useState(false);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [audioElements, setAudioElements] = useState<Map<string, HTMLAudioElement>>(new Map());
+
+  useEffect(() => {
+    loadSamples();
+  }, []);
+
+  const loadSamples = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("voice_samples")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setSamples(data || []);
+    } catch (error) {
+      console.error("Error loading samples:", error);
+      toast.error("Errore nel caricamento dei campioni");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const validTypes = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/m4a", "audio/x-m4a"];
+    const maxSize = 10 * 1024 * 1024; // 10MB
+
+    setUploading(true);
+    
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      for (const file of Array.from(files)) {
+        if (!validTypes.includes(file.type) && !file.name.endsWith('.mp3') && !file.name.endsWith('.wav') && !file.name.endsWith('.m4a')) {
+          toast.error(`${file.name}: formato non supportato. Usa MP3, WAV o M4A`);
+          continue;
+        }
+
+        if (file.size > maxSize) {
+          toast.error(`${file.name}: file troppo grande (max 10MB)`);
+          continue;
+        }
+
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+        // Upload to storage
+        const { error: uploadError } = await supabase.storage
+          .from("voice-samples")
+          .upload(fileName, file);
+
+        if (uploadError) throw uploadError;
+
+        // Save to database
+        const { error: dbError } = await supabase.from("voice_samples").insert({
+          user_id: user.id,
+          file_name: file.name,
+          file_path: fileName,
+          file_type: file.type || `audio/${fileExt}`,
+          status: "pending",
+        });
+
+        if (dbError) throw dbError;
+      }
+
+      toast.success("Campioni caricati!");
+      await loadSamples();
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast.error("Errore durante il caricamento");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDelete = async (sample: VoiceSample) => {
+    try {
+      // Delete from storage
+      await supabase.storage.from("voice-samples").remove([sample.file_path]);
+
+      // Delete from database
+      const { error } = await supabase
+        .from("voice_samples")
+        .delete()
+        .eq("id", sample.id);
+
+      if (error) throw error;
+
+      setSamples(samples.filter(s => s.id !== sample.id));
+      toast.success("Campione eliminato");
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Errore durante l'eliminazione");
+    }
+  };
+
+  const handlePlay = async (sample: VoiceSample) => {
+    try {
+      // Stop currently playing
+      if (playingId) {
+        const currentAudio = audioElements.get(playingId);
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        }
+      }
+
+      if (playingId === sample.id) {
+        setPlayingId(null);
+        return;
+      }
+
+      // Get signed URL
+      const { data } = await supabase.storage
+        .from("voice-samples")
+        .createSignedUrl(sample.file_path, 300);
+
+      if (!data?.signedUrl) {
+        toast.error("Impossibile riprodurre");
+        return;
+      }
+
+      const audio = new Audio(data.signedUrl);
+      audio.onended = () => setPlayingId(null);
+      audio.play();
+
+      setAudioElements(new Map(audioElements.set(sample.id, audio)));
+      setPlayingId(sample.id);
+    } catch (error) {
+      console.error("Play error:", error);
+      toast.error("Errore nella riproduzione");
+    }
+  };
+
+  const handleCloneVoice = async () => {
+    if (samples.length === 0) {
+      toast.error("Carica almeno un campione vocale");
+      return;
+    }
+
+    setCloning(true);
+    try {
+      const response = await supabase.functions.invoke("clone-voice", {
+        body: { sampleIds: samples.map(s => s.id) },
+      });
+
+      if (response.error) throw response.error;
+
+      toast.success("Voce clonata con successo!");
+      await loadSamples();
+    } catch (error: any) {
+      console.error("Clone error:", error);
+      toast.error("Errore nella clonazione della voce");
+    } finally {
+      setCloning(false);
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "ready":
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case "processing":
+        return <Loader2 className="h-4 w-4 animate-spin text-amber-500" />;
+      case "error":
+        return <AlertCircle className="h-4 w-4 text-destructive" />;
+      default:
+        return <Volume2 className="h-4 w-4 text-muted-foreground" />;
+    }
+  };
+
+  const totalDuration = samples.reduce((acc, s) => acc + (s.duration_seconds || 30), 0);
+  const minDuration = 60; // 1 minute minimum for voice cloning
+  const progress = Math.min((totalDuration / minDuration) * 100, 100);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="text-center space-y-2">
+        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+          <Mic className="h-8 w-8 text-white" />
+        </div>
+        <h3 className="font-display text-xl font-bold">Campioni Vocali</h3>
+        <p className="text-sm text-muted-foreground">
+          Carica registrazioni della tua voce per creare un clone vocale
+        </p>
+      </div>
+
+      {/* Tips */}
+      <div className="p-4 rounded-lg bg-secondary/50 border border-border">
+        <div className="flex gap-3">
+          <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+          <div className="text-sm space-y-1">
+            <p className="font-medium">Suggerimenti per campioni ottimali:</p>
+            <ul className="text-muted-foreground space-y-1">
+              <li>• Registra in ambiente silenzioso</li>
+              <li>• Parla con tono naturale e chiaro</li>
+              <li>• Carica almeno 1-3 minuti di audio totali</li>
+              <li>• Usa formati MP3, WAV o M4A (max 10MB)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Progress indicator */}
+      <div className="space-y-2">
+        <div className="flex justify-between text-sm">
+          <span className="text-muted-foreground">Durata totale campioni</span>
+          <span className="font-medium">
+            {Math.floor(totalDuration / 60)}:{(totalDuration % 60).toString().padStart(2, '0')} / 1:00 min
+          </span>
+        </div>
+        <Progress value={progress} className="h-2" />
+        {progress < 100 && (
+          <p className="text-xs text-amber-500">
+            Carica altri campioni per raggiungere il minimo consigliato
+          </p>
+        )}
+      </div>
+
+      {/* Upload area */}
+      <div className="p-6 rounded-lg border-2 border-dashed border-border hover:border-primary/50 transition-colors">
+        <label className="cursor-pointer flex flex-col items-center gap-3">
+          <Upload className="h-10 w-10 text-muted-foreground" />
+          <span className="text-sm font-medium">
+            Clicca per caricare campioni audio
+          </span>
+          <span className="text-xs text-muted-foreground">
+            MP3, WAV, M4A • Max 10MB per file
+          </span>
+          <input
+            type="file"
+            accept="audio/*,.mp3,.wav,.m4a"
+            multiple
+            onChange={handleUpload}
+            className="hidden"
+            disabled={uploading}
+          />
+        </label>
+        {uploading && (
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="text-sm">Caricamento in corso...</span>
+          </div>
+        )}
+      </div>
+
+      {/* Samples list */}
+      {samples.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium">Campioni caricati ({samples.length})</h4>
+          <div className="space-y-2 max-h-48 overflow-y-auto">
+            {samples.map((sample) => (
+              <div
+                key={sample.id}
+                className="flex items-center justify-between p-3 rounded-lg bg-card border border-border"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {getStatusIcon(sample.status)}
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm truncate">
+                      {sample.file_name}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {sample.duration_seconds 
+                        ? `${Math.floor(sample.duration_seconds / 60)}:${(sample.duration_seconds % 60).toString().padStart(2, '0')}`
+                        : "~30s"
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handlePlay(sample)}
+                  >
+                    {playingId === sample.id ? (
+                      <Pause className="h-4 w-4" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(sample)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Clone button */}
+      {samples.length > 0 && (
+        <Button 
+          onClick={handleCloneVoice} 
+          disabled={cloning || progress < 50}
+          variant="glow"
+          className="w-full"
+        >
+          {cloning ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              Clonazione in corso...
+            </>
+          ) : (
+            <>
+              <Mic className="h-4 w-4 mr-2" />
+              Crea Clone Vocale
+            </>
+          )}
+        </Button>
+      )}
+    </div>
+  );
+};
+
+export default VoiceSamplesUploader;

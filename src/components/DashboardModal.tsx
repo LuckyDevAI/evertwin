@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -10,6 +10,7 @@ import ProfileSettings from "./ProfileSettings";
 import SocialLinksManager from "./SocialLinksManager";
 import SocialTimeline from "./SocialTimeline";
 import ProfilePhotoUploader from "./ProfilePhotoUploader";
+import VoiceSamplesUploader from "./VoiceSamplesUploader";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -19,7 +20,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
+  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -101,6 +102,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Foto
                 </button>
                 <button
+                  onClick={() => setActiveTab("voice")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "voice"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Mic className="h-4 w-4 inline mr-2" />
+                  Voce
+                </button>
+                <button
                   onClick={() => setActiveTab("heirs")}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "heirs"
@@ -160,6 +172,8 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               {/* Tab Content */}
               {activeTab === "photo" ? (
                 <ProfilePhotoUploader />
+              ) : activeTab === "voice" ? (
+                <VoiceSamplesUploader />
               ) : activeTab === "heirs" ? (
                 <HeirsManager />
               ) : activeTab === "social" ? (
