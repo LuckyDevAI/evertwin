@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
+import ProfileSettings from "./ProfileSettings";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -15,7 +16,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"heirs" | "export">("heirs");
+  const [activeTab, setActiveTab] = useState<"heirs" | "settings" | "export">("heirs");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -84,10 +85,10 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               </div>
 
               {/* Tabs */}
-              <div className="flex gap-2 border-b border-border">
+              <div className="flex gap-2 border-b border-border overflow-x-auto">
                 <button
                   onClick={() => setActiveTab("heirs")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "heirs"
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground"
@@ -97,8 +98,19 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Gestione Eredi
                 </button>
                 <button
+                  onClick={() => setActiveTab("settings")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "settings"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Calendar className="h-4 w-4 inline mr-2" />
+                  Rilascio Eredità
+                </button>
+                <button
                   onClick={() => setActiveTab("export")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "export"
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground"
@@ -112,6 +124,8 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               {/* Tab Content */}
               {activeTab === "heirs" ? (
                 <HeirsManager />
+              ) : activeTab === "settings" ? (
+                <ProfileSettings />
               ) : (
                 <EncryptedExport />
               )}
