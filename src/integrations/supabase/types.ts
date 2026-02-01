@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      encrypted_exports: {
+        Row: {
+          created_at: string
+          download_count: number | null
+          expires_at: string | null
+          export_key_hash: string
+          id: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          download_count?: number | null
+          expires_at?: string | null
+          export_key_hash: string
+          id?: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          download_count?: number | null
+          expires_at?: string | null
+          export_key_hash?: string
+          id?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      heirs: {
+        Row: {
+          access_granted_at: string | null
+          created_at: string
+          heir_email: string
+          heir_name: string | null
+          id: string
+          notes: string | null
+          owner_id: string
+          relationship: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_granted_at?: string | null
+          created_at?: string
+          heir_email: string
+          heir_name?: string | null
+          id?: string
+          notes?: string | null
+          owner_id: string
+          relationship?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_granted_at?: string | null
+          created_at?: string
+          heir_email?: string
+          heir_name?: string | null
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          relationship?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           created_at: string
@@ -47,6 +110,33 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
           year?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

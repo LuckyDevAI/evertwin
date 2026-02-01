@@ -1,0 +1,126 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
+import { LogOut, Settings, Shield, X } from "lucide-react";
+import AuthForm from "./AuthForm";
+import HeirsManager from "./HeirsManager";
+import EncryptedExport from "./EncryptedExport";
+
+interface DashboardModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"heirs" | "export">("heirs");
+
+  useEffect(() => {
+    // Set up auth listener BEFORE checking session
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
+    );
+
+    // Check current session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-md p-4 overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 rounded-lg hover:bg-secondary transition-colors z-10"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        <div className="p-6">
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : !user ? (
+            <AuthForm onSuccess={() => {}} />
+          ) : (
+            <div className="space-y-6">
+              {/* User Header */}
+              <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
+                    <span className="text-primary-foreground font-bold">
+                      {user.email?.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-medium">{user.email}</div>
+                    <div className="text-sm text-muted-foreground">
+                      Titolare del Gemello Digitale
+                    </div>
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Esci
+                </Button>
+              </div>
+
+              {/* Tabs */}
+              <div className="flex gap-2 border-b border-border">
+                <button
+                  onClick={() => setActiveTab("heirs")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                    activeTab === "heirs"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Shield className="h-4 w-4 inline mr-2" />
+                  Gestione Eredi
+                </button>
+                <button
+                  onClick={() => setActiveTab("export")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                    activeTab === "export"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Settings className="h-4 w-4 inline mr-2" />
+                  Export USB-C
+                </button>
+              </div>
+
+              {/* Tab Content */}
+              {activeTab === "heirs" ? (
+                <HeirsManager />
+              ) : (
+                <EncryptedExport />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardModal;
