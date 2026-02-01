@@ -20,13 +20,32 @@ interface SocialLink {
 
 interface SocialContent {
   id: string;
+  social_link_id: string;
   content_type: string;
   content_text: string | null;
   content_url: string | null;
   media_urls: string[] | null;
+  original_date: string | null;
   scraped_at: string;
   is_visible: boolean;
 }
+
+// Get platform label for subtitle
+const getPlatformLabel = (platform: string): string => {
+  const option = platformOptions.find((p) => p.value === platform);
+  return option?.label || platform;
+};
+
+// Format date according to Italian locale
+const formatPublishDate = (dateStr: string | null): string => {
+  if (!dateStr) return "data sconosciuta";
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("it-IT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
 
 const platformOptions = [
   { value: "instagram", label: "Instagram", icon: Instagram },
@@ -88,7 +107,7 @@ const SocialLinksManager = () => {
         .from("social_content")
         .select("*")
         .eq("social_link_id", linkId)
-        .order("scraped_at", { ascending: false });
+        .order("original_date", { ascending: true, nullsFirst: false });
 
       if (error) throw error;
       setContents((data as SocialContent[]) || []);
@@ -394,6 +413,10 @@ const SocialLinksManager = () => {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
+                              {/* Subtitle with platform and date */}
+                              <div className="text-xs text-muted-foreground mb-2 italic">
+                                Da {getPlatformLabel(link.platform)} del {formatPublishDate(content.original_date)}
+                              </div>
                               <div className="text-xs text-primary uppercase mb-1">
                                 {content.content_type}
                               </div>
