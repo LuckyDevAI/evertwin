@@ -41,6 +41,47 @@ export type Database = {
         }
         Relationships: []
       }
+      heir_access_tokens: {
+        Row: {
+          anniversary_year: number
+          created_at: string
+          expires_at: string
+          heir_id: string
+          id: string
+          otp_code: string
+          owner_id: string
+          used_at: string | null
+        }
+        Insert: {
+          anniversary_year: number
+          created_at?: string
+          expires_at: string
+          heir_id: string
+          id?: string
+          otp_code: string
+          owner_id: string
+          used_at?: string | null
+        }
+        Update: {
+          anniversary_year?: number
+          created_at?: string
+          expires_at?: string
+          heir_id?: string
+          id?: string
+          otp_code?: string
+          owner_id?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "heir_access_tokens_heir_id_fkey"
+            columns: ["heir_id"]
+            isOneToOne: false
+            referencedRelation: "heirs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       heirs: {
         Row: {
           access_granted_at: string | null
@@ -115,26 +156,38 @@ export type Database = {
       }
       profiles: {
         Row: {
+          birth_date: string | null
           created_at: string
+          death_date: string | null
           display_name: string | null
           email: string | null
           id: string
+          release_active: boolean | null
+          release_mode: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          birth_date?: string | null
           created_at?: string
+          death_date?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
+          release_active?: boolean | null
+          release_mode?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          birth_date?: string | null
           created_at?: string
+          death_date?: string | null
           display_name?: string | null
           email?: string | null
           id?: string
+          release_active?: boolean | null
+          release_mode?: string | null
           updated_at?: string
           user_id?: string
         }
