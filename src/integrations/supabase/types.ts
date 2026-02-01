@@ -193,6 +193,95 @@ export type Database = {
         }
         Relationships: []
       }
+      social_content: {
+        Row: {
+          content_text: string | null
+          content_type: string
+          content_url: string | null
+          created_at: string
+          id: string
+          is_visible: boolean | null
+          media_urls: string[] | null
+          original_date: string | null
+          scraped_at: string
+          social_link_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content_text?: string | null
+          content_type: string
+          content_url?: string | null
+          created_at?: string
+          id?: string
+          is_visible?: boolean | null
+          media_urls?: string[] | null
+          original_date?: string | null
+          scraped_at?: string
+          social_link_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content_text?: string | null
+          content_type?: string
+          content_url?: string | null
+          created_at?: string
+          id?: string
+          is_visible?: boolean | null
+          media_urls?: string[] | null
+          original_date?: string | null
+          scraped_at?: string
+          social_link_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_content_social_link_id_fkey"
+            columns: ["social_link_id"]
+            isOneToOne: false
+            referencedRelation: "social_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_links: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean | null
+          last_scan_at: string | null
+          platform: string
+          scan_frequency_days: number | null
+          updated_at: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_scan_at?: string | null
+          platform: string
+          scan_frequency_days?: number | null
+          updated_at?: string
+          url: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_scan_at?: string | null
+          platform?: string
+          scan_frequency_days?: number | null
+          updated_at?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
