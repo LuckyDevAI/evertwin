@@ -9,7 +9,7 @@ const ITERATIONS = 100000;
 
 // Convert string to ArrayBuffer
 function stringToBuffer(str: string): ArrayBuffer {
-  return new TextEncoder().encode(str);
+  return new TextEncoder().encode(str).buffer as ArrayBuffer;
 }
 
 // Convert ArrayBuffer to string
