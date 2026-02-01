@@ -41,6 +41,192 @@ export type Database = {
         }
         Relationships: []
       }
+      health_access_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          otp_code: string
+          session_token: string | null
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          otp_code: string
+          session_token?: string | null
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          otp_code?: string
+          session_token?: string | null
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_activities: {
+        Row: {
+          activity_type: string
+          created_at: string
+          encrypted_data: string
+          id: string
+          recorded_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activity_type: string
+          created_at?: string
+          encrypted_data: string
+          id?: string
+          recorded_at: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string
+          encrypted_data?: string
+          id?: string
+          recorded_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_documents: {
+        Row: {
+          created_at: string
+          document_date: string | null
+          document_type: string
+          encrypted_file_path: string
+          file_name: string
+          file_type: string
+          id: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_date?: string | null
+          document_type: string
+          encrypted_file_path: string
+          file_name: string
+          file_type: string
+          id?: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_date?: string | null
+          document_type?: string
+          encrypted_file_path?: string
+          file_name?: string
+          file_type?: string
+          id?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_encryption_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_salt: string
+          key_verification: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_salt: string
+          key_verification: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_salt?: string
+          key_verification?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_medical_records: {
+        Row: {
+          created_at: string
+          encrypted_data: string
+          id: string
+          record_date: string | null
+          record_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          encrypted_data: string
+          id?: string
+          record_date?: string | null
+          record_type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_data?: string
+          id?: string
+          record_date?: string | null
+          record_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_metrics: {
+        Row: {
+          created_at: string
+          encrypted_data: string
+          id: string
+          metric_type: string
+          recorded_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          encrypted_data: string
+          id?: string
+          metric_type: string
+          recorded_at: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_data?: string
+          id?: string
+          metric_type?: string
+          recorded_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       heir_access_tokens: {
         Row: {
           anniversary_year: number
