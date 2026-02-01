@@ -9,12 +9,16 @@ import Footer from "@/components/Footer";
 import WakeWordListener from "@/components/WakeWordListener";
 import DashboardModal from "@/components/DashboardModal";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
+import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 
 const Index = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   
   // Attiva il sistema di notifiche vocali per i promemoria
   useReminderNotifications();
+  
+  // Saluto vocale all'apertura dell'app
+  useWelcomeGreeting();
 
   const handleWakeWordActivation = () => {
     setIsDashboardOpen(true);
