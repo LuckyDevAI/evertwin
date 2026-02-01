@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Infinity, Globe, Shield, Clock } from "lucide-react";
-import { Suspense, lazy } from "react";
+import { Infinity, Globe, Shield, Clock, UsbIcon, Users } from "lucide-react";
+import { Suspense, lazy, useState } from "react";
+import DashboardModal from "./DashboardModal";
 
 const ImmortalityScene = lazy(() => import("./ImmortalityScene"));
 
 const EternalSection = () => {
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+
   return (
     <section id="eternal" className="py-32 relative overflow-hidden min-h-screen flex items-center">
       {/* Background Effects */}
@@ -53,7 +56,7 @@ const EternalSection = () => {
               <Shield className="h-8 w-8 text-primary mx-auto mb-4" />
               <h3 className="font-display font-semibold mb-2">Protetto e Sicuro</h3>
               <p className="text-sm text-muted-foreground">
-                Tecnologia blockchain per garantire l'integrità e l'autenticità dei tuoi dati.
+                Crittografia AES-256 per garantire l'integrità e la privacy dei tuoi dati.
               </p>
             </div>
             
@@ -61,13 +64,46 @@ const EternalSection = () => {
               <Clock className="h-8 w-8 text-primary mx-auto mb-4" />
               <h3 className="font-display font-semibold mb-2">Per Sempre</h3>
               <p className="text-sm text-muted-foreground">
-                Archiviazione permanente su infrastruttura decentralizzata e resiliente.
+                Archiviazione permanente e export su USB-C per i tuoi eredi.
               </p>
             </div>
           </div>
 
+          {/* New USB Export Feature Highlight */}
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border border-primary/20 mb-8">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-primary/20">
+                  <UsbIcon className="h-8 w-8 text-primary" />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-display font-semibold">Export Criptato USB-C</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Salva tutti i tuoi dati criptati su chiavetta USB
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-accent/20">
+                  <Users className="h-8 w-8 text-accent" />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-display font-semibold">Gestione Eredi</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Autorizza chi potrà accedere ai tuoi dati
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* CTA */}
-          <Button variant="glow" size="xl" className="group">
+          <Button 
+            variant="glow" 
+            size="xl" 
+            className="group"
+            onClick={() => setIsDashboardOpen(true)}
+          >
             <span>Pubblica Visibile per Sempre</span>
             <Infinity className="h-5 w-5 group-hover:rotate-180 transition-transform duration-500" />
           </Button>
@@ -77,6 +113,12 @@ const EternalSection = () => {
           </p>
         </div>
       </div>
+
+      {/* Dashboard Modal */}
+      <DashboardModal 
+        isOpen={isDashboardOpen} 
+        onClose={() => setIsDashboardOpen(false)} 
+      />
     </section>
   );
 };
