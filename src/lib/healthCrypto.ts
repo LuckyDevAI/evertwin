@@ -40,7 +40,7 @@ function base64ToBuffer(base64: string): ArrayBuffer {
 // Generate a random salt
 export function generateSalt(): string {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
-  return bufferToBase64(salt.buffer);
+  return bufferToBase64(salt.buffer as ArrayBuffer);
 }
 
 // Derive encryption key from password using PBKDF2
@@ -87,7 +87,7 @@ export async function generateVerificationHash(password: string, salt: string): 
   combined.set(iv);
   combined.set(new Uint8Array(encrypted), iv.length);
   
-  return bufferToBase64(combined.buffer);
+  return bufferToBase64(combined.buffer as ArrayBuffer);
 }
 
 // Verify password against stored hash
@@ -130,7 +130,7 @@ export async function encryptData(data: any, password: string, salt: string): Pr
   combined.set(iv);
   combined.set(new Uint8Array(encrypted), iv.length);
   
-  return bufferToBase64(combined.buffer);
+  return bufferToBase64(combined.buffer as ArrayBuffer);
 }
 
 // Decrypt data with password
@@ -164,5 +164,5 @@ export function generateOTP(): string {
 // Generate a secure session token
 export function generateSessionToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return bufferToBase64(bytes.buffer);
+  return bufferToBase64(bytes.buffer as ArrayBuffer);
 }
