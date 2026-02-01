@@ -2,8 +2,17 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
-const Navbar = () => {
+interface NavbarProps {
+  onAccediClick?: () => void;
+}
+
+const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleAccediClick = () => {
+    setIsOpen(false);
+    onAccediClick?.();
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -33,10 +42,10 @@ const Navbar = () => {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" onClick={handleAccediClick}>
               Accedi
             </Button>
-            <Button variant="glow" size="sm">
+            <Button variant="glow" size="sm" onClick={handleAccediClick}>
               Inizia Ora
             </Button>
           </div>
@@ -67,10 +76,10 @@ const Navbar = () => {
                 Contatti
               </a>
               <div className="flex gap-4 pt-4">
-                <Button variant="ghost" size="sm" className="flex-1">
+                <Button variant="ghost" size="sm" className="flex-1" onClick={handleAccediClick}>
                   Accedi
                 </Button>
-                <Button variant="glow" size="sm" className="flex-1">
+                <Button variant="glow" size="sm" className="flex-1" onClick={handleAccediClick}>
                   Inizia Ora
                 </Button>
               </div>

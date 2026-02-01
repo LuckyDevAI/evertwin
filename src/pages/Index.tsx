@@ -20,13 +20,13 @@ const Index = () => {
   // Saluto vocale all'apertura dell'app
   useWelcomeGreeting();
 
-  const handleWakeWordActivation = () => {
+  const handleOpenDashboard = () => {
     setIsDashboardOpen(true);
   };
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      <Navbar onAccediClick={handleOpenDashboard} />
       <HeroSection />
       <FeaturesSection />
       <MemoriesSection />
@@ -35,7 +35,7 @@ const Index = () => {
       <Footer />
       
       {/* Wake Word Listener - attivazione vocale */}
-      <WakeWordListener onActivate={handleWakeWordActivation} />
+      <WakeWordListener onActivate={handleOpenDashboard} />
       
       {/* Dashboard Modal */}
       <DashboardModal 
