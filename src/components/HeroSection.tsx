@@ -24,7 +24,8 @@ const HeroSection = () => {
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
               Il Tuo{" "}
               <span className="text-gradient">Gemello Digitale</span>
-              {" "}per Decisioni Intelligenti
+              <br />
+              per Persone Intelligenti
             </h1>
 
             <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
