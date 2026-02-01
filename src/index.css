@@ -18,6 +18,10 @@
     --primary: 180 100% 50%;
     --primary-foreground: 220 20% 4%;
 
+    /* Health/Medical accent */
+    --health: 350 89% 60%;
+    --health-foreground: 210 40% 98%;
+
     --secondary: 220 20% 12%;
     --secondary-foreground: 210 40% 98%;
 
