@@ -8,9 +8,13 @@ import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import WakeWordListener from "@/components/WakeWordListener";
 import DashboardModal from "@/components/DashboardModal";
+import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 
 const Index = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  
+  // Attiva il sistema di notifiche vocali per i promemoria
+  useReminderNotifications();
 
   const handleWakeWordActivation = () => {
     setIsDashboardOpen(true);
