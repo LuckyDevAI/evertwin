@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -11,6 +11,9 @@ import SocialLinksManager from "./SocialLinksManager";
 import SocialTimeline from "./SocialTimeline";
 import ProfilePhotoUploader from "./ProfilePhotoUploader";
 import VoiceSamplesUploader from "./VoiceSamplesUploader";
+import RemindersManager from "./RemindersManager";
+import AlarmsManager from "./AlarmsManager";
+import RoutinesManager from "./RoutinesManager";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -20,7 +23,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
+  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "reminders" | "alarms" | "routines" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -113,6 +116,39 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Voce
                 </button>
                 <button
+                  onClick={() => setActiveTab("reminders")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "reminders"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Bell className="h-4 w-4 inline mr-2" />
+                  Promemoria
+                </button>
+                <button
+                  onClick={() => setActiveTab("alarms")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "alarms"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <AlarmClock className="h-4 w-4 inline mr-2" />
+                  Sveglie
+                </button>
+                <button
+                  onClick={() => setActiveTab("routines")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "routines"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <RotateCcw className="h-4 w-4 inline mr-2" />
+                  Routine
+                </button>
+                <button
                   onClick={() => setActiveTab("heirs")}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "heirs"
@@ -174,6 +210,12 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <ProfilePhotoUploader />
               ) : activeTab === "voice" ? (
                 <VoiceSamplesUploader />
+              ) : activeTab === "reminders" ? (
+                <RemindersManager />
+              ) : activeTab === "alarms" ? (
+                <AlarmsManager />
+              ) : activeTab === "routines" ? (
+                <RoutinesManager />
               ) : activeTab === "heirs" ? (
                 <HeirsManager />
               ) : activeTab === "social" ? (

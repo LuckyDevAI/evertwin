@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      alarms: {
+        Row: {
+          alarm_time: string
+          created_at: string
+          days_of_week: number[] | null
+          id: string
+          is_active: boolean | null
+          snooze_minutes: number | null
+          sound_enabled: boolean | null
+          title: string
+          updated_at: string
+          user_id: string
+          vibration_enabled: boolean | null
+        }
+        Insert: {
+          alarm_time: string
+          created_at?: string
+          days_of_week?: number[] | null
+          id?: string
+          is_active?: boolean | null
+          snooze_minutes?: number | null
+          sound_enabled?: boolean | null
+          title: string
+          updated_at?: string
+          user_id: string
+          vibration_enabled?: boolean | null
+        }
+        Update: {
+          alarm_time?: string
+          created_at?: string
+          days_of_week?: number[] | null
+          id?: string
+          is_active?: boolean | null
+          snooze_minutes?: number | null
+          sound_enabled?: boolean | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          vibration_enabled?: boolean | null
+        }
+        Relationships: []
+      }
       encrypted_exports: {
         Row: {
           created_at: string
@@ -377,6 +419,90 @@ export type Database = {
           id?: string
           release_active?: boolean | null
           release_mode?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reminders: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          recurrence_days: number[] | null
+          recurrence_type: string | null
+          remind_at: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          recurrence_days?: number[] | null
+          recurrence_type?: string | null
+          remind_at: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          recurrence_days?: number[] | null
+          recurrence_type?: string | null
+          remind_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      routines: {
+        Row: {
+          created_at: string
+          days_of_week: number[] | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          routine_type: string | null
+          steps: Json | null
+          title: string
+          trigger_time: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_of_week?: number[] | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          routine_type?: string | null
+          steps?: Json | null
+          title: string
+          trigger_time?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days_of_week?: number[] | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          routine_type?: string | null
+          steps?: Json | null
+          title?: string
+          trigger_time?: string | null
           updated_at?: string
           user_id?: string
         }
