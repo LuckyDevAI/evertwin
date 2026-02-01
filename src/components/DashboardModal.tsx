@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
 import ProfileSettings from "./ProfileSettings";
 import SocialLinksManager from "./SocialLinksManager";
+import SocialTimeline from "./SocialTimeline";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -17,7 +18,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"heirs" | "social" | "settings" | "export">("heirs");
+  const [activeTab, setActiveTab] = useState<"heirs" | "social" | "timeline" | "settings" | "export">("heirs");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -110,6 +111,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Social
                 </button>
                 <button
+                  onClick={() => setActiveTab("timeline")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "timeline"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Clock className="h-4 w-4 inline mr-2" />
+                  Cronistoria
+                </button>
+                <button
                   onClick={() => setActiveTab("settings")}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "settings"
@@ -138,6 +150,8 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <HeirsManager />
               ) : activeTab === "social" ? (
                 <SocialLinksManager />
+              ) : activeTab === "timeline" ? (
+                <SocialTimeline />
               ) : activeTab === "settings" ? (
                 <ProfileSettings />
               ) : (
