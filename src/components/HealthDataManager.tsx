@@ -23,7 +23,6 @@ import {
   Upload,
   Scale,
   Thermometer,
-  Clock,
   Moon,
   Footprints,
   Flame,
@@ -31,10 +30,12 @@ import {
   Stethoscope,
   AlertCircle,
   Syringe,
-  Calendar
+  Calendar,
+  Eye
 } from "lucide-react";
 import { encryptData, decryptData } from "@/lib/healthCrypto";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import HealthDocumentShare from "@/components/HealthDocumentShare";
 
 interface HealthDataManagerProps {
   password: string;
@@ -397,6 +398,62 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
     } catch (error) {
       console.error("Error deleting record:", error);
       toast.error("Errore durante l'eliminazione");
+    }
+  };
+
+  const deleteDocument = async (id: string) => {
+    try {
+      const doc = documents.find(d => d.id === id);
+      if (doc) {
+        // Delete from storage first
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          await supabase.storage.from("health-documents").remove([`${user.id}/${id}`]);
+        }
+      }
+      
+      const { error } = await supabase.from("health_documents").delete().eq("id", id);
+      if (error) throw error;
+      setDocuments(documents.filter((d) => d.id !== id));
+      toast.success("Documento eliminato");
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      toast.error("Errore durante l'eliminazione");
+    }
+  };
+
+  const viewDocument = async (id: string) => {
+    try {
+      const doc = documents.find(d => d.id === id);
+      if (!doc) return;
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Get document record to find the actual file path
+      const { data: docRecord } = await supabase
+        .from("health_documents")
+        .select("encrypted_file_path")
+        .eq("id", id)
+        .single();
+
+      if (!docRecord) {
+        toast.error("Documento non trovato");
+        return;
+      }
+
+      const { data } = await supabase.storage
+        .from("health-documents")
+        .createSignedUrl(docRecord.encrypted_file_path, 300); // 5 min expiry
+
+      if (data?.signedUrl) {
+        window.open(data.signedUrl, "_blank");
+      } else {
+        toast.error("Impossibile aprire il documento");
+      }
+    } catch (error) {
+      console.error("Error viewing document:", error);
+      toast.error("Errore durante l'apertura");
     }
   };
 
@@ -835,13 +892,36 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
                     <FileText className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="font-medium text-sm truncate max-w-[200px]">
+                    <div className="font-medium text-sm truncate max-w-[150px]">
                       {doc.fileName}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {doc.documentDate && formatDate(doc.documentDate)}
                     </div>
                   </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <HealthDocumentShare
+                    documentId={doc.id}
+                    fileName={doc.fileName}
+                    filePath={doc.id}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => viewDocument(doc.id)}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => deleteDocument(doc.id)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
             ))}
