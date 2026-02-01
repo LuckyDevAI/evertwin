@@ -1,19 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Infinity, Globe, Shield, Clock } from "lucide-react";
+import { Suspense, lazy } from "react";
+
+const ImmortalityScene = lazy(() => import("./ImmortalityScene"));
 
 const EternalSection = () => {
   return (
-    <section id="eternal" className="py-32 relative overflow-hidden">
+    <section id="eternal" className="py-32 relative overflow-hidden min-h-screen flex items-center">
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/10 to-background" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-primary/5 blur-[150px]" />
-      <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full bg-accent/10 blur-[100px]" />
       
-      {/* Animated rings */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px]">
-        <div className="absolute inset-0 rounded-full border border-primary/10 animate-ping" style={{ animationDuration: '4s' }} />
-        <div className="absolute inset-12 rounded-full border border-primary/20 animate-ping" style={{ animationDuration: '3s', animationDelay: '0.5s' }} />
-        <div className="absolute inset-24 rounded-full border border-primary/30 animate-ping" style={{ animationDuration: '2s', animationDelay: '1s' }} />
+      {/* 3D Scene */}
+      <div className="absolute inset-0 opacity-80">
+        <Suspense fallback={
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-20 h-20 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          </div>
+        }>
+          <ImmortalityScene />
+        </Suspense>
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
@@ -29,14 +34,14 @@ const EternalSection = () => {
             <span className="text-gradient">Vivrà per Sempre</span>
           </h2>
           
-          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed backdrop-blur-sm bg-background/30 p-4 rounded-xl">
             Crea una versione digitale di te stesso che rimarrà accessibile per le generazioni future. 
             La tua conoscenza, la tua essenza, i tuoi ricordi — preservati per l'eternità.
           </p>
 
           {/* Features */}
           <div className="grid md:grid-cols-3 gap-8 mb-12">
-            <div className="p-6 rounded-2xl bg-card/50 border border-border backdrop-blur-sm">
+            <div className="p-6 rounded-2xl bg-card/80 border border-border backdrop-blur-md">
               <Globe className="h-8 w-8 text-primary mx-auto mb-4" />
               <h3 className="font-display font-semibold mb-2">Accessibile Ovunque</h3>
               <p className="text-sm text-muted-foreground">
@@ -44,7 +49,7 @@ const EternalSection = () => {
               </p>
             </div>
             
-            <div className="p-6 rounded-2xl bg-card/50 border border-border backdrop-blur-sm">
+            <div className="p-6 rounded-2xl bg-card/80 border border-border backdrop-blur-md">
               <Shield className="h-8 w-8 text-primary mx-auto mb-4" />
               <h3 className="font-display font-semibold mb-2">Protetto e Sicuro</h3>
               <p className="text-sm text-muted-foreground">
@@ -52,7 +57,7 @@ const EternalSection = () => {
               </p>
             </div>
             
-            <div className="p-6 rounded-2xl bg-card/50 border border-border backdrop-blur-sm">
+            <div className="p-6 rounded-2xl bg-card/80 border border-border backdrop-blur-md">
               <Clock className="h-8 w-8 text-primary mx-auto mb-4" />
               <h3 className="font-display font-semibold mb-2">Per Sempre</h3>
               <p className="text-sm text-muted-foreground">
