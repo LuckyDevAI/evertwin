@@ -254,11 +254,11 @@ const VoiceSamplesUploader = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">Consigliato</span>
-                  <span><strong>WAV</strong> – Qualità massima, nessuna compressione</span>
+                  <span><strong>MP3</strong> – 192kbps o superiore</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-full font-medium">Buono</span>
-                  <span><strong>MP3</strong> – 192kbps o superiore</span>
+                  <span><strong>WAV</strong> – Qualità massima, nessuna compressione</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-full font-medium">Buono</span>
