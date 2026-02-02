@@ -264,7 +264,10 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-primary" />
             <div>
-              <p className="text-sm font-medium">Comprimi video</p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-medium">Comprimi video</p>
+                <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">Consigliato</span>
+              </div>
               <p className="text-xs text-muted-foreground">720p H.264, risparmia fino al 70% di spazio</p>
             </div>
           </div>
