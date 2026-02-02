@@ -154,7 +154,10 @@ const ProfileSettings = () => {
           <div className="flex items-center space-x-3 p-3 rounded-lg bg-secondary/50 border border-border">
             <RadioGroupItem value="next_birthday" id="next_birthday" />
             <Label htmlFor="next_birthday" className="cursor-pointer flex-1">
-              <span className="font-medium">Dal prossimo compleanno</span>
+              <div className="flex items-center gap-2">
+                <span className="font-medium">Dal prossimo compleanno</span>
+                <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">Consigliato</span>
+              </div>
               <p className="text-xs text-muted-foreground mt-1">
                 Gli eredi riceveranno email ogni anno nel giorno del tuo compleanno
               </p>
