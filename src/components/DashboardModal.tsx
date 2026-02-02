@@ -96,159 +96,159 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               </div>
 
               {/* Tabs */}
-              <div className="flex gap-2 border-b border-border overflow-x-auto">
+              <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
                 <button
                   onClick={() => setActiveTab("photo")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "photo"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Camera className="h-4 w-4 inline mr-2" />
+                  <Camera className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Foto
                 </button>
                 <button
                   onClick={() => setActiveTab("video")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "video"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Video className="h-4 w-4 inline mr-2" />
+                  <Video className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Video
                 </button>
                 <button
                   onClick={() => setActiveTab("voice")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "voice"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Mic className="h-4 w-4 inline mr-2" />
+                  <Mic className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Voce
                 </button>
                 <button
                   onClick={() => setActiveTab("chat")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "chat"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <MessageCircle className="h-4 w-4 inline mr-2" />
+                  <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Chiacchiera
                 </button>
                 <button
                   onClick={() => setActiveTab("stories")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "stories"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <BookOpen className="h-4 w-4 inline mr-2" />
+                  <BookOpen className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Storie
                 </button>
                 <button
                   onClick={() => setActiveTab("reminders")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "reminders"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Bell className="h-4 w-4 inline mr-2" />
+                  <Bell className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Promemoria
                 </button>
                 <button
                   onClick={() => setActiveTab("alarms")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "alarms"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <AlarmClock className="h-4 w-4 inline mr-2" />
+                  <AlarmClock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Sveglie
                 </button>
                 <button
                   onClick={() => setActiveTab("routines")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "routines"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <RotateCcw className="h-4 w-4 inline mr-2" />
+                  <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Routine
                 </button>
                 <button
                   onClick={() => setActiveTab("heirs")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "heirs"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Shield className="h-4 w-4 inline mr-2" />
+                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Eredi
                 </button>
                 <button
                   onClick={() => setActiveTab("socials")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "socials"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Share2 className="h-4 w-4 inline mr-2" />
+                  <Share2 className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Socials
                 </button>
                 <button
                   onClick={() => setActiveTab("social")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "social"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Link className="h-4 w-4 inline mr-2" />
+                  <Link className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Link Social
                 </button>
                 <button
                   onClick={() => setActiveTab("timeline")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "timeline"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Clock className="h-4 w-4 inline mr-2" />
+                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Cronistoria
                 </button>
                 <button
                   onClick={() => setActiveTab("settings")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "settings"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Calendar className="h-4 w-4 inline mr-2" />
+                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Rilascio
                 </button>
                 <button
                   onClick={() => setActiveTab("export")}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "export"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
-                  <Settings className="h-4 w-4 inline mr-2" />
+                  <Settings className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Export
                 </button>
               </div>
