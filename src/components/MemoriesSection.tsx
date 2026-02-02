@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Camera, Heart } from "lucide-react";
 import MemoryUploader from "./MemoryUploader";
 import MemoryGallery from "./MemoryGallery";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const MemoriesSection = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const { t } = useLanguage();
 
   const handleUploadComplete = () => {
     setRefreshTrigger((prev) => prev + 1);
@@ -25,12 +27,11 @@ const MemoriesSection = () => {
           </div>
           
           <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-            I Tuoi <span className="text-gradient">Ricordi</span> per Sempre
+            {t('memories.title')} <span className="text-gradient">{t('memories.title.highlight')}</span> {t('memories.title.end')}
           </h2>
           
           <p className="text-muted-foreground max-w-2xl mx-auto mb-8">
-            Carica foto e video della tua vita. Ogni momento sarà preservato per l'eternità, 
-            accessibile a chiunque tu voglia condividerlo.
+            {t('memories.description')}
           </p>
 
           {/* Upload Button */}
@@ -41,7 +42,7 @@ const MemoriesSection = () => {
         <div className="mt-16">
           <div className="flex items-center gap-2 mb-6">
             <Heart className="h-5 w-5 text-primary" />
-            <h3 className="font-display text-xl font-semibold">Galleria dei Ricordi</h3>
+            <h3 className="font-display text-xl font-semibold">{t('memories.gallery')}</h3>
           </div>
           
           <MemoryGallery refreshTrigger={refreshTrigger} />
