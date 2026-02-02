@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2 } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -16,6 +16,8 @@ import AlarmsManager from "./AlarmsManager";
 import RoutinesManager from "./RoutinesManager";
 import ChatWithSelf from "./ChatWithSelf";
 import StoriesManager from "./StoriesManager";
+import VideoUploader from "./VideoUploader";
+import SocialsManager from "./SocialsManager";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -25,7 +27,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("photo");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -107,6 +109,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Foto
                 </button>
                 <button
+                  onClick={() => setActiveTab("video")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "video"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Video className="h-4 w-4 inline mr-2" />
+                  Video
+                </button>
+                <button
                   onClick={() => setActiveTab("voice")}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "voice"
@@ -184,6 +197,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Eredi
                 </button>
                 <button
+                  onClick={() => setActiveTab("socials")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "socials"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Share2 className="h-4 w-4 inline mr-2" />
+                  Socials
+                </button>
+                <button
                   onClick={() => setActiveTab("social")}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "social"
@@ -192,7 +216,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Link className="h-4 w-4 inline mr-2" />
-                  Social
+                  Link Social
                 </button>
                 <button
                   onClick={() => setActiveTab("timeline")}
@@ -232,6 +256,8 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               {/* Tab Content */}
               {activeTab === "photo" ? (
                 <ProfilePhotoUploader />
+              ) : activeTab === "video" ? (
+                <VideoUploader />
               ) : activeTab === "voice" ? (
                 <VoiceSamplesUploader />
               ) : activeTab === "chat" ? (
@@ -246,6 +272,8 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <RoutinesManager />
               ) : activeTab === "heirs" ? (
                 <HeirsManager />
+              ) : activeTab === "socials" ? (
+                <SocialsManager />
               ) : activeTab === "social" ? (
                 <SocialLinksManager />
               ) : activeTab === "timeline" ? (
