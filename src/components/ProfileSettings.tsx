@@ -14,7 +14,11 @@ interface ProfileData {
   release_active: boolean;
 }
 
-const ProfileSettings = () => {
+interface ProfileSettingsProps {
+  onSave?: () => void;
+}
+
+const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<ProfileData>({
@@ -74,6 +78,7 @@ const ProfileSettings = () => {
 
       if (error) throw error;
       toast.success("Impostazioni salvate!");
+      onSave?.();
     } catch (error: any) {
       console.error("Error saving profile:", error);
       toast.error("Errore durante il salvataggio");
