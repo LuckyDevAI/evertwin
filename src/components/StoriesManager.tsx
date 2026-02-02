@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { BookOpen, Plus, Trash2, Edit2, Save, X, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface Story {
   id: string;
@@ -29,6 +30,7 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
   const [storyDate, setStoryDate] = useState("");
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
+  const { t, currentLanguage } = useLanguage();
 
   useEffect(() => {
     fetchStories();
@@ -57,8 +59,8 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
   const handleSave = async () => {
     if (!title.trim() || !content.trim()) {
       toast({
-        title: "Errore",
-        description: "Titolo e contenuto sono obbligatori",
+        title: t('common.error'),
+        description: t('stories.error.required'),
         variant: "destructive",
       });
       return;
@@ -67,7 +69,7 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
     setSaving(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error("Utente non autenticato");
+      if (!userData.user) throw new Error(t('common.notAuthenticated'));
 
       if (editingId) {
         const { error } = await supabase
@@ -80,7 +82,7 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
           .eq("id", editingId);
 
         if (error) throw error;
-        toast({ title: "Storia aggiornata!" });
+        toast({ title: t('stories.updated') });
       } else {
         const { error } = await supabase.from("stories" as any).insert({
           user_id: userData.user.id,
@@ -90,7 +92,7 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
         });
 
         if (error) throw error;
-        toast({ title: "Storia salvata!" });
+        toast({ title: t('stories.saved') });
       }
 
       resetForm();
@@ -99,8 +101,8 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
     } catch (error) {
       console.error("Error saving story:", error);
       toast({
-        title: "Errore",
-        description: "Impossibile salvare la storia",
+        title: t('common.error'),
+        description: t('stories.error.save'),
         variant: "destructive",
       });
     } finally {
@@ -120,13 +122,13 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
     try {
       const { error } = await supabase.from("stories" as any).delete().eq("id", id);
       if (error) throw error;
-      toast({ title: "Storia eliminata" });
+      toast({ title: t('stories.deleted') });
       fetchStories();
     } catch (error) {
       console.error("Error deleting story:", error);
       toast({
-        title: "Errore",
-        description: "Impossibile eliminare la storia",
+        title: t('common.error'),
+        description: t('stories.error.delete'),
         variant: "destructive",
       });
     }
@@ -138,6 +140,17 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
     setTitle("");
     setContent("");
     setStoryDate("");
+  };
+
+  const getLocale = () => {
+    const locales: Record<string, string> = {
+      it: 'it-IT',
+      en: 'en-US',
+      es: 'es-ES',
+      fr: 'fr-FR',
+      de: 'de-DE',
+    };
+    return locales[currentLanguage] || 'it-IT';
   };
 
   if (loading) {
@@ -154,22 +167,22 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
           <BookOpen className="h-6 w-6 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-lg font-semibold">Le Tue Storie</h3>
+        <h3 className="font-display text-lg font-semibold">{t('stories.title')}</h3>
         <p className="text-sm text-muted-foreground">
-          Racconta i momenti importanti della tua vita
+          {t('stories.description')}
         </p>
       </div>
 
       {!showForm ? (
         <Button onClick={() => setShowForm(true)} className="w-full">
           <Plus className="h-4 w-4 mr-2" />
-          Nuova Storia
+          {t('stories.new')}
         </Button>
       ) : (
         <div className="space-y-4 p-4 border border-border rounded-xl bg-secondary/20">
           <div className="flex justify-between items-center">
             <h4 className="font-medium">
-              {editingId ? "Modifica Storia" : "Nuova Storia"}
+              {editingId ? t('stories.edit') : t('stories.new')}
             </h4>
             <Button variant="ghost" size="sm" onClick={resetForm}>
               <X className="h-4 w-4" />
@@ -178,17 +191,17 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
 
           <div className="space-y-3">
             <div>
-              <Label htmlFor="title">Titolo</Label>
+              <Label htmlFor="title">{t('stories.field.title')}</Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Es: Il giorno del mio matrimonio"
+                placeholder={t('stories.field.title.placeholder')}
               />
             </div>
 
             <div>
-              <Label htmlFor="storyDate">Data (opzionale)</Label>
+              <Label htmlFor="storyDate">{t('stories.field.date')}</Label>
               <Input
                 id="storyDate"
                 type="date"
@@ -198,19 +211,19 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
             </div>
 
             <div>
-              <Label htmlFor="content">Racconta la tua storia</Label>
+              <Label htmlFor="content">{t('stories.field.content')}</Label>
               <Textarea
                 id="content"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="Descrivi questo momento speciale..."
+                placeholder={t('stories.field.content.placeholder')}
                 className="min-h-[150px]"
               />
             </div>
 
             <Button onClick={handleSave} disabled={saving} className="w-full">
               <Save className="h-4 w-4 mr-2" />
-              {saving ? "Salvataggio..." : "Salva Storia"}
+              {saving ? t('stories.saving') : t('stories.save')}
             </Button>
           </div>
         </div>
@@ -221,8 +234,8 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
         {stories.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>Nessuna storia ancora.</p>
-            <p className="text-sm">Inizia a raccontare i tuoi ricordi!</p>
+            <p>{t('stories.empty')}</p>
+            <p className="text-sm">{t('stories.empty.hint')}</p>
           </div>
         ) : (
           stories.map((story) => (
@@ -236,7 +249,7 @@ const StoriesManager = ({ onSave }: StoriesManagerProps) => {
                   {story.story_date && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                       <Calendar className="h-3 w-3" />
-                      {new Date(story.story_date).toLocaleDateString("it-IT", {
+                      {new Date(story.story_date).toLocaleDateString(getLocale(), {
                         day: "numeric",
                         month: "long",
                         year: "numeric",

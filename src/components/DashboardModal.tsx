@@ -21,6 +21,7 @@ import SocialsManager from "./SocialsManager";
 import StorageQuotaDisplay from "./StorageQuotaDisplay";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -33,34 +34,34 @@ interface ProfileData {
   relationship: string | null;
 }
 
-const RELATIONSHIP_OPTIONS = [
-  { value: "titolare", label: "Titolare" },
-  { value: "papà", label: "Papà" },
-  { value: "mamma", label: "Mamma" },
-  { value: "nonno", label: "Nonno" },
-  { value: "nonna", label: "Nonna" },
-  { value: "zio", label: "Zio" },
-  { value: "zia", label: "Zia" },
-  { value: "fratello", label: "Fratello" },
-  { value: "sorella", label: "Sorella" },
-  { value: "figlio", label: "Figlio" },
-  { value: "figlia", label: "Figlia" },
-  { value: "cugino", label: "Cugino" },
-  { value: "cugina", label: "Cugina" },
-  { value: "amico", label: "Amico" },
-  { value: "amica", label: "Amica" },
-  { value: "altro", label: "Altro" },
-];
-
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const { t } = useLanguage();
+
+  const RELATIONSHIP_OPTIONS = [
+    { value: "titolare", label: t('rel.owner') },
+    { value: "papà", label: t('rel.dad') },
+    { value: "mamma", label: t('rel.mom') },
+    { value: "nonno", label: t('rel.grandpa') },
+    { value: "nonna", label: t('rel.grandma') },
+    { value: "zio", label: t('rel.uncle') },
+    { value: "zia", label: t('rel.aunt') },
+    { value: "fratello", label: t('rel.brother') },
+    { value: "sorella", label: t('rel.sister') },
+    { value: "figlio", label: t('rel.son') },
+    { value: "figlia", label: t('rel.daughter') },
+    { value: "cugino", label: t('rel.cousin-m') },
+    { value: "cugina", label: t('rel.cousin-f') },
+    { value: "amico", label: t('rel.friend-m') },
+    { value: "amica", label: t('rel.friend-f') },
+    { value: "altro", label: t('rel.other') },
+  ];
 
   useEffect(() => {
-    // Set up auth listener BEFORE checking session
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUser(session?.user ?? null);
@@ -68,7 +69,6 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
       }
     );
 
-    // Check current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
@@ -77,7 +77,6 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Fetch profile data
   useEffect(() => {
     if (!user) return;
     
@@ -121,12 +120,12 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
     if (profileData.first_name || profileData.last_name) {
       return `${profileData.first_name || ''} ${profileData.last_name || ''}`.trim();
     }
-    return user?.email || 'Utente';
+    return user?.email || t('dashboard.user');
   };
 
   const getRelationshipLabel = () => {
     const rel = RELATIONSHIP_OPTIONS.find(r => r.value === profileData.relationship);
-    return rel?.label || 'Titolare';
+    return rel?.label || t('rel.owner');
   };
 
   if (!isOpen) return null;
@@ -134,7 +133,6 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-md p-4 overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
-        {/* Close button */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-lg hover:bg-secondary transition-colors z-10"
@@ -164,13 +162,13 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                       <div className="space-y-2">
                         <div className="flex gap-2">
                           <Input
-                            placeholder="Nome"
+                            placeholder={t('profile.firstName')}
                             value={profileData.first_name || ''}
                             onChange={(e) => handleProfileUpdate('first_name', e.target.value)}
                             className="h-8 text-sm"
                           />
                           <Input
-                            placeholder="Cognome"
+                            placeholder={t('profile.lastName')}
                             value={profileData.last_name || ''}
                             onChange={(e) => handleProfileUpdate('last_name', e.target.value)}
                             className="h-8 text-sm"
@@ -192,7 +190,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                           </SelectContent>
                         </Select>
                         <Button size="sm" variant="ghost" onClick={() => setIsEditingProfile(false)}>
-                          Fatto
+                          {t('dashboard.done')}
                         </Button>
                       </div>
                     ) : (
@@ -205,7 +203,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                           <ChevronDown className="h-3 w-3 text-muted-foreground" />
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {getRelationshipLabel()} del Gemello Digitale
+                          {getRelationshipLabel()} {t('dashboard.owner')}
                         </div>
                       </div>
                     )}
@@ -214,7 +212,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 {!isEditingProfile && (
                   <Button variant="ghost" size="sm" onClick={handleLogout}>
                     <LogOut className="h-4 w-4 mr-2" />
-                    Esci
+                    {t('dashboard.logout')}
                   </Button>
                 )}
               </div>
@@ -230,7 +228,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Chiacchiera con me
+                  {t('tab.chat')}
                 </button>
                 <button
                   onClick={() => setActiveTab("photo")}
@@ -241,7 +239,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Camera className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Foto
+                  {t('tab.photo')}
                 </button>
                 <button
                   onClick={() => setActiveTab("video")}
@@ -252,7 +250,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Video className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Video
+                  {t('tab.video')}
                 </button>
                 <button
                   onClick={() => setActiveTab("voice")}
@@ -263,7 +261,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Mic className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Voce
+                  {t('tab.voice')}
                 </button>
                 <button
                   onClick={() => setActiveTab("stories")}
@@ -274,7 +272,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <BookOpen className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Storie
+                  {t('tab.stories')}
                 </button>
                 <button
                   onClick={() => setActiveTab("reminders")}
@@ -285,7 +283,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Bell className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Promemoria
+                  {t('tab.reminders')}
                 </button>
                 <button
                   onClick={() => setActiveTab("alarms")}
@@ -296,7 +294,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <AlarmClock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Sveglie
+                  {t('tab.alarms')}
                 </button>
                 <button
                   onClick={() => setActiveTab("routines")}
@@ -307,7 +305,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Routine
+                  {t('tab.routines')}
                 </button>
                 <button
                   onClick={() => setActiveTab("heirs")}
@@ -318,7 +316,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Shield className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Eredi
+                  {t('tab.heirs')}
                 </button>
                 <button
                   onClick={() => setActiveTab("socials")}
@@ -329,7 +327,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Share2 className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Socials
+                  {t('tab.socials')}
                 </button>
                 <button
                   onClick={() => setActiveTab("social")}
@@ -340,7 +338,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Link className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Link Social
+                  {t('tab.social-links')}
                 </button>
                 <button
                   onClick={() => setActiveTab("timeline")}
@@ -351,7 +349,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Cronistoria
+                  {t('tab.timeline')}
                 </button>
                 <button
                   onClick={() => setActiveTab("settings")}
@@ -362,7 +360,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Calendar className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Rilascio
+                  {t('tab.release')}
                 </button>
                 <button
                   onClick={() => setActiveTab("export")}
@@ -373,7 +371,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <Settings className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Export
+                  {t('tab.export')}
                 </button>
               </div>
 
