@@ -20,7 +20,7 @@ const ThemeSelector = () => {
           <Palette className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-48 bg-popover border-border">
         {themes.map((theme) => (
           <DropdownMenuItem
             key={theme.id}

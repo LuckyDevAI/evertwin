@@ -21,7 +21,7 @@ const LanguageSelector = () => {
           <Globe className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuContent align="end" className="w-44 bg-popover border-border">
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang.id}
