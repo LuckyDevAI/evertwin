@@ -12,9 +12,36 @@ import {
   Play,
   Pause,
   Volume2,
-  Info
+  Info,
+  FileText,
+  Copy,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+
+// Reading script for voice cloning (~3 minutes)
+const READING_SCRIPT = `Ciao, mi chiamo e questa è la mia voce. Oggi voglio raccontarvi qualcosa di speciale.
+
+Quando ero bambino, passavo le estati a casa dei nonni in campagna. Ricordo il profumo del pane appena sfornato che si diffondeva per tutta la casa già dalle prime ore del mattino. Mia nonna si alzava sempre all'alba per prepararlo, e io la guardavo affascinato impastare la farina con le sue mani esperte.
+
+Il giardino era il mio regno. C'erano alberi di mele, ciliegie e un grande noce sotto il quale mi rifugiavo nelle giornate più calde. Leggevo libri di avventura e sognavo di esplorare terre lontane. A volte mi addormentavo con il libro aperto sul petto, cullato dal canto delle cicale.
+
+La sera, tutta la famiglia si riuniva intorno al grande tavolo di legno. Si parlava del più e del meno, si rideva, ci si raccontava storie. Mio nonno aveva sempre qualche aneddoto da condividere, episodi della sua gioventù che sembravano usciti da un film d'altri tempi.
+
+Ho imparato tanto in quelle estati. Ho imparato che la felicità sta nelle piccole cose: una passeggiata al tramonto, il sapore di un pomodoro appena colto dall'orto, il suono delle risate condivise. Ho imparato che il tempo passato con le persone che amiamo è il tesoro più prezioso che abbiamo.
+
+Ora che sono adulto, cerco di portare con me questi insegnamenti. Ogni volta che sento il profumo del pane, ogni volta che vedo un vecchio noce, i ricordi tornano vividi. E mi ricordano chi sono e da dove vengo.
+
+La memoria è un dono straordinario. Ci permette di rivivere momenti speciali, di tenere vicine le persone che non ci sono più, di tramandare storie e tradizioni. Per questo ho deciso di preservare la mia voce, i miei ricordi, le mie emozioni. Perché un giorno, qualcuno potrà ascoltare queste parole e sentirsi vicino a me.
+
+Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi preziosi da custodire e condividere.`;
+
 
 interface VoiceSample {
   id: string;
@@ -33,6 +60,12 @@ const VoiceSamplesUploader = () => {
   const [cloning, setCloning] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [audioElements, setAudioElements] = useState<Map<string, HTMLAudioElement>>(new Map());
+  const [scriptOpen, setScriptOpen] = useState(false);
+
+  const copyScript = () => {
+    navigator.clipboard.writeText(READING_SCRIPT);
+    toast.success("Testo copiato negli appunti!");
+  };
 
   useEffect(() => {
     loadSamples();
@@ -269,6 +302,51 @@ const VoiceSamplesUploader = () => {
           </div>
         </div>
       </div>
+
+      {/* Reading Script */}
+      <Collapsible open={scriptOpen} onOpenChange={setScriptOpen}>
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
+          <CollapsibleTrigger asChild>
+            <button className="w-full p-4 flex items-center justify-between hover:bg-secondary/50 transition-colors">
+              <div className="flex items-center gap-3">
+                <FileText className="h-5 w-5 text-primary" />
+                <div className="text-left">
+                  <p className="font-medium text-sm">Testo da leggere (~3 minuti)</p>
+                  <p className="text-xs text-muted-foreground">Leggi questo testo per un campione vocale ottimale</p>
+                </div>
+              </div>
+              {scriptOpen ? (
+                <ChevronUp className="h-5 w-5 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-5 w-5 text-muted-foreground" />
+              )}
+            </button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="px-4 pb-4 space-y-3">
+              <div className="flex justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={copyScript}
+                  className="text-xs"
+                >
+                  <Copy className="h-3 w-3 mr-1.5" />
+                  Copia testo
+                </Button>
+              </div>
+              <div className="p-4 rounded-lg bg-secondary/50 max-h-64 overflow-y-auto">
+                <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                  {READING_SCRIPT}
+                </p>
+              </div>
+              <p className="text-xs text-muted-foreground text-center">
+                💡 Registrati mentre leggi questo testo con tono naturale e rilassato
+              </p>
+            </div>
+          </CollapsibleContent>
+        </div>
+      </Collapsible>
 
       {/* Progress indicator */}
       <div className="space-y-2">
