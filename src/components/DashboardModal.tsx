@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -19,6 +19,9 @@ import StoriesManager from "./StoriesManager";
 import VideoUploader from "./VideoUploader";
 import SocialsManager from "./SocialsManager";
 import StorageQuotaDisplay from "./StorageQuotaDisplay";
+import SportManager from "./SportManager";
+import HealthManager from "./HealthManager";
+import WorkManager from "./WorkManager";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -37,7 +40,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -352,6 +355,50 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   {t('tab.timeline')}
                 </button>
                 <button
+                  onClick={() => setActiveTab("timeline")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "timeline"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  {t('tab.timeline')}
+                </button>
+                <button
+                  onClick={() => setActiveTab("sport")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "sport"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <Dumbbell className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  {t('tab.sport')}
+                </button>
+                <button
+                  onClick={() => setActiveTab("health")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "health"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <Heart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  {t('tab.health')}
+                </button>
+                <button
+                  onClick={() => setActiveTab("work")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "work"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <Briefcase className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  {t('tab.work')}
+                </button>
+                <button
                   onClick={() => setActiveTab("settings")}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "settings"
@@ -403,6 +450,12 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <SocialLinksManager />
               ) : activeTab === "timeline" ? (
                 <SocialTimeline />
+              ) : activeTab === "sport" ? (
+                <SportManager />
+              ) : activeTab === "health" ? (
+                <HealthManager />
+              ) : activeTab === "work" ? (
+                <WorkManager />
               ) : activeTab === "settings" ? (
                 <ProfileSettings onSave={onClose} />
               ) : (

@@ -100,6 +100,42 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.timeline': 'Cronistoria',
     'tab.release': 'Rilascio',
     'tab.export': 'Export',
+    'tab.sport': 'Sport',
+    'tab.health': 'Salute',
+    'tab.work': 'Lavoro',
+    
+    // Sport Section
+    'sport.title': 'Sport & Performance',
+    'sport.description': 'Monitora le tue performance sportive, previeni infortuni e ottimizza i tuoi allenamenti.',
+    'sport.performance': 'Performance',
+    'sport.performance.desc': 'Analisi delle prestazioni sportive in tempo reale.',
+    'sport.prevention': 'Prevenzione Infortuni',
+    'sport.prevention.desc': 'Modelli predittivi per prevenire lesioni.',
+    'sport.training': 'Piani Allenamento',
+    'sport.training.desc': 'Programmi personalizzati basati sui tuoi dati.',
+    'sport.coming-soon': 'Funzionalità in arrivo prossimamente',
+    
+    // Health Section
+    'health.title': 'Dati Salute',
+    'health.description': 'Gestisci i tuoi documenti medici e metriche di salute in modo sicuro e criptato.',
+    'health.documents': 'Documenti Medici',
+    'health.documents.desc': 'Referti, esami, cartelle cliniche.',
+    'health.metrics': 'Metriche Vitali',
+    'health.metrics.desc': 'Pressione, glicemia, peso e altro.',
+    'health.encryption': 'Crittografia',
+    'health.encryption.desc': 'Protezione AES-256 end-to-end.',
+    'health.encrypted': 'Dati protetti con crittografia end-to-end',
+    
+    // Work Section
+    'work.title': 'Sicurezza Lavoro',
+    'work.description': 'Gestisci la sicurezza sul lavoro, ergonomia e formazione del personale.',
+    'work.safety': 'Sicurezza',
+    'work.safety.desc': 'Monitoraggio rischi e protocolli.',
+    'work.ergonomics': 'Ergonomia',
+    'work.ergonomics.desc': 'Analisi posturale e ambiente di lavoro.',
+    'work.training': 'Formazione',
+    'work.training.desc': 'Corsi e certificazioni sulla sicurezza.',
+    'work.coming-soon': 'Funzionalità in arrivo prossimamente',
     
     // Profile Fields
     'profile.firstName': 'Nome',
@@ -366,6 +402,42 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.timeline': 'Timeline',
     'tab.release': 'Release',
     'tab.export': 'Export',
+    'tab.sport': 'Sport',
+    'tab.health': 'Health',
+    'tab.work': 'Work',
+    
+    // Sport Section
+    'sport.title': 'Sport & Performance',
+    'sport.description': 'Monitor your sports performance, prevent injuries and optimize your training.',
+    'sport.performance': 'Performance',
+    'sport.performance.desc': 'Real-time sports performance analysis.',
+    'sport.prevention': 'Injury Prevention',
+    'sport.prevention.desc': 'Predictive models to prevent injuries.',
+    'sport.training': 'Training Plans',
+    'sport.training.desc': 'Personalized programs based on your data.',
+    'sport.coming-soon': 'Coming soon',
+    
+    // Health Section
+    'health.title': 'Health Data',
+    'health.description': 'Manage your medical documents and health metrics securely and encrypted.',
+    'health.documents': 'Medical Documents',
+    'health.documents.desc': 'Reports, exams, medical records.',
+    'health.metrics': 'Vital Metrics',
+    'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
+    'health.encryption': 'Encryption',
+    'health.encryption.desc': 'End-to-end AES-256 protection.',
+    'health.encrypted': 'Data protected with end-to-end encryption',
+    
+    // Work Section
+    'work.title': 'Workplace Safety',
+    'work.description': 'Manage workplace safety, ergonomics and staff training.',
+    'work.safety': 'Safety',
+    'work.safety.desc': 'Risk monitoring and protocols.',
+    'work.ergonomics': 'Ergonomics',
+    'work.ergonomics.desc': 'Postural analysis and work environment.',
+    'work.training': 'Training',
+    'work.training.desc': 'Safety courses and certifications.',
+    'work.coming-soon': 'Coming soon',
     
     // Profile Fields
     'profile.firstName': 'First Name',
@@ -615,6 +687,42 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.timeline': 'Cronología',
     'tab.release': 'Liberación',
     'tab.export': 'Exportar',
+    'tab.sport': 'Deporte',
+    'tab.health': 'Salud',
+    'tab.work': 'Trabajo',
+    
+    // Sport Section
+    'sport.title': 'Deporte & Rendimiento',
+    'sport.description': 'Monitorea tu rendimiento deportivo, prevén lesiones y optimiza tus entrenamientos.',
+    'sport.performance': 'Rendimiento',
+    'sport.performance.desc': 'Análisis de rendimiento deportivo en tiempo real.',
+    'sport.prevention': 'Prevención de Lesiones',
+    'sport.prevention.desc': 'Modelos predictivos para prevenir lesiones.',
+    'sport.training': 'Planes de Entrenamiento',
+    'sport.training.desc': 'Programas personalizados basados en tus datos.',
+    'sport.coming-soon': 'Próximamente',
+    
+    // Health Section
+    'health.title': 'Datos de Salud',
+    'health.description': 'Gestiona tus documentos médicos y métricas de salud de forma segura y encriptada.',
+    'health.documents': 'Documentos Médicos',
+    'health.documents.desc': 'Informes, exámenes, historiales médicos.',
+    'health.metrics': 'Métricas Vitales',
+    'health.metrics.desc': 'Presión arterial, glucosa, peso y más.',
+    'health.encryption': 'Encriptación',
+    'health.encryption.desc': 'Protección AES-256 de extremo a extremo.',
+    'health.encrypted': 'Datos protegidos con encriptación de extremo a extremo',
+    
+    // Work Section
+    'work.title': 'Seguridad Laboral',
+    'work.description': 'Gestiona la seguridad laboral, ergonomía y formación del personal.',
+    'work.safety': 'Seguridad',
+    'work.safety.desc': 'Monitoreo de riesgos y protocolos.',
+    'work.ergonomics': 'Ergonomía',
+    'work.ergonomics.desc': 'Análisis postural y entorno de trabajo.',
+    'work.training': 'Formación',
+    'work.training.desc': 'Cursos y certificaciones de seguridad.',
+    'work.coming-soon': 'Próximamente',
     
     // Common
     'common.loading': 'Cargando...',
@@ -725,6 +833,42 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.timeline': 'Chronologie',
     'tab.release': 'Publication',
     'tab.export': 'Export',
+    'tab.sport': 'Sport',
+    'tab.health': 'Santé',
+    'tab.work': 'Travail',
+    
+    // Sport Section
+    'sport.title': 'Sport & Performance',
+    'sport.description': 'Surveillez vos performances sportives, prévenez les blessures et optimisez vos entraînements.',
+    'sport.performance': 'Performance',
+    'sport.performance.desc': 'Analyse des performances sportives en temps réel.',
+    'sport.prevention': 'Prévention des Blessures',
+    'sport.prevention.desc': 'Modèles prédictifs pour prévenir les blessures.',
+    'sport.training': 'Plans d\'Entraînement',
+    'sport.training.desc': 'Programmes personnalisés basés sur vos données.',
+    'sport.coming-soon': 'Bientôt disponible',
+    
+    // Health Section
+    'health.title': 'Données de Santé',
+    'health.description': 'Gérez vos documents médicaux et métriques de santé de manière sécurisée et cryptée.',
+    'health.documents': 'Documents Médicaux',
+    'health.documents.desc': 'Rapports, examens, dossiers médicaux.',
+    'health.metrics': 'Métriques Vitales',
+    'health.metrics.desc': 'Tension artérielle, glycémie, poids et plus.',
+    'health.encryption': 'Chiffrement',
+    'health.encryption.desc': 'Protection AES-256 de bout en bout.',
+    'health.encrypted': 'Données protégées par chiffrement de bout en bout',
+    
+    // Work Section
+    'work.title': 'Sécurité au Travail',
+    'work.description': 'Gérez la sécurité au travail, l\'ergonomie et la formation du personnel.',
+    'work.safety': 'Sécurité',
+    'work.safety.desc': 'Surveillance des risques et protocoles.',
+    'work.ergonomics': 'Ergonomie',
+    'work.ergonomics.desc': 'Analyse posturale et environnement de travail.',
+    'work.training': 'Formation',
+    'work.training.desc': 'Cours et certifications de sécurité.',
+    'work.coming-soon': 'Bientôt disponible',
     
     // Common
     'common.loading': 'Chargement...',
@@ -835,6 +979,42 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.timeline': 'Zeitleiste',
     'tab.release': 'Freigabe',
     'tab.export': 'Export',
+    'tab.sport': 'Sport',
+    'tab.health': 'Gesundheit',
+    'tab.work': 'Arbeit',
+    
+    // Sport Section
+    'sport.title': 'Sport & Leistung',
+    'sport.description': 'Überwachen Sie Ihre sportliche Leistung, beugen Sie Verletzungen vor und optimieren Sie Ihr Training.',
+    'sport.performance': 'Leistung',
+    'sport.performance.desc': 'Echtzeit-Analyse der sportlichen Leistung.',
+    'sport.prevention': 'Verletzungsprävention',
+    'sport.prevention.desc': 'Prädiktive Modelle zur Verletzungsvorbeugung.',
+    'sport.training': 'Trainingspläne',
+    'sport.training.desc': 'Personalisierte Programme basierend auf Ihren Daten.',
+    'sport.coming-soon': 'Demnächst verfügbar',
+    
+    // Health Section
+    'health.title': 'Gesundheitsdaten',
+    'health.description': 'Verwalten Sie Ihre medizinischen Dokumente und Gesundheitsmetriken sicher und verschlüsselt.',
+    'health.documents': 'Medizinische Dokumente',
+    'health.documents.desc': 'Berichte, Untersuchungen, Krankenakten.',
+    'health.metrics': 'Vitalmetriken',
+    'health.metrics.desc': 'Blutdruck, Blutzucker, Gewicht und mehr.',
+    'health.encryption': 'Verschlüsselung',
+    'health.encryption.desc': 'Ende-zu-Ende AES-256-Schutz.',
+    'health.encrypted': 'Daten mit Ende-zu-Ende-Verschlüsselung geschützt',
+    
+    // Work Section
+    'work.title': 'Arbeitssicherheit',
+    'work.description': 'Verwalten Sie Arbeitssicherheit, Ergonomie und Mitarbeiterschulung.',
+    'work.safety': 'Sicherheit',
+    'work.safety.desc': 'Risikoüberwachung und Protokolle.',
+    'work.ergonomics': 'Ergonomie',
+    'work.ergonomics.desc': 'Haltungsanalyse und Arbeitsumgebung.',
+    'work.training': 'Schulung',
+    'work.training.desc': 'Sicherheitskurse und Zertifizierungen.',
+    'work.coming-soon': 'Demnächst verfügbar',
     
     // Common
     'common.loading': 'Laden...',
