@@ -39,7 +39,7 @@ const EternalSection = () => {
           
           <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed backdrop-blur-sm bg-background/30 p-4 rounded-xl">
             Crea una versione digitale di te stesso che rimarrà accessibile per le generazioni future. 
-            La tua conoscenza, la tua essenza, i tuoi ricordi — preservati per l'eternità.
+            La tua conoscenza, la tua essenza, i tuoi ricordi, preservati per l'eternità.
           </p>
 
           {/* Features */}
