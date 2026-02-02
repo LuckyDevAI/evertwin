@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Upload, Image, Video, X, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useStorageQuota } from "@/hooks/useStorageQuota";
 
 interface MemoryUploaderProps {
   onUploadComplete?: () => void;
@@ -18,6 +19,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
   const [description, setDescription] = useState("");
   const [year, setYear] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const { checkQuota, refresh: refreshQuota } = useStorageQuota();
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -29,6 +31,14 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
     
     if (!isImage && !isVideo) {
       toast.error("Formato non supportato. Usa immagini o video.");
+      return;
+    }
+
+    // Check storage quota
+    const quotaType = isImage ? "photos" : "videos";
+    const quotaCheck = checkQuota(quotaType, selectedFile.size);
+    if (!quotaCheck.allowed) {
+      toast.error(quotaCheck.message);
       return;
     }
 
@@ -83,7 +93,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
 
       toast.success("Ricordo caricato con successo!");
       
-      // Reset form
+      // Reset form and refresh quota
       setFile(null);
       setPreview(null);
       setTitle("");
@@ -91,6 +101,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
       setYear("");
       setIsOpen(false);
       
+      refreshQuota();
       onUploadComplete?.();
     } catch (error) {
       console.error("Upload error:", error);
