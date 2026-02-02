@@ -1,7 +1,24 @@
+import { useLanguage } from "@/hooks/useLanguage";
+
 const Footer = () => {
+  const { t } = useLanguage();
+
   return (
     <footer className="py-12 border-t border-border">
       <div className="container mx-auto px-6">
+        {/* Navigation Links - moved from navbar */}
+        <div className="flex flex-wrap justify-center gap-8 mb-12 pb-8 border-b border-border">
+          <a href="#solutions" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            {t('nav.solutions')}
+          </a>
+          <a href="#about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            {t('nav.about')}
+          </a>
+          <a href="#contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            {t('nav.contact')}
+          </a>
+        </div>
+
         <div className="grid md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="md:col-span-1">
@@ -18,7 +35,7 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4">Prodotto</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Funzionalità</a></li>
+              <li><a href="#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Prezzi</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Casi Studio</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Documentazione</a></li>
@@ -28,10 +45,10 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4">Azienda</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Chi Siamo</a></li>
+              <li><a href="#about" className="hover:text-foreground transition-colors">{t('nav.about')}</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Carriere</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Contatti</a></li>
+              <li><a href="#contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
             </ul>
           </div>
 
@@ -47,7 +64,7 @@ const Footer = () => {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2026 Gemello Digitale. Tutti i diritti riservati.
+            © 2026 Gemello Digitale. {t('footer.rights')}
           </p>
           <div className="flex gap-4">
             <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
