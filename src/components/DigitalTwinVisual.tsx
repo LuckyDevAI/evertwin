@@ -17,7 +17,7 @@ const DigitalTwinVisual = () => {
 
       {/* Center Core */}
       <div className="absolute inset-24 rounded-full bg-gradient-primary glow-primary flex items-center justify-center">
-        <div className="text-primary-foreground font-display text-2xl font-bold">GT</div>
+        <div className="text-primary-foreground font-display text-xl font-bold">Gemello</div>
       </div>
 
       {/* Floating Elements */}
