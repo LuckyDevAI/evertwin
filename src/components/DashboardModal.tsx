@@ -54,7 +54,7 @@ const RELATIONSHIP_OPTIONS = [
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("photo");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
@@ -221,6 +221,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               {/* Tabs */}
               <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
                 <button
+                  onClick={() => setActiveTab("chat")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "chat"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  Chiacchiera con me
+                </button>
+                <button
                   onClick={() => setActiveTab("photo")}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "photo"
@@ -252,17 +263,6 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 >
                   <Mic className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   Voce
-                </button>
-                <button
-                  onClick={() => setActiveTab("chat")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "chat"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Chiacchiera con me
                 </button>
                 <button
                   onClick={() => setActiveTab("stories")}
