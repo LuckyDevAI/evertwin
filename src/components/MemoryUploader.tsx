@@ -7,6 +7,51 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useStorageQuota } from "@/hooks/useStorageQuota";
 
+// Convert image to JPEG format using Canvas
+const convertToJpeg = async (file: File, quality: number = 0.85): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Canvas context not available"));
+        return;
+      }
+      
+      // Draw image on canvas
+      ctx.drawImage(img, 0, 0);
+      
+      // Convert to JPEG blob
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error("Failed to convert image"));
+            return;
+          }
+          
+          // Create new file with .jpg extension
+          const originalName = file.name.replace(/\.[^/.]+$/, "");
+          const jpegFile = new File([blob], `${originalName}.jpg`, {
+            type: "image/jpeg",
+          });
+          
+          console.log(`Immagine convertita: ${file.name} → ${jpegFile.name} (${(file.size / 1024).toFixed(1)}KB → ${(jpegFile.size / 1024).toFixed(1)}KB)`);
+          resolve(jpegFile);
+        },
+        "image/jpeg",
+        quality
+      );
+    };
+    
+    img.onerror = () => reject(new Error("Failed to load image"));
+    img.src = URL.createObjectURL(file);
+  });
+};
+
 interface MemoryUploaderProps {
   onUploadComplete?: () => void;
 }
@@ -21,7 +66,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const { checkQuota, refresh: refreshQuota } = useStorageQuota();
 
-  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
 
@@ -34,25 +79,39 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
       return;
     }
 
+    let processedFile = selectedFile;
+
+    // Convert images to JPEG (except if already JPEG)
+    if (isImage && !selectedFile.type.includes("jpeg") && !selectedFile.type.includes("jpg")) {
+      try {
+        toast.info("Conversione in JPEG...");
+        processedFile = await convertToJpeg(selectedFile, 0.85);
+        toast.success("Immagine convertita in JPEG");
+      } catch (error) {
+        console.error("Conversion error:", error);
+        toast.warning("Conversione fallita, uso formato originale");
+      }
+    }
+
     // Check storage quota
     const quotaType = isImage ? "photos" : "videos";
-    const quotaCheck = checkQuota(quotaType, selectedFile.size);
+    const quotaCheck = checkQuota(quotaType, processedFile.size);
     if (!quotaCheck.allowed) {
       toast.error(quotaCheck.message);
       return;
     }
 
-    setFile(selectedFile);
+    setFile(processedFile);
     
     // Create preview
     if (isImage) {
       const reader = new FileReader();
       reader.onload = (e) => setPreview(e.target?.result as string);
-      reader.readAsDataURL(selectedFile);
+      reader.readAsDataURL(processedFile);
     } else {
       setPreview(null);
     }
-  }, []);
+  }, [checkQuota]);
 
   const handleUpload = async () => {
     if (!file || !title.trim()) {
