@@ -28,19 +28,10 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
             <span className="font-display text-xl font-bold">Gemello</span>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation - only Features */}
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               {t('nav.features')}
-            </a>
-            <a href="#solutions" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              {t('nav.solutions')}
-            </a>
-            <a href="#about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              {t('nav.about')}
-            </a>
-            <a href="#contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              {t('nav.contact')}
             </a>
           </div>
 
@@ -75,15 +66,6 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
             <div className="flex flex-col gap-4">
               <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {t('nav.features')}
-              </a>
-              <a href="#solutions" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {t('nav.solutions')}
-              </a>
-              <a href="#about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {t('nav.about')}
-              </a>
-              <a href="#contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {t('nav.contact')}
               </a>
               <div className="flex gap-4 pt-4">
                 <Button variant="ghost" size="sm" className="flex-1" onClick={handleAccediClick}>
