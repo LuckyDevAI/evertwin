@@ -18,6 +18,7 @@ import ChatWithSelf from "./ChatWithSelf";
 import StoriesManager from "./StoriesManager";
 import VideoUploader from "./VideoUploader";
 import SocialsManager from "./SocialsManager";
+import StorageQuotaDisplay from "./StorageQuotaDisplay";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 
@@ -375,6 +376,9 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   Export
                 </button>
               </div>
+
+              {/* Storage Quota Display */}
+              <StorageQuotaDisplay />
 
               {/* Tab Content */}
               {activeTab === "photo" ? (

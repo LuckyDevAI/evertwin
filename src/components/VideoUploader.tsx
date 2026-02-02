@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Video, Upload, Trash2, Play, Calendar, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useStorageQuota, STORAGE_LIMITS_DISPLAY } from "@/hooks/useStorageQuota";
 
 interface VideoItem {
   id: string;
@@ -32,6 +33,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { checkQuota, refresh: refreshQuota, usage, formatBytes, getUsagePercent } = useStorageQuota();
 
   useEffect(() => {
     fetchVideos();
@@ -68,6 +70,18 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
         });
         return;
       }
+
+      // Check storage quota
+      const quotaCheck = checkQuota("videos", file.size);
+      if (!quotaCheck.allowed) {
+        toast({
+          title: "Spazio insufficiente",
+          description: quotaCheck.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
       setSelectedFile(file);
       if (!title) {
         setTitle(file.name.replace(/\.[^/.]+$/, ""));
@@ -118,6 +132,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
       toast({ title: "Video caricato!" });
       resetForm();
       fetchVideos();
+      refreshQuota();
       onSave?.();
     } catch (error) {
       console.error("Error uploading video:", error);
@@ -147,6 +162,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
       if (error) throw error;
       toast({ title: "Video eliminato" });
       fetchVideos();
+      refreshQuota();
     } catch (error) {
       console.error("Error deleting video:", error);
       toast({
@@ -185,6 +201,9 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
         <p className="text-sm text-muted-foreground">
           Carica i video dei momenti più importanti
         </p>
+        <div className="mt-2 text-xs text-muted-foreground">
+          Spazio usato: {formatBytes(usage.videos)} / {STORAGE_LIMITS_DISPLAY.videos} ({getUsagePercent("videos").toFixed(0)}%)
+        </div>
       </div>
 
       {/* Upload Form */}
