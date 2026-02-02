@@ -395,7 +395,7 @@ const VoiceSamplesUploader = () => {
                 </p>
               </div>
               <p className="text-xs text-muted-foreground text-center">
-                💡 Registrati mentre leggi questo testo con tono naturale e rilassato
+                💡 Per risultati ottimali, registra <strong>entrambi</strong> i testi con tono naturale e rilassato
               </p>
             </div>
           </CollapsibleContent>
