@@ -139,7 +139,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   }`}
                 >
                   <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Chiacchiera
+                  Chiacchiera con me
                 </button>
                 <button
                   onClick={() => setActiveTab("stories")}
