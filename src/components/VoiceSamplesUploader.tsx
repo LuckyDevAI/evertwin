@@ -240,14 +240,32 @@ const VoiceSamplesUploader = () => {
       <div className="p-4 rounded-lg bg-secondary/50 border border-border">
         <div className="flex gap-3">
           <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-          <div className="text-sm space-y-1">
+          <div className="text-sm space-y-2">
             <p className="font-medium">Suggerimenti per campioni ottimali:</p>
             <ul className="text-muted-foreground space-y-1">
-              <li>• Registra in ambiente silenzioso</li>
+              <li>• Registra in ambiente silenzioso, senza eco</li>
               <li>• Parla con tono naturale e chiaro</li>
               <li>• Carica almeno 1-3 minuti di audio totali</li>
-              <li>• Usa formati MP3, WAV o M4A (max 10MB)</li>
             </ul>
+            
+            {/* Format recommendations */}
+            <div className="pt-2 border-t border-border/50 mt-2">
+              <p className="font-medium text-foreground mb-1">Formati consigliati:</p>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">Consigliato</span>
+                  <span><strong>WAV</strong> – Qualità massima, nessuna compressione</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-full font-medium">Buono</span>
+                  <span><strong>MP3</strong> – 192kbps o superiore</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-full font-medium">Buono</span>
+                  <span><strong>M4A</strong> – Ottima qualità, file compatti</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
