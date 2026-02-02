@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2 } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -18,16 +18,45 @@ import ChatWithSelf from "./ChatWithSelf";
 import StoriesManager from "./StoriesManager";
 import VideoUploader from "./VideoUploader";
 import SocialsManager from "./SocialsManager";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 interface DashboardModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+interface ProfileData {
+  first_name: string | null;
+  last_name: string | null;
+  relationship: string | null;
+}
+
+const RELATIONSHIP_OPTIONS = [
+  { value: "titolare", label: "Titolare" },
+  { value: "papà", label: "Papà" },
+  { value: "mamma", label: "Mamma" },
+  { value: "nonno", label: "Nonno" },
+  { value: "nonna", label: "Nonna" },
+  { value: "zio", label: "Zio" },
+  { value: "zia", label: "Zia" },
+  { value: "fratello", label: "Fratello" },
+  { value: "sorella", label: "Sorella" },
+  { value: "figlio", label: "Figlio" },
+  { value: "figlia", label: "Figlia" },
+  { value: "cugino", label: "Cugino" },
+  { value: "cugina", label: "Cugina" },
+  { value: "amico", label: "Amico" },
+  { value: "amica", label: "Amica" },
+  { value: "altro", label: "Altro" },
+];
+
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export">("photo");
+  const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -47,9 +76,56 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Fetch profile data
+  useEffect(() => {
+    if (!user) return;
+    
+    const fetchProfile = async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, relationship")
+        .eq("user_id", user.id)
+        .single();
+      
+      if (data) {
+        setProfileData({
+          first_name: data.first_name,
+          last_name: data.last_name,
+          relationship: data.relationship,
+        });
+      }
+    };
+    
+    fetchProfile();
+  }, [user]);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
+  };
+
+  const handleProfileUpdate = async (field: keyof ProfileData, value: string) => {
+    if (!user) return;
+    
+    const newData = { ...profileData, [field]: value };
+    setProfileData(newData);
+    
+    await supabase
+      .from("profiles")
+      .update({ [field]: value })
+      .eq("user_id", user.id);
+  };
+
+  const getDisplayName = () => {
+    if (profileData.first_name || profileData.last_name) {
+      return `${profileData.first_name || ''} ${profileData.last_name || ''}`.trim();
+    }
+    return user?.email || 'Utente';
+  };
+
+  const getRelationshipLabel = () => {
+    const rel = RELATIONSHIP_OPTIONS.find(r => r.value === profileData.relationship);
+    return rel?.label || 'Titolare';
   };
 
   if (!isOpen) return null;
@@ -79,20 +155,67 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
                     <span className="text-primary-foreground font-bold">
-                      {user.email?.charAt(0).toUpperCase()}
+                      {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
                     </span>
                   </div>
-                  <div>
-                    <div className="font-medium">{user.email}</div>
-                    <div className="text-sm text-muted-foreground">
-                      Titolare del Gemello Digitale
-                    </div>
+                  <div className="flex-1">
+                    {isEditingProfile ? (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Nome"
+                            value={profileData.first_name || ''}
+                            onChange={(e) => handleProfileUpdate('first_name', e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                          <Input
+                            placeholder="Cognome"
+                            value={profileData.last_name || ''}
+                            onChange={(e) => handleProfileUpdate('last_name', e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <Select
+                          value={profileData.relationship || 'titolare'}
+                          onValueChange={(value) => handleProfileUpdate('relationship', value)}
+                        >
+                          <SelectTrigger className="h-8 text-sm">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {RELATIONSHIP_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button size="sm" variant="ghost" onClick={() => setIsEditingProfile(false)}>
+                          Fatto
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="cursor-pointer hover:opacity-80 transition-opacity"
+                        onClick={() => setIsEditingProfile(true)}
+                      >
+                        <div className="font-medium flex items-center gap-1">
+                          {getDisplayName()}
+                          <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {getRelationshipLabel()} del Gemello Digitale
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <Button variant="ghost" size="sm" onClick={handleLogout}>
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Esci
-                </Button>
+                {!isEditingProfile && (
+                  <Button variant="ghost" size="sm" onClick={handleLogout}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Esci
+                  </Button>
+                )}
               </div>
 
               {/* Tabs */}
