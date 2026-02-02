@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import ThemeSelector from "./ThemeSelector";
+import LanguageSelector from "./LanguageSelector";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface NavbarProps {
   onAccediClick?: () => void;
@@ -9,6 +11,7 @@ interface NavbarProps {
 
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useLanguage();
 
   const handleAccediClick = () => {
     setIsOpen(false);
@@ -28,32 +31,34 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Funzionalità
+              {t('nav.features')}
             </a>
             <a href="#solutions" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Soluzioni
+              {t('nav.solutions')}
             </a>
             <a href="#about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Chi Siamo
+              {t('nav.about')}
             </a>
             <a href="#contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Contatti
+              {t('nav.contact')}
             </a>
           </div>
 
           {/* CTA Buttons */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2">
+            <LanguageSelector />
             <ThemeSelector />
             <Button variant="ghost" size="sm" onClick={handleAccediClick}>
-              Accedi
+              {t('nav.login')}
             </Button>
             <Button variant="glow" size="sm" onClick={handleAccediClick}>
-              Inizia Ora
+              {t('nav.start')}
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-2">
+            <LanguageSelector />
             <ThemeSelector />
             <button
               className="p-2"
@@ -69,23 +74,23 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           <div className="md:hidden py-4 border-t border-border/50">
             <div className="flex flex-col gap-4">
               <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Funzionalità
+                {t('nav.features')}
               </a>
               <a href="#solutions" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Soluzioni
+                {t('nav.solutions')}
               </a>
               <a href="#about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Chi Siamo
+                {t('nav.about')}
               </a>
               <a href="#contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Contatti
+                {t('nav.contact')}
               </a>
               <div className="flex gap-4 pt-4">
                 <Button variant="ghost" size="sm" className="flex-1" onClick={handleAccediClick}>
-                  Accedi
+                  {t('nav.login')}
                 </Button>
                 <Button variant="glow" size="sm" className="flex-1" onClick={handleAccediClick}>
-                  Inizia Ora
+                  {t('nav.start')}
                 </Button>
               </div>
             </div>

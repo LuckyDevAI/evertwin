@@ -1,0 +1,43 @@
+import { Globe } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageId } from "@/i18n/translations";
+import { cn } from "@/lib/utils";
+
+const LanguageSelector = () => {
+  const { currentLanguage, setLanguage, languages, t } = useLanguage();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-9 w-9">
+          <Globe className="h-4 w-4" />
+          <span className="sr-only">{t('language.change')}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {languages.map((lang) => (
+          <DropdownMenuItem
+            key={lang.id}
+            onClick={() => setLanguage(lang.id as LanguageId)}
+            className={cn(
+              "flex items-center gap-3 cursor-pointer",
+              currentLanguage === lang.id && "bg-primary/10"
+            )}
+          >
+            <span className="text-lg">{lang.flag}</span>
+            <span className="flex-1">{lang.name}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+export default LanguageSelector;
