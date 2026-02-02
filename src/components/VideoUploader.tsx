@@ -17,7 +17,11 @@ interface VideoItem {
   created_at: string;
 }
 
-const VideoUploader = () => {
+interface VideoUploaderProps {
+  onSave?: () => void;
+}
+
+const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -114,6 +118,7 @@ const VideoUploader = () => {
       toast({ title: "Video caricato!" });
       resetForm();
       fetchVideos();
+      onSave?.();
     } catch (error) {
       console.error("Error uploading video:", error);
       toast({

@@ -30,7 +30,11 @@ const DAYS_OF_WEEK = [
   { value: 6, label: 'S', full: 'Sabato' },
 ];
 
-const AlarmsManager = () => {
+interface AlarmsManagerProps {
+  onSave?: () => void;
+}
+
+const AlarmsManager = ({ onSave }: AlarmsManagerProps) => {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [newAlarm, setNewAlarm] = useState({
@@ -83,6 +87,7 @@ const AlarmsManager = () => {
       });
       setShowForm(false);
       toast.success('Sveglia creata!');
+      onSave?.();
     },
     onError: (error) => {
       toast.error(`Errore: ${error.message}`);

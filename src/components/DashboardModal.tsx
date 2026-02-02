@@ -380,21 +380,21 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               {activeTab === "photo" ? (
                 <ProfilePhotoUploader />
               ) : activeTab === "video" ? (
-                <VideoUploader />
+                <VideoUploader onSave={onClose} />
               ) : activeTab === "voice" ? (
                 <VoiceSamplesUploader />
               ) : activeTab === "chat" ? (
                 <ChatWithSelf />
               ) : activeTab === "stories" ? (
-                <StoriesManager />
+                <StoriesManager onSave={onClose} />
               ) : activeTab === "reminders" ? (
-                <RemindersManager />
+                <RemindersManager onSave={onClose} />
               ) : activeTab === "alarms" ? (
-                <AlarmsManager />
+                <AlarmsManager onSave={onClose} />
               ) : activeTab === "routines" ? (
-                <RoutinesManager />
+                <RoutinesManager onSave={onClose} />
               ) : activeTab === "heirs" ? (
-                <HeirsManager />
+                <HeirsManager onSave={onClose} />
               ) : activeTab === "socials" ? (
                 <SocialsManager />
               ) : activeTab === "social" ? (
