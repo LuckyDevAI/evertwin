@@ -390,7 +390,10 @@ export type Database = {
           death_date: string | null
           display_name: string | null
           email: string | null
+          first_name: string | null
           id: string
+          last_name: string | null
+          relationship: string | null
           release_active: boolean | null
           release_mode: string | null
           updated_at: string
@@ -403,7 +406,10 @@ export type Database = {
           death_date?: string | null
           display_name?: string | null
           email?: string | null
+          first_name?: string | null
           id?: string
+          last_name?: string | null
+          relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
           updated_at?: string
@@ -416,7 +422,10 @@ export type Database = {
           death_date?: string | null
           display_name?: string | null
           email?: string | null
+          first_name?: string | null
           id?: string
+          last_name?: string | null
+          relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
           updated_at?: string
