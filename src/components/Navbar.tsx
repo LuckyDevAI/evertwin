@@ -36,7 +36,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           </div>
 
           {/* CTA Buttons */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-1">
             <LanguageSelector />
             <ThemeSelector />
             <Button variant="ghost" size="sm" onClick={handleAccediClick}>
@@ -48,7 +48,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="md:hidden flex items-center gap-1">
             <LanguageSelector />
             <ThemeSelector />
             <button
