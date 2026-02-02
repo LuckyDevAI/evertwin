@@ -151,7 +151,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
           ) : (
             <div className="space-y-6">
               {/* User Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-border">
+              <div className="flex items-center justify-between pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
                     <span className="text-primary-foreground font-bold">
