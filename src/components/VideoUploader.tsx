@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Video, Upload, Trash2, Play, Calendar, Loader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Video, Upload, Trash2, Play, Calendar, Loader2, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStorageQuota, STORAGE_LIMITS_DISPLAY } from "@/hooks/useStorageQuota";
+import { useVideoConverter } from "@/hooks/useVideoConverter";
 
 interface VideoItem {
   id: string;
@@ -31,9 +33,11 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const [videoDate, setVideoDate] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
+  const [enableCompression, setEnableCompression] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { checkQuota, refresh: refreshQuota, usage, formatBytes, getUsagePercent } = useStorageQuota();
+  const { convert, isLoading: isConverterLoading, isConverting, progress: conversionProgress, error: conversionError } = useVideoConverter();
 
   useEffect(() => {
     fetchVideos();
@@ -104,12 +108,42 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Utente non autenticato");
 
-      const fileExt = selectedFile.name.split(".").pop();
+      // Convert video if compression is enabled
+      let fileToUpload = selectedFile;
+      if (enableCompression) {
+        const convertedFile = await convert(selectedFile);
+        if (convertedFile) {
+          fileToUpload = convertedFile;
+          
+          // Show compression results
+          if (convertedFile.size < selectedFile.size) {
+            const savings = ((selectedFile.size - convertedFile.size) / selectedFile.size * 100).toFixed(0);
+            toast({
+              title: "Video compresso!",
+              description: `Risparmiato ${savings}% di spazio (${formatBytes(selectedFile.size)} → ${formatBytes(convertedFile.size)})`,
+            });
+          }
+        }
+      }
+
+      // Re-check quota with final file size
+      const quotaCheck = checkQuota("videos", fileToUpload.size);
+      if (!quotaCheck.allowed) {
+        toast({
+          title: "Spazio insufficiente",
+          description: quotaCheck.message,
+          variant: "destructive",
+        });
+        setUploading(false);
+        return;
+      }
+
+      const fileExt = fileToUpload.name.split(".").pop();
       const fileName = `${userData.user.id}/${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("videos")
-        .upload(fileName, selectedFile);
+        .upload(fileName, fileToUpload);
 
       if (uploadError) throw uploadError;
 
@@ -225,6 +259,41 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
           )}
         </div>
 
+        {/* Compression Toggle */}
+        <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/20">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-primary" />
+            <div>
+              <p className="text-sm font-medium">Comprimi video</p>
+              <p className="text-xs text-muted-foreground">720p H.264, risparmia fino al 70% di spazio</p>
+            </div>
+          </div>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={enableCompression}
+              onChange={(e) => setEnableCompression(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors peer-focus:ring-2 peer-focus:ring-primary/20 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        {/* Conversion Progress */}
+        {(isConverterLoading || isConverting) && (
+          <div className="p-3 bg-secondary/50 rounded-lg space-y-2">
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              <span className="text-sm">{conversionProgress.message}</span>
+            </div>
+            <Progress value={conversionProgress.percent} className="h-2" />
+          </div>
+        )}
+
+        {conversionError && (
+          <p className="text-xs text-destructive">{conversionError}</p>
+        )}
+
         <div>
           <Label htmlFor="video-title">Titolo</Label>
           <Input
@@ -258,10 +327,20 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
 
         <Button
           onClick={handleUpload}
-          disabled={uploading || !selectedFile}
+          disabled={uploading || isConverting || isConverterLoading || !selectedFile}
           className="w-full"
         >
-          {uploading ? (
+          {isConverterLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Caricamento convertitore...
+            </>
+          ) : isConverting ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Conversione in corso...
+            </>
+          ) : uploading ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               Caricamento...
@@ -269,7 +348,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
           ) : (
             <>
               <Upload className="h-4 w-4 mr-2" />
-              Carica Video
+              {enableCompression ? "Comprimi e Carica" : "Carica Video"}
             </>
           )}
         </Button>
