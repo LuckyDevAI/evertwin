@@ -2,10 +2,12 @@ import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { Upload, Image, Video, X, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useStorageQuota } from "@/hooks/useStorageQuota";
+import { useVideoConverter } from "@/hooks/useVideoConverter";
 
 // Convert image to JPEG format using Canvas
 const convertToJpeg = async (file: File, quality: number = 0.85): Promise<File> => {
@@ -64,7 +66,9 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
   const [description, setDescription] = useState("");
   const [year, setYear] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const { checkQuota, refresh: refreshQuota } = useStorageQuota();
+  const { convert: convertVideo, isLoading: isLoadingFFmpeg, isConverting, progress: videoProgress } = useVideoConverter();
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -79,39 +83,53 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
       return;
     }
 
+    setIsProcessing(true);
     let processedFile = selectedFile;
 
-    // Convert images to JPEG (except if already JPEG)
-    if (isImage && !selectedFile.type.includes("jpeg") && !selectedFile.type.includes("jpg")) {
-      try {
+    try {
+      // Convert images to JPEG (except if already JPEG)
+      if (isImage && !selectedFile.type.includes("jpeg") && !selectedFile.type.includes("jpg")) {
         toast.info("Conversione in JPEG...");
         processedFile = await convertToJpeg(selectedFile, 0.85);
         toast.success("Immagine convertita in JPEG");
-      } catch (error) {
-        console.error("Conversion error:", error);
-        toast.warning("Conversione fallita, uso formato originale");
       }
-    }
 
-    // Check storage quota
-    const quotaType = isImage ? "photos" : "videos";
-    const quotaCheck = checkQuota(quotaType, processedFile.size);
-    if (!quotaCheck.allowed) {
-      toast.error(quotaCheck.message);
-      return;
-    }
+      // Convert videos to MP4 H.264
+      if (isVideo) {
+        toast.info("Preparazione video per la compressione...");
+        const convertedVideo = await convertVideo(selectedFile);
+        if (convertedVideo) {
+          processedFile = convertedVideo;
+        }
+      }
 
-    setFile(processedFile);
-    
-    // Create preview
-    if (isImage) {
-      const reader = new FileReader();
-      reader.onload = (e) => setPreview(e.target?.result as string);
-      reader.readAsDataURL(processedFile);
-    } else {
-      setPreview(null);
+      // Check storage quota after processing
+      const quotaType = isImage ? "photos" : "videos";
+      const quotaCheck = checkQuota(quotaType, processedFile.size);
+      if (!quotaCheck.allowed) {
+        toast.error(quotaCheck.message);
+        setIsProcessing(false);
+        return;
+      }
+
+      setFile(processedFile);
+      
+      // Create preview
+      if (isImage) {
+        const reader = new FileReader();
+        reader.onload = (e) => setPreview(e.target?.result as string);
+        reader.readAsDataURL(processedFile);
+      } else {
+        setPreview(null);
+      }
+    } catch (error) {
+      console.error("Processing error:", error);
+      toast.warning("Elaborazione fallita, uso file originale");
+      setFile(selectedFile);
+    } finally {
+      setIsProcessing(false);
     }
-  }, [checkQuota]);
+  }, [checkQuota, convertVideo]);
 
   const handleUpload = async () => {
     if (!file || !title.trim()) {
@@ -207,7 +225,24 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
 
       {/* File Upload Area */}
       <div className="mb-6">
-        {!file ? (
+        {/* Processing/Converting State */}
+        {(isProcessing || isLoadingFFmpeg || isConverting) && (
+          <div className="w-full h-40 flex flex-col items-center justify-center bg-secondary rounded-xl gap-3">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <div className="text-center">
+              <p className="text-sm font-medium">{videoProgress.message || "Elaborazione in corso..."}</p>
+              {videoProgress.percent > 0 && (
+                <div className="mt-2 w-48">
+                  <Progress value={videoProgress.percent} className="h-2" />
+                  <p className="text-xs text-muted-foreground mt-1">{videoProgress.percent}%</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* File Input */}
+        {!file && !isProcessing && !isLoadingFFmpeg && !isConverting && (
           <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 hover:bg-secondary/50 transition-all">
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
               <div className="flex gap-2">
@@ -216,6 +251,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
               </div>
               <p className="text-sm">Clicca per caricare foto o video</p>
               <p className="text-xs">JPG, PNG, GIF, MP4, WebM (max 50MB)</p>
+              <p className="text-xs text-primary">Conversione automatica inclusa</p>
             </div>
             <input
               type="file"
@@ -224,7 +260,10 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
               onChange={handleFileSelect}
             />
           </label>
-        ) : (
+        )}
+
+        {/* File Preview */}
+        {file && !isProcessing && !isLoadingFFmpeg && !isConverting && (
           <div className="relative">
             {preview ? (
               <img
@@ -237,6 +276,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
                 <div className="text-center text-muted-foreground">
                   <Video className="h-12 w-12 mx-auto mb-2" />
                   <p className="text-sm">{file.name}</p>
+                  <p className="text-xs text-primary mt-1">Video compresso e pronto</p>
                 </div>
               </div>
             )}
@@ -261,6 +301,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="bg-secondary border-border"
+            disabled={isProcessing || isLoadingFFmpeg || isConverting}
           />
         </div>
         
@@ -271,6 +312,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
             onChange={(e) => setDescription(e.target.value)}
             className="bg-secondary border-border resize-none"
             rows={3}
+            disabled={isProcessing || isLoadingFFmpeg || isConverting}
           />
         </div>
 
@@ -290,7 +332,7 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
           variant="glow"
           className="w-full"
           onClick={handleUpload}
-          disabled={!file || !title.trim() || isUploading}
+          disabled={!file || !title.trim() || isUploading || isProcessing || isLoadingFFmpeg || isConverting}
         >
           {isUploading ? (
             <>
