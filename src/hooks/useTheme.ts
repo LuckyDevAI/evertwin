@@ -1,0 +1,115 @@
+import { useState, useEffect } from 'react';
+
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose';
+
+export interface Theme {
+  id: ThemeId;
+  name: string;
+  emoji: string;
+  colors: {
+    primary: string;
+    accent: string;
+    glowPrimary: string;
+    glowAccent: string;
+    gradientStart: string;
+    gradientEnd: string;
+  };
+}
+
+export const themes: Theme[] = [
+  {
+    id: 'cyan',
+    name: 'Cyber Cyan',
+    emoji: '💎',
+    colors: {
+      primary: '180 100% 50%',
+      accent: '270 100% 65%',
+      glowPrimary: '180 100% 50%',
+      glowAccent: '270 100% 65%',
+      gradientStart: '180 100% 50%',
+      gradientEnd: '270 100% 65%',
+    },
+  },
+  {
+    id: 'gold',
+    name: 'Royal Gold',
+    emoji: '✨',
+    colors: {
+      primary: '45 100% 50%',
+      accent: '25 100% 55%',
+      glowPrimary: '45 100% 50%',
+      glowAccent: '25 100% 55%',
+      gradientStart: '45 100% 50%',
+      gradientEnd: '25 100% 55%',
+    },
+  },
+  {
+    id: 'green',
+    name: 'Emerald',
+    emoji: '🌿',
+    colors: {
+      primary: '160 100% 40%',
+      accent: '90 80% 50%',
+      glowPrimary: '160 100% 40%',
+      glowAccent: '90 80% 50%',
+      gradientStart: '160 100% 40%',
+      gradientEnd: '90 80% 50%',
+    },
+  },
+  {
+    id: 'rose',
+    name: 'Neon Rose',
+    emoji: '🌸',
+    colors: {
+      primary: '330 100% 60%',
+      accent: '15 100% 60%',
+      glowPrimary: '330 100% 60%',
+      glowAccent: '15 100% 60%',
+      gradientStart: '330 100% 60%',
+      gradientEnd: '15 100% 60%',
+    },
+  },
+];
+
+const STORAGE_KEY = 'gemello-theme';
+
+export function useTheme() {
+  const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && themes.some(t => t.id === saved)) {
+        return saved as ThemeId;
+      }
+    }
+    return 'cyan';
+  });
+
+  useEffect(() => {
+    const theme = themes.find(t => t.id === currentTheme);
+    if (!theme) return;
+
+    const root = document.documentElement;
+    
+    root.style.setProperty('--primary', theme.colors.primary);
+    root.style.setProperty('--accent', theme.colors.accent);
+    root.style.setProperty('--glow-primary', theme.colors.glowPrimary);
+    root.style.setProperty('--glow-accent', theme.colors.glowAccent);
+    root.style.setProperty('--gradient-start', theme.colors.gradientStart);
+    root.style.setProperty('--gradient-end', theme.colors.gradientEnd);
+    root.style.setProperty('--ring', theme.colors.primary);
+    root.style.setProperty('--sidebar-primary', theme.colors.primary);
+    root.style.setProperty('--sidebar-ring', theme.colors.primary);
+
+    localStorage.setItem(STORAGE_KEY, currentTheme);
+  }, [currentTheme]);
+
+  const setTheme = (themeId: ThemeId) => {
+    setCurrentTheme(themeId);
+  };
+
+  return {
+    currentTheme,
+    setTheme,
+    themes,
+  };
+}
