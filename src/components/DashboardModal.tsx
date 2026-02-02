@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import EncryptedExport from "./EncryptedExport";
@@ -14,6 +14,8 @@ import VoiceSamplesUploader from "./VoiceSamplesUploader";
 import RemindersManager from "./RemindersManager";
 import AlarmsManager from "./AlarmsManager";
 import RoutinesManager from "./RoutinesManager";
+import ChatWithSelf from "./ChatWithSelf";
+import StoriesManager from "./StoriesManager";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -23,7 +25,7 @@ interface DashboardModalProps {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "reminders" | "alarms" | "routines" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
+  const [activeTab, setActiveTab] = useState<"photo" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "social" | "timeline" | "settings" | "export">("photo");
 
   useEffect(() => {
     // Set up auth listener BEFORE checking session
@@ -114,6 +116,28 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 >
                   <Mic className="h-4 w-4 inline mr-2" />
                   Voce
+                </button>
+                <button
+                  onClick={() => setActiveTab("chat")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "chat"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <MessageCircle className="h-4 w-4 inline mr-2" />
+                  Chiacchiera
+                </button>
+                <button
+                  onClick={() => setActiveTab("stories")}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === "stories"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <BookOpen className="h-4 w-4 inline mr-2" />
+                  Storie
                 </button>
                 <button
                   onClick={() => setActiveTab("reminders")}
@@ -210,6 +234,10 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <ProfilePhotoUploader />
               ) : activeTab === "voice" ? (
                 <VoiceSamplesUploader />
+              ) : activeTab === "chat" ? (
+                <ChatWithSelf />
+              ) : activeTab === "stories" ? (
+                <StoriesManager />
               ) : activeTab === "reminders" ? (
                 <RemindersManager />
               ) : activeTab === "alarms" ? (

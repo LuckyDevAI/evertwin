@@ -1,0 +1,156 @@
+import { useState, useRef, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Send, Bot, User, Loader2, Sparkles } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const ChatWithSelf = () => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const sendMessage = async () => {
+    if (!input.trim() || isLoading) return;
+
+    const userMessage: Message = { role: "user", content: input.trim() };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+      const response = await supabase.functions.invoke("chat-with-self", {
+        body: { messages: [...messages, userMessage] },
+      });
+
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+
+      const assistantMessage: Message = {
+        role: "assistant",
+        content: response.data.content,
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error("Chat error:", error);
+      toast({
+        title: "Errore",
+        description: "Non sono riuscito a rispondere. Riprova.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="text-center mb-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
+          <Sparkles className="h-6 w-6 text-primary-foreground" />
+        </div>
+        <h3 className="font-display text-lg font-semibold">Chiacchiera con Te Stesso</h3>
+        <p className="text-sm text-muted-foreground">
+          Rifletti, pensa e dialoga con il tuo gemello digitale
+        </p>
+      </div>
+
+      {/* Chat Messages */}
+      <div className="h-[300px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+            <Bot className="h-12 w-12 mb-3 opacity-50" />
+            <p className="text-sm text-center">
+              Inizia una conversazione con te stesso.<br />
+              Rifletti sui tuoi pensieri, sogni e obiettivi.
+            </p>
+          </div>
+        ) : (
+          messages.map((message, index) => (
+            <div
+              key={index}
+              className={`flex gap-3 ${
+                message.role === "user" ? "justify-end" : "justify-start"
+              }`}
+            >
+              {message.role === "assistant" && (
+                <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center flex-shrink-0">
+                  <Bot className="h-4 w-4 text-primary-foreground" />
+                </div>
+              )}
+              <div
+                className={`max-w-[80%] rounded-xl px-4 py-2 ${
+                  message.role === "user"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-foreground"
+                }`}
+              >
+                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              </div>
+              {message.role === "user" && (
+                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                  <User className="h-4 w-4" />
+                </div>
+              )}
+            </div>
+          ))
+        )}
+        {isLoading && (
+          <div className="flex gap-3 justify-start">
+            <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center flex-shrink-0">
+              <Bot className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <div className="bg-secondary rounded-xl px-4 py-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+            </div>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input */}
+      <div className="flex gap-2">
+        <Textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Scrivi un pensiero..."
+          className="min-h-[60px] resize-none"
+          disabled={isLoading}
+        />
+        <Button
+          onClick={sendMessage}
+          disabled={!input.trim() || isLoading}
+          className="h-auto"
+        >
+          <Send className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default ChatWithSelf;
