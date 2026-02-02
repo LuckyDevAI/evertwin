@@ -406,7 +406,7 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               ) : activeTab === "timeline" ? (
                 <SocialTimeline />
               ) : activeTab === "settings" ? (
-                <ProfileSettings />
+                <ProfileSettings onSave={onClose} />
               ) : (
                 <EncryptedExport />
               )}
