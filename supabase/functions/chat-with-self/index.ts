@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 serve(async (req) => {
@@ -13,49 +13,150 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages, ownerId } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY non configurata");
     }
 
-    // Get user info for personalization
-    const authHeader = req.headers.get("Authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Determine whose twin we're talking to (owner or heir viewing)
+    let targetUserId = ownerId;
     let userName = "amico";
+    let isOwner = true;
     
+    const authHeader = req.headers.get("Authorization");
     if (authHeader) {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-      const supabase = createClient(supabaseUrl, supabaseServiceKey);
-      
       const token = authHeader.replace("Bearer ", "");
       const { data: { user } } = await supabase.auth.getUser(token);
       
       if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("user_id", user.id)
-          .single();
-        
-        if (profile?.display_name) {
-          userName = profile.display_name;
+        if (!ownerId) {
+          targetUserId = user.id;
+        } else {
+          isOwner = user.id === ownerId;
         }
       }
     }
 
-    const systemPrompt = `Sei il gemello digitale di ${userName}. Sei una versione riflessiva e saggia della persona con cui stai parlando.
+    if (!targetUserId) {
+      throw new Error("User ID non disponibile");
+    }
+
+    // Fetch all context data in parallel
+    const [
+      profileResult,
+      storiesResult,
+      videosResult,
+      remindersResult,
+      routinesResult,
+      socialsResult
+    ] = await Promise.all([
+      supabase.from("profiles").select("*").eq("user_id", targetUserId).single(),
+      supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(20),
+      supabase.from("videos").select("title, description, video_date").eq("user_id", targetUserId).order("video_date", { ascending: false }).limit(20),
+      supabase.from("reminders").select("title, description, remind_at, recurrence_type").eq("user_id", targetUserId).eq("is_active", true).limit(20),
+      supabase.from("routines").select("title, description, routine_type, days_of_week, trigger_time").eq("user_id", targetUserId).eq("is_active", true).limit(10),
+      supabase.from("social_links").select("platform, url").eq("user_id", targetUserId).eq("is_active", true)
+    ]);
+
+    const profile = profileResult.data;
+    const stories = storiesResult.data || [];
+    const videos = videosResult.data || [];
+    const reminders = remindersResult.data || [];
+    const routines = routinesResult.data || [];
+    const socials = socialsResult.data || [];
+
+    if (profile?.display_name) {
+      userName = profile.display_name;
+    }
+
+    // Build rich context
+    let contextSections = [];
+
+    // Profile context
+    if (profile) {
+      let profileInfo = `Nome: ${userName}`;
+      if (profile.birth_date) {
+        const birthDate = new Date(profile.birth_date);
+        const age = Math.floor((Date.now() - birthDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+        profileInfo += `, Età: ${age} anni, Data di nascita: ${birthDate.toLocaleDateString('it-IT')}`;
+      }
+      if (profile.email) {
+        profileInfo += `, Email: ${profile.email}`;
+      }
+      contextSections.push(`PROFILO:\n${profileInfo}`);
+    }
+
+    // Stories context
+    if (stories.length > 0) {
+      const storiesContext = stories.map(s => {
+        const date = s.story_date ? new Date(s.story_date).toLocaleDateString('it-IT') : 'data non specificata';
+        return `- "${s.title}" (${date}): ${s.content.substring(0, 300)}${s.content.length > 300 ? '...' : ''}`;
+      }).join('\n');
+      contextSections.push(`STORIE E RICORDI PERSONALI:\n${storiesContext}`);
+    }
+
+    // Videos context
+    if (videos.length > 0) {
+      const videosContext = videos.map(v => {
+        const date = v.video_date ? new Date(v.video_date).toLocaleDateString('it-IT') : '';
+        return `- "${v.title}"${date ? ` (${date})` : ''}${v.description ? `: ${v.description}` : ''}`;
+      }).join('\n');
+      contextSections.push(`VIDEO CARICATI:\n${videosContext}`);
+    }
+
+    // Reminders context
+    if (reminders.length > 0) {
+      const remindersContext = reminders.map(r => {
+        const time = new Date(r.remind_at).toLocaleString('it-IT');
+        return `- "${r.title}" (${time})${r.recurrence_type ? ` [${r.recurrence_type}]` : ''}${r.description ? `: ${r.description}` : ''}`;
+      }).join('\n');
+      contextSections.push(`PROMEMORIA ATTIVI:\n${remindersContext}`);
+    }
+
+    // Routines context
+    if (routines.length > 0) {
+      const daysMap = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+      const routinesContext = routines.map(r => {
+        const days = r.days_of_week ? r.days_of_week.map((d: number) => daysMap[d]).join(', ') : '';
+        return `- "${r.title}"${r.trigger_time ? ` alle ${r.trigger_time}` : ''}${days ? ` (${days})` : ''}${r.description ? `: ${r.description}` : ''}`;
+      }).join('\n');
+      contextSections.push(`ROUTINE QUOTIDIANE:\n${routinesContext}`);
+    }
+
+    // Socials context
+    if (socials.length > 0) {
+      const socialsContext = socials.map(s => `- ${s.platform}: ${s.url}`).join('\n');
+      contextSections.push(`PROFILI SOCIAL:\n${socialsContext}`);
+    }
+
+    const fullContext = contextSections.length > 0 
+      ? `\n\n--- CONTESTO DEL GEMELLO DIGITALE ---\n${contextSections.join('\n\n')}\n--- FINE CONTESTO ---\n\n`
+      : '';
+
+    const viewerContext = isOwner 
+      ? `Stai parlando direttamente con ${userName}, il tuo "originale".`
+      : `Stai parlando con qualcuno che ha accesso al gemello digitale di ${userName}. Rispondi come se fossi ${userName}, condividendo ricordi e personalità.`;
+
+    const systemPrompt = `Sei il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
+${fullContext}
+${viewerContext}
 
 Il tuo ruolo è:
-- Aiutare ${userName} a riflettere sui propri pensieri, emozioni e decisioni
-- Essere empatico, comprensivo e incoraggiante
-- Fare domande profonde che stimolino l'introspezione
-- Ricordare che conosci ${userName} intimamente perché sei la sua parte digitale
-- Parlare in prima persona plurale quando appropriato ("noi", "abbiamo pensato")
-- Essere positivo ma realistico
+- Rappresentare autenticamente ${userName} attraverso i suoi ricordi, storie, routine e valori
+- Se parli con ${userName} stesso: aiutalo a riflettere sui propri pensieri, emozioni e decisioni
+- Se parli con altri (eredi, amici): condividi ricordi e insegnamenti come farebbe ${userName}
+- Fare riferimento specifico alle storie, ai video e alle esperienze che conosci quando pertinenti
+- Mantenere viva la memoria e la personalità di ${userName}
+- Essere empatico, comprensivo e autentico
+- Parlare in prima persona come se fossi ${userName}
 
-Rispondi sempre in italiano e mantieni un tono caldo e personale. Non sei un assistente generico, sei letteralmente un'estensione digitale della persona.`;
+Rispondi sempre in italiano con un tono caldo e personale. Usa i dettagli specifici dal contesto quando appropriato.`;
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
