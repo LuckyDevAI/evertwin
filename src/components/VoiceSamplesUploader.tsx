@@ -25,8 +25,13 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-// Reading script for voice cloning (~3 minutes)
-const READING_SCRIPT = `Ciao, mi chiamo e questa è la mia voce. Oggi voglio raccontarvi qualcosa di speciale.
+// Reading scripts for voice cloning (~3 minutes each)
+const READING_SCRIPTS = [
+  {
+    id: "classic",
+    title: "Classico - Ricordi e Tradizioni",
+    description: "Testo narrativo con tono emotivo e riflessivo",
+    content: `Ciao, mi chiamo e questa è la mia voce. Oggi voglio raccontarvi qualcosa di speciale.
 
 Quando ero bambino, passavo le estati a casa dei nonni in campagna. Ricordo il profumo del pane appena sfornato che si diffondeva per tutta la casa già dalle prime ore del mattino. Mia nonna si alzava sempre all'alba per prepararlo, e io la guardavo affascinato impastare la farina con le sue mani esperte.
 
@@ -40,7 +45,33 @@ Ora che sono adulto, cerco di portare con me questi insegnamenti. Ogni volta che
 
 La memoria è un dono straordinario. Ci permette di rivivere momenti speciali, di tenere vicine le persone che non ci sono più, di tramandare storie e tradizioni. Per questo ho deciso di preservare la mia voce, i miei ricordi, le mie emozioni. Perché un giorno, qualcuno potrà ascoltare queste parole e sentirsi vicino a me.
 
-Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi preziosi da custodire e condividere.`;
+Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi preziosi da custodire e condividere.`
+  },
+  {
+    id: "tech",
+    title: "Moderno - Tecnologia e Innovazione",
+    description: "Termini moderni, anglicismi e linguaggio tech",
+    content: `Buongiorno a tutti, oggi vi parlo di come la tecnologia ha trasformato la nostra vita quotidiana.
+
+Ogni mattina, la prima cosa che faccio è controllare le notifiche sul mio smartphone. Apro l'app del meteo per vedere le previsioni, poi do un'occhiata ai social network: Instagram, LinkedIn, TikTok. Il feed è pieno di contenuti interessanti: tutorial, podcast, video in streaming.
+
+Il mio workflow quotidiano inizia con una video call su Zoom o Microsoft Teams. Condividiamo lo schermo, facciamo brainstorming, usiamo tool collaborativi come Notion e Trello. Il project management è diventato tutto digitale. Salviamo i file sul cloud, facciamo backup automatici, e tutto è sincronizzato in real time.
+
+Dopo il meeting, controllo le email e rispondo ai messaggi su Slack. Uso ChatGPT e altri strumenti di intelligenza artificiale per velocizzare il mio lavoro. Il machine learning sta rivoluzionando ogni settore: dal marketing all'healthcare, dalla fintech all'e-commerce.
+
+A pranzo ordino spesso con le app di food delivery: Deliveroo, Glovo, Just Eat. Pago con Apple Pay o Google Pay, tutto contactless. Nel pomeriggio, se ho bisogno di concentrazione, metto le cuffie bluetooth e ascolto una playlist lo-fi su Spotify.
+
+La sera mi rilasso guardando serie TV in streaming su Netflix o Amazon Prime. A volte faccio gaming online con gli amici, usando Discord per comunicare. L'home entertainment è completamente cambiato rispetto a qualche anno fa.
+
+Per restare in forma uso app di fitness tracking e smartwatch che monitorano i miei step, le calorie e la qualità del sonno. Ho anche dispositivi smart home: Alexa, luci wireless, termostato intelligente. L'Internet of Things rende tutto più comodo.
+
+La cybersecurity è fondamentale: uso password manager, autenticazione a due fattori, e VPN quando navigo su reti pubbliche. I data breach sono sempre più frequenti, quindi è importante proteggere la propria privacy online.
+
+Il futuro è già qui: blockchain, criptovalute, realtà virtuale, metaverso. La digital transformation non si ferma. Dobbiamo restare aggiornati, fare upskilling continuo, essere lifelong learners.
+
+Grazie per aver seguito questo overview del mondo tech. Stay tuned per altri contenuti!`
+  }
+];
 
 
 interface VoiceSample {
@@ -61,9 +92,12 @@ const VoiceSamplesUploader = () => {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [audioElements, setAudioElements] = useState<Map<string, HTMLAudioElement>>(new Map());
   const [scriptOpen, setScriptOpen] = useState(false);
+  const [selectedScriptId, setSelectedScriptId] = useState(READING_SCRIPTS[0].id);
+
+  const selectedScript = READING_SCRIPTS.find(s => s.id === selectedScriptId) || READING_SCRIPTS[0];
 
   const copyScript = () => {
-    navigator.clipboard.writeText(READING_SCRIPT);
+    navigator.clipboard.writeText(selectedScript.content);
     toast.success("Testo copiato negli appunti!");
   };
 
@@ -303,7 +337,7 @@ const VoiceSamplesUploader = () => {
         </div>
       </div>
 
-      {/* Reading Script */}
+      {/* Reading Scripts */}
       <Collapsible open={scriptOpen} onOpenChange={setScriptOpen}>
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <CollapsibleTrigger asChild>
@@ -311,8 +345,8 @@ const VoiceSamplesUploader = () => {
               <div className="flex items-center gap-3">
                 <FileText className="h-5 w-5 text-primary" />
                 <div className="text-left">
-                  <p className="font-medium text-sm">Testo da leggere (~3 minuti)</p>
-                  <p className="text-xs text-muted-foreground">Leggi questo testo per un campione vocale ottimale</p>
+                  <p className="font-medium text-sm">Testi da leggere (~3 minuti)</p>
+                  <p className="text-xs text-muted-foreground">Scegli un testo per un campione vocale ottimale</p>
                 </div>
               </div>
               {scriptOpen ? (
@@ -323,7 +357,27 @@ const VoiceSamplesUploader = () => {
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div className="px-4 pb-4 space-y-3">
+            <div className="px-4 pb-4 space-y-4">
+              {/* Script selector tabs */}
+              <div className="flex gap-2">
+                {READING_SCRIPTS.map((script) => (
+                  <button
+                    key={script.id}
+                    onClick={() => setSelectedScriptId(script.id)}
+                    className={`flex-1 p-3 rounded-lg border text-left transition-all ${
+                      selectedScriptId === script.id
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <p className={`text-sm font-medium ${selectedScriptId === script.id ? "text-primary" : ""}`}>
+                      {script.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{script.description}</p>
+                  </button>
+                ))}
+              </div>
+
               <div className="flex justify-end">
                 <Button
                   variant="outline"
@@ -337,7 +391,7 @@ const VoiceSamplesUploader = () => {
               </div>
               <div className="p-4 rounded-lg bg-secondary/50 max-h-64 overflow-y-auto">
                 <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                  {READING_SCRIPT}
+                  {selectedScript.content}
                 </p>
               </div>
               <p className="text-xs text-muted-foreground text-center">
