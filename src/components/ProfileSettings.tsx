@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Calendar, Loader2, Save, AlertCircle } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface ProfileData {
   birth_date: string | null;
@@ -27,6 +28,7 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
     release_mode: "death",
     release_active: false,
   });
+  const { t } = useLanguage();
 
   useEffect(() => {
     fetchProfile();
@@ -64,7 +66,7 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
     setSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Non autenticato");
+      if (!user) throw new Error(t('common.notAuthenticated'));
 
       const { error } = await supabase
         .from("profiles")
@@ -77,11 +79,11 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         .eq("user_id", user.id);
 
       if (error) throw error;
-      toast.success("Impostazioni salvate!");
+      toast.success(t('settings.saved'));
       onSave?.();
     } catch (error: any) {
       console.error("Error saving profile:", error);
-      toast.error("Errore durante il salvataggio");
+      toast.error(t('settings.error'));
     } finally {
       setSaving(false);
     }
@@ -100,16 +102,16 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
       <div>
         <h3 className="font-display text-xl font-semibold flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />
-          Impostazioni Rilascio Eredità
+          {t('settings.title')}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Configura quando i tuoi eredi potranno accedere al gemello digitale
+          {t('settings.description')}
         </p>
       </div>
 
       {/* Birth Date */}
       <div className="space-y-2">
-        <Label htmlFor="birth_date">Data di Nascita</Label>
+        <Label htmlFor="birth_date">{t('settings.birthDate')}</Label>
         <Input
           id="birth_date"
           type="date"
@@ -118,13 +120,13 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
           className="bg-card border-border max-w-xs"
         />
         <p className="text-xs text-muted-foreground">
-          Necessaria per calcolare gli anniversari
+          {t('settings.birthDate.hint')}
         </p>
       </div>
 
       {/* Death Date (optional - can be set by family later) */}
       <div className="space-y-2">
-        <Label htmlFor="death_date">Data di Decesso (opzionale)</Label>
+        <Label htmlFor="death_date">{t('settings.deathDate')}</Label>
         <Input
           id="death_date"
           type="date"
@@ -133,13 +135,13 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
           className="bg-card border-border max-w-xs"
         />
         <p className="text-xs text-muted-foreground">
-          Può essere impostata in seguito da un familiare autorizzato
+          {t('settings.deathDate.hint')}
         </p>
       </div>
 
       {/* Release Mode */}
       <div className="space-y-3">
-        <Label>Quando inviare le email agli eredi?</Label>
+        <Label>{t('settings.releaseMode')}</Label>
         <RadioGroup
           value={profile.release_mode}
           onValueChange={(value: "death" | "next_birthday") => 
@@ -150,9 +152,9 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
           <div className="flex items-center space-x-3 p-3 rounded-lg bg-secondary/50 border border-border">
             <RadioGroupItem value="death" id="death" />
             <Label htmlFor="death" className="cursor-pointer flex-1">
-              <span className="font-medium">Dalla data del decesso</span>
+              <span className="font-medium">{t('settings.releaseMode.death')}</span>
               <p className="text-xs text-muted-foreground mt-1">
-                Gli eredi riceveranno email ogni anniversario dalla data del decesso
+                {t('settings.releaseMode.death.hint')}
               </p>
             </Label>
           </div>
@@ -160,11 +162,11 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
             <RadioGroupItem value="next_birthday" id="next_birthday" />
             <Label htmlFor="next_birthday" className="cursor-pointer flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-medium">Dal prossimo compleanno</span>
-                <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">Consigliato</span>
+                <span className="font-medium">{t('settings.releaseMode.birthday')}</span>
+                <span className="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary rounded-full font-medium">{t('common.recommended')}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Gli eredi riceveranno email ogni anno nel giorno del tuo compleanno
+                {t('settings.releaseMode.birthday.hint')}
               </p>
             </Label>
           </div>
@@ -175,11 +177,11 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
       <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 flex gap-3">
         <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="text-sm">
-          <p className="font-medium text-primary">Come funziona</p>
+          <p className="font-medium text-primary">{t('settings.howItWorks')}</p>
           <ul className="mt-2 space-y-1 text-muted-foreground">
-            <li>• Ogni anniversario, gli eredi riceveranno un'email</li>
-            <li>• L'email conterrà un codice OTP valido 7 giorni</li>
-            <li>• Con il codice potranno vedere la parte pubblica del gemello</li>
+            <li>• {t('settings.howItWorks.1')}</li>
+            <li>• {t('settings.howItWorks.2')}</li>
+            <li>• {t('settings.howItWorks.3')}</li>
           </ul>
         </div>
       </div>
@@ -190,7 +192,7 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         ) : (
           <Save className="h-4 w-4" />
         )}
-        Salva Impostazioni
+        {t('settings.save')}
       </Button>
     </div>
   );

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Bot, User, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface Message {
   role: "user" | "assistant";
@@ -16,6 +17,7 @@ const ChatWithSelf = () => {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,8 +52,8 @@ const ChatWithSelf = () => {
     } catch (error) {
       console.error("Chat error:", error);
       toast({
-        title: "Errore",
-        description: "Non sono riuscito a rispondere. Riprova.",
+        title: t('common.error'),
+        description: t('chat.error'),
         variant: "destructive",
       });
     } finally {
@@ -72,9 +74,9 @@ const ChatWithSelf = () => {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
           <Sparkles className="h-6 w-6 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-lg font-semibold">Chiacchiera con Te Stesso</h3>
+        <h3 className="font-display text-lg font-semibold">{t('chat.title')}</h3>
         <p className="text-sm text-muted-foreground">
-          Rifletti, pensa e dialoga con il tuo gemello digitale
+          {t('chat.description')}
         </p>
       </div>
 
@@ -84,8 +86,8 @@ const ChatWithSelf = () => {
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
             <Bot className="h-12 w-12 mb-3 opacity-50" />
             <p className="text-sm text-center">
-              Inizia una conversazione con te stesso.<br />
-              Rifletti sui tuoi pensieri, sogni e obiettivi.
+              {t('chat.empty')}<br />
+              {t('chat.empty.hint')}
             </p>
           </div>
         ) : (
@@ -137,7 +139,7 @@ const ChatWithSelf = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Scrivi un pensiero..."
+          placeholder={t('chat.placeholder')}
           className="min-h-[60px] resize-none"
           disabled={isLoading}
         />

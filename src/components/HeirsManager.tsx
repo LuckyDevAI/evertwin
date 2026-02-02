@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { UserPlus, Trash2, Users, Mail, Heart, Building, Users2, Star, Loader2 } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface Heir {
   id: string;
@@ -16,15 +17,6 @@ interface Heir {
   created_at: string;
 }
 
-const relationshipOptions = [
-  { value: "erede", label: "Erede", icon: Star },
-  { value: "famiglia", label: "Famiglia", icon: Heart },
-  { value: "amico", label: "Amico", icon: Users },
-  { value: "società", label: "Società", icon: Building },
-  { value: "club", label: "Club", icon: Users2 },
-  { value: "altro", label: "Altro", icon: UserPlus },
-];
-
 interface HeirsManagerProps {
   onSave?: () => void;
 }
@@ -34,12 +26,22 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const { t } = useLanguage();
   
   // Form state
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("");
   const [notes, setNotes] = useState("");
+
+  const relationshipOptions = [
+    { value: "erede", label: t('heirs.rel.heir'), icon: Star },
+    { value: "famiglia", label: t('heirs.rel.family'), icon: Heart },
+    { value: "amico", label: t('heirs.rel.friend'), icon: Users },
+    { value: "società", label: t('heirs.rel.company'), icon: Building },
+    { value: "club", label: t('heirs.rel.club'), icon: Users2 },
+    { value: "altro", label: t('heirs.rel.other'), icon: UserPlus },
+  ];
 
   useEffect(() => {
     fetchHeirs();
@@ -65,7 +67,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
     e.preventDefault();
     
     if (!email.trim()) {
-      toast.error("Inserisci un'email valida");
+      toast.error(t('heirs.error.email'));
       return;
     }
 
@@ -73,7 +75,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Non autenticato");
+      if (!user) throw new Error(t('common.notAuthenticated'));
 
       const { error } = await supabase.from("heirs").insert({
         owner_id: user.id,
@@ -85,14 +87,14 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
 
       if (error) {
         if (error.code === "23505") {
-          toast.error("Questa email è già stata aggiunta");
+          toast.error(t('heirs.error.duplicate'));
         } else {
           throw error;
         }
         return;
       }
 
-      toast.success("Erede aggiunto con successo!");
+      toast.success(t('heirs.added'));
       
       // Reset form
       setEmail("");
@@ -105,7 +107,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       onSave?.();
     } catch (error: any) {
       console.error("Error adding heir:", error);
-      toast.error("Errore durante l'aggiunta dell'erede");
+      toast.error(t('heirs.error.add'));
     } finally {
       setAdding(false);
     }
@@ -116,11 +118,11 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       const { error } = await supabase.from("heirs").delete().eq("id", id);
       if (error) throw error;
       
-      toast.success("Erede rimosso");
+      toast.success(t('heirs.removed'));
       setHeirs(heirs.filter((h) => h.id !== id));
     } catch (error) {
       console.error("Error removing heir:", error);
-      toast.error("Errore durante la rimozione");
+      toast.error(t('heirs.error.remove'));
     }
   };
 
@@ -133,7 +135,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
 
   const getRelationshipLabel = (rel: string | null) => {
     const option = relationshipOptions.find((o) => o.value === rel);
-    return option?.label || "Non specificato";
+    return option?.label || t('heirs.rel.unspecified');
   };
 
   if (loading) {
@@ -151,17 +153,17 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
         <div>
           <h3 className="font-display text-xl font-semibold flex items-center gap-2">
             <Users className="h-5 w-5 text-primary" />
-            I Tuoi Eredi Digitali
+            {t('heirs.title')}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Queste persone avranno accesso al tuo gemello digitale
+            {t('heirs.description')}
           </p>
         </div>
         
         {!showForm && (
           <Button variant="glow" size="sm" onClick={() => setShowForm(true)}>
             <UserPlus className="h-4 w-4" />
-            Aggiungi Erede
+            {t('heirs.add')}
           </Button>
         )}
       </div>
@@ -175,13 +177,13 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">
-                Email *
+                {t('heirs.field.email')} *
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="email"
-                  placeholder="email@esempio.com"
+                  placeholder={t('heirs.field.email.placeholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10 bg-card border-border"
@@ -192,10 +194,10 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
             
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">
-                Nome
+                {t('heirs.field.name')}
               </label>
               <Input
-                placeholder="Nome (opzionale)"
+                placeholder={t('heirs.field.name.placeholder')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="bg-card border-border"
@@ -205,11 +207,11 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
 
           <div>
             <label className="text-sm text-muted-foreground mb-1 block">
-              Relazione
+              {t('heirs.field.relationship')}
             </label>
             <Select value={relationship} onValueChange={setRelationship}>
               <SelectTrigger className="bg-card border-border">
-                <SelectValue placeholder="Seleziona tipo di relazione" />
+                <SelectValue placeholder={t('heirs.field.relationship.placeholder')} />
               </SelectTrigger>
               <SelectContent>
                 {relationshipOptions.map((option) => (
@@ -226,10 +228,10 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
 
           <div>
             <label className="text-sm text-muted-foreground mb-1 block">
-              Note
+              {t('heirs.field.notes')}
             </label>
             <Textarea
-              placeholder="Note personali (opzionale)"
+              placeholder={t('heirs.field.notes.placeholder')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="bg-card border-border resize-none"
@@ -244,14 +246,14 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
               ) : (
                 <UserPlus className="h-4 w-4" />
               )}
-              Aggiungi
+              {t('common.add')}
             </Button>
             <Button
               type="button"
               variant="outline"
               onClick={() => setShowForm(false)}
             >
-              Annulla
+              {t('common.cancel')}
             </Button>
           </div>
         </form>
@@ -261,9 +263,9 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       {heirs.length === 0 ? (
         <div className="text-center py-8 text-muted-foreground">
           <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-          <p>Nessun erede aggiunto</p>
+          <p>{t('heirs.empty')}</p>
           <p className="text-sm mt-1">
-            Aggiungi le email delle persone che avranno accesso al tuo gemello digitale
+            {t('heirs.empty.hint')}
           </p>
         </div>
       ) : (
@@ -306,7 +308,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       )}
 
       <div className="text-xs text-muted-foreground text-center pt-4 border-t border-border">
-        {heirs.length} {heirs.length === 1 ? "erede" : "eredi"} registrati
+        {heirs.length} {heirs.length === 1 ? t('heirs.count.singular') : t('heirs.count.plural')}
       </div>
     </div>
   );

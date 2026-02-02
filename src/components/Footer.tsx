@@ -33,31 +33,31 @@ const Footer = () => {
 
           {/* Links */}
           <div>
-            <h4 className="font-display font-semibold mb-4">Prodotto</h4>
+            <h4 className="font-display font-semibold mb-4">{t('footer.product')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Prezzi</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Casi Studio</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Documentazione</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.case-studies')}</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.docs')}</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4">Azienda</h4>
+            <h4 className="font-display font-semibold mb-4">{t('footer.company')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#about" className="hover:text-foreground transition-colors">{t('nav.about')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Carriere</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Blog</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.careers')}</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.blog')}</a></li>
               <li><a href="#contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4">Legale</h4>
+            <h4 className="font-display font-semibold mb-4">{t('footer.legal')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Termini di Servizio</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
+              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.cookies')}</a></li>
             </ul>
           </div>
         </div>
