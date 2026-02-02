@@ -25,7 +25,11 @@ const relationshipOptions = [
   { value: "altro", label: "Altro", icon: UserPlus },
 ];
 
-const HeirsManager = () => {
+interface HeirsManagerProps {
+  onSave?: () => void;
+}
+
+const HeirsManager = ({ onSave }: HeirsManagerProps) => {
   const [heirs, setHeirs] = useState<Heir[]>([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -98,6 +102,7 @@ const HeirsManager = () => {
       setShowForm(false);
       
       fetchHeirs();
+      onSave?.();
     } catch (error: any) {
       console.error("Error adding heir:", error);
       toast.error("Errore durante l'aggiunta dell'erede");

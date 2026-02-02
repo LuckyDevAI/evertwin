@@ -41,7 +41,11 @@ const DAYS_OF_WEEK = [
   { value: 6, label: 'Sab' },
 ];
 
-const RemindersManager = () => {
+interface RemindersManagerProps {
+  onSave?: () => void;
+}
+
+const RemindersManager = ({ onSave }: RemindersManagerProps) => {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [newReminder, setNewReminder] = useState({
@@ -90,6 +94,7 @@ const RemindersManager = () => {
       setNewReminder({ title: '', description: '', remind_at: '', recurrence_type: 'once', recurrence_days: [] });
       setShowForm(false);
       toast.success('Promemoria creato!');
+      onSave?.();
     },
     onError: (error) => {
       toast.error(`Errore: ${error.message}`);

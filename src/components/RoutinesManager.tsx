@@ -45,7 +45,11 @@ const DAYS_OF_WEEK = [
   { value: 6, label: 'S' },
 ];
 
-const RoutinesManager = () => {
+interface RoutinesManagerProps {
+  onSave?: () => void;
+}
+
+const RoutinesManager = ({ onSave }: RoutinesManagerProps) => {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [newRoutine, setNewRoutine] = useState({
@@ -107,6 +111,7 @@ const RoutinesManager = () => {
       });
       setShowForm(false);
       toast.success('Routine creata!');
+      onSave?.();
     },
     onError: (error) => {
       toast.error(`Errore: ${error.message}`);

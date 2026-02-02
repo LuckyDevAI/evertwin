@@ -15,7 +15,11 @@ interface Story {
   created_at: string;
 }
 
-const StoriesManager = () => {
+interface StoriesManagerProps {
+  onSave?: () => void;
+}
+
+const StoriesManager = ({ onSave }: StoriesManagerProps) => {
   const [stories, setStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -91,6 +95,7 @@ const StoriesManager = () => {
 
       resetForm();
       fetchStories();
+      onSave?.();
     } catch (error) {
       console.error("Error saving story:", error);
       toast({
