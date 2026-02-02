@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import ThemeSelector from "./ThemeSelector";
 
 interface NavbarProps {
   onAccediClick?: () => void;
@@ -42,6 +43,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-4">
+            <ThemeSelector />
             <Button variant="ghost" size="sm" onClick={handleAccediClick}>
               Accedi
             </Button>
@@ -51,12 +53,15 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          <div className="md:hidden flex items-center gap-2">
+            <ThemeSelector />
+            <button
+              className="p-2"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
