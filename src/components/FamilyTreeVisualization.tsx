@@ -47,10 +47,13 @@ const FamilyTreeVisualization = () => {
       });
 
       // Fetch heirs (people I designated)
+      // Only show family members (erede, famiglia) and non-hidden
       const { data: myHeirs } = await supabase
         .from("heirs")
         .select("*")
-        .eq("owner_id", user.id);
+        .eq("owner_id", user.id)
+        .in("relationship", ["erede", "famiglia"])
+        .eq("is_hidden", false);
 
       if (myHeirs) {
         setHeirs(myHeirs.map(h => ({
@@ -63,10 +66,13 @@ const FamilyTreeVisualization = () => {
       }
 
       // Fetch predecessors (people who designated me as heir)
+      // Only show if I'm a family member (erede, famiglia) and not hidden
       const { data: myPredecessors } = await supabase
         .from("heirs")
         .select("*")
-        .eq("heir_email", user.email);
+        .eq("heir_email", user.email)
+        .in("relationship", ["erede", "famiglia"])
+        .eq("is_hidden", false);
 
       if (myPredecessors && myPredecessors.length > 0) {
         // Fetch profiles for each predecessor

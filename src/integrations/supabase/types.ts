@@ -317,6 +317,7 @@ export type Database = {
           heir_email: string
           heir_name: string | null
           id: string
+          is_hidden: boolean | null
           notes: string | null
           owner_id: string
           relationship: string | null
@@ -328,6 +329,7 @@ export type Database = {
           heir_email: string
           heir_name?: string | null
           id?: string
+          is_hidden?: boolean | null
           notes?: string | null
           owner_id: string
           relationship?: string | null
@@ -339,6 +341,7 @@ export type Database = {
           heir_email?: string
           heir_name?: string | null
           id?: string
+          is_hidden?: boolean | null
           notes?: string | null
           owner_id?: string
           relationship?: string | null
