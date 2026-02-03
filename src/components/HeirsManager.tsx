@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { UserPlus, Trash2, Users, Mail, Heart, Building, Users2, Star, Loader2 } from "lucide-react";
+import { UserPlus, Trash2, Users, Mail, Heart, Building, Users2, Star, Loader2, EyeOff } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface Heir {
@@ -15,6 +17,7 @@ interface Heir {
   relationship: string | null;
   notes: string | null;
   created_at: string;
+  is_hidden: boolean;
 }
 
 interface HeirsManagerProps {
@@ -33,15 +36,23 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("");
   const [notes, setNotes] = useState("");
+  const [isHidden, setIsHidden] = useState(false);
 
+  // Family relationships appear in tree, others can be hidden
+  const familyRelationships = ["erede", "famiglia"];
+  
   const relationshipOptions = [
-    { value: "erede", label: t('heirs.rel.heir'), icon: Star },
-    { value: "famiglia", label: t('heirs.rel.family'), icon: Heart },
-    { value: "amico", label: t('heirs.rel.friend'), icon: Users },
-    { value: "società", label: t('heirs.rel.company'), icon: Building },
-    { value: "club", label: t('heirs.rel.club'), icon: Users2 },
-    { value: "altro", label: t('heirs.rel.other'), icon: UserPlus },
+    { value: "erede", label: t('heirs.rel.heir'), icon: Star, isFamily: true },
+    { value: "famiglia", label: t('heirs.rel.family'), icon: Heart, isFamily: true },
+    { value: "amico", label: t('heirs.rel.friend'), icon: Users, isFamily: false },
+    { value: "società", label: t('heirs.rel.company'), icon: Building, isFamily: false },
+    { value: "club", label: t('heirs.rel.club'), icon: Users2, isFamily: false },
+    { value: "altro", label: t('heirs.rel.other'), icon: UserPlus, isFamily: false },
   ];
+  
+  // Check if current relationship is family (can't be hidden)
+  const selectedRelOption = relationshipOptions.find(o => o.value === relationship);
+  const canBeHidden = selectedRelOption ? !selectedRelOption.isFamily : true;
 
   useEffect(() => {
     fetchHeirs();
@@ -77,12 +88,17 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error(t('common.notAuthenticated'));
 
+      // Family relationships are never hidden
+      const relOption = relationshipOptions.find(o => o.value === relationship);
+      const shouldBeHidden = relOption?.isFamily ? false : isHidden;
+      
       const { error } = await supabase.from("heirs").insert({
         owner_id: user.id,
         heir_email: email.trim().toLowerCase(),
         heir_name: name.trim() || null,
         relationship: relationship || null,
         notes: notes.trim() || null,
+        is_hidden: shouldBeHidden,
       });
 
       if (error) {
@@ -101,6 +117,7 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
       setName("");
       setRelationship("");
       setNotes("");
+      setIsHidden(false);
       setShowForm(false);
       
       fetchHeirs();
@@ -239,6 +256,28 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
             />
           </div>
 
+          {/* Hidden toggle - only for non-family relationships */}
+          {canBeHidden && (
+            <div className="flex items-center justify-between p-3 rounded-lg bg-card border border-border">
+              <div className="flex items-center gap-3">
+                <EyeOff className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <Label htmlFor="is_hidden" className="cursor-pointer">
+                    Nascondi dall'albero genealogico
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Non apparirà nella visualizzazione, ma riceverà comunque l'accesso annuale
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="is_hidden"
+                checked={isHidden}
+                onCheckedChange={setIsHidden}
+              />
+            </div>
+          )}
+
           <div className="flex gap-2">
             <Button type="submit" variant="glow" disabled={adding}>
               {adding ? (
@@ -280,8 +319,14 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
                   {getRelationshipIcon(heir.relationship)}
                 </div>
                 <div>
-                  <div className="font-medium">
+                  <div className="font-medium flex items-center gap-2">
                     {heir.heir_name || heir.heir_email}
+                    {heir.is_hidden && (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-full">
+                        <EyeOff className="h-3 w-3" />
+                        Nascosto
+                      </span>
+                    )}
                   </div>
                   {heir.heir_name && (
                     <div className="text-sm text-muted-foreground">
