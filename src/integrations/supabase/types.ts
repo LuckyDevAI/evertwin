@@ -269,6 +269,84 @@ export type Database = {
         }
         Relationships: []
       }
+      health_prescriptions: {
+        Row: {
+          created_at: string
+          encrypted_data: string
+          expiry_date: string | null
+          id: string
+          prescription_date: string | null
+          prescription_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          encrypted_data: string
+          expiry_date?: string | null
+          id?: string
+          prescription_date?: string | null
+          prescription_type?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_data?: string
+          expiry_date?: string | null
+          id?: string
+          prescription_date?: string | null
+          prescription_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_reminders: {
+        Row: {
+          created_at: string
+          days_of_week: number[] | null
+          encrypted_data: string
+          end_date: string | null
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          remind_time: string
+          reminder_type: string
+          start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_of_week?: number[] | null
+          encrypted_data: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          remind_time: string
+          reminder_type?: string
+          start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days_of_week?: number[] | null
+          encrypted_data?: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          remind_time?: string
+          reminder_type?: string
+          start_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       heir_access_tokens: {
         Row: {
           anniversary_year: number
