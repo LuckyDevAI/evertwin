@@ -31,12 +31,16 @@ import {
   AlertCircle,
   Syringe,
   Calendar,
-  Eye
+  Eye,
+  Bell,
+  ClipboardList
 } from "lucide-react";
 import { encryptData, decryptData } from "@/lib/healthCrypto";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HealthDocumentShare from "@/components/HealthDocumentShare";
 import HealthAppImport from "@/components/HealthAppImport";
+import HealthPrescriptions from "@/components/HealthPrescriptions";
+import HealthMedicationReminders from "@/components/HealthMedicationReminders";
 
 interface HealthDataManagerProps {
   password: string;
@@ -559,7 +563,7 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
       />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="metrics" className="text-xs">
             <Scale className="h-3 w-3 mr-1" />
             Metriche
@@ -567,6 +571,14 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
           <TabsTrigger value="activities" className="text-xs">
             <Activity className="h-3 w-3 mr-1" />
             Attività
+          </TabsTrigger>
+          <TabsTrigger value="prescriptions" className="text-xs">
+            <ClipboardList className="h-3 w-3 mr-1" />
+            Ricette
+          </TabsTrigger>
+          <TabsTrigger value="reminders" className="text-xs">
+            <Bell className="h-3 w-3 mr-1" />
+            Farmaci
           </TabsTrigger>
           <TabsTrigger value="medical" className="text-xs">
             <Pill className="h-3 w-3 mr-1" />
@@ -772,6 +784,24 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
               </p>
             )}
           </div>
+        </TabsContent>
+
+        {/* PRESCRIPTIONS TAB (Ricette/Referti) */}
+        <TabsContent value="prescriptions" className="space-y-4">
+          <HealthPrescriptions 
+            password={password} 
+            salt={salt} 
+            onUpdate={loadAllData}
+          />
+        </TabsContent>
+
+        {/* MEDICATION REMINDERS TAB (Promemoria Farmaci) */}
+        <TabsContent value="reminders" className="space-y-4">
+          <HealthMedicationReminders 
+            password={password} 
+            salt={salt} 
+            onUpdate={loadAllData}
+          />
         </TabsContent>
 
         {/* MEDICAL RECORDS TAB */}
