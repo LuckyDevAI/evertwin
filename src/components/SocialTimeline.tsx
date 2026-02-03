@@ -5,8 +5,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { 
   Clock, Instagram, Facebook, Twitter, Youtube, Linkedin, 
-  Globe, Loader2, Eye, EyeOff, Trash2, Edit2, Save, X 
+  Globe, Loader2, Eye, EyeOff, Trash2, Edit2, Save, X, Video 
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface SocialLink {
   id: string;
@@ -62,6 +64,7 @@ const SocialTimeline = () => {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
+  const [showVideos, setShowVideos] = useState(true);
 
   useEffect(() => {
     fetchAllContent();
@@ -190,10 +193,15 @@ const SocialTimeline = () => {
     );
   }
 
+  // Filter contents based on video toggle
+  const filteredContents = showVideos 
+    ? contents 
+    : contents.filter(c => c.content_type.toLowerCase() !== 'video');
+
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h3 className="font-display text-xl font-semibold flex items-center gap-2">
             <Clock className="h-5 w-5 text-primary" />
@@ -203,8 +211,22 @@ const SocialTimeline = () => {
             Tutti i tuoi contenuti social in ordine cronologico (dal più vecchio)
           </p>
         </div>
-        <div className="text-sm text-muted-foreground">
-          {contents.length} contenuti
+        <div className="flex items-center gap-4">
+          {/* Video toggle */}
+          <div className="flex items-center gap-2 p-2 rounded-lg bg-secondary/50 border border-border">
+            <Video className="h-4 w-4 text-primary" />
+            <Label htmlFor="show-videos" className="text-sm cursor-pointer">
+              Mostra video
+            </Label>
+            <Switch
+              id="show-videos"
+              checked={showVideos}
+              onCheckedChange={setShowVideos}
+            />
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {filteredContents.length} contenuti
+          </div>
         </div>
       </div>
 
@@ -214,7 +236,7 @@ const SocialTimeline = () => {
         <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-border" />
 
         <div className="space-y-4">
-          {contents.map((content, index) => {
+          {filteredContents.map((content, index) => {
             const Icon = platformIcons[content.platform || "other"] || Globe;
             const platformLabel = platformLabels[content.platform || "other"] || "Sconosciuto";
             const isEditing = editingId === content.id;
