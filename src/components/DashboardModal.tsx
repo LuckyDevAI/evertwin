@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
+import FamilyTreeVisualization from "./FamilyTreeVisualization";
 import EncryptedExport from "./EncryptedExport";
 import ProfileSettings from "./ProfileSettings";
 import SocialLinksManager from "./SocialLinksManager";
@@ -443,7 +444,10 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
               ) : activeTab === "routines" ? (
                 <RoutinesManager onSave={onClose} />
               ) : activeTab === "heirs" ? (
-                <HeirsManager onSave={onClose} />
+                <div className="space-y-6">
+                  <FamilyTreeVisualization />
+                  <HeirsManager onSave={onClose} />
+                </div>
               ) : activeTab === "socials" ? (
                 <SocialsManager />
               ) : activeTab === "social" ? (
