@@ -356,17 +356,6 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   {t('tab.timeline')}
                 </button>
                 <button
-                  onClick={() => setActiveTab("timeline")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "timeline"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.timeline')}
-                </button>
-                <button
                   onClick={() => setActiveTab("sport")}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "sport"
