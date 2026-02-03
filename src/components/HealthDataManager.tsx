@@ -36,6 +36,7 @@ import {
 import { encryptData, decryptData } from "@/lib/healthCrypto";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HealthDocumentShare from "@/components/HealthDocumentShare";
+import HealthAppImport from "@/components/HealthAppImport";
 
 interface HealthDataManagerProps {
   password: string;
@@ -550,6 +551,13 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Health App Import Section */}
+      <HealthAppImport 
+        password={password}
+        salt={salt}
+        onImportComplete={loadAllData}
+      />
+
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="metrics" className="text-xs">
