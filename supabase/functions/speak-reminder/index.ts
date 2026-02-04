@@ -8,16 +8,49 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Input validation
+function validateText(text: unknown): text is string {
+  return typeof text === 'string' && text.length > 0 && text.length <= 1000;
+}
+
+function validateUUID(id: unknown): id is string {
+  if (typeof id !== 'string') return false;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(id);
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { text, userId } = await req.json();
+    // Require authentication
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Autenticazione richiesta" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
-    if (!text) {
-      throw new Error("Testo mancante");
+    const body = await req.json();
+    const { text, userId } = body;
+
+    // Validate text input
+    if (!validateText(text)) {
+      return new Response(
+        JSON.stringify({ error: "Testo non valido: deve essere una stringa di 1-1000 caratteri" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate userId if provided
+    if (userId !== undefined && userId !== null && !validateUUID(userId)) {
+      return new Response(
+        JSON.stringify({ error: "userId non valido: deve essere un UUID" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
@@ -29,25 +62,45 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Verify the authenticated user
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: "Token non valido" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Use authenticated user's ID if not provided
+    const targetUserId = userId || user.id;
+
+    // Security check: users can only use their own voice
+    if (targetUserId !== user.id) {
+      return new Response(
+        JSON.stringify({ error: "Non autorizzato ad usare la voce di un altro utente" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Cerca la voce clonata dell'utente
     let voiceId = "JBFqnCBsd6RMkjVDRZzb"; // George - voce di default
 
-    if (userId) {
-      const { data: voiceSample } = await supabase
-        .from("voice_samples")
-        .select("elevenlabs_voice_id")
-        .eq("user_id", userId)
-        .eq("status", "cloned")
-        .not("elevenlabs_voice_id", "is", null)
-        .limit(1)
-        .single();
+    const { data: voiceSample } = await supabase
+      .from("voice_samples")
+      .select("elevenlabs_voice_id")
+      .eq("user_id", targetUserId)
+      .eq("status", "cloned")
+      .not("elevenlabs_voice_id", "is", null)
+      .limit(1)
+      .single();
 
-      if (voiceSample?.elevenlabs_voice_id) {
-        voiceId = voiceSample.elevenlabs_voice_id;
-        console.log("Usando voce clonata:", voiceId);
-      } else {
-        console.log("Voce clonata non trovata, uso voce di default");
-      }
+    if (voiceSample?.elevenlabs_voice_id) {
+      voiceId = voiceSample.elevenlabs_voice_id;
+      console.log("Usando voce clonata:", voiceId);
+    } else {
+      console.log("Voce clonata non trovata, uso voce di default");
     }
 
     // Genera l'audio con ElevenLabs

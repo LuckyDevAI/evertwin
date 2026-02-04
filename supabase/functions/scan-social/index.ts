@@ -6,8 +6,20 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-interface ScanRequest {
-  social_link_id: string;
+// Input validation
+function validateUUID(id: unknown): id is string {
+  if (typeof id !== 'string') return false;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(id);
+}
+
+// Sanitize text content to prevent injection
+function sanitizeText(text: string, maxLength: number = 5000): string {
+  return text
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove scripts
+    .replace(/<[^>]*>/g, '') // Remove HTML tags
+    .substring(0, maxLength)
+    .trim();
 }
 
 Deno.serve(async (req) => {
@@ -28,7 +40,10 @@ Deno.serve(async (req) => {
     // Get auth header
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      throw new Error("No authorization header");
+      return new Response(
+        JSON.stringify({ success: false, error: "Autenticazione richiesta" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Verify user
@@ -36,12 +51,24 @@ Deno.serve(async (req) => {
       authHeader.replace("Bearer ", "")
     );
     if (authError || !user) {
-      throw new Error("Unauthorized");
+      return new Response(
+        JSON.stringify({ success: false, error: "Token non valido" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
-    const { social_link_id }: ScanRequest = await req.json();
+    const body = await req.json();
+    const { social_link_id } = body;
 
-    // Get the social link
+    // Validate social_link_id
+    if (!validateUUID(social_link_id)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "social_link_id non valido: deve essere un UUID" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get the social link (ownership verified via user_id check)
     const { data: socialLink, error: linkError } = await supabase
       .from("social_links")
       .select("*")
@@ -50,7 +77,10 @@ Deno.serve(async (req) => {
       .single();
 
     if (linkError || !socialLink) {
-      throw new Error("Social link not found");
+      return new Response(
+        JSON.stringify({ success: false, error: "Link social non trovato o non autorizzato" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     console.log(`Scanning ${socialLink.platform}: ${socialLink.url}`);
@@ -118,18 +148,20 @@ Deno.serve(async (req) => {
       const baseDate = new Date();
       baseDate.setFullYear(baseDate.getFullYear() - 10); // Start from 10 years ago
       
-      for (let i = 0; i < sections.length; i++) {
-        const trimmed = sections[i].trim();
+      for (let i = 0; i < Math.min(sections.length, 100); i++) { // Limit to 100 sections
+        const rawText = sections[i];
+        const trimmed = sanitizeText(rawText);
+        
         if (trimmed.length > 50) { // Only meaningful content
           // Try to extract date from content, or use position-based date
-          const extractedDate = extractDate(trimmed);
+          const extractedDate = extractDate(rawText);
           const positionDate = new Date(baseDate.getTime() + (i * 24 * 60 * 60 * 1000)); // Add days
           
           contentItems.push({
             user_id: user.id,
             social_link_id: social_link_id,
             content_type: "post",
-            content_text: trimmed.substring(0, 5000), // Limit text length
+            content_text: trimmed,
             content_url: socialLink.url,
             original_date: extractedDate || positionDate.toISOString(),
             scraped_at: new Date().toISOString(),
@@ -139,23 +171,25 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Extract media URLs from links
+    // Extract media URLs from links (validate they are proper URLs)
     const mediaUrls: string[] = [];
-    if (scrapedData.links) {
+    if (scrapedData.links && Array.isArray(scrapedData.links)) {
       for (const link of scrapedData.links) {
-        if (/\.(jpg|jpeg|png|gif|webp|mp4|mov)(\?|$)/i.test(link)) {
-          mediaUrls.push(link);
+        if (typeof link === 'string' && /^https?:\/\//.test(link)) {
+          if (/\.(jpg|jpeg|png|gif|webp|mp4|mov)(\?|$)/i.test(link)) {
+            mediaUrls.push(link);
+          }
         }
       }
     }
 
     // Add screenshot if available
-    if (scrapedData.screenshot) {
+    if (scrapedData.screenshot && typeof scrapedData.screenshot === 'string') {
       contentItems.push({
         user_id: user.id,
         social_link_id: social_link_id,
         content_type: "screenshot",
-        content_text: `Screenshot of ${socialLink.platform} profile`,
+        content_text: sanitizeText(`Screenshot of ${socialLink.platform} profile`, 200),
         media_urls: [scrapedData.screenshot],
         original_date: new Date().toISOString(),
         scraped_at: new Date().toISOString(),
@@ -169,7 +203,7 @@ Deno.serve(async (req) => {
         user_id: user.id,
         social_link_id: social_link_id,
         content_type: "photos",
-        content_text: `${mediaUrls.length} photos from ${socialLink.platform}`,
+        content_text: sanitizeText(`${mediaUrls.length} photos from ${socialLink.platform}`, 200),
         media_urls: mediaUrls.slice(0, 50), // Limit to 50 images
         original_date: new Date().toISOString(),
         scraped_at: new Date().toISOString(),
