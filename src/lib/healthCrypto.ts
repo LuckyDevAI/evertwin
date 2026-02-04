@@ -151,12 +151,13 @@ export async function decryptData<T = any>(encryptedData: string, password: stri
   return JSON.parse(jsonString);
 }
 
-// Generate a random OTP code
+// Generate a cryptographically secure OTP code
 export function generateOTP(): string {
-  const digits = "0123456789";
+  const array = new Uint8Array(6);
+  crypto.getRandomValues(array);
   let otp = "";
   for (let i = 0; i < 6; i++) {
-    otp += digits[Math.floor(Math.random() * 10)];
+    otp += (array[i] % 10).toString();
   }
   return otp;
 }

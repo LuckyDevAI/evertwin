@@ -7,15 +7,54 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// Input validation
+function validateMessages(messages: unknown): messages is Array<{ role: string; content: string }> {
+  if (!Array.isArray(messages)) return false;
+  if (messages.length === 0 || messages.length > 50) return false;
+  
+  return messages.every(msg => 
+    typeof msg === 'object' && 
+    msg !== null &&
+    typeof msg.role === 'string' &&
+    ['user', 'assistant', 'system'].includes(msg.role) &&
+    typeof msg.content === 'string' &&
+    msg.content.length > 0 &&
+    msg.content.length <= 4000
+  );
+}
+
+function validateUUID(id: unknown): id is string {
+  if (typeof id !== 'string') return false;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(id);
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { messages, ownerId } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const body = await req.json();
+    const { messages, ownerId } = body;
 
+    // Validate messages
+    if (!validateMessages(messages)) {
+      return new Response(
+        JSON.stringify({ error: "Messaggi non validi: deve essere un array di 1-50 messaggi, ogni messaggio max 4000 caratteri" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate ownerId if provided
+    if (ownerId !== undefined && ownerId !== null && !validateUUID(ownerId)) {
+      return new Response(
+        JSON.stringify({ error: "ownerId non valido: deve essere un UUID" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY non configurata");
     }
@@ -28,6 +67,7 @@ serve(async (req) => {
     let targetUserId = ownerId;
     let userName = "amico";
     let isOwner = true;
+    let authenticatedUserId: string | null = null;
     
     const authHeader = req.headers.get("Authorization");
     if (authHeader) {
@@ -35,6 +75,7 @@ serve(async (req) => {
       const { data: { user } } = await supabase.auth.getUser(token);
       
       if (user) {
+        authenticatedUserId = user.id;
         if (!ownerId) {
           targetUserId = user.id;
         } else {
@@ -44,7 +85,27 @@ serve(async (req) => {
     }
 
     if (!targetUserId) {
-      throw new Error("User ID non disponibile");
+      return new Response(
+        JSON.stringify({ error: "Autenticazione richiesta" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Security check: if ownerId is different from authenticated user, verify heir access
+    if (ownerId && authenticatedUserId && ownerId !== authenticatedUserId) {
+      const { data: heirCheck } = await supabase
+        .from("heirs")
+        .select("id")
+        .eq("owner_id", ownerId)
+        .eq("heir_email", (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "")
+        .single();
+      
+      if (!heirCheck) {
+        return new Response(
+          JSON.stringify({ error: "Accesso non autorizzato a questo gemello digitale" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
     }
 
     // Fetch all context data in parallel
