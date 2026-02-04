@@ -12,6 +12,7 @@ interface AuthFormProps {
 
 const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [isLogin, setIsLogin] = useState(true);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -66,6 +67,28 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     }
   };
 
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast.error("Inserisci la tua email");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      toast.success("Email inviata! Controlla la tua casella di posta per reimpostare la password");
+      setIsForgotPassword(false);
+    } catch (error: any) {
+      console.error("Reset password error:", error);
+      toast.error(error.message || "Errore durante l'invio dell'email");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     try {
@@ -87,14 +110,63 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     <div className="w-full max-w-md mx-auto p-6 rounded-2xl bg-card border border-border">
       <div className="text-center mb-6">
         <h2 className="font-display text-2xl font-bold mb-2">
-          {isLogin ? "Accedi al tuo Gemello" : "Crea il tuo Gemello Digitale"}
+          {isForgotPassword 
+            ? "Recupera Password" 
+            : isLogin 
+              ? "Accedi al tuo Gemello" 
+              : "Crea il tuo Gemello Digitale"}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {isLogin
-            ? "Accedi per gestire il tuo gemello digitale"
-            : "Registrati per creare la tua eredità digitale"}
+          {isForgotPassword
+            ? "Inserisci la tua email per ricevere il link di recupero"
+            : isLogin
+              ? "Accedi per gestire il tuo gemello digitale"
+              : "Registrati per creare la tua eredità digitale"}
         </p>
       </div>
+
+      {isForgotPassword ? (
+        <div className="space-y-4">
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="pl-10 bg-secondary border-border"
+              required
+            />
+          </div>
+
+          <Button
+            onClick={handleForgotPassword}
+            variant="glow"
+            className="w-full"
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <Mail className="h-5 w-5" />
+                Invia Link di Recupero
+              </>
+            )}
+          </Button>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setIsForgotPassword(false)}
+              className="text-sm text-primary hover:underline"
+            >
+              Torna al login
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* Social Login Buttons */}
       <div className="space-y-3 mb-6">
@@ -206,6 +278,18 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             </>
           )}
         </Button>
+
+        {isLogin && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setIsForgotPassword(true)}
+              className="text-sm text-muted-foreground hover:text-primary hover:underline"
+            >
+              Password dimenticata?
+            </button>
+          </div>
+        )}
       </form>
 
       <div className="mt-6 text-center">
@@ -219,6 +303,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             : "Hai già un account? Accedi"}
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 };
