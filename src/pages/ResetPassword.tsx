@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Lock, Loader2, CheckCircle } from "lucide-react";
+import { Lock, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const ResetPassword = () => {
@@ -12,17 +12,51 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [error, setError] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Supabase automatically picks up the token from the URL hash
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setSessionReady(true);
+    let timeout: ReturnType<typeof setTimeout>;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+        if (session) {
+          setSessionReady(true);
+          setError(false);
+        }
       }
     });
 
-    return () => subscription.unsubscribe();
+    // Also check if session already exists (token already processed)
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      // Check if URL hash contains recovery token indicators
+      const hash = window.location.hash;
+      if (hash && (hash.includes("type=recovery") || hash.includes("access_token"))) {
+        // Give Supabase a moment to process the hash
+        timeout = setTimeout(() => {
+          supabase.auth.getSession().then(({ data: { session: s } }) => {
+            if (s) {
+              setSessionReady(true);
+            } else {
+              setError(true);
+            }
+          });
+        }, 2000);
+      } else if (session) {
+        // User might have navigated here directly while logged in
+        setSessionReady(true);
+      } else {
+        // No hash, no session - invalid access
+        timeout = setTimeout(() => {
+          if (!sessionReady) setError(true);
+        }, 5000);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
@@ -57,9 +91,26 @@ const ResetPassword = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="max-w-md w-full p-8 rounded-2xl bg-card border border-border text-center space-y-4">
-          <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
+          <CheckCircle className="h-16 w-16 text-primary mx-auto" />
           <h1 className="text-2xl font-display font-bold text-foreground">Password aggiornata!</h1>
           <p className="text-muted-foreground">Verrai reindirizzato alla home tra pochi secondi...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="max-w-md w-full p-8 rounded-2xl bg-card border border-border text-center space-y-4">
+          <AlertCircle className="h-16 w-16 text-destructive mx-auto" />
+          <h1 className="text-2xl font-display font-bold text-foreground">Link scaduto o non valido</h1>
+          <p className="text-muted-foreground">
+            Il link di reset potrebbe essere scaduto o già utilizzato.
+          </p>
+          <Button variant="glow" onClick={() => navigate("/")}>
+            Torna alla Home
+          </Button>
         </div>
       </div>
     );
@@ -71,7 +122,6 @@ const ResetPassword = () => {
         <div className="max-w-md w-full p-8 rounded-2xl bg-card border border-border text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
           <p className="text-muted-foreground">Verifica del link in corso...</p>
-          <p className="text-xs text-muted-foreground">Se il link è scaduto, richiedi un nuovo reset dalla pagina di login.</p>
         </div>
       </div>
     );
