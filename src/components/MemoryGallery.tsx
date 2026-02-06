@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Play, Calendar } from "lucide-react";
+import ContentPrivacyMenu from "./ContentPrivacyMenu";
 
 interface Memory {
   id: string;
@@ -93,6 +94,11 @@ const MemoryGallery = ({ refreshTrigger }: MemoryGalleryProps) => {
                 </div>
               </div>
             )}
+
+            {/* Privacy Menu - always visible */}
+            <div className="absolute top-2 right-2 z-10">
+              <ContentPrivacyMenu contentId={memory.id} />
+            </div>
 
             {/* Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
