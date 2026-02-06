@@ -63,13 +63,26 @@ const ProfilePhotoUploader = () => {
       if (!user) throw new Error("Non autenticato");
 
       // Create unique filename
-      const fileExt = file.name.split(".").pop();
+      const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const fileName = `${user.id}/avatar.${fileExt}`;
+
+      // Delete old avatars first to avoid conflicts
+      const { data: existingFiles } = await supabase.storage
+        .from("profile-avatars")
+        .list(user.id);
+      
+      if (existingFiles && existingFiles.length > 0) {
+        const filesToRemove = existingFiles.map(f => `${user.id}/${f.name}`);
+        await supabase.storage.from("profile-avatars").remove(filesToRemove);
+      }
 
       // Upload to storage
       const { error: uploadError } = await supabase.storage
         .from("profile-avatars")
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, { 
+          upsert: true,
+          contentType: file.type,
+        });
 
       if (uploadError) throw uploadError;
 
