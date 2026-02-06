@@ -173,7 +173,7 @@ const DigitalTwinVisual = () => {
       />
 
       {/* Action buttons below the circle */}
-      {isAuthenticated && avatarUrl && !uploading && (
+      {isAuthenticated && !uploading && (
         <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 flex gap-2">
           <Button
             size="sm"
@@ -181,18 +181,29 @@ const DigitalTwinVisual = () => {
             className="text-xs gap-1"
             onClick={() => fileInputRef.current?.click()}
           >
-            <RefreshCw className="h-3 w-3" />
-            Cambia
+            {avatarUrl ? (
+              <>
+                <RefreshCw className="h-3 w-3" />
+                Cambia
+              </>
+            ) : (
+              <>
+                <Camera className="h-3 w-3" />
+                Carica Foto
+              </>
+            )}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs gap-1 text-destructive hover:text-destructive"
-            onClick={handleRemove}
-          >
-            <Trash2 className="h-3 w-3" />
-            Rimuovi
-          </Button>
+          {avatarUrl && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-xs gap-1 text-destructive hover:text-destructive"
+              onClick={handleRemove}
+            >
+              <Trash2 className="h-3 w-3" />
+              Rimuovi
+            </Button>
+          )}
         </div>
       )}
 
