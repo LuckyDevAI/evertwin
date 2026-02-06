@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
@@ -7,23 +7,26 @@ import EternalSection from "@/components/EternalSection";
 import CTASection from "@/components/CTASection";
 import PricingSection from "@/components/PricingSection";
 import Footer from "@/components/Footer";
-import WakeWordListener from "@/components/WakeWordListener";
+import VoiceCommandListener from "@/components/VoiceCommandListener";
 import DashboardModal from "@/components/DashboardModal";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 
 const Index = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
   
-  // Attiva il sistema di notifiche vocali per i promemoria
   useReminderNotifications();
-  
-  // Saluto vocale all'apertura dell'app
   useWelcomeGreeting();
 
-  const handleOpenDashboard = () => {
+  const handleOpenDashboard = useCallback(() => {
     setIsDashboardOpen(true);
-  };
+  }, []);
+
+  const handleNavigateTab = useCallback((tab: string) => {
+    setPendingTab(tab);
+    setIsDashboardOpen(true);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -36,13 +39,16 @@ const Index = () => {
       <CTASection />
       <Footer />
       
-      {/* Wake Word Listener - attivazione vocale */}
-      <WakeWordListener onActivate={handleOpenDashboard} />
+      <VoiceCommandListener 
+        onOpenDashboard={handleOpenDashboard}
+        onNavigateTab={handleNavigateTab}
+      />
       
-      {/* Dashboard Modal */}
       <DashboardModal 
         isOpen={isDashboardOpen} 
-        onClose={() => setIsDashboardOpen(false)} 
+        onClose={() => setIsDashboardOpen(false)}
+        initialTab={pendingTab}
+        onTabConsumed={() => setPendingTab(null)}
       />
     </div>
   );

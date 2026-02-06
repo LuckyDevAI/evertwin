@@ -30,6 +30,8 @@ import { useLanguage } from "@/hooks/useLanguage";
 interface DashboardModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: string | null;
+  onTabConsumed?: () => void;
 }
 
 interface ProfileData {
@@ -38,13 +40,21 @@ interface ProfileData {
   relationship: string | null;
 }
 
-const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
+const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
+
+  // Handle voice command tab navigation
+  useEffect(() => {
+    if (isOpen && initialTab) {
+      setActiveTab(initialTab as typeof activeTab);
+      onTabConsumed?.();
+    }
+  }, [isOpen, initialTab, onTabConsumed]);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
