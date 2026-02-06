@@ -5,6 +5,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import MemoriesSection from "@/components/MemoriesSection";
 import EternalSection from "@/components/EternalSection";
 import CTASection from "@/components/CTASection";
+import PricingSection from "@/components/PricingSection";
 import Footer from "@/components/Footer";
 import WakeWordListener from "@/components/WakeWordListener";
 import DashboardModal from "@/components/DashboardModal";
@@ -31,6 +32,7 @@ const Index = () => {
       <FeaturesSection />
       <MemoriesSection />
       <EternalSection />
+      <PricingSection />
       <CTASection />
       <Footer />
       
