@@ -75,6 +75,15 @@ const PricingSection = () => {
             </div>
           ))}
         </div>
+
+        <div className="mt-10 max-w-2xl mx-auto">
+          <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
+            <h3 className="text-lg font-bold text-foreground mb-2">RINNOVO</h3>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              7 giorni prima della scadenza annuale riceverai un avviso, con cui potrai rinnovare o cambiare il tuo piano.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );
