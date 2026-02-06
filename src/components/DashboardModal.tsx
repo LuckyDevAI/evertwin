@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
@@ -41,7 +41,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -410,6 +410,17 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                   <Settings className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   {t('tab.export')}
                 </button>
+                <button
+                  onClick={() => setActiveTab("profile")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "profile"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <UserPen className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  Modifica Profilo
+                </button>
               </div>
 
               {/* Storage Quota Display */}
@@ -451,6 +462,47 @@ const DashboardModal = ({ isOpen, onClose }: DashboardModalProps) => {
                 <WorkManager />
               ) : activeTab === "settings" ? (
                 <ProfileSettings onSave={onClose} />
+              ) : activeTab === "profile" ? (
+                <div className="space-y-6">
+                  <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-muted-foreground">Nome</label>
+                      <Input
+                        placeholder="Nome"
+                        value={profileData.first_name || ''}
+                        onChange={(e) => handleProfileUpdate('first_name', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-muted-foreground">Cognome</label>
+                      <Input
+                        placeholder="Cognome"
+                        value={profileData.last_name || ''}
+                        onChange={(e) => handleProfileUpdate('last_name', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-muted-foreground">Parentela</label>
+                      <Select
+                        value={profileData.relationship || 'titolare'}
+                        onValueChange={(value) => handleProfileUpdate('relationship', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {RELATIONSHIP_OPTIONS.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <ProfilePhotoUploader />
+                  </div>
+                </div>
               ) : (
                 <EncryptedExport />
               )}
