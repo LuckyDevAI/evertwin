@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Winky Sans', 'Inter', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        display: ['Bungee Spice', 'Space Grotesk', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
