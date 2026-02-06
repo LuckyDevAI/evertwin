@@ -108,7 +108,7 @@ const DigitalTwinVisual = () => {
   };
 
   return (
-    <div className="relative w-full aspect-square max-w-lg mx-auto">
+    <div className="relative w-full max-w-lg mx-auto" style={{ paddingBottom: 'calc(100% + 3.5rem)' }}>
       {/* Outer Ring */}
       <div className="absolute inset-0 rounded-full border border-border/50 animate-spin-slow" />
       
