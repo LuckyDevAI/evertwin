@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, X, Home } from "lucide-react";
+import { useState, useEffect } from "react";
 import ThemeSelector from "./ThemeSelector";
 import LanguageSelector from "./LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
+import { supabase } from "@/integrations/supabase/client";
 
 interface NavbarProps {
   onAccediClick?: () => void;
@@ -11,7 +12,18 @@ interface NavbarProps {
 
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAuthenticated(!!session);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsAuthenticated(!!session);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleAccediClick = () => {
     setIsOpen(false);
@@ -28,7 +40,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
             <span className="font-display text-xl font-bold">Gemello</span>
           </div>
 
-          {/* Desktop Navigation - only Features */}
+          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               {t('nav.features')}
@@ -39,12 +51,21 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           <div className="hidden md:flex items-center gap-1">
             <LanguageSelector />
             <ThemeSelector />
-            <Button variant="ghost" size="sm" onClick={handleAccediClick}>
-              {t('nav.login')}
-            </Button>
-            <Button variant="glow" size="sm" onClick={handleAccediClick}>
-              {t('nav.start')}
-            </Button>
+            {isAuthenticated ? (
+              <Button variant="ghost" size="sm" onClick={handleAccediClick} className="gap-1.5">
+                <Home className="h-4 w-4" />
+                Home
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={handleAccediClick}>
+                  {t('nav.login')}
+                </Button>
+                <Button variant="glow" size="sm" onClick={handleAccediClick}>
+                  {t('nav.start')}
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -68,12 +89,21 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
                 {t('nav.features')}
               </a>
               <div className="flex gap-4 pt-4">
-                <Button variant="ghost" size="sm" className="flex-1" onClick={handleAccediClick}>
-                  {t('nav.login')}
-                </Button>
-                <Button variant="glow" size="sm" className="flex-1" onClick={handleAccediClick}>
-                  {t('nav.start')}
-                </Button>
+                {isAuthenticated ? (
+                  <Button variant="ghost" size="sm" className="flex-1 gap-1.5" onClick={handleAccediClick}>
+                    <Home className="h-4 w-4" />
+                    Home
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="ghost" size="sm" className="flex-1" onClick={handleAccediClick}>
+                      {t('nav.login')}
+                    </Button>
+                    <Button variant="glow" size="sm" className="flex-1" onClick={handleAccediClick}>
+                      {t('nav.start')}
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
