@@ -756,6 +756,51 @@ export type Database = {
         }
         Relationships: []
       }
+      sport_activities: {
+        Row: {
+          activity_date: string | null
+          activity_type: string
+          calories: number | null
+          created_at: string
+          description: string | null
+          distance_km: number | null
+          duration_minutes: number | null
+          id: string
+          notes: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activity_date?: string | null
+          activity_type: string
+          calories?: number | null
+          created_at?: string
+          description?: string | null
+          distance_km?: number | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activity_date?: string | null
+          activity_type?: string
+          calories?: number | null
+          created_at?: string
+          description?: string | null
+          distance_km?: number | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       stories: {
         Row: {
           content: string
@@ -880,6 +925,54 @@ export type Database = {
           file_type?: string
           id?: string
           status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      work_experiences: {
+        Row: {
+          company: string
+          created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          is_current: boolean | null
+          notes: string | null
+          role: string | null
+          sector: string | null
+          skills: string[] | null
+          start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          is_current?: boolean | null
+          notes?: string | null
+          role?: string | null
+          sector?: string | null
+          skills?: string[] | null
+          start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          is_current?: boolean | null
+          notes?: string | null
+          role?: string | null
+          sector?: string | null
+          skills?: string[] | null
+          start_date?: string | null
           updated_at?: string
           user_id?: string
         }
