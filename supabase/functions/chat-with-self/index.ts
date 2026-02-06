@@ -115,14 +115,16 @@ serve(async (req) => {
       videosResult,
       remindersResult,
       routinesResult,
-      socialsResult
+      socialsResult,
+      musicResult
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", targetUserId).single(),
       supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(20),
       supabase.from("videos").select("title, description, video_date").eq("user_id", targetUserId).order("video_date", { ascending: false }).limit(20),
       supabase.from("reminders").select("title, description, remind_at, recurrence_type").eq("user_id", targetUserId).eq("is_active", true).limit(20),
       supabase.from("routines").select("title, description, routine_type, days_of_week, trigger_time").eq("user_id", targetUserId).eq("is_active", true).limit(10),
-      supabase.from("social_links").select("platform, url").eq("user_id", targetUserId).eq("is_active", true)
+      supabase.from("social_links").select("platform, url").eq("user_id", targetUserId).eq("is_active", true),
+      supabase.from("music_preferences").select("title, artist, album, genre, source").eq("user_id", targetUserId).limit(30)
     ]);
 
     const profile = profileResult.data;
@@ -131,6 +133,7 @@ serve(async (req) => {
     const reminders = remindersResult.data || [];
     const routines = routinesResult.data || [];
     const socials = socialsResult.data || [];
+    const music = musicResult.data || [];
 
     if (profile?.display_name) {
       userName = profile.display_name;
@@ -194,6 +197,19 @@ serve(async (req) => {
     if (socials.length > 0) {
       const socialsContext = socials.map(s => `- ${s.platform}: ${s.url}`).join('\n');
       contextSections.push(`PROFILI SOCIAL:\n${socialsContext}`);
+    }
+
+    // Music context
+    if (music.length > 0) {
+      const musicContext = music.map(m => {
+        let entry = `- "${m.title}"`;
+        if (m.artist) entry += ` di ${m.artist}`;
+        if (m.album) entry += ` (album: ${m.album})`;
+        if (m.genre) entry += ` [${m.genre}]`;
+        if (m.source) entry += ` — ${m.source}`;
+        return entry;
+      }).join('\n');
+      contextSections.push(`GUSTI MUSICALI:\n${musicContext}`);
     }
 
     const fullContext = contextSections.length > 0 
