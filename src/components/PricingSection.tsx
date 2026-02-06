@@ -27,7 +27,7 @@ const PricingSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
           {plans.map((plan) => (
             <div
               key={plan.name}
@@ -74,12 +74,11 @@ const PricingSection = () => {
               </Button>
             </div>
           ))}
-        </div>
 
-        <div className="mt-10 max-w-2xl mx-auto">
-          <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
-            <h3 className="text-lg font-bold text-foreground mb-2">RINNOVO</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+          {/* Casella RINNOVO come 8° elemento nella griglia */}
+          <div className="relative rounded-2xl p-5 flex flex-col items-center justify-center text-center transition-all duration-300 hover:scale-105 bg-card border border-border shadow-lg">
+            <h3 className="text-sm font-bold tracking-wider mt-2 mb-3 text-foreground">RINNOVO</h3>
+            <p className="text-muted-foreground text-xs leading-relaxed">
               7 giorni prima della scadenza annuale riceverai un avviso, con cui potrai rinnovare o cambiare il tuo piano.
             </p>
           </div>
