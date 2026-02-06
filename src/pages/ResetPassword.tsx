@@ -164,6 +164,16 @@ const ResetPassword = () => {
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aggiorna Password"}
           </Button>
         </form>
+
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="text-sm text-primary hover:underline"
+          >
+            ← Torna al login
+          </button>
+        </div>
       </div>
     </div>
   );
