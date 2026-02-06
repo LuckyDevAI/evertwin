@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Briefcase, Plus, Trash2, Loader2 } from "lucide-react";
+import { Briefcase, Plus, Trash2, Loader2, Pencil } from "lucide-react";
+import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -166,9 +167,10 @@ const WorkManager = () => {
                 </p>
                 {w.skills?.length ? <p className="text-xs text-primary mt-1">{w.skills.join(', ')}</p> : null}
               </div>
-              <div className="flex gap-1">
+              <div className="flex items-center gap-1">
+                <ContentPrivacyMenu contentId={w.id} />
                 <Button variant="ghost" size="icon" onClick={() => startEdit(w)}>
-                  <Briefcase className="h-4 w-4 text-primary" />
+                  <Pencil className="h-4 w-4 text-primary" />
                 </Button>
                 <Button variant="ghost" size="icon" onClick={() => deleteExperience(w.id)}>
                   <Trash2 className="h-4 w-4 text-destructive" />
