@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Dumbbell, Plus, Trash2, Loader2 } from "lucide-react";
+import { Dumbbell, Plus, Trash2, Loader2, Pencil } from "lucide-react";
+import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -157,9 +158,10 @@ const SportManager = () => {
                   {a.calories ? ` • ${a.calories} kcal` : ''}
                 </p>
               </div>
-              <div className="flex gap-1">
+              <div className="flex items-center gap-1">
+                <ContentPrivacyMenu contentId={a.id} />
                 <Button variant="ghost" size="icon" onClick={() => startEdit(a)}>
-                  <Dumbbell className="h-4 w-4 text-primary" />
+                  <Pencil className="h-4 w-4 text-primary" />
                 </Button>
                 <Button variant="ghost" size="icon" onClick={() => deleteActivity(a.id)}>
                   <Trash2 className="h-4 w-4 text-destructive" />
