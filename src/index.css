@@ -45,6 +45,11 @@
     --glow-accent: 270 100% 65%;
     --gradient-start: 180 100% 50%;
     --gradient-end: 270 100% 65%;
+
+    /* Vivid RGB trio */
+    --vivid-red: 0 100% 51%;
+    --vivid-green: 119 100% 51%;
+    --vivid-blue: 240 100% 51%;
     
     --sidebar-background: 220 20% 6%;
     --sidebar-foreground: 210 40% 98%;
@@ -75,27 +80,37 @@
 @layer utilities {
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--gradient-start)), hsl(var(--gradient-end)));
+    background-image: linear-gradient(135deg, hsl(var(--vivid-red)), hsl(var(--vivid-green)), hsl(var(--vivid-blue)));
   }
 
   .bg-gradient-primary {
-    background: linear-gradient(135deg, hsl(var(--gradient-start)), hsl(var(--gradient-end)));
+    background: linear-gradient(135deg, hsl(var(--vivid-red)), hsl(var(--vivid-green)), hsl(var(--vivid-blue)));
+  }
+
+  .text-vivid-red {
+    color: hsl(var(--vivid-red));
+  }
+  .text-vivid-green {
+    color: hsl(var(--vivid-green));
+  }
+  .text-vivid-blue {
+    color: hsl(var(--vivid-blue));
   }
 
   .glow-primary {
-    box-shadow: 0 0 40px -10px hsl(var(--glow-primary) / 0.5),
-                0 0 80px -20px hsl(var(--glow-primary) / 0.3);
+    box-shadow: 0 0 40px -10px hsl(var(--vivid-red) / 0.5),
+                0 0 80px -20px hsl(var(--vivid-green) / 0.3);
   }
 
   .glow-accent {
-    box-shadow: 0 0 40px -10px hsl(var(--glow-accent) / 0.5),
-                0 0 80px -20px hsl(var(--glow-accent) / 0.3);
+    box-shadow: 0 0 40px -10px hsl(var(--vivid-blue) / 0.5),
+                0 0 80px -20px hsl(var(--vivid-red) / 0.3);
   }
 
   .border-gradient {
     border: 1px solid transparent;
     background: linear-gradient(var(--background), var(--background)) padding-box,
-                linear-gradient(135deg, hsl(var(--gradient-start) / 0.5), hsl(var(--gradient-end) / 0.5)) border-box;
+                linear-gradient(135deg, hsl(var(--vivid-red) / 0.5), hsl(var(--vivid-green) / 0.5), hsl(var(--vivid-blue) / 0.5)) border-box;
   }
 
   .grid-pattern {

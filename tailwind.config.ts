@@ -55,6 +55,11 @@ export default {
           primary: "hsl(var(--glow-primary))",
           accent: "hsl(var(--glow-accent))",
         },
+        vivid: {
+          red: "hsl(var(--vivid-red))",
+          green: "hsl(var(--vivid-green))",
+          blue: "hsl(var(--vivid-blue))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

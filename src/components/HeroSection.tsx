@@ -12,15 +12,15 @@ const HeroSection = () => {
       <div className="absolute inset-0 grid-pattern opacity-50" />
       
       {/* Gradient Orbs */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-primary/20 blur-[100px] animate-pulse-glow" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-accent/20 blur-[100px] animate-pulse-glow" />
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-vivid-red/20 blur-[100px] animate-pulse-glow" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-vivid-blue/20 blur-[100px] animate-pulse-glow" />
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Content */}
           <div className="text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-secondary/50 mb-6">
-              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-vivid-green animate-pulse" />
               <span className="text-sm text-muted-foreground">{t('hero.badge')}</span>
             </div>
 
@@ -49,15 +49,15 @@ const HeroSection = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-border/50">
               <div>
-                <div className="font-display text-3xl font-bold text-gradient">99.9%</div>
+                <div className="font-display text-3xl font-bold text-vivid-red">99.9%</div>
                 <div className="text-sm text-muted-foreground">{t('hero.stat.accuracy')}</div>
               </div>
               <div>
-                <div className="font-display text-3xl font-bold text-gradient">500+</div>
+                <div className="font-display text-3xl font-bold text-vivid-green">500+</div>
                 <div className="text-sm text-muted-foreground">{t('hero.stat.clients')}</div>
               </div>
               <div>
-                <div className="font-display text-3xl font-bold text-gradient">24/7</div>
+                <div className="font-display text-3xl font-bold text-vivid-blue">24/7</div>
                 <div className="text-sm text-muted-foreground">{t('hero.stat.monitoring')}</div>
               </div>
             </div>
