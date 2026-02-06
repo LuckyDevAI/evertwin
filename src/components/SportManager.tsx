@@ -21,21 +21,24 @@ interface SportActivity {
 
 const ACTIVITY_TYPES = ["Corsa", "Ciclismo", "Nuoto", "Palestra", "Yoga", "Calcio", "Tennis", "Basket", "Escursionismo", "Altro"];
 
+const emptyForm = {
+  activity_type: "Corsa",
+  title: "",
+  description: "",
+  duration_minutes: "",
+  distance_km: "",
+  calories: "",
+  activity_date: new Date().toISOString().split("T")[0],
+};
+
 const SportManager = () => {
   const { t } = useLanguage();
   const [activities, setActivities] = useState<SportActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    activity_type: "Corsa",
-    title: "",
-    description: "",
-    duration_minutes: "",
-    distance_km: "",
-    calories: "",
-    activity_date: new Date().toISOString().split("T")[0],
-  });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
   const fetchActivities = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -51,25 +54,42 @@ const SportManager = () => {
 
   useEffect(() => { fetchActivities(); }, []);
 
-  const addActivity = async () => {
+  const startEdit = (a: SportActivity) => {
+    setEditingId(a.id);
+    setForm({
+      activity_type: a.activity_type,
+      title: a.title || "",
+      description: a.description || "",
+      duration_minutes: a.duration_minutes?.toString() || "",
+      distance_km: a.distance_km?.toString() || "",
+      calories: a.calories?.toString() || "",
+      activity_date: a.activity_date || new Date().toISOString().split("T")[0],
+    });
+    setShowForm(true);
+  };
+
+  const saveActivity = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     setSaving(true);
+    const payload = {
+      activity_type: form.activity_type,
+      title: form.title || null,
+      description: form.description || null,
+      duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : null,
+      distance_km: form.distance_km ? parseFloat(form.distance_km) : null,
+      calories: form.calories ? parseInt(form.calories) : null,
+      activity_date: form.activity_date || null,
+    };
     try {
-      const { error } = await supabase.from("sport_activities").insert({
-        user_id: user.id,
-        activity_type: form.activity_type,
-        title: form.title || null,
-        description: form.description || null,
-        duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : null,
-        distance_km: form.distance_km ? parseFloat(form.distance_km) : null,
-        calories: form.calories ? parseInt(form.calories) : null,
-        activity_date: form.activity_date || null,
-      });
+      const { error } = editingId
+        ? await supabase.from("sport_activities").update(payload).eq("id", editingId)
+        : await supabase.from("sport_activities").insert({ ...payload, user_id: user.id });
       if (error) throw error;
-      toast.success("Attività salvata!");
-      setForm({ activity_type: "Corsa", title: "", description: "", duration_minutes: "", distance_km: "", calories: "", activity_date: new Date().toISOString().split("T")[0] });
+      toast.success(editingId ? "Aggiornata!" : "Attività salvata!");
+      setForm(emptyForm);
       setShowForm(false);
+      setEditingId(null);
       fetchActivities();
     } catch (e: any) {
       toast.error(e.message);
@@ -96,7 +116,7 @@ const SportManager = () => {
         <p className="text-muted-foreground text-sm">{t('sport.description')}</p>
       </div>
 
-      <Button onClick={() => setShowForm(!showForm)} variant="outline" className="w-full">
+      <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm(!showForm); }} variant="outline" className="w-full">
         <Plus className="h-4 w-4 mr-2" /> Aggiungi attività
       </Button>
 
@@ -116,8 +136,8 @@ const SportManager = () => {
           </div>
           <Input type="date" value={form.activity_date} onChange={(e) => setForm({ ...form, activity_date: e.target.value })} />
           <Textarea placeholder="Note (opzionale)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <Button onClick={addActivity} disabled={saving} className="w-full">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} Salva
+          <Button onClick={saveActivity} disabled={saving} className="w-full">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingId ? "Aggiorna" : "Salva"}
           </Button>
         </div>
       )}
@@ -137,9 +157,14 @@ const SportManager = () => {
                   {a.calories ? ` • ${a.calories} kcal` : ''}
                 </p>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => deleteActivity(a.id)}>
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" onClick={() => startEdit(a)}>
+                  <Dumbbell className="h-4 w-4 text-primary" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => deleteActivity(a.id)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>

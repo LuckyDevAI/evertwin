@@ -21,22 +21,25 @@ interface WorkExperience {
   skills: string[] | null;
 }
 
+const emptyForm = {
+  company: "",
+  role: "",
+  sector: "",
+  description: "",
+  start_date: "",
+  end_date: "",
+  is_current: false,
+  skills: "",
+};
+
 const WorkManager = () => {
   const { t } = useLanguage();
   const [experiences, setExperiences] = useState<WorkExperience[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    company: "",
-    role: "",
-    sector: "",
-    description: "",
-    start_date: "",
-    end_date: "",
-    is_current: false,
-    skills: "",
-  });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
   const fetchExperiences = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -52,27 +55,45 @@ const WorkManager = () => {
 
   useEffect(() => { fetchExperiences(); }, []);
 
-  const addExperience = async () => {
+  const startEdit = (w: WorkExperience) => {
+    setEditingId(w.id);
+    setForm({
+      company: w.company,
+      role: w.role || "",
+      sector: w.sector || "",
+      description: w.description || "",
+      start_date: w.start_date || "",
+      end_date: w.end_date || "",
+      is_current: w.is_current || false,
+      skills: w.skills?.join(", ") || "",
+    });
+    setShowForm(true);
+  };
+
+  const saveExperience = async () => {
     if (!form.company.trim()) { toast.error("Inserisci il nome dell'azienda"); return; }
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     setSaving(true);
+    const payload = {
+      company: form.company.trim(),
+      role: form.role || null,
+      sector: form.sector || null,
+      description: form.description || null,
+      start_date: form.start_date || null,
+      end_date: form.is_current ? null : (form.end_date || null),
+      is_current: form.is_current,
+      skills: form.skills ? form.skills.split(",").map(s => s.trim()).filter(Boolean) : null,
+    };
     try {
-      const { error } = await supabase.from("work_experiences").insert({
-        user_id: user.id,
-        company: form.company.trim(),
-        role: form.role || null,
-        sector: form.sector || null,
-        description: form.description || null,
-        start_date: form.start_date || null,
-        end_date: form.is_current ? null : (form.end_date || null),
-        is_current: form.is_current,
-        skills: form.skills ? form.skills.split(",").map(s => s.trim()).filter(Boolean) : null,
-      });
+      const { error } = editingId
+        ? await supabase.from("work_experiences").update(payload).eq("id", editingId)
+        : await supabase.from("work_experiences").insert({ ...payload, user_id: user.id });
       if (error) throw error;
-      toast.success("Esperienza salvata!");
-      setForm({ company: "", role: "", sector: "", description: "", start_date: "", end_date: "", is_current: false, skills: "" });
+      toast.success(editingId ? "Aggiornata!" : "Esperienza salvata!");
+      setForm(emptyForm);
       setShowForm(false);
+      setEditingId(null);
       fetchExperiences();
     } catch (e: any) {
       toast.error(e.message);
@@ -99,7 +120,7 @@ const WorkManager = () => {
         <p className="text-muted-foreground text-sm">{t('work.description')}</p>
       </div>
 
-      <Button onClick={() => setShowForm(!showForm)} variant="outline" className="w-full">
+      <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm(!showForm); }} variant="outline" className="w-full">
         <Plus className="h-4 w-4 mr-2" /> Aggiungi esperienza
       </Button>
 
@@ -124,8 +145,8 @@ const WorkManager = () => {
           </div>
           <Input placeholder="Competenze (separate da virgola)" value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} />
           <Textarea placeholder="Descrizione (opzionale)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <Button onClick={addExperience} disabled={saving} className="w-full">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} Salva
+          <Button onClick={saveExperience} disabled={saving} className="w-full">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingId ? "Aggiorna" : "Salva"}
           </Button>
         </div>
       )}
@@ -145,9 +166,14 @@ const WorkManager = () => {
                 </p>
                 {w.skills?.length ? <p className="text-xs text-primary mt-1">{w.skills.join(', ')}</p> : null}
               </div>
-              <Button variant="ghost" size="icon" onClick={() => deleteExperience(w.id)}>
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" onClick={() => startEdit(w)}>
+                  <Briefcase className="h-4 w-4 text-primary" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => deleteExperience(w.id)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>
