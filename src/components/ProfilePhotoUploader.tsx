@@ -45,36 +45,69 @@ const ProfilePhotoUploader = () => {
       setUploading(true);
 
       const file = event.target.files?.[0];
-      if (!file) return;
+      if (!file) {
+        setUploading(false);
+        return;
+      }
 
       // Validate file type
-      if (!file.type.startsWith("image/")) {
-        toast.error("Per favore carica un'immagine");
+      const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+      if (!allowedTypes.includes(file.type)) {
+        toast.error("Formato non supportato. Usa JPG, PNG o GIF.");
+        setUploading(false);
         return;
       }
 
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         toast.error("L'immagine deve essere inferiore a 5MB");
+        setUploading(false);
         return;
       }
 
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Non autenticato");
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        console.error("Auth error:", authError);
+        toast.error("Devi effettuare il login per caricare una foto");
+        setUploading(false);
+        return;
+      }
 
-      // Create unique filename
+      console.log("Upload: user authenticated:", user.id);
+
+      // Use a fixed filename to always overwrite
       const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const fileName = `${user.id}/avatar.${fileExt}`;
 
-      // Upload to storage (upsert replaces existing file)
-      const { error: uploadError } = await supabase.storage
+      console.log("Upload: uploading to path:", fileName, "size:", file.size, "type:", file.type);
+
+      // First, try to remove any existing avatar files to avoid conflicts
+      const possibleExts = ["jpg", "jpeg", "png", "gif", "webp"];
+      const filesToRemove = possibleExts.map(ext => `${user.id}/avatar.${ext}`);
+      
+      await supabase.storage
+        .from("profile-avatars")
+        .remove(filesToRemove);
+
+      console.log("Upload: cleaned old files");
+
+      // Upload new file
+      const { data: uploadData, error: uploadError } = await supabase.storage
         .from("profile-avatars")
         .upload(fileName, file, { 
+          cacheControl: "3600",
           upsert: true,
           contentType: file.type,
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error("Storage upload error:", JSON.stringify(uploadError));
+        toast.error(`Errore upload: ${uploadError.message}`);
+        setUploading(false);
+        return;
+      }
+
+      console.log("Upload: success, path:", uploadData?.path);
 
       // Get public URL
       const { data: urlData } = supabase.storage
@@ -82,6 +115,7 @@ const ProfilePhotoUploader = () => {
         .getPublicUrl(fileName);
 
       const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      console.log("Upload: public URL:", publicUrl);
 
       // Update profile with avatar URL
       const { error: updateError } = await supabase
@@ -89,13 +123,18 @@ const ProfilePhotoUploader = () => {
         .update({ avatar_url: publicUrl })
         .eq("user_id", user.id);
 
-      if (updateError) throw updateError;
+      if (updateError) {
+        console.error("Profile update error:", JSON.stringify(updateError));
+        toast.error(`Errore aggiornamento profilo: ${updateError.message}`);
+        setUploading(false);
+        return;
+      }
 
       setAvatarUrl(publicUrl);
       toast.success("Foto profilo aggiornata!");
     } catch (error: any) {
-      console.error("Error uploading avatar:", error);
-      toast.error("Errore durante il caricamento");
+      console.error("Upload catch error:", error?.message, error?.statusCode, JSON.stringify(error));
+      toast.error(`Errore: ${error?.message || "Errore sconosciuto"}`);
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
