@@ -194,7 +194,7 @@ const ProfilePhotoUploader = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept=".jpeg,.jpg,.png,.gif"
             onChange={uploadAvatar}
             className="hidden"
             disabled={uploading}
@@ -228,7 +228,7 @@ const ProfilePhotoUploader = () => {
 
         {/* Format hints */}
         <p className="text-xs text-muted-foreground text-center">
-          Formati supportati: JPG, PNG, WebP • Max 5MB
+          Formati supportati: JPG, PNG, GIF • Max 5MB
         </p>
       </div>
     </div>

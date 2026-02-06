@@ -1,6 +1,84 @@
-import { Activity, Cpu, Database, Wifi } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Activity, Cpu, Database, Wifi, Camera, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+const ACCEPTED_FORMATS = ".jpeg,.jpg,.png,.gif";
+const MAX_SIZE_MB = 5;
 
 const DigitalTwinVisual = () => {
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      setIsAuthenticated(true);
+
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_url")
+        .eq("user_id", user.id)
+        .single();
+
+      if (data?.avatar_url) setAvatarUrl(data.avatar_url);
+    };
+    fetchAvatar();
+  }, []);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validTypes = ["image/jpeg", "image/png", "image/gif"];
+    if (!validTypes.includes(file.type)) {
+      toast.error("Formato non supportato. Usa JPEG, PNG o GIF.");
+      return;
+    }
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      toast.error(`L'immagine deve essere inferiore a ${MAX_SIZE_MB}MB`);
+      return;
+    }
+
+    try {
+      setUploading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${user.id}/avatar.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("profile-avatars")
+        .upload(fileName, file, { upsert: true });
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("profile-avatars")
+        .getPublicUrl(fileName);
+
+      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+
+      setAvatarUrl(publicUrl);
+      toast.success("Foto del Gemello aggiornata!");
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast.error("Errore durante il caricamento");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   return (
     <div className="relative w-full aspect-square max-w-lg mx-auto">
       {/* Outer Ring */}
@@ -15,10 +93,56 @@ const DigitalTwinVisual = () => {
       {/* Inner Ring */}
       <div className="absolute inset-16 rounded-full border border-accent/30 animate-spin-slow" />
 
-      {/* Center Core */}
-      <div className="absolute inset-24 rounded-full bg-gradient-primary glow-primary flex items-center justify-center">
-        <div className="text-primary-foreground font-display text-xl font-bold">Gemello</div>
+      {/* Center Core - clickable for upload */}
+      <div
+        className={`absolute inset-24 rounded-full overflow-hidden flex items-center justify-center ${
+          isAuthenticated ? "cursor-pointer group" : ""
+        } ${avatarUrl ? "" : "bg-gradient-primary glow-primary"}`}
+        onClick={() => isAuthenticated && fileInputRef.current?.click()}
+        title={isAuthenticated ? "Clicca per caricare la tua foto" : ""}
+      >
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt="Gemello Digitale"
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="text-primary-foreground font-display text-xl font-bold">
+            Gemello
+          </div>
+        )}
+
+        {/* Upload overlay on hover */}
+        {isAuthenticated && !uploading && (
+          <div className="absolute inset-0 rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
+            <Camera className="h-6 w-6 text-primary" />
+            <span className="text-xs text-foreground font-medium">
+              {avatarUrl ? "Cambia" : "Carica"}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              JPG, PNG, GIF
+            </span>
+          </div>
+        )}
+
+        {/* Uploading spinner */}
+        {uploading && (
+          <div className="absolute inset-0 rounded-full bg-background/80 flex items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
       </div>
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ACCEPTED_FORMATS}
+        onChange={handleUpload}
+        className="hidden"
+        disabled={uploading}
+      />
 
       {/* Floating Elements */}
       <div className="absolute top-4 right-8 animate-float">
@@ -46,7 +170,7 @@ const DigitalTwinVisual = () => {
       </div>
 
       {/* Data Lines */}
-      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 400">
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 400">
         <defs>
           <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="hsl(180 100% 50% / 0)" />
