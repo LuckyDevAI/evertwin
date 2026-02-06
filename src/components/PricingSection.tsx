@@ -76,7 +76,7 @@ const PricingSection = () => {
           ))}
 
           {/* Casella RINNOVO come 8° elemento nella griglia */}
-          <div className="relative rounded-2xl p-5 flex flex-col items-center justify-center text-center transition-all duration-300 hover:scale-105 bg-card border border-border shadow-lg">
+          <div className="relative rounded-2xl p-5 flex flex-col items-center justify-start text-center transition-all duration-300 hover:scale-105 bg-card border border-border shadow-lg">
             <h3 className="text-sm font-bold tracking-wider mt-2 mb-3 text-foreground">RINNOVO</h3>
             <p className="text-muted-foreground text-xs leading-relaxed -mt-[10px]">
               7 giorni prima della scadenza annuale riceverai un avviso,
