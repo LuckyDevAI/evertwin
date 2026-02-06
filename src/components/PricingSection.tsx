@@ -60,10 +60,17 @@ const PricingSection = () => {
                 )}
               </div>
 
-              <div className={`flex items-center gap-1.5 mt-3 mb-4 text-sm ${plan.highlight ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
+              <div className={`flex items-center gap-1.5 mt-2 mb-1 text-sm ${plan.highlight ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
                 <Check className="h-4 w-4" />
                 <span>{plan.storage} storage</span>
               </div>
+
+              {plan.price && (
+                <div className={`text-xs mt-1 mb-3 px-3 py-1.5 rounded-lg ${plan.highlight ? 'bg-primary-foreground/10 text-primary-foreground/80' : 'bg-secondary text-muted-foreground'}`}>
+                  Rinnovo: <span className="font-semibold">Annuale</span>
+                </div>
+              )}
+              {!plan.price && <div className="mb-3" />}
 
               <Button
                 size="sm"
