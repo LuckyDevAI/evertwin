@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Activity, Cpu, Database, Wifi, Camera, Loader2 } from "lucide-react";
+import { Activity, Cpu, Database, Wifi, Camera, Loader2, Trash2, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -79,6 +80,33 @@ const DigitalTwinVisual = () => {
     }
   };
 
+  const handleRemove = async () => {
+    try {
+      setUploading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      const { error: deleteError } = await supabase.storage
+        .from("profile-avatars")
+        .remove([`${user.id}/avatar.jpg`, `${user.id}/avatar.png`, `${user.id}/avatar.jpeg`, `${user.id}/avatar.gif`]);
+      if (deleteError) console.warn("Storage delete warning:", deleteError);
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: null })
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+
+      setAvatarUrl(null);
+      toast.success("Foto del Gemello rimossa");
+    } catch (error: any) {
+      console.error("Remove error:", error);
+      toast.error("Errore durante la rimozione");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div className="relative w-full aspect-square max-w-lg mx-auto">
       {/* Outer Ring */}
@@ -143,6 +171,30 @@ const DigitalTwinVisual = () => {
         className="hidden"
         disabled={uploading}
       />
+
+      {/* Action buttons below the circle */}
+      {isAuthenticated && avatarUrl && !uploading && (
+        <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs gap-1"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <RefreshCw className="h-3 w-3" />
+            Cambia
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs gap-1 text-destructive hover:text-destructive"
+            onClick={handleRemove}
+          >
+            <Trash2 className="h-3 w-3" />
+            Rimuovi
+          </Button>
+        </div>
+      )}
 
       {/* Floating Elements */}
       <div className="absolute top-4 right-8 animate-float">
