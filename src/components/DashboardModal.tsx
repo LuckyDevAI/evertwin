@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
@@ -23,6 +23,7 @@ import StorageQuotaDisplay from "./StorageQuotaDisplay";
 import SportManager from "./SportManager";
 import HealthManager from "./HealthManager";
 import WorkManager from "./WorkManager";
+import MusicManager from "./MusicManager";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -43,7 +44,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -399,6 +400,17 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   {t('tab.work')}
                 </button>
                 <button
+                  onClick={() => setActiveTab("music")}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                    activeTab === "music"
+                      ? "bg-primary/20 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <Music className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  Musica
+                </button>
+                <button
                   onClick={() => setActiveTab("settings")}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
                     activeTab === "settings"
@@ -470,6 +482,8 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 <HealthManager />
               ) : activeTab === "work" ? (
                 <WorkManager />
+              ) : activeTab === "music" ? (
+                <MusicManager />
               ) : activeTab === "settings" ? (
                 <ProfileSettings onSave={onClose} />
               ) : activeTab === "profile" ? (
