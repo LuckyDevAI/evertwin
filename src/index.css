@@ -28,8 +28,8 @@
     --muted: 220 20% 15%;
     --muted-foreground: 215 20% 55%;
 
-    --accent: 270 100% 65%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 119 100% 51%;
+    --accent-foreground: 220 20% 4%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
@@ -42,9 +42,9 @@
 
     /* Custom tokens */
     --glow-primary: 180 100% 50%;
-    --glow-accent: 270 100% 65%;
-    --gradient-start: 180 100% 50%;
-    --gradient-end: 270 100% 65%;
+    --glow-accent: 240 100% 51%;
+    --gradient-start: 0 100% 51%;
+    --gradient-end: 119 100% 51%;
 
     /* Vivid RGB trio */
     --vivid-red: 0 100% 51%;
