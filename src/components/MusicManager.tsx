@@ -24,6 +24,7 @@ const MusicManager = () => {
   const [mode, setMode] = useState<TabMode>("manual");
   const [newTrack, setNewTrack] = useState({ title: "", artist: "", album: "", genre: "" });
   const [linkUrl, setLinkUrl] = useState("");
+  const [linkName, setLinkName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -104,7 +105,7 @@ const MusicManager = () => {
 
       const { error } = await supabase.from("music_preferences").insert({
         user_id: user.id,
-        title: `Playlist ${platform}`,
+        title: linkName.trim() || `Playlist ${platform}`,
         source: platform,
         source_url: linkUrl.trim(),
       });
@@ -112,6 +113,7 @@ const MusicManager = () => {
       if (error) throw error;
 
       setLinkUrl("");
+      setLinkName("");
       toast.success("Link playlist salvato!");
       fetchTracks();
     } catch (error: any) {
@@ -289,6 +291,11 @@ const MusicManager = () => {
           <p className="text-xs text-muted-foreground">
             Incolla un link da Spotify, Apple Music, YouTube Music, Deezer o Tidal
           </p>
+          <Input
+            placeholder="Nome della playlist (es. Relax, Allenamento...)"
+            value={linkName}
+            onChange={(e) => setLinkName(e.target.value)}
+          />
           <div className="flex gap-2">
             <Input
               placeholder="https://open.spotify.com/playlist/..."
