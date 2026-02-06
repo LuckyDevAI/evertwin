@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Winky Sans', 'Inter', 'sans-serif'],
+        sans: ['Dosis', 'Inter', 'sans-serif'],
         display: ['Bungee Spice', 'Space Grotesk', 'sans-serif'],
       },
       colors: {
