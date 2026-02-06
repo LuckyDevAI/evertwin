@@ -49,7 +49,7 @@ const ResetPassword = () => {
         // No hash, no session - invalid access
         timeout = setTimeout(() => {
           if (!sessionReady) setError(true);
-        }, 5000);
+        }, 300000);
       }
     });
 
