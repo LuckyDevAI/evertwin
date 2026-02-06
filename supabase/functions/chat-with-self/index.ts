@@ -116,7 +116,9 @@ serve(async (req) => {
       remindersResult,
       routinesResult,
       socialsResult,
-      musicResult
+      musicResult,
+      sportResult,
+      workResult
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", targetUserId).single(),
       supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(20),
@@ -124,7 +126,9 @@ serve(async (req) => {
       supabase.from("reminders").select("title, description, remind_at, recurrence_type").eq("user_id", targetUserId).eq("is_active", true).limit(20),
       supabase.from("routines").select("title, description, routine_type, days_of_week, trigger_time").eq("user_id", targetUserId).eq("is_active", true).limit(10),
       supabase.from("social_links").select("platform, url").eq("user_id", targetUserId).eq("is_active", true),
-      supabase.from("music_preferences").select("title, artist, album, genre, source").eq("user_id", targetUserId).limit(30)
+      supabase.from("music_preferences").select("title, artist, album, genre, source").eq("user_id", targetUserId).limit(30),
+      supabase.from("sport_activities").select("activity_type, title, description, duration_minutes, distance_km, calories, activity_date").eq("user_id", targetUserId).order("activity_date", { ascending: false }).limit(20),
+      supabase.from("work_experiences").select("company, role, sector, description, start_date, end_date, is_current, skills").eq("user_id", targetUserId).order("start_date", { ascending: false }).limit(10)
     ]);
 
     const profile = profileResult.data;
@@ -134,6 +138,8 @@ serve(async (req) => {
     const routines = routinesResult.data || [];
     const socials = socialsResult.data || [];
     const music = musicResult.data || [];
+    const sports = sportResult.data || [];
+    const works = workResult.data || [];
 
     if (profile?.display_name) {
       userName = profile.display_name;
@@ -210,6 +216,37 @@ serve(async (req) => {
         return entry;
       }).join('\n');
       contextSections.push(`GUSTI MUSICALI:\n${musicContext}`);
+    }
+
+    // Sport context
+    if (sports.length > 0) {
+      const sportContext = sports.map(s => {
+        const date = s.activity_date ? new Date(s.activity_date).toLocaleDateString('it-IT') : '';
+        let entry = `- ${s.activity_type}`;
+        if (s.title) entry += ` "${s.title}"`;
+        if (date) entry += ` (${date})`;
+        if (s.duration_minutes) entry += ` — ${s.duration_minutes} min`;
+        if (s.distance_km) entry += `, ${s.distance_km} km`;
+        if (s.calories) entry += `, ${s.calories} kcal`;
+        if (s.description) entry += `: ${s.description}`;
+        return entry;
+      }).join('\n');
+      contextSections.push(`ATTIVITÀ SPORTIVE:\n${sportContext}`);
+    }
+
+    // Work context
+    if (works.length > 0) {
+      const workContext = works.map(w => {
+        let entry = `- ${w.company}`;
+        if (w.role) entry += ` — ${w.role}`;
+        if (w.sector) entry += ` [${w.sector}]`;
+        if (w.is_current) entry += ' (attuale)';
+        else if (w.start_date && w.end_date) entry += ` (${new Date(w.start_date).toLocaleDateString('it-IT')} - ${new Date(w.end_date).toLocaleDateString('it-IT')})`;
+        if (w.skills?.length) entry += ` | Competenze: ${w.skills.join(', ')}`;
+        if (w.description) entry += `: ${w.description}`;
+        return entry;
+      }).join('\n');
+      contextSections.push(`ESPERIENZE LAVORATIVE:\n${workContext}`);
     }
 
     const fullContext = contextSections.length > 0 
