@@ -33,12 +33,12 @@ const PricingSection = () => {
               key={plan.name}
               className={`relative rounded-2xl p-5 flex flex-col items-center text-center transition-all duration-300 hover:scale-105 ${
                 plan.highlight
-                  ? "bg-primary text-primary-foreground shadow-xl shadow-primary/25 ring-2 ring-primary scale-[1.02]"
-                  : "bg-card border border-border shadow-lg"
+                  ? "bg-gradient-to-br from-vivid-red via-vivid-green to-vivid-blue text-primary-foreground shadow-xl shadow-vivid-red/25 ring-2 ring-vivid-green scale-[1.02]"
+                  : "bg-card border border-border shadow-lg hover:border-vivid-blue/40"
               }`}
             >
               {plan.highlight && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-vivid-blue text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
                   <Zap className="h-3 w-3" /> Popolare
                 </div>
               )}
@@ -50,7 +50,7 @@ const PricingSection = () => {
               <div className="mb-1">
                 {plan.price ? (
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-3xl font-extrabold">{plan.price}</span>
+                    <span className={`text-3xl font-extrabold ${!plan.highlight ? 'text-vivid-green' : ''}`}>{plan.price}</span>
                     <span className={`text-sm ${plan.highlight ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
                       {plan.label}
                     </span>
@@ -61,7 +61,7 @@ const PricingSection = () => {
               </div>
 
               <div className={`flex items-center gap-1.5 mt-3 mb-4 text-sm ${plan.highlight ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
-                <Check className="h-4 w-4" />
+                <Check className={`h-4 w-4 ${!plan.highlight ? 'text-vivid-red' : ''}`} />
                 <span>{plan.storage} storage</span>
               </div>
 
