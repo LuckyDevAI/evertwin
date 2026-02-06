@@ -175,25 +175,6 @@ const FeaturesSection = () => {
             />
           ))}
         </div>
-
-        {/* Progetti Rilevanti */}
-        <div className="mt-16 max-w-4xl mx-auto">
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border border-primary/20">
-            <div className="flex items-center gap-3 mb-4">
-              <Activity className="h-6 w-6 text-primary" />
-              <h3 className="font-display text-xl font-semibold">Progetti Rilevanti</h3>
-            </div>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1">
-                <h4 className="font-medium mb-2 text-primary">Virtual Human Twins (VHT)</h4>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Un'iniziativa della Commissione Europea per promuovere la medicina personalizzata 
-                  attraverso i gemelli digitali, rappresentando un passo fondamentale verso il futuro della sanità.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
