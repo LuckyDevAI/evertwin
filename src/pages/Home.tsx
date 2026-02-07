@@ -208,7 +208,7 @@ const Home = () => {
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    {getRelationshipLabel()} {t('dashboard.owner')}
+                    Titolare
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
