@@ -385,7 +385,7 @@ const SocialLinksManager = () => {
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-full border border-border overflow-hidden text-xs" onClick={(e) => e.stopPropagation()}>
+                    <div className="inline-flex rounded-full border border-border overflow-hidden text-xs" onClick={(e) => e.stopPropagation()} title="Scansione automatica">
                       <button
                         onClick={() => updateFrequency(link.id, 7)}
                         className={`px-2 py-1 transition-colors ${
