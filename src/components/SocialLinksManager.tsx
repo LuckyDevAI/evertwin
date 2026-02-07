@@ -380,10 +380,9 @@ const SocialLinksManager = () => {
                         onClick={() => updateFrequency(link.id, 7)}
                         className={`px-2 py-1 transition-colors ${
                           link.scan_frequency_days === 7
-                            ? "text-white"
+                            ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
-                        style={link.scan_frequency_days === 7 ? { backgroundColor: "rgb(255,5,3)" } : {}}
                       >
                         7gg
                       </button>
@@ -391,10 +390,9 @@ const SocialLinksManager = () => {
                         onClick={() => updateFrequency(link.id, 30)}
                         className={`px-2 py-1 transition-colors ${
                           link.scan_frequency_days === 30 || !link.scan_frequency_days
-                            ? "text-white"
+                            ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
-                        style={link.scan_frequency_days === 30 || !link.scan_frequency_days ? { backgroundColor: "rgb(5,255,3)" } : {}}
                       >
                         30gg
                       </button>
