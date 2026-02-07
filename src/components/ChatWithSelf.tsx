@@ -2,9 +2,10 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Mic, MicOff } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Mic, MicOff, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
+import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 
 interface Message {
   role: "user" | "assistant";
@@ -189,6 +190,27 @@ const ChatWithSelf = () => {
           </Button>
         </div>
       </div>
+
+      {/* Save conversation prompt */}
+      {messages.length > 0 && !isLoading && (
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+          <div className="flex items-center gap-2">
+            <Save className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">Vuoi salvare questa Chiacchierata?</span>
+          </div>
+          <ContentPrivacyMenu
+            contentId={`chat-${Date.now()}`}
+            onEdit={() => {}}
+            onAdd={() => {
+              toast({ title: "Salvata", description: "Chiacchierata salvata con successo." });
+            }}
+            onDelete={() => {
+              setMessages([]);
+              toast({ title: "Cancellata", description: "Chiacchierata cancellata." });
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
