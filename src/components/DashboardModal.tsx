@@ -304,7 +304,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
               ) : activeTab === "social" ? (
                 <SocialLinksManager />
               ) : activeTab === "timeline" ? (
-                <SocialTimeline />
+                <SocialTimeline onNavigateTab={(tab) => setActiveTab(tab as typeof activeTab)} />
               ) : activeTab === "sport" ? (
                 <SportManager />
               ) : activeTab === "health" ? (

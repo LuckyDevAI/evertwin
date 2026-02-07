@@ -254,7 +254,7 @@ const Home = () => {
             )
             : activeTab === "socials" ? <SocialsManager />
             : activeTab === "social" ? <SocialLinksManager />
-            : activeTab === "timeline" ? <SocialTimeline />
+            : activeTab === "timeline" ? <SocialTimeline onNavigateTab={(tab) => setActiveTab(tab as TabId)} />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
