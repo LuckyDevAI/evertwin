@@ -212,12 +212,7 @@ const Home = () => {
               )}
             </div>
           </div>
-          {!isEditingProfile && (
-            <Button variant="ghost" size="sm" onClick={handleLogout}>
-              <LogOut className="h-4 w-4 mr-2" />
-              {t('dashboard.logout')}
-            </Button>
-          )}
+          {/* Logout removed — session persists for 30 days */}
         </div>
 
         {/* Tabs */}
