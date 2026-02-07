@@ -30,6 +30,7 @@ interface SocialAccount {
   url: string;
   is_active: boolean;
   created_at: string;
+  scan_frequency_days: number;
 }
 
 const platformIcons: Record<string, React.ReactNode> = {
@@ -148,6 +149,21 @@ const SocialsManager = () => {
     setUrl("");
   };
 
+  const updateFrequency = async (id: string, days: number) => {
+    try {
+      const { error } = await supabase
+        .from("social_links")
+        .update({ scan_frequency_days: days })
+        .eq("id", id);
+      if (error) throw error;
+      setAccounts(accounts.map((a) => a.id === id ? { ...a, scan_frequency_days: days } : a));
+      toast({ title: `Aggiornamento ogni ${days} giorni` });
+    } catch (error) {
+      console.error("Error updating frequency:", error);
+      toast({ title: "Errore", description: "Impossibile aggiornare la frequenza", variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -255,6 +271,30 @@ const SocialsManager = () => {
                         : account.url}
                       <ExternalLink className="h-3 w-3" />
                     </a>
+                    <div className="flex items-center gap-1 mt-1">
+                      <div className="inline-flex rounded-full border border-border overflow-hidden text-xs">
+                        <button
+                          onClick={() => updateFrequency(account.id, 7)}
+                          className={`px-2 py-0.5 transition-colors ${
+                            account.scan_frequency_days === 7
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          7gg
+                        </button>
+                        <button
+                          onClick={() => updateFrequency(account.id, 30)}
+                          className={`px-2 py-0.5 transition-colors ${
+                            account.scan_frequency_days === 30 || !account.scan_frequency_days
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          30gg
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <Button
