@@ -96,7 +96,7 @@ const ContentPrivacyMenu = ({
             style={{ color: state.isBackup ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isBackup
-              ? "Aggiungi al Backup Online"
+              ? <>Aggiungere ai Backup<br />di Apple o di Android</>
               : <>Non aggiungere ai Backup<br />di Apple o di Android</>}
           </span>
           <Switch
