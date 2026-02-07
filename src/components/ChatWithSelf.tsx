@@ -110,7 +110,7 @@ const ChatWithSelf = () => {
       </div>
 
       {/* Chat Messages */}
-      <div className="h-[300px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
+      <div className="h-[150px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
             <Bot className="h-12 w-12 mb-3 opacity-50" />
