@@ -1,0 +1,304 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { User } from "@supabase/supabase-js";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import AuthForm from "@/components/AuthForm";
+import HeirsManager from "@/components/HeirsManager";
+import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
+import EncryptedExport from "@/components/EncryptedExport";
+import ProfileSettings from "@/components/ProfileSettings";
+import SocialLinksManager from "@/components/SocialLinksManager";
+import SocialTimeline from "@/components/SocialTimeline";
+import ProfilePhotoUploader from "@/components/ProfilePhotoUploader";
+import VoiceSamplesUploader from "@/components/VoiceSamplesUploader";
+import RemindersManager from "@/components/RemindersManager";
+import AlarmsManager from "@/components/AlarmsManager";
+import RoutinesManager from "@/components/RoutinesManager";
+import ChatWithSelf from "@/components/ChatWithSelf";
+import StoriesManager from "@/components/StoriesManager";
+import VideoUploader from "@/components/VideoUploader";
+import SocialsManager from "@/components/SocialsManager";
+import StorageQuotaDisplay from "@/components/StorageQuotaDisplay";
+import SportManager from "@/components/SportManager";
+import HealthManager from "@/components/HealthManager";
+import WorkManager from "@/components/WorkManager";
+import MusicManager from "@/components/MusicManager";
+import CuckooClock from "@/components/CuckooClock";
+import VoiceCommandListener from "@/components/VoiceCommandListener";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/hooks/useLanguage";
+import { useReminderNotifications } from "@/hooks/useReminderNotifications";
+import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
+
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
+
+interface ProfileData {
+  first_name: string | null;
+  last_name: string | null;
+  relationship: string | null;
+}
+
+const Home = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<TabId>("chat");
+  const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+
+  useReminderNotifications();
+  useWelcomeGreeting();
+
+  const RELATIONSHIP_OPTIONS = [
+    { value: "titolare", label: t('rel.owner') },
+    { value: "papà", label: t('rel.dad') },
+    { value: "mamma", label: t('rel.mom') },
+    { value: "nonno", label: t('rel.grandpa') },
+    { value: "nonna", label: t('rel.grandma') },
+    { value: "zio", label: t('rel.uncle') },
+    { value: "zia", label: t('rel.aunt') },
+    { value: "fratello", label: t('rel.brother') },
+    { value: "sorella", label: t('rel.sister') },
+    { value: "figlio", label: t('rel.son') },
+    { value: "figlia", label: t('rel.daughter') },
+    { value: "cugino", label: t('rel.cousin-m') },
+    { value: "cugina", label: t('rel.cousin-f') },
+    { value: "amico", label: t('rel.friend-m') },
+    { value: "amica", label: t('rel.friend-f') },
+    { value: "altro", label: t('rel.other') },
+  ];
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
+    );
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchProfile = async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, relationship")
+        .eq("user_id", user.id)
+        .single();
+      if (data) {
+        setProfileData({ first_name: data.first_name, last_name: data.last_name, relationship: data.relationship });
+      }
+    };
+    fetchProfile();
+  }, [user]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+  };
+
+  const handleProfileUpdate = async (field: keyof ProfileData, value: string) => {
+    if (!user) return;
+    setProfileData(prev => ({ ...prev, [field]: value }));
+    await supabase.from("profiles").update({ [field]: value }).eq("user_id", user.id);
+  };
+
+  const getDisplayName = () => {
+    if (profileData.first_name || profileData.last_name) {
+      return `${profileData.first_name || ''} ${profileData.last_name || ''}`.trim();
+    }
+    return user?.email || t('dashboard.user');
+  };
+
+  const getRelationshipLabel = () => {
+    const rel = RELATIONSHIP_OPTIONS.find(r => r.value === profileData.relationship);
+    return rel?.label || t('rel.owner');
+  };
+
+  const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = [
+    // Top 3 most used
+    { id: "chat", icon: MessageCircle, label: t('tab.chat') },
+    { id: "photo", icon: Camera, label: t('tab.photo') },
+    { id: "video", icon: Video, label: t('tab.video') },
+    // Alphabetical
+    { id: "timeline", icon: Clock, label: t('tab.timeline') },
+    { id: "cuckoo", icon: Bird, label: "Cucù" },
+    { id: "heirs", icon: Shield, label: t('tab.heirs') },
+    { id: "export", icon: Settings, label: t('tab.export') },
+    { id: "work", icon: Briefcase, label: t('tab.work') },
+    { id: "social", icon: Link, label: t('tab.social-links') },
+    { id: "profile", icon: UserPen, label: "Modifica Profilo" },
+    { id: "music", icon: Music, label: "Musica" },
+    { id: "reminders", icon: Bell, label: t('tab.reminders') },
+    { id: "settings", icon: Calendar, label: t('tab.release') },
+    { id: "routines", icon: RotateCcw, label: t('tab.routines') },
+    { id: "health", icon: Heart, label: t('tab.health') },
+    { id: "socials", icon: Share2, label: t('tab.socials') },
+    { id: "sport", icon: Dumbbell, label: t('tab.sport') },
+    { id: "stories", icon: BookOpen, label: t('tab.stories') },
+    { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
+    { id: "voice", icon: Mic, label: t('tab.voice') },
+  ];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <AuthForm onSuccess={() => {}} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <VoiceCommandListener
+        onOpenDashboard={() => {}}
+        onNavigateTab={(tab) => setActiveTab(tab as TabId)}
+      />
+      <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        {/* User Header */}
+        <div className="flex items-center justify-between pt-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
+              <span className="text-primary-foreground font-bold">
+                {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
+              </span>
+            </div>
+            <div className="flex-1">
+              {isEditingProfile ? (
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input placeholder={t('profile.firstName')} value={profileData.first_name || ''} onChange={(e) => handleProfileUpdate('first_name', e.target.value)} className="h-8 text-sm" />
+                    <Input placeholder={t('profile.lastName')} value={profileData.last_name || ''} onChange={(e) => handleProfileUpdate('last_name', e.target.value)} className="h-8 text-sm" />
+                  </div>
+                  <Select value={profileData.relationship || 'titolare'} onValueChange={(value) => handleProfileUpdate('relationship', value)}>
+                    <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {RELATIONSHIP_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button size="sm" variant="ghost" onClick={() => setIsEditingProfile(false)}>{t('dashboard.done')}</Button>
+                </div>
+              ) : (
+                <div className="cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsEditingProfile(true)}>
+                  <div className="font-medium flex items-center gap-1">
+                    {getDisplayName()}
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    {getRelationshipLabel()} {t('dashboard.owner')}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          {!isEditingProfile && (
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <LogOut className="h-4 w-4 mr-2" />
+              {t('dashboard.logout')}
+            </Button>
+          )}
+        </div>
+
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
+          {tabs.map(({ id, icon: Icon, label }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                activeTab === id
+                  ? "bg-primary/20 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              }`}
+            >
+              <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Storage Quota */}
+        <StorageQuotaDisplay />
+
+        {/* Tab Content */}
+        <div>
+          {activeTab === "photo" ? <ProfilePhotoUploader />
+            : activeTab === "video" ? <VideoUploader onSave={() => {}} />
+            : activeTab === "voice" ? <VoiceSamplesUploader />
+            : activeTab === "chat" ? <ChatWithSelf />
+            : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
+            : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
+            : activeTab === "alarms" ? <AlarmsManager onSave={() => {}} />
+            : activeTab === "routines" ? <RoutinesManager onSave={() => {}} />
+            : activeTab === "heirs" ? (
+              <div className="space-y-6">
+                <FamilyTreeVisualization />
+                <HeirsManager onSave={() => {}} />
+              </div>
+            )
+            : activeTab === "socials" ? <SocialsManager />
+            : activeTab === "social" ? <SocialLinksManager />
+            : activeTab === "timeline" ? <SocialTimeline />
+            : activeTab === "sport" ? <SportManager />
+            : activeTab === "health" ? <HealthManager />
+            : activeTab === "work" ? <WorkManager />
+            : activeTab === "music" ? <MusicManager />
+            : activeTab === "cuckoo" ? <CuckooClock />
+            : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
+            : activeTab === "profile" ? (
+              <div className="space-y-6">
+                <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-muted-foreground">Nome</label>
+                    <Input placeholder="Nome" value={profileData.first_name || ''} onChange={(e) => handleProfileUpdate('first_name', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-muted-foreground">Cognome</label>
+                    <Input placeholder="Cognome" value={profileData.last_name || ''} onChange={(e) => handleProfileUpdate('last_name', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-muted-foreground">Parentela</label>
+                    <Select value={profileData.relationship || 'titolare'} onValueChange={(value) => handleProfileUpdate('relationship', value)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {RELATIONSHIP_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <ProfilePhotoUploader />
+                </div>
+              </div>
+            )
+            : <EncryptedExport />
+          }
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Home;
