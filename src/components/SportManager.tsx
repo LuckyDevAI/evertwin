@@ -221,7 +221,7 @@ const SportManager = () => {
               <Apple className="h-5 w-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-medium text-xs">Apple Health</div>
+              <div className="font-medium text-xs">Apple Fitness</div>
               <div className="text-[10px] text-muted-foreground truncate">File XML</div>
             </div>
             {importing && importSource === "apple" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3 text-muted-foreground" />}
