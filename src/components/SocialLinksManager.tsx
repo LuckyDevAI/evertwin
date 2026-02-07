@@ -263,19 +263,9 @@ const SocialLinksManager = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-display text-xl font-semibold flex items-center gap-2">
-            <Link className="h-5 w-5 text-primary" />
-            I Tuoi Social Personali
-          </h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Collega i tuoi profili social per importare i contenuti nel gemello digitale
-          </p>
-        </div>
-        
+    <div className="space-y-4">
+      {/* Add button */}
+      <div className="flex justify-end">
         {!showForm && (
           <Button variant="glow" size="sm" onClick={() => setShowForm(true)}>
             <Plus className="h-4 w-4" />
