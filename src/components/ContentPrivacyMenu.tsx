@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 interface ContentPrivacyState {
   isOnline: boolean;
@@ -17,12 +19,18 @@ interface ContentPrivacyMenuProps {
   contentId: string;
   initialState?: Partial<ContentPrivacyState>;
   onStateChange?: (contentId: string, state: ContentPrivacyState) => void;
+  onEdit?: () => void;
+  onAdd?: () => void;
+  onDelete?: () => void;
 }
 
 const ContentPrivacyMenu = ({
   contentId,
   initialState,
   onStateChange,
+  onEdit,
+  onAdd,
+  onDelete,
 }: ContentPrivacyMenuProps) => {
   const [state, setState] = useState<ContentPrivacyState>({
     isOnline: initialState?.isOnline ?? false,
@@ -98,8 +106,32 @@ const ContentPrivacyMenu = ({
           />
         </div>
 
+        {/* Edit Actions */}
+        <DropdownMenuSeparator />
+        <div className="flex items-center justify-center gap-2 py-1">
+          {onEdit && (
+            <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1">
+              <Pencil className="h-3 w-3" />
+              Modifica
+            </Button>
+          )}
+          {onAdd && (
+            <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1">
+              <Plus className="h-3 w-3" />
+              Aggiungi
+            </Button>
+          )}
+          {onDelete && (
+            <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1 text-destructive hover:text-destructive">
+              <Trash2 className="h-3 w-3" />
+              Cancella
+            </Button>
+          )}
+        </div>
+
         {/* GDPR Notice */}
-        <div className="pt-2 border-t border-border">
+        <DropdownMenuSeparator />
+        <div className="pt-1">
           <p className="text-[10px] text-muted-foreground text-center leading-tight">
             HAI IL TOTALE CONTROLLO DEI TUOI DATI.
             <br />
