@@ -197,7 +197,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello digitale',
     'chat.empty': 'Inizia una conversazione con te stesso.',
     'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
-    'chat.placeholder': 'Scrivi un pensiero...',
+    'chat.placeholder': 'Dimmi quello che devo fare e io lo faccio...',
     'chat.error': 'Non sono riuscito a rispondere. Riprova.',
     
     // Stories
