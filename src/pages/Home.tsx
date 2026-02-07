@@ -208,7 +208,7 @@ const Home = () => {
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    Titolare
+                    Titolare. Stai usando il tuo
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
@@ -219,7 +219,7 @@ const Home = () => {
                     />
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    Stai usando il tuo<br />Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                    Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
                   </span>
                 </div>
               </>
