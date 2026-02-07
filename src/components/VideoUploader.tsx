@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Video, Upload, Trash2, Play, Calendar, Loader2, Zap, Camera, Mic, StopCircle, Shield } from "lucide-react";
+import { Video, Upload, Trash2, Play, Calendar, Loader2, Zap, Camera, Mic, StopCircle, Shield, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStorageQuota, STORAGE_LIMITS_DISPLAY } from "@/hooks/useStorageQuota";
 import { useVideoConverter } from "@/hooks/useVideoConverter";
@@ -36,7 +36,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const [enableCompression, setEnableCompression] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [permissionStatus, setPermissionStatus] = useState<{ camera: string; mic: string }>({ camera: "prompt", mic: "prompt" });
+  const [permissionStatus, setPermissionStatus] = useState<{ camera: string; mic: string; location: string }>({ camera: "prompt", mic: "prompt", location: "prompt" });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -55,7 +55,13 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
     try {
       const camPerm = await navigator.permissions.query({ name: "camera" as PermissionName });
       const micPerm = await navigator.permissions.query({ name: "microphone" as PermissionName });
-      setPermissionStatus({ camera: camPerm.state, mic: micPerm.state });
+      let locState = "prompt";
+      try {
+        const locPerm = await navigator.permissions.query({ name: "geolocation" as PermissionName });
+        locState = locPerm.state;
+        locPerm.onchange = () => setPermissionStatus(p => ({ ...p, location: locPerm.state }));
+      } catch { /* geolocation permission query not supported */ }
+      setPermissionStatus({ camera: camPerm.state, mic: micPerm.state, location: locState });
       camPerm.onchange = () => setPermissionStatus(p => ({ ...p, camera: camPerm.state }));
       micPerm.onchange = () => setPermissionStatus(p => ({ ...p, mic: micPerm.state }));
     } catch {
@@ -67,10 +73,12 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       stream.getTracks().forEach(t => t.stop());
+      // Request geolocation
+      navigator.geolocation.getCurrentPosition(() => {}, () => {});
       checkPermissions();
-      toast({ title: "Permessi concessi!", description: "Fotocamera e microfono attivi" });
+      toast({ title: "Permessi concessi!", description: "Fotocamera, microfono e posizione attivi" });
     } catch {
-      toast({ title: "Permessi negati", description: "Abilita fotocamera e microfono nelle impostazioni del browser", variant: "destructive" });
+      toast({ title: "Permessi negati", description: "Abilita fotocamera, microfono e posizione nelle impostazioni del browser", variant: "destructive" });
     }
   };
 
@@ -317,19 +325,22 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
       </div>
 
       {/* Permissions Banner */}
-      {(permissionStatus.camera !== "granted" || permissionStatus.mic !== "granted") && (
+      {(permissionStatus.camera !== "granted" || permissionStatus.mic !== "granted" || permissionStatus.location !== "granted") && (
         <div className="p-4 border border-primary/30 rounded-xl bg-primary/5 space-y-2">
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
             <h4 className="font-medium text-sm">Permessi richiesti</h4>
           </div>
-          <p className="text-xs text-muted-foreground">Per registrare video brevi serve l'accesso a fotocamera e microfono.</p>
-          <div className="flex gap-2 text-xs">
+          <p className="text-xs text-muted-foreground">Per registrare video brevi serve l'accesso a fotocamera, microfono e posizione.</p>
+          <div className="flex flex-wrap gap-2 text-xs">
             <span className={`px-2 py-0.5 rounded-full ${permissionStatus.camera === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
               <Camera className="h-3 w-3 inline mr-1" />Fotocamera: {permissionStatus.camera === "granted" ? "✓" : "—"}
             </span>
             <span className={`px-2 py-0.5 rounded-full ${permissionStatus.mic === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
               <Mic className="h-3 w-3 inline mr-1" />Microfono: {permissionStatus.mic === "granted" ? "✓" : "—"}
+            </span>
+            <span className={`px-2 py-0.5 rounded-full ${permissionStatus.location === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
+              <MapPin className="h-3 w-3 inline mr-1" />Posizione: {permissionStatus.location === "granted" ? "✓" : "—"}
             </span>
           </div>
           <Button size="sm" variant="outline" onClick={requestPermissions} className="mt-1">
