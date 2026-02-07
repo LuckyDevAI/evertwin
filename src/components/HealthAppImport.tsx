@@ -8,7 +8,8 @@ import {
   Loader2,
   FileJson,
   CheckCircle,
-  AlertTriangle
+  AlertTriangle,
+  Heart
 } from "lucide-react";
 import { encryptData } from "@/lib/healthCrypto";
 import { supabase } from "@/integrations/supabase/client";
@@ -248,14 +249,36 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
       <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
         <div className="flex items-center gap-3 mb-3">
           <Smartphone className="h-5 w-5 text-primary" />
-          <h4 className="font-semibold">Importa dati salute</h4>
+          <h4 className="font-semibold">Collega App Salute</h4>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Importa i tuoi dati esportati dalle app di salute. I dati verranno criptati e salvati in modo sicuro.
+          Importa i tuoi dati sanitari dalle app Apple. I dati verranno criptati e salvati in modo sicuro.
         </p>
 
-        <div className="grid grid-cols-1 gap-3">
-          {/* Apple Health (Salute) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Apple Salute (Health) */}
+          <button
+            onClick={() => triggerFileSelect("apple")}
+            disabled={importing}
+            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group"
+          >
+            <div className="p-2 rounded-lg bg-gradient-to-br from-red-500/20 to-pink-500/20 group-hover:from-red-500/30 group-hover:to-pink-500/30 transition-colors">
+              <Heart className="h-6 w-6 text-red-400" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium">Apple Salute</div>
+              <div className="text-xs text-muted-foreground">
+                Dati sanitari • File XML
+              </div>
+            </div>
+            {importing && importSource === "apple" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4 text-muted-foreground" />
+            )}
+          </button>
+
+          {/* Connessione Salute (HealthKit) */}
           <button
             onClick={() => triggerFileSelect("apple")}
             disabled={importing}
@@ -265,9 +288,9 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
               <Apple className="h-6 w-6" />
             </div>
             <div className="flex-1">
-              <div className="font-medium">Apple Salute</div>
+              <div className="font-medium">Connessione Salute</div>
               <div className="text-xs text-muted-foreground">
-                File XML esportato dall'app Salute
+                HealthKit export • File XML
               </div>
             </div>
             {importing && importSource === "apple" ? (
@@ -281,7 +304,7 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
           <button
             onClick={() => triggerFileSelect("generic")}
             disabled={importing}
-            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group"
+            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group sm:col-span-2"
           >
             <div className="p-2 rounded-lg bg-secondary group-hover:bg-secondary/80 transition-colors">
               <FileJson className="h-6 w-6 text-primary" />
