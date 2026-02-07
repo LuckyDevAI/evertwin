@@ -195,8 +195,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     // Chat
     'chat.title': 'Chiacchiera con Te Stesso',
     'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello digitale',
-    'chat.empty': 'Chiacchera con me,',
-    'chat.empty.hint': 'con attivazione microfono, salvataggio opzionale della conversazione, anche ai fini di istruire il mio Gemello, parlo io e dopo 2 secondi di silenzio il mio gemello mi risponde, sia scritto che vocale, dopo 2 secondi di silenzio parlo ancora io, sia scritto che vocale, e così di seguito, (ecc. ecc.)',
+    'chat.empty': 'Inizia una conversazione con te stesso.',
+    'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
     'chat.placeholder': 'Dimmi quello che devo fare e io lo faccio...',
     'chat.error': 'Non sono riuscito a rispondere. Riprova.',
     
