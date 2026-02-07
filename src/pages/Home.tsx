@@ -285,6 +285,12 @@ const Home = () => {
                     </Select>
                   </div>
                   <ProfilePhotoUploader />
+                  <div className="pt-4 border-t border-border">
+                    <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Esci dall'account
+                    </Button>
+                  </div>
                 </div>
               </div>
             )
