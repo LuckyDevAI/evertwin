@@ -19,6 +19,7 @@ import {
   ChevronUp
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import AudioVisualizer from "@/components/AudioVisualizer";
 import {
   Collapsible,
   CollapsibleContent,
@@ -98,6 +99,7 @@ const VoiceSamplesUploader = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -278,6 +280,7 @@ const VoiceSamplesUploader = () => {
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
       });
+      streamRef.current = stream;
       const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
       mediaRecorderRef.current = mediaRecorder;
       chunksRef.current = [];
@@ -346,6 +349,7 @@ const VoiceSamplesUploader = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
+    streamRef.current = null;
     setIsRecording(false);
     if (timerRef.current) clearInterval(timerRef.current);
   };
@@ -525,12 +529,13 @@ const VoiceSamplesUploader = () => {
         {isRecording ? (
           <button
             onClick={stopRecording}
-            className="p-6 rounded-lg border-2 border-red-500 bg-red-500/10 flex flex-col items-center gap-3 transition-all animate-pulse"
+            className="p-6 rounded-lg border-2 border-destructive bg-destructive/10 flex flex-col items-center gap-3 transition-all"
           >
-            <div className="w-12 h-12 rounded-full bg-red-500 flex items-center justify-center">
-              <div className="w-4 h-4 rounded-sm bg-white" />
+            <div className="w-12 h-12 rounded-full bg-destructive flex items-center justify-center animate-pulse">
+              <div className="w-4 h-4 rounded-sm bg-destructive-foreground" />
             </div>
-            <span className="text-sm font-medium text-red-400">Registrazione in corso</span>
+            <AudioVisualizer stream={streamRef.current} isActive={isRecording} height={60} />
+            <span className="text-sm font-medium text-destructive">Registrazione in corso</span>
             <span className="text-2xl font-bold tabular-nums">{formatRecordingTime(recordingTime)}</span>
             <span className="text-xs text-muted-foreground">Tocca per fermare</span>
           </button>
