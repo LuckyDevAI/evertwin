@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -18,7 +18,7 @@ import RoutinesManager from "@/components/RoutinesManager";
 import ChatWithSelf from "@/components/ChatWithSelf";
 import StoriesManager from "@/components/StoriesManager";
 import VideoUploader from "@/components/VideoUploader";
-import SocialsManager from "@/components/SocialsManager";
+
 import StorageQuotaDisplay from "@/components/StorageQuotaDisplay";
 import SportManager from "@/components/SportManager";
 import HealthManager from "@/components/HealthManager";
@@ -32,7 +32,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
 
 interface ProfileData {
   first_name: string | null;
@@ -140,7 +140,6 @@ const Home = () => {
     { id: "settings", icon: Calendar, label: t('tab.release') },
     { id: "routines", icon: RotateCcw, label: t('tab.routines') },
     { id: "health", icon: Heart, label: t('tab.health') },
-    { id: "socials", icon: Share2, label: t('tab.socials') },
     { id: "sport", icon: Dumbbell, label: t('tab.sport') },
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
@@ -250,7 +249,6 @@ const Home = () => {
                 <HeirsManager onSave={() => {}} />
               </div>
             )
-            : activeTab === "socials" ? <SocialsManager />
             : activeTab === "timeline" ? <SocialTimelineUnified />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
