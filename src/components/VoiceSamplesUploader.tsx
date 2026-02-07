@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { 
-  Mic, 
+  Mic,
   Upload, 
   Trash2, 
   Loader2, 
@@ -93,6 +93,13 @@ const VoiceSamplesUploader = () => {
   const [audioElements, setAudioElements] = useState<Map<string, HTMLAudioElement>>(new Map());
   const [scriptOpen, setScriptOpen] = useState(false);
   const [selectedScriptId, setSelectedScriptId] = useState(READING_SCRIPTS[0].id);
+
+  // Recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const selectedScript = READING_SCRIPTS.find(s => s.id === selectedScriptId) || READING_SCRIPTS[0];
 
@@ -265,6 +272,100 @@ const VoiceSamplesUploader = () => {
     }
   };
 
+  // Recording functions
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
+      });
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
+      mediaRecorderRef.current = mediaRecorder;
+      chunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (timerRef.current) clearInterval(timerRef.current);
+        
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        if (blob.size < 1000) {
+          toast.error("Registrazione troppo breve");
+          return;
+        }
+
+        // Upload recorded audio
+        setUploading(true);
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) throw new Error("Non autenticato");
+
+          const fileName = `${user.id}/${Date.now()}-recording.webm`;
+          const { error: uploadError } = await supabase.storage
+            .from("voice-samples")
+            .upload(fileName, blob);
+          if (uploadError) throw uploadError;
+
+          const { error: dbError } = await supabase.from("voice_samples").insert({
+            user_id: user.id,
+            file_name: `Registrazione ${new Date().toLocaleTimeString('it-IT')}`,
+            file_path: fileName,
+            file_type: "audio/webm",
+            duration_seconds: recordingTime,
+            status: "pending",
+          });
+          if (dbError) throw dbError;
+
+          toast.success("Registrazione salvata!");
+          await loadSamples();
+        } catch (error) {
+          console.error("Error saving recording:", error);
+          toast.error("Errore nel salvataggio della registrazione");
+        } finally {
+          setUploading(false);
+        }
+
+        setRecordingTime(0);
+      };
+
+      mediaRecorder.start(1000);
+      setIsRecording(true);
+      setRecordingTime(0);
+      timerRef.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+    } catch (error) {
+      console.error("Microphone error:", error);
+      toast.error("Impossibile accedere al microfono. Controlla i permessi.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    setIsRecording(false);
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+
+  const formatRecordingTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+    };
+  }, []);
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "ready":
@@ -419,31 +520,64 @@ const VoiceSamplesUploader = () => {
       </div>
 
       {/* Upload area */}
-      <div className="p-6 rounded-lg border-2 border-dashed border-border hover:border-primary/50 transition-colors">
-        <label className="cursor-pointer flex flex-col items-center gap-3">
-          <Upload className="h-10 w-10 text-muted-foreground" />
-          <span className="text-sm font-medium">
-            Clicca per caricare campioni audio
-          </span>
-          <span className="text-xs text-muted-foreground">
-            MP3, WAV, M4A • Max 10MB per file
-          </span>
-          <input
-            type="file"
-            accept="audio/*,.mp3,.wav,.m4a"
-            multiple
-            onChange={handleUpload}
-            className="hidden"
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Record button */}
+        {isRecording ? (
+          <button
+            onClick={stopRecording}
+            className="p-6 rounded-lg border-2 border-red-500 bg-red-500/10 flex flex-col items-center gap-3 transition-all animate-pulse"
+          >
+            <div className="w-12 h-12 rounded-full bg-red-500 flex items-center justify-center">
+              <div className="w-4 h-4 rounded-sm bg-white" />
+            </div>
+            <span className="text-sm font-medium text-red-400">Registrazione in corso</span>
+            <span className="text-2xl font-bold tabular-nums">{formatRecordingTime(recordingTime)}</span>
+            <span className="text-xs text-muted-foreground">Tocca per fermare</span>
+          </button>
+        ) : (
+          <button
+            onClick={startRecording}
             disabled={uploading}
-          />
-        </label>
-        {uploading && (
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm">Caricamento in corso...</span>
-          </div>
+            className="p-6 rounded-lg border-2 border-dashed border-primary/40 hover:border-primary bg-primary/5 hover:bg-primary/10 flex flex-col items-center gap-3 transition-all cursor-pointer"
+          >
+            <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+              <Mic className="h-6 w-6 text-primary" />
+            </div>
+            <span className="text-sm font-medium">Registra adesso</span>
+            <span className="text-xs text-muted-foreground">
+              Usa il microfono del dispositivo
+            </span>
+          </button>
         )}
+
+        {/* File upload */}
+        <div className="p-6 rounded-lg border-2 border-dashed border-border hover:border-primary/50 transition-colors">
+          <label className="cursor-pointer flex flex-col items-center gap-3 h-full justify-center">
+            <Upload className="h-10 w-10 text-muted-foreground" />
+            <span className="text-sm font-medium">
+              Carica file audio
+            </span>
+            <span className="text-xs text-muted-foreground">
+              MP3, WAV, M4A • Max 10MB
+            </span>
+            <input
+              type="file"
+              accept="audio/*,.mp3,.wav,.m4a"
+              multiple
+              onChange={handleUpload}
+              className="hidden"
+              disabled={uploading}
+            />
+          </label>
+        </div>
       </div>
+
+      {uploading && (
+        <div className="flex items-center justify-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="text-sm">Caricamento in corso...</span>
+        </div>
+      )}
 
       {/* Samples list */}
       {samples.length > 0 && (
