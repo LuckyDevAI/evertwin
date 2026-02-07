@@ -343,6 +343,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
         <h4 className="font-medium text-sm flex items-center gap-2">
           <Camera className="h-4 w-4 text-primary" /> Registra adesso
         </h4>
+        <p className="text-xs text-muted-foreground">720p H.264, risparmia fino al 70% di spazio</p>
         {isRecording && (
           <div className="relative rounded-lg overflow-hidden bg-black aspect-video">
             <video ref={videoPreviewRef} muted playsInline className="w-full h-full object-cover" />
