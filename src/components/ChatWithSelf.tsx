@@ -99,9 +99,9 @@ const ChatWithSelf = () => {
 
   return (
     <div className="space-y-4">
-      <div className="text-center mb-4">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
-          <Sparkles className="h-6 w-6 text-primary-foreground" />
+      <div className="text-center mb-2">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-primary mb-1.5">
+          <Sparkles className="h-5 w-5 text-primary-foreground" />
         </div>
         <h3 className="font-display text-lg font-semibold">{t('chat.title')}</h3>
         <p className="text-sm text-muted-foreground">
