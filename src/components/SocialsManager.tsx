@@ -13,7 +13,9 @@ import {
   Youtube, 
   Linkedin,
   ExternalLink,
-  Globe
+  Globe,
+  RefreshCw,
+  Loader2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -60,6 +62,7 @@ const SocialsManager = () => {
   const [platform, setPlatform] = useState("");
   const [url, setUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [scanningId, setScanningId] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -161,6 +164,27 @@ const SocialsManager = () => {
     } catch (error) {
       console.error("Error updating frequency:", error);
       toast({ title: "Errore", description: "Impossibile aggiornare la frequenza", variant: "destructive" });
+    }
+  };
+
+  const scanAccount = async (id: string) => {
+    setScanningId(id);
+    try {
+      const { data, error } = await supabase.functions.invoke("scan-social", {
+        body: { social_link_id: id },
+      });
+      if (error) throw error;
+      if (data.success) {
+        toast({ title: data.message });
+        fetchAccounts();
+      } else {
+        throw new Error(data.error);
+      }
+    } catch (error: any) {
+      console.error("Error scanning:", error);
+      toast({ title: "Errore", description: `Scansione fallita: ${error.message}`, variant: "destructive" });
+    } finally {
+      setScanningId(null);
     }
   };
 
@@ -271,39 +295,52 @@ const SocialsManager = () => {
                         : account.url}
                       <ExternalLink className="h-3 w-3" />
                     </a>
-                    <div className="flex items-center gap-1 mt-1">
-                      <div className="inline-flex rounded-full border border-border overflow-hidden text-xs">
-                        <button
-                          onClick={() => updateFrequency(account.id, 7)}
-                          className={`px-2 py-0.5 transition-colors ${
-                            account.scan_frequency_days === 7
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          7gg
-                        </button>
-                        <button
-                          onClick={() => updateFrequency(account.id, 30)}
-                          className={`px-2 py-0.5 transition-colors ${
-                            account.scan_frequency_days === 30 || !account.scan_frequency_days
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          30gg
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDelete(account.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded-full border border-border overflow-hidden text-xs" title="Scansione automatica">
+                    <button
+                      onClick={() => updateFrequency(account.id, 7)}
+                      className={`px-2 py-1 transition-colors ${
+                        account.scan_frequency_days === 7
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      7gg
+                    </button>
+                    <button
+                      onClick={() => updateFrequency(account.id, 30)}
+                      className={`px-2 py-1 transition-colors ${
+                        account.scan_frequency_days === 30 || !account.scan_frequency_days
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      30gg
+                    </button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => scanAccount(account.id)}
+                    disabled={scanningId === account.id}
+                    title="Avvia / aggiorna scansione manualmente"
+                  >
+                    {scanningId === account.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-4 w-4" />
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(account.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
               </div>
             </div>
           ))
