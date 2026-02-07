@@ -248,14 +248,14 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
       <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
         <div className="flex items-center gap-3 mb-3">
           <Smartphone className="h-5 w-5 text-primary" />
-          <h4 className="font-semibold">Importa da App Salute</h4>
+          <h4 className="font-semibold">Importa dati salute</h4>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Importa i tuoi dati esportati dalle app di salute. I dati verranno criptati e salvati in modo sicuro.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Apple Health */}
+        <div className="grid grid-cols-1 gap-3">
+          {/* Apple Health (Salute) */}
           <button
             onClick={() => triggerFileSelect("apple")}
             disabled={importing}
@@ -265,36 +265,12 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
               <Apple className="h-6 w-6" />
             </div>
             <div className="flex-1">
-              <div className="font-medium">Apple Health</div>
+              <div className="font-medium">Apple Salute</div>
               <div className="text-xs text-muted-foreground">
-                File XML esportato
+                File XML esportato dall'app Salute
               </div>
             </div>
             {importing && importSource === "apple" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Upload className="h-4 w-4 text-muted-foreground" />
-            )}
-          </button>
-
-          {/* Google Fit */}
-          <button
-            onClick={() => triggerFileSelect("google")}
-            disabled={importing}
-            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group"
-          >
-            <div className="p-2 rounded-lg bg-blue-500/20 group-hover:bg-blue-500/30 transition-colors">
-              <svg className="h-6 w-6 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-              </svg>
-            </div>
-            <div className="flex-1">
-              <div className="font-medium">Google Fit</div>
-              <div className="text-xs text-muted-foreground">
-                File JSON esportato
-              </div>
-            </div>
-            {importing && importSource === "google" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Upload className="h-4 w-4 text-muted-foreground" />
@@ -305,7 +281,7 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
           <button
             onClick={() => triggerFileSelect("generic")}
             disabled={importing}
-            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group sm:col-span-2"
+            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all text-left group"
           >
             <div className="p-2 rounded-lg bg-secondary group-hover:bg-secondary/80 transition-colors">
               <FileJson className="h-6 w-6 text-primary" />
@@ -332,8 +308,7 @@ const HealthAppImport = ({ password, salt, onImportComplete }: HealthAppImportPr
           <div className="text-sm">
             <p className="font-medium text-amber-500 mb-1">Come esportare i dati:</p>
             <ul className="text-muted-foreground space-y-1">
-              <li><strong>Apple Health:</strong> Apri l'app Salute → Profilo → Esporta tutti i dati sanitari</li>
-              <li><strong>Google Fit:</strong> Vai su takeout.google.com → Seleziona Fit → Esporta</li>
+              <li><strong>Apple Salute:</strong> Apri l'app Salute → Profilo → Esporta tutti i dati sanitari</li>
             </ul>
           </div>
         </div>
