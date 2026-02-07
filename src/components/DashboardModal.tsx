@@ -2,14 +2,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
 import EncryptedExport from "./EncryptedExport";
 import ProfileSettings from "./ProfileSettings";
-import SocialLinksManager from "./SocialLinksManager";
-import SocialTimeline from "./SocialTimeline";
+import SocialTimelineUnified from "./SocialTimelineUnified";
 import ProfilePhotoUploader from "./ProfilePhotoUploader";
 import VoiceSamplesUploader from "./VoiceSamplesUploader";
 import RemindersManager from "./RemindersManager";
@@ -45,7 +44,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -241,12 +240,11 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "photo" as const, icon: Camera, label: t('tab.photo') },
                   { id: "video" as const, icon: Video, label: t('tab.video') },
                   // Alphabetical
-                  { id: "timeline" as const, icon: Clock, label: t('tab.timeline') },
+                  { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
                   { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                   { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
                   { id: "export" as const, icon: Settings, label: t('tab.export') },
                   { id: "work" as const, icon: Briefcase, label: t('tab.work') },
-                  { id: "social" as const, icon: Link, label: t('tab.social-links') },
                   { id: "profile" as const, icon: UserPen, label: "Profilo" },
                   { id: "music" as const, icon: Music, label: "Musica" },
                   { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
@@ -301,10 +299,8 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 </div>
               ) : activeTab === "socials" ? (
                 <SocialsManager />
-              ) : activeTab === "social" ? (
-                <SocialLinksManager />
               ) : activeTab === "timeline" ? (
-                <SocialTimeline onNavigateTab={(tab) => setActiveTab(tab as typeof activeTab)} />
+                <SocialTimelineUnified />
               ) : activeTab === "sport" ? (
                 <SportManager />
               ) : activeTab === "health" ? (

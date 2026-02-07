@@ -3,14 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Link, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
 import EncryptedExport from "@/components/EncryptedExport";
 import ProfileSettings from "@/components/ProfileSettings";
-import SocialLinksManager from "@/components/SocialLinksManager";
-import SocialTimeline from "@/components/SocialTimeline";
+import SocialTimelineUnified from "@/components/SocialTimelineUnified";
 import ProfilePhotoUploader from "@/components/ProfilePhotoUploader";
 import VoiceSamplesUploader from "@/components/VoiceSamplesUploader";
 import RemindersManager from "@/components/RemindersManager";
@@ -33,7 +32,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "social" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
 
 interface ProfileData {
   first_name: string | null;
@@ -130,12 +129,11 @@ const Home = () => {
     { id: "photo", icon: Camera, label: t('tab.photo') },
     { id: "video", icon: Video, label: t('tab.video') },
     // Alphabetical
-    { id: "timeline", icon: Clock, label: t('tab.timeline') },
+    { id: "timeline", icon: Clock, label: "Cronistoria Social" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
     { id: "heirs", icon: Shield, label: t('tab.heirs') },
     { id: "export", icon: Settings, label: t('tab.export') },
     { id: "work", icon: Briefcase, label: t('tab.work') },
-    { id: "social", icon: Link, label: t('tab.social-links') },
     { id: "profile", icon: UserPen, label: "Profilo" },
     { id: "music", icon: Music, label: "Musica" },
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
@@ -253,8 +251,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "socials" ? <SocialsManager />
-            : activeTab === "social" ? <SocialLinksManager />
-            : activeTab === "timeline" ? <SocialTimeline onNavigateTab={(tab) => setActiveTab(tab as TabId)} />
+            : activeTab === "timeline" ? <SocialTimelineUnified />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
