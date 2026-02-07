@@ -5,29 +5,37 @@ import { supabase } from "@/integrations/supabase/client";
 export const STORAGE_LIMITS = {
   photos: 1 * 1024 * 1024 * 1024, // 1 GB
   videos: 3 * 1024 * 1024 * 1024, // 3 GB
+  audio: 500 * 1024 * 1024, // 500 MB
+  chats: 100 * 1024 * 1024, // 100 MB
 };
 
 export const STORAGE_LIMITS_DISPLAY = {
   photos: "1 GB",
   videos: "3 GB",
+  audio: "500 MB",
+  chats: "100 MB",
 };
+
+export type StorageType = "photos" | "videos" | "audio" | "chats";
 
 interface StorageUsage {
   photos: number;
   videos: number;
+  audio: number;
+  chats: number;
 }
 
 interface UseStorageQuotaReturn {
   usage: StorageUsage;
   loading: boolean;
   refresh: () => Promise<void>;
-  checkQuota: (type: "photos" | "videos", fileSize: number) => { allowed: boolean; message?: string };
-  getUsagePercent: (type: "photos" | "videos") => number;
+  checkQuota: (type: StorageType, fileSize: number) => { allowed: boolean; message?: string };
+  getUsagePercent: (type: StorageType) => number;
   formatBytes: (bytes: number) => string;
 }
 
 export const useStorageQuota = (): UseStorageQuotaReturn => {
-  const [usage, setUsage] = useState<StorageUsage>({ photos: 0, videos: 0 });
+  const [usage, setUsage] = useState<StorageUsage>({ photos: 0, videos: 0, audio: 0, chats: 0 });
   const [loading, setLoading] = useState(true);
 
   const formatBytes = useCallback((bytes: number): string => {
@@ -57,7 +65,6 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
       if (memoriesFiles) {
         for (const file of memoriesFiles) {
           if (file.metadata?.size) {
-            // Check if it's an image
             const mimeType = file.metadata?.mimetype || "";
             if (mimeType.startsWith("image/")) {
               photosSize += file.metadata.size;
@@ -93,7 +100,6 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
         }
       }
 
-      // Also check video memories
       if (memoriesFiles) {
         for (const file of memoriesFiles) {
           if (file.metadata?.size) {
@@ -105,7 +111,33 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
         }
       }
 
-      setUsage({ photos: photosSize, videos: videosSize });
+      // Calculate audio storage (voice samples)
+      let audioSize = 0;
+      const { data: voiceFiles } = await supabase.storage
+        .from("voice-samples")
+        .list(userId, { limit: 1000 });
+      
+      if (voiceFiles) {
+        for (const file of voiceFiles) {
+          if (file.metadata?.size) {
+            audioSize += file.metadata.size;
+          }
+        }
+      }
+
+      // Calculate chats storage (estimate from stories table as text content)
+      let chatsSize = 0;
+      const { data: stories } = await supabase
+        .from("stories")
+        .select("content")
+        .eq("user_id", userId);
+      if (stories) {
+        for (const s of stories) {
+          chatsSize += new Blob([s.content || ""]).size;
+        }
+      }
+
+      setUsage({ photos: photosSize, videos: videosSize, audio: audioSize, chats: chatsSize });
     } catch (error) {
       console.error("Error calculating storage usage:", error);
     } finally {
@@ -119,16 +151,17 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
   }, [calculateStorageUsage]);
 
   const checkQuota = useCallback(
-    (type: "photos" | "videos", fileSize: number): { allowed: boolean; message?: string } => {
+    (type: StorageType, fileSize: number): { allowed: boolean; message?: string } => {
       const limit = STORAGE_LIMITS[type];
       const currentUsage = usage[type];
       const newTotal = currentUsage + fileSize;
 
       if (newTotal > limit) {
         const remaining = limit - currentUsage;
+        const labels: Record<StorageType, string> = { photos: "le foto", videos: "i video", audio: "l'audio", chats: "le chiaccherate" };
         return {
           allowed: false,
-          message: `Spazio insufficiente. Hai ${formatBytes(remaining)} disponibili per ${type === "photos" ? "le foto" : "i video"}. Il file è ${formatBytes(fileSize)}.`,
+          message: `Spazio insufficiente. Hai ${formatBytes(remaining)} disponibili per ${labels[type]}. Il file è ${formatBytes(fileSize)}.`,
         };
       }
 
@@ -138,7 +171,7 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
   );
 
   const getUsagePercent = useCallback(
-    (type: "photos" | "videos"): number => {
+    (type: StorageType): number => {
       const limit = STORAGE_LIMITS[type];
       const currentUsage = usage[type];
       return Math.min((currentUsage / limit) * 100, 100);

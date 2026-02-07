@@ -1,13 +1,17 @@
 import { Progress } from "@/components/ui/progress";
-import { useStorageQuota, STORAGE_LIMITS_DISPLAY } from "@/hooks/useStorageQuota";
-import { HardDrive, Image, Video, RefreshCw } from "lucide-react";
+import { useStorageQuota, STORAGE_LIMITS_DISPLAY, StorageType } from "@/hooks/useStorageQuota";
+import { HardDrive, Image, Video, RefreshCw, Mic, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const ITEMS: { type: StorageType; label: string; icon: typeof Image; colorClass: string }[] = [
+  { type: "photos", label: "Foto", icon: Image, colorClass: "text-blue-500" },
+  { type: "videos", label: "Video", icon: Video, colorClass: "text-purple-500" },
+  { type: "audio", label: "Audio", icon: Mic, colorClass: "text-emerald-500" },
+  { type: "chats", label: "Chiaccherate", icon: MessageCircle, colorClass: "text-amber-500" },
+];
 
 const StorageQuotaDisplay = () => {
   const { usage, loading, refresh, getUsagePercent, formatBytes } = useStorageQuota();
-
-  const photosPercent = getUsagePercent("photos");
-  const videosPercent = getUsagePercent("videos");
 
   return (
     <div className="p-4 border border-border rounded-xl bg-secondary/20 space-y-4">
@@ -27,52 +31,33 @@ const StorageQuotaDisplay = () => {
         </Button>
       </div>
 
-      {/* Photos Storage */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2">
-            <Image className="h-4 w-4 text-blue-500" />
-            <span>Foto</span>
-          </div>
-          <span className="text-muted-foreground">
-            {formatBytes(usage.photos)} / {STORAGE_LIMITS_DISPLAY.photos}
-          </span>
-        </div>
-        <Progress 
-          value={photosPercent} 
-          className="h-2"
-        />
-        {photosPercent >= 80 && (
-          <p className="text-xs text-amber-500">
-            {photosPercent >= 95 ? "⚠️ Spazio quasi esaurito!" : "Attenzione: spazio in esaurimento"}
-          </p>
-        )}
-      </div>
-
-      {/* Videos Storage */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2">
-            <Video className="h-4 w-4 text-purple-500" />
-            <span>Video</span>
-          </div>
-          <span className="text-muted-foreground">
-            {formatBytes(usage.videos)} / {STORAGE_LIMITS_DISPLAY.videos}
-          </span>
-        </div>
-        <Progress 
-          value={videosPercent} 
-          className="h-2"
-        />
-        {videosPercent >= 80 && (
-          <p className="text-xs text-amber-500">
-            {videosPercent >= 95 ? "⚠️ Spazio quasi esaurito!" : "Attenzione: spazio in esaurimento"}
-          </p>
-        )}
+      <div className="grid grid-cols-2 gap-4">
+        {ITEMS.map(({ type, label, icon: Icon, colorClass }) => {
+          const percent = getUsagePercent(type);
+          return (
+            <div key={type} className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <Icon className={`h-4 w-4 ${colorClass}`} />
+                  <span>{label}</span>
+                </div>
+                <span className="text-muted-foreground text-xs">
+                  {formatBytes(usage[type])} / {STORAGE_LIMITS_DISPLAY[type]}
+                </span>
+              </div>
+              <Progress value={percent} className="h-2" />
+              {percent >= 80 && (
+                <p className="text-xs text-amber-500">
+                  {percent >= 95 ? "⚠️ Quasi esaurito!" : "In esaurimento"}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <p className="text-xs text-muted-foreground text-center pt-2 border-t border-border">
-        ~2000 foto • Video fino a 3 GB
+        ~2000 foto • Video fino a 3 GB • Audio fino a 500 MB
       </p>
     </div>
   );
