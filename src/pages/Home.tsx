@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
+import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 
 type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai";
 
@@ -52,6 +53,7 @@ const Home = () => {
 
   useReminderNotifications();
   useWelcomeGreeting();
+  const gemello = useGemelloCompletion(user?.id);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
@@ -199,6 +201,7 @@ const Home = () => {
                   <Button size="sm" variant="ghost" onClick={() => setIsEditingProfile(false)}>{t('dashboard.done')}</Button>
                 </div>
               ) : (
+              <>
                 <div className="cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsEditingProfile(true)}>
                   <div className="font-medium flex items-center gap-1">
                     {getDisplayName()}
@@ -208,6 +211,18 @@ const Home = () => {
                     {getRelationshipLabel()} {t('dashboard.owner')}
                   </div>
                 </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-[140px]">
+                    <div 
+                      className="h-full bg-primary rounded-full transition-all duration-500" 
+                      style={{ width: `${gemello.percent}%` }} 
+                    />
+                  </div>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    Stai usando il tuo Gemello al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                  </span>
+                </div>
+              </>
               )}
             </div>
           </div>
