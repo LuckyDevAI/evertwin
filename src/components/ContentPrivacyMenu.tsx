@@ -97,7 +97,7 @@ const ContentPrivacyMenu = ({
           >
             {state.isBackup
               ? "Aggiungi al Backup Online"
-              : "Non aggiungere ai Backup"}
+              : "Non aggiungere ai Backup Apple o Android"}
           </span>
           <Switch
             checked={state.isBackup}
