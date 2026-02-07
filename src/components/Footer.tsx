@@ -26,9 +26,13 @@ const Footer = () => {
               <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
               <span className="font-display text-xl font-bold">Gemello</span>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground mb-3">
               La piattaforma leader per i gemelli digitali in Italia.
             </p>
+            <div className="flex flex-col gap-1">
+              <a href="/home" className="text-sm text-primary hover:text-foreground transition-colors">🏠 Home</a>
+              <a href="/" className="text-sm text-primary hover:text-foreground transition-colors">🌐 Landing Page</a>
+            </div>
           </div>
 
           {/* Links */}
