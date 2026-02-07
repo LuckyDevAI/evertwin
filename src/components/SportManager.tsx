@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Dumbbell, Plus, Trash2, Loader2, Pencil } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone } from "lucide-react";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,9 @@ const SportManager = () => {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [importing, setImporting] = useState(false);
+  const [importSource, setImportSource] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchActivities = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -105,6 +108,91 @@ const SportManager = () => {
     else { toast.success("Eliminata!"); fetchActivities(); }
   };
 
+  const handleFileImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      const content = await file.text();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      let imported = 0;
+
+      if (file.name.endsWith(".xml") || importSource === "apple") {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(content, "text/xml");
+        const records = xmlDoc.querySelectorAll("Record");
+        const sportTypes: Record<string, string> = {
+          "HKQuantityTypeIdentifierStepCount": "Corsa",
+          "HKQuantityTypeIdentifierDistanceWalkingRunning": "Corsa",
+          "HKQuantityTypeIdentifierDistanceCycling": "Ciclismo",
+          "HKQuantityTypeIdentifierDistanceSwimming": "Nuoto",
+          "HKQuantityTypeIdentifierActiveEnergyBurned": "Palestra",
+          "HKQuantityTypeIdentifierAppleExerciseTime": "Palestra",
+        };
+        const entries: any[] = [];
+        records.forEach((rec) => {
+          const type = rec.getAttribute("type") || "";
+          const mapped = sportTypes[type];
+          if (mapped) {
+            entries.push({
+              user_id: user.id,
+              activity_type: mapped,
+              title: type.replace("HKQuantityTypeIdentifier", ""),
+              duration_minutes: type.includes("ExerciseTime") ? parseInt(rec.getAttribute("value") || "0") : null,
+              distance_km: type.includes("Distance") ? parseFloat(rec.getAttribute("value") || "0") : null,
+              calories: type.includes("EnergyBurned") ? parseInt(rec.getAttribute("value") || "0") : null,
+              activity_date: rec.getAttribute("startDate")?.split("T")[0] || null,
+            });
+          }
+        });
+        const last50 = entries.slice(-50);
+        for (const entry of last50) {
+          const { error } = await supabase.from("sport_activities").insert(entry);
+          if (!error) imported++;
+        }
+      } else {
+        // Google Fit JSON
+        try {
+          const data = JSON.parse(content);
+          const items = Array.isArray(data) ? data : [];
+          for (const item of items.slice(-50)) {
+            const payload = {
+              user_id: user.id,
+              activity_type: item.activityType || "Altro",
+              title: item.name || item.activityType || null,
+              duration_minutes: item.duration ? Math.round(item.duration / 60000) : null,
+              distance_km: item.distance ? item.distance / 1000 : null,
+              calories: item.calories || null,
+              activity_date: item.startTime?.split("T")[0] || item.date || null,
+            };
+            const { error } = await supabase.from("sport_activities").insert(payload);
+            if (!error) imported++;
+          }
+        } catch { /* ignore parse errors */ }
+      }
+
+      if (imported > 0) {
+        toast.success(`Importate ${imported} attività!`);
+        fetchActivities();
+      } else {
+        toast.error("Nessuna attività sportiva trovata nel file");
+      }
+    } catch (e: any) {
+      toast.error("Errore durante l'importazione");
+    } finally {
+      setImporting(false);
+      setImportSource(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const triggerImport = (source: string) => {
+    setImportSource(source);
+    fileInputRef.current?.click();
+  };
+
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
@@ -116,6 +204,48 @@ const SportManager = () => {
         <h3 className="text-lg font-semibold">{t('sport.title')}</h3>
         <p className="text-muted-foreground text-sm">{t('sport.description')}</p>
       </div>
+
+      {/* Collegamento App Salute / Google Fit */}
+      <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
+        <div className="flex items-center gap-2 mb-3">
+          <Smartphone className="h-5 w-5 text-primary" />
+          <h4 className="font-semibold text-sm">Importa attività</h4>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => triggerImport("apple")}
+            disabled={importing}
+            className="flex items-center gap-2 p-3 rounded-lg bg-card border border-border hover:border-primary/50 transition-all text-left group"
+          >
+            <div className="p-1.5 rounded-md bg-zinc-800 group-hover:bg-zinc-700 transition-colors">
+              <Apple className="h-5 w-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-xs">Apple Health</div>
+              <div className="text-[10px] text-muted-foreground truncate">File XML</div>
+            </div>
+            {importing && importSource === "apple" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3 text-muted-foreground" />}
+          </button>
+          <button
+            onClick={() => triggerImport("google")}
+            disabled={importing}
+            className="flex items-center gap-2 p-3 rounded-lg bg-card border border-border hover:border-primary/50 transition-all text-left group"
+          >
+            <div className="p-1.5 rounded-md bg-blue-500/20 group-hover:bg-blue-500/30 transition-colors">
+              <svg className="h-5 w-5 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-xs">Google Fit</div>
+              <div className="text-[10px] text-muted-foreground truncate">File JSON</div>
+            </div>
+            {importing && importSource === "google" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3 text-muted-foreground" />}
+          </button>
+        </div>
+      </div>
+
+      <input ref={fileInputRef} type="file" accept=".xml,.json" onChange={handleFileImport} className="hidden" />
 
       <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm(!showForm); }} variant="outline" className="w-full">
         <Plus className="h-4 w-4 mr-2" /> Aggiungi attività
