@@ -136,7 +136,7 @@ const Home = () => {
     { id: "export", icon: Settings, label: t('tab.export') },
     { id: "work", icon: Briefcase, label: t('tab.work') },
     { id: "social", icon: Link, label: t('tab.social-links') },
-    { id: "profile", icon: UserPen, label: "Modifica Profilo" },
+    { id: "profile", icon: UserPen, label: "Profilo" },
     { id: "music", icon: Music, label: "Musica" },
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
     { id: "settings", icon: Calendar, label: t('tab.release') },
