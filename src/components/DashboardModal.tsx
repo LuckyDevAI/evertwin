@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, Share2, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
@@ -17,7 +17,7 @@ import RoutinesManager from "./RoutinesManager";
 import ChatWithSelf from "./ChatWithSelf";
 import StoriesManager from "./StoriesManager";
 import VideoUploader from "./VideoUploader";
-import SocialsManager from "./SocialsManager";
+
 import StorageQuotaDisplay from "./StorageQuotaDisplay";
 import SportManager from "./SportManager";
 import HealthManager from "./HealthManager";
@@ -44,7 +44,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "socials" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -251,7 +251,6 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "settings" as const, icon: Calendar, label: t('tab.release') },
                   { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
                   { id: "health" as const, icon: Heart, label: t('tab.health') },
-                  { id: "socials" as const, icon: Share2, label: t('tab.socials') },
                   { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
                   { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
                   { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
@@ -297,8 +296,6 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   <FamilyTreeVisualization />
                   <HeirsManager onSave={onClose} />
                 </div>
-              ) : activeTab === "socials" ? (
-                <SocialsManager />
               ) : activeTab === "timeline" ? (
                 <SocialTimelineUnified />
               ) : activeTab === "sport" ? (
