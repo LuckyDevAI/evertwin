@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { 
   Link, Plus, Trash2, RefreshCw, Instagram, Facebook, 
-  Twitter, Youtube, Linkedin, Globe, Loader2, Eye, EyeOff 
+  Twitter, Youtube, Linkedin, Globe, Loader2, Eye, EyeOff,
+  CalendarClock
 } from "lucide-react";
 
 interface SocialLink {
@@ -217,6 +218,26 @@ const SocialLinksManager = () => {
     }
   };
 
+  const updateFrequency = async (linkId: string, days: number) => {
+    try {
+      const { error } = await supabase
+        .from("social_links")
+        .update({ scan_frequency_days: days })
+        .eq("id", linkId);
+
+      if (error) throw error;
+      
+      setLinks(links.map((l) => 
+        l.id === linkId ? { ...l, scan_frequency_days: days } : l
+      ));
+      toast.success(`Aggiornamento impostato ogni ${days} giorni`);
+    } catch (error) {
+      console.error("Error updating frequency:", error);
+      toast.error("Errore nell'aggiornamento della frequenza");
+    }
+  };
+  
+
   const deleteContent = async (contentId: string) => {
     try {
       const { error } = await supabase
@@ -355,11 +376,24 @@ const SocialLinksManager = () => {
                       <div className="text-sm text-muted-foreground truncate max-w-[200px] md:max-w-[400px]">
                         {link.url}
                       </div>
-                      {link.last_scan_at && (
-                        <div className="text-xs text-primary mt-1">
-                          Ultima scansione: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
+                      <div className="flex items-center gap-2 mt-1">
+                        {link.last_scan_at && (
+                          <span className="text-xs text-primary">
+                            Ultima: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
+                          </span>
+                        )}
+                        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                          <CalendarClock className="h-3 w-3 text-muted-foreground" />
+                          <select
+                            value={link.scan_frequency_days}
+                            onChange={(e) => updateFrequency(link.id, Number(e.target.value))}
+                            className="text-xs bg-transparent border border-border rounded px-1 py-0.5 text-muted-foreground focus:text-foreground focus:outline-none cursor-pointer"
+                          >
+                            <option value={7}>ogni 7 giorni</option>
+                            <option value={30}>ogni 30 giorni</option>
+                          </select>
                         </div>
-                      )}
+                      </div>
                     </div>
                   </div>
                   
