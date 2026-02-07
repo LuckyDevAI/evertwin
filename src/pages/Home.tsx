@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -25,6 +25,7 @@ import HealthManager from "@/components/HealthManager";
 import WorkManager from "@/components/WorkManager";
 import MusicManager from "@/components/MusicManager";
 import CuckooClock from "@/components/CuckooClock";
+import LocalAIManager from "@/components/LocalAIManager";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai";
 
 interface ProfileData {
   first_name: string | null;
@@ -128,6 +129,7 @@ const Home = () => {
     { id: "chat", icon: MessageCircle, label: t('tab.chat') },
     { id: "photo", icon: Camera, label: t('tab.photo') },
     { id: "video", icon: Video, label: t('tab.video') },
+    { id: "localai", icon: Cpu, label: "A.I. Locale" },
     // Alphabetical
     { id: "timeline", icon: Clock, label: "Cronistoria Social" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
@@ -255,6 +257,7 @@ const Home = () => {
             : activeTab === "work" ? <WorkManager />
             : activeTab === "music" ? <MusicManager />
             : activeTab === "cuckoo" ? <CuckooClock />
+            : activeTab === "localai" ? <LocalAIManager />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "profile" ? (
               <div className="space-y-6">
