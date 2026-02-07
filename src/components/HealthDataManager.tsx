@@ -41,6 +41,7 @@ import HealthDocumentShare from "@/components/HealthDocumentShare";
 import HealthAppImport from "@/components/HealthAppImport";
 import HealthPrescriptions from "@/components/HealthPrescriptions";
 import HealthMedicationReminders from "@/components/HealthMedicationReminders";
+import HealthMetricsChart from "@/components/HealthMetricsChart";
 
 interface HealthDataManagerProps {
   password: string;
@@ -592,6 +593,8 @@ const HealthDataManager = ({ password, salt }: HealthDataManagerProps) => {
 
         {/* METRICS TAB */}
         <TabsContent value="metrics" className="space-y-4">
+          {/* Charts */}
+          <HealthMetricsChart metrics={metrics} />
           <div className="p-4 rounded-lg bg-secondary/50 border border-border space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
