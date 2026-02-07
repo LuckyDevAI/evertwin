@@ -233,228 +233,45 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 )}
               </div>
 
-              {/* Tabs */}
+              {/* Tabs — top 3 most used, then alphabetical */}
               <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
-                <button
-                  onClick={() => setActiveTab("chat")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "chat"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.chat')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("photo")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "photo"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Camera className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.photo')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("video")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "video"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Video className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.video')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("voice")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "voice"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Mic className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.voice')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("stories")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "stories"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <BookOpen className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.stories')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("reminders")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "reminders"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Bell className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.reminders')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("alarms")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "alarms"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <AlarmClock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.alarms')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("routines")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "routines"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.routines')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("heirs")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "heirs"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.heirs')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("socials")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "socials"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Share2 className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.socials')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("social")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "social"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Link className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.social-links')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("timeline")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "timeline"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.timeline')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("sport")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "sport"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Dumbbell className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.sport')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("health")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "health"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Heart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.health')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("work")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "work"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Briefcase className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.work')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("music")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "music"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Music className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Musica
-                </button>
-                <button
-                  onClick={() => setActiveTab("cuckoo")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "cuckoo"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Bird className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Cucù
-                </button>
-                <button
-                  onClick={() => setActiveTab("settings")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "settings"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.release')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("export")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "export"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <Settings className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {t('tab.export')}
-                </button>
-                <button
-                  onClick={() => setActiveTab("profile")}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                    activeTab === "profile"
-                      ? "bg-primary/20 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  <UserPen className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  Modifica Profilo
-                </button>
+                {[
+                  // Top 3 most used
+                  { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
+                  { id: "photo" as const, icon: Camera, label: t('tab.photo') },
+                  { id: "video" as const, icon: Video, label: t('tab.video') },
+                  // Alphabetical
+                  { id: "timeline" as const, icon: Clock, label: t('tab.timeline') },
+                  { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
+                  { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
+                  { id: "export" as const, icon: Settings, label: t('tab.export') },
+                  { id: "work" as const, icon: Briefcase, label: t('tab.work') },
+                  { id: "social" as const, icon: Link, label: t('tab.social-links') },
+                  { id: "profile" as const, icon: UserPen, label: "Modifica Profilo" },
+                  { id: "music" as const, icon: Music, label: "Musica" },
+                  { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
+                  { id: "settings" as const, icon: Calendar, label: t('tab.release') },
+                  { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
+                  { id: "health" as const, icon: Heart, label: t('tab.health') },
+                  { id: "socials" as const, icon: Share2, label: t('tab.socials') },
+                  { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
+                  { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
+                  { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
+                  { id: "voice" as const, icon: Mic, label: t('tab.voice') },
+                ].map(({ id, icon: Icon, label }) => (
+                  <button
+                    key={id}
+                    onClick={() => setActiveTab(id)}
+                    className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                      activeTab === id
+                        ? "bg-primary/20 text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                    {label}
+                  </button>
+                ))}
               </div>
 
               {/* Storage Quota Display */}
