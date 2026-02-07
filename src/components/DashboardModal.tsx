@@ -247,7 +247,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "export" as const, icon: Settings, label: t('tab.export') },
                   { id: "work" as const, icon: Briefcase, label: t('tab.work') },
                   { id: "social" as const, icon: Link, label: t('tab.social-links') },
-                  { id: "profile" as const, icon: UserPen, label: "Modifica Profilo" },
+                  { id: "profile" as const, icon: UserPen, label: "Profilo" },
                   { id: "music" as const, icon: Music, label: "Musica" },
                   { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
                   { id: "settings" as const, icon: Calendar, label: t('tab.release') },
