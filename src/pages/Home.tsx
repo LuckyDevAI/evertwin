@@ -219,7 +219,7 @@ const Home = () => {
                     />
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    Stai usando il tuo Gemello al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                    Stai usando il tuo<br />Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
                   </span>
                 </div>
               </>
