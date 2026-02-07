@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Menu, Pencil, Plus, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
@@ -51,7 +51,7 @@ const ContentPrivacyMenu = ({
           className="p-1.5 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors shadow-md"
           onClick={(e) => e.stopPropagation()}
         >
-          <MoreVertical className="h-4 w-4 text-foreground" />
+          <Menu className="h-4 w-4 text-foreground" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
