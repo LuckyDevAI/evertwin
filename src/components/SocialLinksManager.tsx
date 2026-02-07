@@ -376,28 +376,37 @@ const SocialLinksManager = () => {
                       <div className="text-sm text-muted-foreground truncate max-w-[200px] md:max-w-[400px]">
                         {link.url}
                       </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        {link.last_scan_at && (
-                          <span className="text-xs text-primary">
-                            Ultima: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
-                          </span>
-                        )}
-                        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                          <CalendarClock className="h-3 w-3 text-muted-foreground" />
-                          <select
-                            value={link.scan_frequency_days}
-                            onChange={(e) => updateFrequency(link.id, Number(e.target.value))}
-                            className="text-xs bg-transparent border border-border rounded px-1 py-0.5 text-muted-foreground focus:text-foreground focus:outline-none cursor-pointer"
-                          >
-                            <option value={7}>ogni 7 giorni</option>
-                            <option value={30}>ogni 30 giorni</option>
-                          </select>
+                      {link.last_scan_at && (
+                        <div className="text-xs text-primary mt-1">
+                          Ultima: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-full border border-border overflow-hidden text-xs" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => updateFrequency(link.id, 7)}
+                        className={`px-2 py-1 transition-colors ${
+                          link.scan_frequency_days === 7
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        7gg
+                      </button>
+                      <button
+                        onClick={() => updateFrequency(link.id, 30)}
+                        className={`px-2 py-1 transition-colors ${
+                          link.scan_frequency_days === 30 || !link.scan_frequency_days
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        30gg
+                      </button>
+                    </div>
                     <Button
                       variant="outline"
                       size="icon"
