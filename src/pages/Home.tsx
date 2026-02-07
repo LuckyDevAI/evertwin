@@ -247,8 +247,7 @@ const Home = () => {
           ))}
         </div>
 
-        {/* Storage Quota */}
-        <StorageQuotaDisplay />
+        {/* Storage Quota moved to Profile tab */}
 
         {/* Tab Content */}
         <div>
@@ -298,6 +297,7 @@ const Home = () => {
                     </Select>
                   </div>
                   <ProfilePhotoUploader />
+                  <StorageQuotaDisplay />
                   <div className="pt-4 border-t border-border">
                     <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
                       <LogOut className="h-4 w-4 mr-2" />
