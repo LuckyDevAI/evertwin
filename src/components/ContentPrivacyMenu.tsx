@@ -109,24 +109,18 @@ const ContentPrivacyMenu = ({
         {/* Edit Actions */}
         <DropdownMenuSeparator />
         <div className="flex items-center justify-center gap-2 py-1">
-          {onEdit && (
-            <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1">
-              <Pencil className="h-3 w-3" />
-              Modifica
-            </Button>
-          )}
-          {onAdd && (
-            <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1">
-              <Plus className="h-3 w-3" />
-              Aggiungi
-            </Button>
-          )}
-          {onDelete && (
-            <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1 text-destructive hover:text-destructive">
-              <Trash2 className="h-3 w-3" />
-              Cancella
-            </Button>
-          )}
+          <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1">
+            <Pencil className="h-3 w-3" />
+            Modifica
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1">
+            <Plus className="h-3 w-3" />
+            Aggiungi
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1 text-destructive hover:text-destructive">
+            <Trash2 className="h-3 w-3" />
+            Cancella
+          </Button>
         </div>
 
         {/* GDPR Notice */}
