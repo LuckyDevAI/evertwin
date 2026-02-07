@@ -63,14 +63,14 @@ const ContentPrivacyMenu = ({
         <div className="flex items-center justify-between gap-3">
           <span
             className="text-xs font-medium"
-            style={{ color: state.isOnline ? "hsl(119,100%,51%)" : "hsl(0,100%,51%)" }}
+            style={{ color: state.isOnline ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isOnline ? "Anche Online" : "Solo Locale"}
           </span>
           <Switch
             checked={state.isOnline}
             onCheckedChange={(val) => handleChange("isOnline", val)}
-            className="data-[state=checked]:bg-vivid-green data-[state=unchecked]:bg-vivid-red"
+            className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
           />
         </div>
 
@@ -78,14 +78,14 @@ const ContentPrivacyMenu = ({
         <div className="flex items-center justify-between gap-3">
           <span
             className="text-xs font-medium"
-            style={{ color: state.isPublic ? "hsl(119,100%,51%)" : "hsl(0,100%,51%)" }}
+            style={{ color: state.isPublic ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isPublic ? "Contenuto Pubblico" : "Contenuto Privato"}
           </span>
           <Switch
             checked={state.isPublic}
             onCheckedChange={(val) => handleChange("isPublic", val)}
-            className="data-[state=checked]:bg-vivid-green data-[state=unchecked]:bg-vivid-red"
+            className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
           />
         </div>
 
@@ -93,7 +93,7 @@ const ContentPrivacyMenu = ({
         <div className="flex items-center justify-between gap-3">
           <span
             className="text-xs font-medium"
-            style={{ color: state.isBackup ? "hsl(119,100%,51%)" : "hsl(0,100%,51%)" }}
+            style={{ color: state.isBackup ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isBackup
               ? "Aggiungi al Backup Online"
@@ -102,7 +102,7 @@ const ContentPrivacyMenu = ({
           <Switch
             checked={state.isBackup}
             onCheckedChange={(val) => handleChange("isBackup", val)}
-            className="data-[state=checked]:bg-vivid-green data-[state=unchecked]:bg-vivid-red"
+            className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
           />
         </div>
 
