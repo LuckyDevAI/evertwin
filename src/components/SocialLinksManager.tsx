@@ -415,7 +415,7 @@ const SocialLinksManager = () => {
                         scanLink(link.id);
                       }}
                       disabled={isScanning}
-                      title="Avvia scansione"
+                      title="Avvia / aggiorna scansione manualmente"
                     >
                       {isScanning ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
