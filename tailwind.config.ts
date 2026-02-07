@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Dosis', 'Inter', 'sans-serif'],
-        display: ['Bungee Spice', 'Space Grotesk', 'sans-serif'],
+        sans: ['Cascadia Code', 'monospace'],
+        display: ['Cascadia Code', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
