@@ -1,0 +1,346 @@
+import { useState, useRef, useCallback, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+interface ModelInfo {
+  id: string;
+  name: string;
+  size: string;
+  description: string;
+}
+
+const AVAILABLE_MODELS: ModelInfo[] = [
+  {
+    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
+    name: "SmolLM2 360M",
+    size: "~250 MB",
+    description: "Ultraleggero, ideale per dispositivi con risorse limitate",
+  },
+  {
+    id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+    name: "SmolLM2 1.7B",
+    size: "~1 GB",
+    description: "Buon bilanciamento tra qualità e velocità",
+  },
+  {
+    id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+    name: "Llama 3.2 1B",
+    size: "~700 MB",
+    description: "Modello Meta compatto, ottime capacità di ragionamento",
+  },
+  {
+    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
+    name: "Phi 3.5 Mini",
+    size: "~2.2 GB",
+    description: "Modello Microsoft avanzato, eccellente qualità",
+  },
+];
+
+type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
+
+const LocalAIManager = () => {
+  const [status, setStatus] = useState<EngineStatus>("idle");
+  const [selectedModelId, setSelectedModelId] = useState(AVAILABLE_MODELS[0].id);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [loadMessage, setLoadMessage] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const engineRef = useRef<any>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  // Scroll to bottom on new messages
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const checkWebGPU = useCallback(async (): Promise<boolean> => {
+    if (!navigator.gpu) {
+      setErrorMsg("Il tuo browser non supporta WebGPU. Usa Chrome 113+ o Edge 113+.");
+      return false;
+    }
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) {
+        setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
+        return false;
+      }
+      return true;
+    } catch {
+      setErrorMsg("Errore nell'accesso alla GPU.");
+      return false;
+    }
+  }, []);
+
+  const loadModel = useCallback(async () => {
+    setErrorMsg(null);
+    const gpuReady = await checkWebGPU();
+    if (!gpuReady) {
+      setStatus("error");
+      return;
+    }
+
+    setStatus("loading");
+    setLoadProgress(0);
+    setLoadMessage("Inizializzazione...");
+
+    try {
+      const webllm = await import("@mlc-ai/web-llm");
+      
+      const engine = await webllm.CreateMLCEngine(selectedModelId, {
+        initProgressCallback: (report: any) => {
+          setLoadProgress(Math.round(report.progress * 100));
+          setLoadMessage(report.text || "Download in corso...");
+        },
+      });
+
+      engineRef.current = engine;
+      setStatus("ready");
+      setMessages([]);
+      toast({ title: "A.I. Locale pronta!", description: "Funziona anche senza Internet" });
+    } catch (err: any) {
+      console.error("Error loading model:", err);
+      setErrorMsg(err.message || "Errore nel caricamento del modello");
+      setStatus("error");
+    }
+  }, [selectedModelId, checkWebGPU, toast]);
+
+  const unloadModel = useCallback(async () => {
+    if (engineRef.current) {
+      try {
+        await engineRef.current.unload();
+      } catch { /* ignore */ }
+      engineRef.current = null;
+    }
+    setStatus("idle");
+    setMessages([]);
+    setLoadProgress(0);
+    toast({ title: "Modello scaricato dalla memoria" });
+  }, [toast]);
+
+  const sendMessage = useCallback(async () => {
+    if (!inputText.trim() || !engineRef.current || isGenerating) return;
+
+    const userMsg: ChatMessage = { role: "user", content: inputText.trim() };
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+    setInputText("");
+    setIsGenerating(true);
+
+    try {
+      const response = await engineRef.current.chat.completions.create({
+        messages: [
+          { 
+            role: "system", 
+            content: "Sei un assistente personale A.I. in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana." 
+          },
+          ...newMessages,
+        ],
+        stream: true,
+      });
+
+      let assistantContent = "";
+      setMessages(prev => [...prev, { role: "assistant", content: "" }]);
+
+      for await (const chunk of response) {
+        const delta = chunk.choices[0]?.delta?.content || "";
+        assistantContent += delta;
+        setMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { role: "assistant", content: assistantContent };
+          return updated;
+        });
+      }
+    } catch (err: any) {
+      console.error("Generation error:", err);
+      toast({ title: "Errore", description: "Errore nella generazione della risposta", variant: "destructive" });
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [inputText, messages, isGenerating, toast]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  const selectedModel = AVAILABLE_MODELS.find(m => m.id === selectedModelId) || AVAILABLE_MODELS[0];
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="text-center mb-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
+          <Cpu className="h-6 w-6 text-primary-foreground" />
+        </div>
+        <h3 className="font-display text-lg font-semibold">A.I. in Locale</h3>
+        <p className="text-sm text-muted-foreground">
+          Funziona anche senza connessione a Internet
+        </p>
+        <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <WifiOff className="h-3 w-3" />
+          <span>Nessun dato inviato al cloud • Modificabile e aggiornabile</span>
+        </div>
+      </div>
+
+      {/* Status + Model Select (when idle or error) */}
+      {(status === "idle" || status === "error") && (
+        <div className="space-y-4">
+          {/* Model selection */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Scegli modello A.I.</label>
+            <div className="grid gap-2">
+              {AVAILABLE_MODELS.map((model) => (
+                <button
+                  key={model.id}
+                  onClick={() => setSelectedModelId(model.id)}
+                  className={`p-3 rounded-lg border text-left transition-all ${
+                    selectedModelId === model.id
+                      ? "border-primary bg-primary/10"
+                      : "border-border hover:border-primary/50 bg-secondary/20"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-sm">{model.name}</span>
+                    <span className="text-xs text-muted-foreground">{model.size}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{model.description}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {errorMsg && (
+            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+              <p className="text-xs text-destructive">{errorMsg}</p>
+            </div>
+          )}
+
+          <Button onClick={loadModel} className="w-full" size="lg">
+            <Download className="h-4 w-4 mr-2" />
+            Scarica e Avvia {selectedModel.name}
+          </Button>
+
+          <p className="text-xs text-muted-foreground text-center">
+            Il modello viene scaricato nella cache del browser. Non occupa spazio di archiviazione del tuo account.
+          </p>
+        </div>
+      )}
+
+      {/* Loading */}
+      {status === "loading" && (
+        <div className="p-6 border border-border rounded-xl bg-secondary/20 space-y-4">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
+            <h4 className="font-medium text-sm">Download {selectedModel.name}</h4>
+            <p className="text-xs text-muted-foreground mt-1">{loadMessage}</p>
+          </div>
+          <Progress value={loadProgress} className="h-2" />
+          <p className="text-xs text-muted-foreground text-center">
+            {loadProgress}% • Il download sarà memorizzato nella cache per i prossimi utilizzi
+          </p>
+        </div>
+      )}
+
+      {/* Ready - Chat Interface */}
+      {status === "ready" && (
+        <div className="space-y-3">
+          {/* Model info bar */}
+          <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/20">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-primary" />
+              <div>
+                <p className="text-sm font-medium">{selectedModel.name}</p>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <WifiOff className="h-3 w-3" /> Offline • Pronto
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-1">
+              <Button variant="ghost" size="sm" onClick={() => { setMessages([]); }} title="Nuova chat">
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="sm" onClick={unloadModel} title="Scarica modello">
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Chat messages */}
+          <div 
+            ref={chatContainerRef}
+            className="space-y-3 max-h-[400px] overflow-y-auto p-3 border border-border rounded-xl bg-card"
+          >
+            {messages.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                <p className="text-sm">Scrivi un messaggio per iniziare!</p>
+                <p className="text-xs mt-1">L'A.I. risponde interamente sul tuo dispositivo</p>
+              </div>
+            ) : (
+              messages.map((msg, i) => (
+                <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[85%] px-3 py-2 rounded-xl text-sm ${
+                    msg.role === "user" 
+                      ? "bg-primary text-primary-foreground" 
+                      : "bg-secondary text-secondary-foreground"
+                  }`}>
+                    {msg.content || (
+                      <span className="inline-flex items-center gap-1 text-muted-foreground">
+                        <Loader2 className="h-3 w-3 animate-spin" /> Penso...
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Input */}
+          <div className="flex gap-2">
+            <Textarea
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Scrivi un messaggio..."
+              className="min-h-[44px] max-h-[120px] resize-none"
+              disabled={isGenerating}
+            />
+            <Button 
+              onClick={sendMessage} 
+              disabled={!inputText.trim() || isGenerating}
+              size="icon"
+              className="shrink-0 h-[44px] w-[44px]"
+            >
+              {isGenerating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LocalAIManager;
