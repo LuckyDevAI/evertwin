@@ -244,6 +244,11 @@ const Home = () => {
           {/* Logout removed — session persists for 30 days */}
         </div>
 
+        {/* Promo line */}
+        <p className="text-center text-sm text-muted-foreground">
+          <span className="font-semibold text-primary">20+ funzioni</span>, e tante altre in arrivo. Registrati subito per avere tutte le novità.
+        </p>
+
         {/* Tabs */}
         <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
           {tabs.map(({ id, icon: Icon, label }, index) => {
