@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee';
 
 export interface Theme {
   id: ThemeId;
@@ -106,6 +106,19 @@ export const themes: Theme[] = [
       glowAccent: '350 70% 70%',
       gradientStart: '330 80% 75%',
       gradientEnd: '350 70% 70%',
+    },
+  },
+  {
+    id: 'coffee',
+    name: 'Coffee Break',
+    emoji: '☕',
+    colors: {
+      primary: '14 68% 37%',
+      accent: '20 60% 45%',
+      glowPrimary: '14 68% 37%',
+      glowAccent: '20 60% 45%',
+      gradientStart: '14 68% 37%',
+      gradientEnd: '20 60% 45%',
     },
   },
 ];
