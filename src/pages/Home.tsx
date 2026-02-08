@@ -54,6 +54,7 @@ const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("chat");
+  const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null, avatar_url: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t, currentLanguage, setLanguage, languages } = useLanguage();
@@ -190,6 +191,10 @@ const Home = () => {
       <VoiceCommandListener
         onOpenDashboard={() => {}}
         onNavigateTab={(tab) => setActiveTab(tab as TabId)}
+        onTimerCommand={(minutes, seconds) => {
+          setActiveTab('timer');
+          setTimerPreset({ minutes, seconds });
+        }}
       />
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
         {/* User Header */}
@@ -308,7 +313,7 @@ const Home = () => {
             : activeTab === "timeline" ? <SocialTimelineUnified />
             : activeTab === "call" ? <CallManager />
             : activeTab === "uazap" ? <WhatsAppManager />
-            : activeTab === "timer" ? <TimerManager />
+            : activeTab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
