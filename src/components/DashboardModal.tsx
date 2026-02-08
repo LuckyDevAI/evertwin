@@ -235,22 +235,20 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 )}
               </div>
 
-              {/* Tabs — top 3 most used, then alphabetical */}
+              {/* Tabs — Chat first, then alphabetical */}
               <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
                 {[
-                  // Top 3 most used
                   { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
-                  { id: "photo" as const, icon: Camera, label: t('tab.photo') },
-                  { id: "video" as const, icon: Video, label: t('tab.video') },
-                  // Alphabetical
+                  // Alphabetical by Italian label
                   { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
                   { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                   { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
                   { id: "export" as const, icon: Settings, label: t('tab.export') },
+                  { id: "photo" as const, icon: Camera, label: t('tab.photo') },
                   { id: "work" as const, icon: Briefcase, label: t('tab.work') },
-                  { id: "profile" as const, icon: UserPen, label: "Profilo" },
                   { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                   { id: "music" as const, icon: Music, label: "Musica" },
+                  { id: "profile" as const, icon: UserPen, label: "Profilo" },
                   { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
                   { id: "settings" as const, icon: Calendar, label: t('tab.release') },
                   { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
@@ -259,6 +257,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
                   { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
                   { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
+                  { id: "video" as const, icon: Video, label: t('tab.video') },
                   { id: "voice" as const, icon: Mic, label: t('tab.voice') },
                 ].map(({ id, icon: Icon, label }) => (
                   <button
