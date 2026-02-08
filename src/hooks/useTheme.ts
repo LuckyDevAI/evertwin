@@ -152,12 +152,12 @@ export const themes: Theme[] = [
     name: 'Green Earth',
     emoji: '🌍',
     colors: {
-      primary: '120 100% 39%',
-      accent: '130 80% 45%',
-      glowPrimary: '120 100% 39%',
-      glowAccent: '130 80% 45%',
-      gradientStart: '120 100% 39%',
-      gradientEnd: '130 80% 45%',
+      primary: '120 100% 20%',
+      accent: '130 80% 28%',
+      glowPrimary: '120 100% 20%',
+      glowAccent: '130 80% 28%',
+      gradientStart: '120 100% 20%',
+      gradientEnd: '130 80% 28%',
     },
   },
 ];
