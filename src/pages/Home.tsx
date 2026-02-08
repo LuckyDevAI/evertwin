@@ -136,26 +136,28 @@ const Home = () => {
   };
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = [
-    { id: "localai", icon: Cpu, label: "A.I. Locale" },
-    { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
+    // Top 3 most used
     { id: "chat", icon: MessageCircle, label: t('tab.chat') },
+    { id: "photo", icon: Camera, label: t('tab.photo') },
+    { id: "video", icon: Video, label: t('tab.video') },
+    { id: "localai", icon: Cpu, label: "A.I. Locale" },
+    // Alphabetical
     { id: "timeline", icon: Clock, label: "Cronistoria Social" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
     { id: "heirs", icon: Shield, label: t('tab.heirs') },
     { id: "export", icon: Settings, label: t('tab.export') },
-    { id: "photo", icon: Camera, label: t('tab.photo') },
     { id: "work", icon: Briefcase, label: t('tab.work') },
+    { id: "profile", icon: UserPen, label: "Profilo" },
     { id: "language", icon: Globe, label: t('tab.language') || "Lingua" },
     { id: "music", icon: Music, label: "Musica" },
-    { id: "profile", icon: UserPen, label: "Profilo" },
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
+    { id: "settings", icon: Calendar, label: t('tab.release') },
     { id: "routines", icon: RotateCcw, label: t('tab.routines') },
     { id: "health", icon: Heart, label: t('tab.health') },
-    { id: "settings", icon: Calendar, label: t('tab.release') },
     { id: "sport", icon: Dumbbell, label: t('tab.sport') },
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
+    { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
-    { id: "video", icon: Video, label: t('tab.video') },
     { id: "voice", icon: Mic, label: t('tab.voice') },
   ];
 
