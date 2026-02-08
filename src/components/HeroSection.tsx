@@ -53,7 +53,7 @@ const HeroSection = () => {
                 <div className="text-sm text-muted-foreground">{t('hero.stat.accuracy')}</div>
               </div>
               <div>
-                <div className="font-display text-3xl font-bold text-vivid-green">500+</div>
+                <div className="font-display text-3xl font-bold text-vivid-green">5010+</div>
                 <div className="text-sm text-muted-foreground">{t('hero.stat.clients')}</div>
               </div>
               <div>
