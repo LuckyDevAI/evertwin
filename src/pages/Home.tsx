@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -25,6 +25,7 @@ import HealthManager from "@/components/HealthManager";
 import WorkManager from "@/components/WorkManager";
 import MusicManager from "@/components/MusicManager";
 import CuckooClock from "@/components/CuckooClock";
+import CallManager from "@/components/CallManager";
 import LocalAIManager from "@/components/LocalAIManager";
 import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
@@ -38,7 +39,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call";
 
 interface ProfileData {
   first_name: string | null;
@@ -142,6 +143,7 @@ const Home = () => {
     { id: "video", icon: Video, label: t('tab.video') },
     { id: "localai", icon: Cpu, label: "A.I. Locale" },
     // Alphabetical
+    { id: "call", icon: Phone, label: "Chiama" },
     { id: "timeline", icon: Clock, label: "Cronistoria Social" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
     { id: "heirs", icon: Shield, label: t('tab.heirs') },
@@ -300,6 +302,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "timeline" ? <SocialTimelineUnified />
+            : activeTab === "call" ? <CallManager />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
