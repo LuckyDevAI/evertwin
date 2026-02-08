@@ -139,12 +139,12 @@ export const themes: Theme[] = [
     name: 'Blue Navy',
     emoji: '⚓',
     colors: {
-      primary: '240 100% 12%',
-      accent: '220 80% 25%',
-      glowPrimary: '240 100% 12%',
-      glowAccent: '220 80% 25%',
-      gradientStart: '240 100% 12%',
-      gradientEnd: '220 80% 25%',
+      primary: '240 100% 20%',
+      accent: '220 80% 30%',
+      glowPrimary: '240 100% 20%',
+      glowAccent: '220 80% 30%',
+      gradientStart: '240 100% 20%',
+      gradientEnd: '220 80% 30%',
     },
   },
 ];
