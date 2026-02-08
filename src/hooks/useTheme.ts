@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'navy';
 
 export interface Theme {
   id: ThemeId;
@@ -132,6 +132,19 @@ export const themes: Theme[] = [
       glowAccent: '55 100% 55%',
       gradientStart: '60 100% 49%',
       gradientEnd: '55 100% 55%',
+    },
+  },
+  {
+    id: 'navy',
+    name: 'Blue Navy',
+    emoji: '⚓',
+    colors: {
+      primary: '240 100% 10%',
+      accent: '220 80% 25%',
+      glowPrimary: '240 100% 10%',
+      glowAccent: '220 80% 25%',
+      gradientStart: '240 100% 10%',
+      gradientEnd: '220 80% 25%',
     },
   },
 ];
