@@ -181,7 +181,7 @@ const Home = () => {
         {/* User Header */}
         <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-gradient-primary flex items-center justify-center overflow-hidden ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
+            <div className="w-[60px] h-[60px] rounded-full bg-gradient-primary flex items-center justify-center overflow-hidden ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
               {profileData.avatar_url ? (
                 <img src={profileData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
