@@ -246,7 +246,7 @@ const Home = () => {
 
         {/* Promo line */}
         <p className="text-center text-sm text-muted-foreground">
-          <span className="font-semibold text-primary">20+ funzioni</span>, e tante altre in arrivo. Registrati subito per avere tutte le novità.
+          <span className="font-semibold text-primary">20+ funzioni</span> e tante altre in arrivo. Registrati subito per avere tutte le novità.
         </p>
 
         {/* Tabs */}
