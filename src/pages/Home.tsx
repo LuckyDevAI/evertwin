@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -26,6 +26,8 @@ import WorkManager from "@/components/WorkManager";
 import MusicManager from "@/components/MusicManager";
 import CuckooClock from "@/components/CuckooClock";
 import LocalAIManager from "@/components/LocalAIManager";
+import ThemeSelector from "@/components/ThemeSelector";
+import LanguageSelector from "@/components/LanguageSelector";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -37,7 +39,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language";
 
 interface ProfileData {
   first_name: string | null;
@@ -146,6 +148,7 @@ const Home = () => {
     { id: "export", icon: Settings, label: t('tab.export') },
     { id: "work", icon: Briefcase, label: t('tab.work') },
     { id: "profile", icon: UserPen, label: "Profilo" },
+    { id: "language", icon: Globe, label: t('tab.language') || "Lingua" },
     { id: "music", icon: Music, label: "Musica" },
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
     { id: "settings", icon: Calendar, label: t('tab.release') },
@@ -154,6 +157,7 @@ const Home = () => {
     { id: "sport", icon: Dumbbell, label: t('tab.sport') },
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
+    { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
     { id: "voice", icon: Mic, label: t('tab.voice') },
   ];
 
@@ -284,6 +288,18 @@ const Home = () => {
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LocalAIManager />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
+            : activeTab === "theme" ? (
+              <div className="space-y-4">
+                <h3 className="text-lg font-display font-bold">{t('tab.theme') || 'Tema'}</h3>
+                <ThemeSelector />
+              </div>
+            )
+            : activeTab === "language" ? (
+              <div className="space-y-4">
+                <h3 className="text-lg font-display font-bold">{t('tab.language') || 'Lingua'}</h3>
+                <LanguageSelector />
+              </div>
+            )
             : activeTab === "profile" ? (
               <div className="space-y-6">
                 <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
