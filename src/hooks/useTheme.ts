@@ -58,15 +58,15 @@ export const themes: Theme[] = [
   },
   {
     id: 'rose',
-    name: 'Neon Rose',
-    emoji: '🌸',
+    name: 'Red Vivid',
+    emoji: '🔴',
     colors: {
-      primary: '330 100% 60%',
-      accent: '15 100% 60%',
-      glowPrimary: '330 100% 60%',
-      glowAccent: '15 100% 60%',
-      gradientStart: '330 100% 60%',
-      gradientEnd: '15 100% 60%',
+      primary: '0 100% 50%',
+      accent: '15 100% 55%',
+      glowPrimary: '0 100% 50%',
+      glowAccent: '15 100% 55%',
+      gradientStart: '0 100% 50%',
+      gradientEnd: '15 100% 55%',
     },
   },
 ];
