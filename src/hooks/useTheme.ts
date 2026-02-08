@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'navy' | 'earth' | 'rainbow';
+export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'navy' | 'earth' | 'rainbow';
 
 export interface Theme {
   id: ThemeId;
@@ -18,19 +18,6 @@ export interface Theme {
 }
 
 export const themes: Theme[] = [
-  {
-    id: 'cyan',
-    name: 'Cyber Cyan',
-    emoji: '💎',
-    colors: {
-      primary: '180 100% 50%',
-      accent: '270 100% 65%',
-      glowPrimary: '180 100% 50%',
-      glowAccent: '270 100% 65%',
-      gradientStart: '180 100% 50%',
-      gradientEnd: '270 100% 65%',
-    },
-  },
   {
     id: 'gold',
     name: 'Royal Gold',
@@ -73,7 +60,7 @@ export const themes: Theme[] = [
   {
     id: 'sky',
     name: 'Blue Topaz',
-    emoji: '🩵',
+    emoji: '💎',
     colors: {
       primary: '200 100% 50%',
       accent: '220 90% 60%',
@@ -187,7 +174,7 @@ export function useTheme() {
         return saved as ThemeId;
       }
     }
-    return 'cyan';
+    return 'sky';
   });
 
   useEffect(() => {
