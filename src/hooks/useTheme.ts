@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw';
 
 export interface Theme {
   id: ThemeId;
@@ -80,6 +80,19 @@ export const themes: Theme[] = [
       glowAccent: '220 90% 60%',
       gradientStart: '200 100% 50%',
       gradientEnd: '220 90% 60%',
+    },
+  },
+  {
+    id: 'bw',
+    name: 'Black & White',
+    emoji: '⚪',
+    colors: {
+      primary: '0 0% 100%',
+      accent: '0 0% 70%',
+      glowPrimary: '0 0% 100%',
+      glowAccent: '0 0% 70%',
+      gradientStart: '0 0% 100%',
+      gradientEnd: '0 0% 70%',
     },
   },
 ];
