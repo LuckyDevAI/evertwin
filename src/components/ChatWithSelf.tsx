@@ -2,11 +2,13 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, Save, PhoneOff } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useQueryClient } from "@tanstack/react-query";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import ChatMessages from "@/components/chat/ChatMessages";
+import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 
 interface Message {
   role: "user" | "assistant";
@@ -25,9 +27,13 @@ const ChatWithSelf = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [chatActive, setChatActive] = useState(false);
   const [isVoiceActive, setIsVoiceActive] = useState(false);
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const pendingMessagesRef = useRef<Message[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const { toast } = useToast();
   const { t } = useLanguage();
+  const queryClient = useQueryClient();
 
   // Cleanup recognition on unmount
   useEffect(() => {
@@ -68,10 +74,60 @@ const ChatWithSelf = () => {
     }
   }, [isLoading, messages, toast, t]);
 
-  const closeChat = useCallback(() => {
+  const requestCloseChat = useCallback(() => {
     recognitionRef.current?.abort();
     setIsVoiceActive(false);
-    setChatActive(false);
+
+    if (messages.length > 0) {
+      // Store messages and show save prompt
+      pendingMessagesRef.current = [...messages];
+      setShowSavePrompt(true);
+      setChatActive(false);
+    } else {
+      setChatActive(false);
+      toast({ title: "Chat terminata", description: "A dopo! 👋" });
+    }
+  }, [messages, toast]);
+
+  const saveConversation = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      const msgs = pendingMessagesRef.current;
+      // Generate title from first user message
+      const firstUserMsg = msgs.find(m => m.role === "user");
+      const title = firstUserMsg
+        ? firstUserMsg.content.slice(0, 80) + (firstUserMsg.content.length > 80 ? "..." : "")
+        : `Chiacchierata del ${new Date().toLocaleDateString("it-IT")}`;
+
+      const { error } = await supabase.from("saved_chats").insert({
+        user_id: user.id,
+        title,
+        messages: msgs as unknown as import('@/integrations/supabase/types').Json,
+        message_count: msgs.length,
+      });
+
+      if (error) throw error;
+
+      queryClient.invalidateQueries({ queryKey: ["saved-chats"] });
+      toast({ title: "Salvata! ✨", description: "La chiacchierata è stata salvata per istruire il tuo gemello digitale." });
+    } catch (error) {
+      console.error("Error saving chat:", error);
+      toast({ title: "Errore", description: "Impossibile salvare la chiacchierata.", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+      setShowSavePrompt(false);
+      setMessages([]);
+      pendingMessagesRef.current = [];
+    }
+  }, [toast, queryClient]);
+
+  const discardConversation = useCallback(() => {
+    setShowSavePrompt(false);
+    setMessages([]);
+    pendingMessagesRef.current = [];
     toast({ title: "Chat terminata", description: "A dopo! 👋" });
   }, [toast]);
 
@@ -96,13 +152,11 @@ const ChatWithSelf = () => {
         const transcript = event.results[i][0].transcript.trim();
         const lower = transcript.toLowerCase();
 
-        // Check close phrases
         if (CLOSE_PHRASES.some(p => lower.includes(p))) {
-          closeChat();
+          requestCloseChat();
           return;
         }
 
-        // Send as message
         if (transcript) {
           sendMessage(transcript);
         }
@@ -123,7 +177,6 @@ const ChatWithSelf = () => {
     };
 
     recognition.onend = () => {
-      // Auto-restart if still active
       setTimeout(() => {
         if (recognitionRef.current && isVoiceActive) {
           try { recognitionRef.current.start(); } catch {}
@@ -133,7 +186,7 @@ const ChatWithSelf = () => {
 
     recognitionRef.current = recognition;
     recognition.start();
-  }, [toast, closeChat, sendMessage, isVoiceActive]);
+  }, [toast, requestCloseChat, sendMessage, isVoiceActive]);
 
   const stopVoice = useCallback(() => {
     recognitionRef.current?.abort();
@@ -155,7 +208,75 @@ const ChatWithSelf = () => {
     }
   };
 
-  // Inactive state — show start button
+  // Save prompt state — shown after closing chat with messages
+  if (showSavePrompt) {
+    return (
+      <div className="space-y-4">
+        <div className="text-center mb-2">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-primary mb-1.5">
+            <Sparkles className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <h3 className="font-display text-lg font-semibold">Chiacchierata terminata</h3>
+          <p className="text-sm text-muted-foreground">
+            Vuoi salvare questa conversazione?<br />
+            Aiuterà a istruire meglio il tuo gemello digitale.
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl border border-border bg-secondary/20 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="text-sm">
+              <span className="font-medium">{pendingMessagesRef.current.length} messaggi</span>
+              <span className="text-muted-foreground ml-2">in questa sessione</span>
+            </div>
+            <ContentPrivacyMenu
+              contentId={`chat-save-${Date.now()}`}
+              onEdit={() => {}}
+              onAdd={saveConversation}
+              onDelete={discardConversation}
+            />
+          </div>
+
+          {/* Preview of last messages */}
+          <div className="max-h-[150px] overflow-y-auto space-y-1.5 border-t border-border pt-2">
+            {pendingMessagesRef.current.slice(-4).map((msg, i) => (
+              <div key={i} className={`text-xs p-1.5 rounded ${
+                msg.role === "user" ? "bg-primary/10 ml-4" : "bg-secondary mr-4"
+              }`}>
+                <span className="font-medium text-[10px] uppercase text-muted-foreground">
+                  {msg.role === "user" ? "Tu" : "Gemello"}
+                </span>
+                <p className="truncate">{msg.content}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex gap-2">
+            <Button
+              onClick={saveConversation}
+              disabled={isSaving}
+              className="flex-1"
+              size="sm"
+            >
+              {isSaving ? "Salvataggio..." : "💾 Salva chiacchierata"}
+            </Button>
+            <Button
+              onClick={discardConversation}
+              variant="ghost"
+              size="sm"
+            >
+              No, scarta
+            </Button>
+          </div>
+        </div>
+
+        {/* Saved chats registry */}
+        <SavedChatsRegistry />
+      </div>
+    );
+  }
+
+  // Inactive state — show start button + saved chats
   if (!chatActive) {
     return (
       <div className="space-y-4">
@@ -194,6 +315,9 @@ const ChatWithSelf = () => {
             Di' <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Apri chat"</code>, <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Chat"</code> o <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Parliamo"</code> per attivare
           </p>
         </div>
+
+        {/* Saved chats registry */}
+        <SavedChatsRegistry />
       </div>
     );
   }
@@ -209,7 +333,6 @@ const ChatWithSelf = () => {
           <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
         </div>
         <div className="flex items-center gap-2">
-          {/* Voice toggle */}
           <Button
             onClick={toggleVoice}
             variant={isVoiceActive ? "default" : "outline"}
@@ -219,9 +342,8 @@ const ChatWithSelf = () => {
             {isVoiceActive ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
             {isVoiceActive ? "In ascolto..." : "Microfono"}
           </Button>
-          {/* Hang up */}
           <Button
-            onClick={closeChat}
+            onClick={requestCloseChat}
             variant="destructive"
             size="sm"
             className="rounded-full gap-1.5"
@@ -232,7 +354,6 @@ const ChatWithSelf = () => {
         </div>
       </div>
 
-      {/* Voice status */}
       {isVoiceActive && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -240,10 +361,8 @@ const ChatWithSelf = () => {
         </div>
       )}
 
-      {/* Chat Messages */}
       <ChatMessages messages={messages} isLoading={isLoading} />
 
-      {/* Input */}
       <div className="flex gap-2">
         <Textarea
           value={input}
@@ -271,27 +390,6 @@ const ChatWithSelf = () => {
           </Button>
         </div>
       </div>
-
-      {/* Save conversation prompt */}
-      {messages.length > 0 && !isLoading && (
-        <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
-          <div className="flex items-center gap-2">
-            <Save className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">Vuoi salvare questa Chiacchierata?</span>
-          </div>
-          <ContentPrivacyMenu
-            contentId={`chat-${Date.now()}`}
-            onEdit={() => {}}
-            onAdd={() => {
-              toast({ title: "Salvata", description: "Chiacchierata salvata con successo." });
-            }}
-            onDelete={() => {
-              setMessages([]);
-              toast({ title: "Cancellata", description: "Chiacchierata cancellata." });
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 };
