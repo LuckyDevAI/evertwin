@@ -71,7 +71,7 @@ export const themes: Theme[] = [
   },
   {
     id: 'sky',
-    name: 'Blue Sky',
+    name: 'Blue Topaz',
     emoji: '🩵',
     colors: {
       primary: '200 100% 50%',
