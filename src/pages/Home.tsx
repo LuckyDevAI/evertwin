@@ -246,20 +246,34 @@ const Home = () => {
 
         {/* Tabs */}
         <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
-          {tabs.map(({ id, icon: Icon, label }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                activeTab === id
-                  ? "bg-primary/20 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-              }`}
-            >
-              <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-              {label}
-            </button>
-          ))}
+          {tabs.map(({ id, icon: Icon, label }, index) => {
+            const rainbowColors = [
+              'hsl(0 100% 50%)',    // rosso
+              'hsl(30 100% 50%)',   // arancione
+              'hsl(60 100% 50%)',   // giallo
+              'hsl(120 100% 40%)',  // verde
+              'hsl(200 100% 50%)',  // azzurro
+              'hsl(240 100% 50%)',  // blu
+            ];
+            const isRainbow = currentTheme === 'rainbow';
+            const rainbowColor = isRainbow ? rainbowColors[index % rainbowColors.length] : undefined;
+
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                  activeTab === id
+                    ? isRainbow ? "bg-white/10" : "bg-primary/20 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                }`}
+                style={activeTab === id && isRainbow ? { color: rainbowColor } : isRainbow ? { color: rainbowColor, opacity: 0.6 } : undefined}
+              >
+                <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Storage Quota moved to Profile tab */}
