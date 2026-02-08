@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { usePushNotifications } from './usePushNotifications';
 
 interface Reminder {
   id: string;
@@ -18,6 +19,7 @@ export function useReminderNotifications() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const checkedRemindersRef = useRef<Set<string>>(new Set());
+  const { sendPush, isSubscribed: isPushSubscribed } = usePushNotifications();
 
   // Fetch active reminders
   const { data: reminders } = useQuery({
@@ -161,7 +163,17 @@ export function useReminderNotifications() {
           triggerMutation.mutate(reminder.id);
           speakReminder(reminder);
 
-          // Request notification permission and show browser notification
+          // Send push notification if subscribed
+          if (isPushSubscribed) {
+            sendPush(
+              'EternyTwin – Promemoria',
+              reminder.description
+                ? `${reminder.title}: ${reminder.description}`
+                : reminder.title
+            );
+          }
+
+          // Fallback: browser notification API
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification('Gemello Digitale - Promemoria', {
               body: reminder.title,

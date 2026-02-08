@@ -24,6 +24,7 @@ import HealthManager from "./HealthManager";
 import WorkManager from "./WorkManager";
 import MusicManager from "./MusicManager";
 import CuckooClock from "./CuckooClock";
+import PushNotificationToggle from "./PushNotificationToggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -286,7 +287,10 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
               ) : activeTab === "stories" ? (
                 <StoriesManager onSave={onClose} />
               ) : activeTab === "reminders" ? (
-                <RemindersManager onSave={onClose} />
+                <div className="space-y-4">
+                  <PushNotificationToggle />
+                  <RemindersManager onSave={onClose} />
+                </div>
               ) : activeTab === "alarms" ? (
                 <AlarmsManager onSave={onClose} />
               ) : activeTab === "routines" ? (

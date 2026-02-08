@@ -1,1 +1,4 @@
 project_id = "msvftyilkmzpkkmkkses"
+
+[functions.push-vapid-key]
+verify_jwt = false
