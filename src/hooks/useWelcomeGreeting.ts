@@ -24,6 +24,12 @@ export function useWelcomeGreeting() {
       try {
         setIsPlaying(true);
 
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          setIsPlaying(false);
+          return;
+        }
+
         const response = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
           {
@@ -31,7 +37,7 @@ export function useWelcomeGreeting() {
             headers: {
               'Content-Type': 'application/json',
               'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-              'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+              'Authorization': `Bearer ${session.access_token}`,
             },
             body: JSON.stringify({
               text: 'Ciao gemello Vero, come stiamo?',
