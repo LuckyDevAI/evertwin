@@ -58,7 +58,7 @@ export const themes: Theme[] = [
   },
   {
     id: 'rose',
-    name: 'Red Vivid',
+    name: 'Scuderia',
     emoji: '🔴',
     colors: {
       primary: '0 100% 50%',
