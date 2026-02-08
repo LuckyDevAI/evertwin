@@ -13,14 +13,26 @@ interface NavbarProps {
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const { t } = useLanguage();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const loadSession = async (session: any) => {
       setIsAuthenticated(!!session);
-    });
+      if (session?.user) {
+        const { data } = await supabase
+          .from("profiles")
+          .select("avatar_url")
+          .eq("user_id", session.user.id)
+          .single();
+        if (data?.avatar_url) setAvatarUrl(data.avatar_url);
+      } else {
+        setAvatarUrl(null);
+      }
+    };
+    supabase.auth.getSession().then(({ data: { session } }) => loadSession(session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      setIsAuthenticated(!!session);
+      loadSession(session);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -36,7 +48,13 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
+            {avatarUrl ? (
+              <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0">
+                <img src={avatarUrl} alt="Profilo" className="w-full h-full object-cover" />
+              </div>
+            ) : (
+              <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
+            )}
             <span className="font-display text-xl font-bold">Gemello</span>
           </div>
 
