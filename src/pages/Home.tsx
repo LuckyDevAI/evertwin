@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -29,6 +29,7 @@ import CallManager from "@/components/CallManager";
 import WhatsAppManager from "@/components/WhatsAppManager";
 import TimerManager from "@/components/TimerManager";
 import LocalAIManager from "@/components/LocalAIManager";
+import GroceryManager from "@/components/GroceryManager";
 import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -41,7 +42,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery";
 
 interface ProfileData {
   first_name: string | null;
@@ -55,6 +56,8 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
+  const [groceryAdd, setGroceryAdd] = useState<string | null>(null);
+  const [groceryRemove, setGroceryRemove] = useState<string | null>(null);
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null, avatar_url: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t, currentLanguage, setLanguage, languages } = useLanguage();
@@ -163,6 +166,7 @@ const Home = () => {
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
+    { id: "grocery", icon: ShoppingCart, label: "Spesa" },
     { id: "timer", icon: Timer, label: "Timer" },
     { id: "uazap", icon: MessageCircle, label: "VideoChiama con Uazap" },
     { id: "voice", icon: Mic, label: t('tab.voice') },
@@ -194,6 +198,14 @@ const Home = () => {
         onTimerCommand={(minutes, seconds) => {
           setActiveTab('timer');
           setTimerPreset({ minutes, seconds });
+        }}
+        onGroceryAdd={(item) => {
+          setActiveTab('grocery');
+          setGroceryAdd(item);
+        }}
+        onGroceryRemove={(item) => {
+          setActiveTab('grocery');
+          setGroceryRemove(item);
         }}
       />
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
@@ -313,6 +325,7 @@ const Home = () => {
             : activeTab === "timeline" ? <SocialTimelineUnified />
             : activeTab === "call" ? <CallManager />
             : activeTab === "uazap" ? <WhatsAppManager />
+            : activeTab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
             : activeTab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
