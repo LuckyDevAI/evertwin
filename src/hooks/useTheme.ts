@@ -100,12 +100,12 @@ export const themes: Theme[] = [
     name: 'Maddalena Beach',
     emoji: '🌸',
     colors: {
-      primary: '330 100% 65%',
-      accent: '350 90% 55%',
-      glowPrimary: '330 100% 65%',
-      glowAccent: '350 90% 55%',
-      gradientStart: '330 100% 65%',
-      gradientEnd: '350 90% 55%',
+      primary: '330 80% 75%',
+      accent: '350 70% 70%',
+      glowPrimary: '330 80% 75%',
+      glowAccent: '350 70% 70%',
+      gradientStart: '330 80% 75%',
+      gradientEnd: '350 70% 70%',
     },
   },
 ];
