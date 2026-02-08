@@ -24,14 +24,14 @@ const HeroSection = () => {
               <span className="text-sm text-muted-foreground">{t('hero.badge')}</span>
             </div>
 
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
               {t('hero.title.1')}{" "}
               <span className="text-gradient">{t('hero.title.2')}</span>
               <br />
               {t('hero.title.3')}
             </h1>
 
-            <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
+            <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
               {t('hero.description')}
             </p>
 
@@ -40,11 +40,11 @@ const HeroSection = () => {
                 {t('hero.cta.demo')}
                 <ArrowRight className="h-5 w-5" />
               </Button>
-              <Button variant="outline-glow" size="xl">
-                <Play className="h-5 w-5" />
-                20+ funzioni e tante altre in arrivo, Registrati subito per avere tutte le novità.
-              </Button>
             </div>
+
+            <p className="text-sm text-muted-foreground mt-4 text-center lg:text-left">
+              20+ funzioni e tante altre in arrivo. Registrati subito per avere tutte le novità.
+            </p>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-border/50">
