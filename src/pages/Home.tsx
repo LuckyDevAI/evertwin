@@ -26,6 +26,7 @@ import WorkManager from "@/components/WorkManager";
 import MusicManager from "@/components/MusicManager";
 import CuckooClock from "@/components/CuckooClock";
 import CallManager from "@/components/CallManager";
+import WhatsAppManager from "@/components/WhatsAppManager";
 import LocalAIManager from "@/components/LocalAIManager";
 import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
@@ -39,7 +40,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap";
 
 interface ProfileData {
   first_name: string | null;
@@ -160,6 +161,7 @@ const Home = () => {
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
+    { id: "uazap", icon: MessageCircle, label: "Uazap" },
     { id: "voice", icon: Mic, label: t('tab.voice') },
   ];
 
@@ -303,6 +305,7 @@ const Home = () => {
             )
             : activeTab === "timeline" ? <SocialTimelineUnified />
             : activeTab === "call" ? <CallManager />
+            : activeTab === "uazap" ? <WhatsAppManager />
             : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
