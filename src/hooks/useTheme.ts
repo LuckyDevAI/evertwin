@@ -35,12 +35,12 @@ export const themes: Theme[] = [
     name: 'Royal Gold',
     emoji: '✨',
     colors: {
-      primary: '50 100% 49%',
-      accent: '45 100% 55%',
-      glowPrimary: '50 100% 49%',
-      glowAccent: '45 100% 55%',
-      gradientStart: '50 100% 49%',
-      gradientEnd: '45 100% 55%',
+      primary: '45 100% 50%',
+      accent: '25 100% 55%',
+      glowPrimary: '45 100% 50%',
+      glowAccent: '25 100% 55%',
+      gradientStart: '45 100% 50%',
+      gradientEnd: '25 100% 55%',
     },
   },
   {
