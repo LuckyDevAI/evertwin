@@ -54,7 +54,7 @@ const Home = () => {
   const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null, avatar_url: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const { t } = useLanguage();
+  const { t, currentLanguage, setLanguage, languages } = useLanguage();
   const navigate = useNavigate();
 
   useReminderNotifications();
@@ -295,9 +295,19 @@ const Home = () => {
               </div>
             )
             : activeTab === "language" ? (
-              <div className="space-y-4">
-                <h3 className="text-lg font-display font-bold">{t('tab.language') || 'Lingua'}</h3>
-                <LanguageSelector />
+              <div className="space-y-2">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.id}
+                    onClick={() => setLanguage(lang.id as any)}
+                    className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${
+                      currentLanguage === lang.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'
+                    }`}
+                  >
+                    <span className="text-lg">{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </button>
+                ))}
               </div>
             )
             : activeTab === "profile" ? (
