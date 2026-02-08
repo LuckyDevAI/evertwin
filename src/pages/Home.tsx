@@ -161,7 +161,7 @@ const Home = () => {
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
-    { id: "uazap", icon: MessageCircle, label: "Uazap" },
+    { id: "uazap", icon: MessageCircle, label: "VideoChiama con Uazap" },
     { id: "voice", icon: Mic, label: t('tab.voice') },
   ];
 
