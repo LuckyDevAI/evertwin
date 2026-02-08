@@ -31,6 +31,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
+import { useAlarmNotifications } from "@/hooks/useAlarmNotifications";
+import { useHealthReminderNotifications } from "@/hooks/useHealthReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
@@ -54,6 +56,8 @@ const Home = () => {
   const navigate = useNavigate();
 
   useReminderNotifications();
+  useAlarmNotifications();
+  useHealthReminderNotifications();
   useWelcomeGreeting();
   useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);

@@ -292,7 +292,10 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   <RemindersManager onSave={onClose} />
                 </div>
               ) : activeTab === "alarms" ? (
-                <AlarmsManager onSave={onClose} />
+                <div className="space-y-4">
+                  <PushNotificationToggle />
+                  <AlarmsManager onSave={onClose} />
+                </div>
               ) : activeTab === "routines" ? (
                 <RoutinesManager onSave={onClose} />
               ) : activeTab === "heirs" ? (
