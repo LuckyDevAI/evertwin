@@ -103,6 +103,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.sport': 'Sport',
     'tab.health': 'Salute',
     'tab.work': 'Lavoro',
+    'tab.theme': 'Tema',
+    'tab.language': 'Lingua',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -405,6 +407,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.sport': 'Sport',
     'tab.health': 'Health',
     'tab.work': 'Work',
+    'tab.theme': 'Theme',
+    'tab.language': 'Language',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -690,6 +694,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.sport': 'Deporte',
     'tab.health': 'Salud',
     'tab.work': 'Trabajo',
+    'tab.theme': 'Tema',
+    'tab.language': 'Idioma',
     
     // Sport Section
     'sport.title': 'Deporte & Rendimiento',
@@ -836,6 +842,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.sport': 'Sport',
     'tab.health': 'Santé',
     'tab.work': 'Travail',
+    'tab.theme': 'Thème',
+    'tab.language': 'Langue',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -982,6 +990,8 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.sport': 'Sport',
     'tab.health': 'Gesundheit',
     'tab.work': 'Arbeit',
+    'tab.theme': 'Design',
+    'tab.language': 'Sprache',
     
     // Sport Section
     'sport.title': 'Sport & Leistung',
