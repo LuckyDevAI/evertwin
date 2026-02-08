@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis';
 
 export interface Theme {
   id: ThemeId;
@@ -119,6 +119,19 @@ export const themes: Theme[] = [
       glowAccent: '20 60% 45%',
       gradientStart: '14 68% 37%',
       gradientEnd: '20 60% 45%',
+    },
+  },
+  {
+    id: 'platis',
+    name: 'Platis Gialos',
+    emoji: '🏖️',
+    colors: {
+      primary: '60 100% 49%',
+      accent: '55 100% 55%',
+      glowPrimary: '60 100% 49%',
+      glowAccent: '55 100% 55%',
+      gradientStart: '60 100% 49%',
+      gradientEnd: '55 100% 55%',
     },
   },
 ];
