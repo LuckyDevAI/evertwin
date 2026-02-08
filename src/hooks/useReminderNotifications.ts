@@ -61,7 +61,8 @@ export function useReminderNotifications() {
     try {
       setIsPlaying(true);
       
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
       
       // Compose the message
       const message = reminder.description 
@@ -76,11 +77,11 @@ export function useReminderNotifications() {
           headers: {
             'Content-Type': 'application/json',
             'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            'Authorization': `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({ 
             text: message,
-            userId: user?.id 
+            userId: session.user.id 
           }),
         }
       );
