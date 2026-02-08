@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Home } from "lucide-react";
 import { useState, useEffect } from "react";
 import ThemeSelector from "./ThemeSelector";
-import LanguageSelector from "./LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -67,7 +66,6 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-1">
-            <LanguageSelector />
             <ThemeSelector />
             {isAuthenticated ? (
               <Button variant="ghost" size="sm" onClick={handleAccediClick} className="gap-1.5">
@@ -88,7 +86,6 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-1">
-            <LanguageSelector />
             <ThemeSelector />
             <button
               className="p-2"
