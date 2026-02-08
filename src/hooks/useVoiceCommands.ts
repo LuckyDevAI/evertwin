@@ -5,7 +5,7 @@ export type VoiceCommand = {
   phrases: string[];
   action: (transcript?: string) => void;
   description: string;
-  category: 'navigazione' | 'dashboard' | 'azione' | 'timer' | 'comunicazione';
+  category: 'navigazione' | 'dashboard' | 'azione' | 'timer' | 'comunicazione' | 'spesa';
 };
 
 interface UseVoiceCommandsOptions {

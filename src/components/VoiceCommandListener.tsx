@@ -15,6 +15,8 @@ interface VoiceCommandListenerProps {
   onNavigateTab?: (tab: string) => void;
   onScrollToSection?: (sectionId: string) => void;
   onTimerCommand?: (minutes: number, seconds: number) => void;
+  onGroceryAdd?: (item: string) => void;
+  onGroceryRemove?: (item: string) => void;
 }
 
 const WAKE_WORDS = ['luca', 'ciao luca', 'ciao gemello', 'gemello'];
@@ -54,7 +56,7 @@ function parseTimerDuration(transcript: string): { minutes: number; seconds: num
   return null;
 }
 
-const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSection, onTimerCommand }: VoiceCommandListenerProps) => {
+const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSection, onTimerCommand, onGroceryAdd, onGroceryRemove }: VoiceCommandListenerProps) => {
   const [isActive, setIsActive] = useState(false);
   const [showCommands, setShowCommands] = useState(false);
 
@@ -115,7 +117,47 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
       description: 'Timer / Cronometro (es: "timer di 10 minuti")', 
       category: 'timer' 
     },
-  ], [onNavigateTab, scrollTo, onTimerCommand]);
+
+    // Spesa
+    {
+      phrases: ['aggiungi alla spesa', 'metti nella spesa', 'aggiungi alla lista della spesa', 'spesa aggiungi'],
+      action: (transcript?: string) => {
+        if (transcript) {
+          const match = transcript.match(/(?:aggiungi alla spesa|metti nella spesa|aggiungi alla lista della spesa|spesa aggiungi)\s+(.+)/i);
+          const item = match?.[1]?.trim();
+          if (item && onGroceryAdd) {
+            onGroceryAdd(item);
+            return;
+          }
+        }
+        onNavigateTab?.('grocery');
+      },
+      description: 'Aggiungi alla spesa (es: "aggiungi alla spesa latte")',
+      category: 'spesa'
+    },
+    {
+      phrases: ['cancella dalla spesa', 'comprato', 'ho comprato', 'togli dalla spesa'],
+      action: (transcript?: string) => {
+        if (transcript) {
+          const match = transcript.match(/(?:cancella dalla spesa|comprato|ho comprato|togli dalla spesa)\s+(.+)/i);
+          const item = match?.[1]?.trim();
+          if (item && onGroceryRemove) {
+            onGroceryRemove(item);
+            return;
+          }
+        }
+        onNavigateTab?.('grocery');
+      },
+      description: 'Segna come comprato (es: "comprato latte")',
+      category: 'spesa'
+    },
+    {
+      phrases: ['apri spesa', 'lista della spesa', 'mostra spesa'],
+      action: () => onNavigateTab?.('grocery'),
+      description: 'Apri la lista della spesa',
+      category: 'spesa'
+    },
+  ], [onNavigateTab, scrollTo, onTimerCommand, onGroceryAdd, onGroceryRemove]);
 
   const { isListening, isSupported, isAwake, startListening, stopListening } = useVoiceCommands({
     commands,
@@ -147,6 +189,7 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
     azione: '⚡ Azioni Rapide',
     timer: '⏱️ Timer',
     comunicazione: '📞 Comunicazione',
+    spesa: '🛒 Spesa',
   };
   const groupedCommands = commands.reduce((acc, cmd) => {
     (acc[cmd.category] = acc[cmd.category] || []).push(cmd);
