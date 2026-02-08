@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink';
 
 export interface Theme {
   id: ThemeId;
@@ -93,6 +93,19 @@ export const themes: Theme[] = [
       glowAccent: '0 0% 70%',
       gradientStart: '0 0% 100%',
       gradientEnd: '0 0% 70%',
+    },
+  },
+  {
+    id: 'pink',
+    name: 'Maddalena Beach',
+    emoji: '🌸',
+    colors: {
+      primary: '330 100% 65%',
+      accent: '350 90% 55%',
+      glowPrimary: '330 100% 65%',
+      glowAccent: '350 90% 55%',
+      gradientStart: '330 100% 65%',
+      gradientEnd: '350 90% 55%',
     },
   },
 ];
