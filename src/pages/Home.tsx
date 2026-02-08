@@ -26,8 +26,7 @@ import WorkManager from "@/components/WorkManager";
 import MusicManager from "@/components/MusicManager";
 import CuckooClock from "@/components/CuckooClock";
 import LocalAIManager from "@/components/LocalAIManager";
-import ThemeSelector from "@/components/ThemeSelector";
-import LanguageSelector from "@/components/LanguageSelector";
+import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -61,6 +60,7 @@ const Home = () => {
   useAlarmNotifications();
   useHealthReminderNotifications();
   useWelcomeGreeting();
+  const { currentTheme, setTheme } = useTheme();
   useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);
 
@@ -289,9 +289,25 @@ const Home = () => {
             : activeTab === "localai" ? <LocalAIManager />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "theme" ? (
-              <div className="space-y-4">
-                <h3 className="text-lg font-display font-bold">{t('tab.theme') || 'Tema'}</h3>
-                <ThemeSelector />
+              <div className="space-y-2">
+                {themes.map((theme) => (
+                  <button
+                    key={theme.id}
+                    onClick={() => setTheme(theme.id)}
+                    className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${
+                      currentTheme === theme.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'
+                    }`}
+                  >
+                    <div
+                      className="h-6 w-6 rounded-full flex-shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`,
+                      }}
+                    />
+                    <span className="flex-1 text-left">{theme.name}</span>
+                    <span>{theme.emoji}</span>
+                  </button>
+                ))}
               </div>
             )
             : activeTab === "language" ? (
