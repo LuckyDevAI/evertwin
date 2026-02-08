@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Palette, Globe } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
@@ -24,6 +24,8 @@ import HealthManager from "./HealthManager";
 import WorkManager from "./WorkManager";
 import MusicManager from "./MusicManager";
 import CuckooClock from "./CuckooClock";
+import ThemeSelector from "./ThemeSelector";
+import LanguageSelector from "./LanguageSelector";
 import PushNotificationToggle from "./PushNotificationToggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -45,7 +47,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "theme" | "language">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
@@ -247,6 +249,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "export" as const, icon: Settings, label: t('tab.export') },
                   { id: "work" as const, icon: Briefcase, label: t('tab.work') },
                   { id: "profile" as const, icon: UserPen, label: "Profilo" },
+                  { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                   { id: "music" as const, icon: Music, label: "Musica" },
                   { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
                   { id: "settings" as const, icon: Calendar, label: t('tab.release') },
@@ -255,6 +258,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
                   { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
                   { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
+                  { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
                   { id: "voice" as const, icon: Mic, label: t('tab.voice') },
                 ].map(({ id, icon: Icon, label }) => (
                   <button
@@ -317,6 +321,16 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 <CuckooClock />
               ) : activeTab === "settings" ? (
                 <ProfileSettings onSave={onClose} />
+              ) : activeTab === "theme" ? (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-display font-bold">{t('tab.theme') || 'Tema'}</h3>
+                  <ThemeSelector />
+                </div>
+              ) : activeTab === "language" ? (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-display font-bold">{t('tab.language') || 'Lingua'}</h3>
+                  <LanguageSelector />
+                </div>
               ) : activeTab === "profile" ? (
                 <div className="space-y-6">
                   <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
