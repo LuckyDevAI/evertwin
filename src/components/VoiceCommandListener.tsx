@@ -94,7 +94,7 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
     { phrases: ['apri eredi', 'mostra eredi', 'eredi'], action: () => onNavigateTab?.('heirs'), description: 'Gestisci eredi', category: 'dashboard' },
     { phrases: ['esporta dati', 'export'], action: () => onNavigateTab?.('export'), description: 'Esporta dati', category: 'dashboard' },
     { phrases: ['apri cucù', 'cucù'], action: () => onNavigateTab?.('cuckoo'), description: 'Orologio Cucù', category: 'dashboard' },
-    { phrases: ['intelligenza artificiale', 'a.i. locale', 'ai locale'], action: () => onNavigateTab?.('localai'), description: 'A.I. Locale', category: 'dashboard' },
+    { phrases: ['intelligenza artificiale', 'a.i. locale', 'ai locale', 'apri ai locale', 'apri intelligenza artificiale', 'apri ai'], action: () => onNavigateTab?.('localai'), description: 'A.I. Locale', category: 'dashboard' },
     { phrases: ['cambia tema', 'tema'], action: () => onNavigateTab?.('theme'), description: 'Cambia tema', category: 'dashboard' },
     { phrases: ['cambia lingua', 'lingua'], action: () => onNavigateTab?.('language'), description: 'Cambia lingua', category: 'dashboard' },
 
