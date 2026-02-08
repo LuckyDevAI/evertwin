@@ -13,6 +13,7 @@ export interface Theme {
     glowAccent: string;
     gradientStart: string;
     gradientEnd: string;
+    customGradient?: string;
   };
 }
 
@@ -166,11 +167,12 @@ export const themes: Theme[] = [
     emoji: '🌈',
     colors: {
       primary: '0 100% 50%',
-      accent: '120 100% 40%',
+      accent: '200 100% 50%',
       glowPrimary: '60 100% 50%',
       glowAccent: '200 100% 50%',
       gradientStart: '0 100% 50%',
       gradientEnd: '200 100% 50%',
+      customGradient: 'linear-gradient(135deg, hsl(0 100% 50%), hsl(30 100% 50%), hsl(60 100% 50%), hsl(120 100% 40%), hsl(200 100% 50%), hsl(240 100% 50%))',
     },
   },
 ];
@@ -203,6 +205,12 @@ export function useTheme() {
     root.style.setProperty('--ring', theme.colors.primary);
     root.style.setProperty('--sidebar-primary', theme.colors.primary);
     root.style.setProperty('--sidebar-ring', theme.colors.primary);
+
+    if (theme.colors.customGradient) {
+      root.style.setProperty('--gradient-primary', theme.colors.customGradient);
+    } else {
+      root.style.setProperty('--gradient-primary', `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`);
+    }
 
     localStorage.setItem(STORAGE_KEY, currentTheme);
   }, [currentTheme]);
