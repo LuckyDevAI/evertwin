@@ -58,9 +58,42 @@ const LocalAIManager = () => {
   const [inputText, setInputText] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  // Check which models are cached in the browser
+  useEffect(() => {
+    const checkCachedModels = async () => {
+      if (!('caches' in window)) return;
+      try {
+        const cacheNames = await caches.keys();
+        const found = new Set<string>();
+        for (const model of AVAILABLE_MODELS) {
+          const isCached = cacheNames.some(name => 
+            name.toLowerCase().includes(model.id.toLowerCase().replace(/-/g, '').replace(/_/g, ''))
+            || name.toLowerCase().includes(model.id.toLowerCase())
+          );
+          if (isCached) found.add(model.id);
+        }
+        // Also check by looking inside webllm cache entries
+        for (const cacheName of cacheNames) {
+          if (cacheName.includes('webllm') || cacheName.includes('mlc') || cacheName.includes('model')) {
+            const cache = await caches.open(cacheName);
+            const keys = await cache.keys();
+            for (const model of AVAILABLE_MODELS) {
+              if (keys.some(k => k.url.includes(model.id))) {
+                found.add(model.id);
+              }
+            }
+          }
+        }
+        setCachedModels(found);
+      } catch { /* ignore */ }
+    };
+    checkCachedModels();
+  }, [status]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -218,7 +251,15 @@ const LocalAIManager = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm">{model.name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-sm">{model.name}</span>
+                      {cachedModels.has(model.id) && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
+                          <CheckCircle className="h-2.5 w-2.5" />
+                          Scaricato
+                        </span>
+                      )}
+                    </div>
                     <span className="text-xs text-muted-foreground">{model.size}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{model.description}</p>
