@@ -34,7 +34,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'hero.cta.video': 'Guarda il Video',
     'hero.stat.accuracy': 'Accuratezza',
     'hero.stat.clients': 'Clienti',
-    'hero.stat.monitoring': 'Monitoraggio',
+    'hero.stat.monitoring': 'Attivo e Vegeto',
     
     // Features
     'features.title': 'Funzionalità',
@@ -336,7 +336,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
-    'hero.stat.monitoring': 'Monitoring',
+    'hero.stat.monitoring': 'Alive & Kicking',
     
     // Features
     'features.title': 'Powerful',
@@ -638,7 +638,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'hero.cta.video': 'Ver Video',
     'hero.stat.accuracy': 'Precisión',
     'hero.stat.clients': 'Clientes',
-    'hero.stat.monitoring': 'Monitoreo',
+    'hero.stat.monitoring': 'Activo y en Forma',
     
     // Features
     'features.title': 'Características',
@@ -784,7 +784,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'hero.cta.video': 'Voir la Vidéo',
     'hero.stat.accuracy': 'Précision',
     'hero.stat.clients': 'Clients',
-    'hero.stat.monitoring': 'Surveillance',
+    'hero.stat.monitoring': 'Actif et en Forme',
     
     // Features
     'features.title': 'Fonctionnalités',
@@ -930,7 +930,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'hero.cta.video': 'Video Ansehen',
     'hero.stat.accuracy': 'Genauigkeit',
     'hero.stat.clients': 'Kunden',
-    'hero.stat.monitoring': 'Überwachung',
+    'hero.stat.monitoring': 'Aktiv & Munter',
     
     // Features
     'features.title': 'Leistungsstarke',
