@@ -41,13 +41,14 @@ interface ProfileData {
   first_name: string | null;
   last_name: string | null;
   relationship: string | null;
+  avatar_url: string | null;
 }
 
 const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("chat");
-  const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
+  const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null, avatar_url: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -95,11 +96,11 @@ const Home = () => {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("first_name, last_name, relationship")
+        .select("first_name, last_name, relationship, avatar_url")
         .eq("user_id", user.id)
         .single();
       if (data) {
-        setProfileData({ first_name: data.first_name, last_name: data.last_name, relationship: data.relationship });
+        setProfileData({ first_name: data.first_name, last_name: data.last_name, relationship: data.relationship, avatar_url: data.avatar_url });
       }
     };
     fetchProfile();
@@ -180,10 +181,14 @@ const Home = () => {
         {/* User Header */}
         <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold">
-                {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
-              </span>
+            <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center overflow-hidden">
+              {profileData.avatar_url ? (
+                <img src={profileData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-primary-foreground font-bold">
+                  {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="flex-1">
               {isEditingProfile ? (
