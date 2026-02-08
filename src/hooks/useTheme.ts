@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose';
+export type ThemeId = 'cyan' | 'gold' | 'green' | 'rose' | 'sky';
 
 export interface Theme {
   id: ThemeId;
@@ -67,6 +67,19 @@ export const themes: Theme[] = [
       glowAccent: '15 100% 55%',
       gradientStart: '0 100% 50%',
       gradientEnd: '15 100% 55%',
+    },
+  },
+  {
+    id: 'sky',
+    name: 'Blue Sky',
+    emoji: '🩵',
+    colors: {
+      primary: '200 100% 50%',
+      accent: '220 90% 60%',
+      glowPrimary: '200 100% 50%',
+      glowAccent: '220 90% 60%',
+      gradientStart: '200 100% 50%',
+      gradientEnd: '220 90% 60%',
     },
   },
 ];
