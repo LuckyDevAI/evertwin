@@ -15,7 +15,12 @@ const formatTime = (ms: number) => {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}.${centis.toString().padStart(2, "0")}`;
 };
 
-const TimerManager = () => {
+interface TimerManagerProps {
+  preset?: { minutes: number; seconds: number } | null;
+  onPresetUsed?: () => void;
+}
+
+const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
   const [mode, setMode] = useState<Mode>("countdown");
 
   // Countdown state
@@ -34,6 +39,48 @@ const TimerManager = () => {
   const swInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const swStart = useRef(0);
   const swAccum = useRef(0);
+  const presetApplied = useRef(false);
+
+  // Handle voice preset
+  useEffect(() => {
+    if (preset && !presetApplied.current) {
+      presetApplied.current = true;
+      setMode("countdown");
+      setCdMinutes(String(preset.minutes));
+      setCdSeconds(String(preset.seconds));
+      // Auto-start after a brief delay
+      setTimeout(() => {
+        const totalMs = (preset.minutes * 60 + preset.seconds) * 1000;
+        if (totalMs > 0) {
+          setCdFinished(false);
+          cdEnd.current = Date.now() + totalMs;
+          setCdRemaining(totalMs);
+          setCdRunning(true);
+          cdInterval.current = setInterval(() => {
+            const remaining = cdEnd.current - Date.now();
+            if (remaining <= 0) {
+              setCdRemaining(0);
+              setCdRunning(false);
+              setCdFinished(true);
+              if (cdInterval.current) clearInterval(cdInterval.current);
+              try {
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                osc.frequency.value = 880;
+                osc.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 500);
+              } catch {}
+            } else {
+              setCdRemaining(remaining);
+            }
+          }, 50);
+        }
+        onPresetUsed?.();
+      }, 300);
+    }
+    if (!preset) presetApplied.current = false;
+  }, [preset, onPresetUsed]);
 
   // Cleanup
   useEffect(() => {
