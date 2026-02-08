@@ -33,6 +33,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
+import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
 type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai";
 
@@ -53,6 +54,7 @@ const Home = () => {
 
   useReminderNotifications();
   useWelcomeGreeting();
+  useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);
 
   const RELATIONSHIP_OPTIONS = [
