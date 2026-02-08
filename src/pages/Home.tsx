@@ -273,7 +273,17 @@ const Home = () => {
         </p>
 
         {/* Tabs */}
-        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
+        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center">
+          {/* Mini avatar */}
+          <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0 bg-gradient-primary flex items-center justify-center">
+            {profileData.avatar_url ? (
+              <img src={profileData.avatar_url} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-primary-foreground text-[10px] font-bold">
+                {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
+              </span>
+            )}
+          </div>
           {tabs.map(({ id, icon: Icon, label }, index) => {
             const rainbowColors = [
               'hsl(0 100% 50%)',    // rosso
