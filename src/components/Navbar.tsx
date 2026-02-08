@@ -49,7 +49,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           {/* Logo */}
           <div className="flex items-center gap-2">
             {avatarUrl ? (
-              <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0">
+              <div className="w-[50px] h-[50px] rounded-full overflow-hidden flex-shrink-0">
                 <img src={avatarUrl} alt="Profilo" className="w-full h-full object-cover" />
               </div>
             ) : (
