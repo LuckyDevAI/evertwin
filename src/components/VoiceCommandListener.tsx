@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Volume2, List } from 'lucide-react';
 import { useVoiceCommands, VoiceCommand } from '@/hooks/useVoiceCommands';
+import { useMicrophoneLevel } from '@/hooks/useMicrophoneLevel';
 import { toast } from 'sonner';
 import {
   Popover,
@@ -64,6 +65,8 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
     enabled: isActive,
   });
 
+  const micLevels = useMicrophoneLevel(isListening);
+
   const toggleListening = () => {
     if (!isSupported) {
       toast.error('Il riconoscimento vocale non è supportato in questo browser');
@@ -114,6 +117,19 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
           ))}
         </PopoverContent>
       </Popover>
+
+      {/* Audio level bars */}
+      {isListening && (
+        <div className="flex items-center gap-[3px] h-10 mr-1">
+          {micLevels.map((level, i) => (
+            <div
+              key={i}
+              className="w-[3px] rounded-full bg-vivid-green transition-all duration-75"
+              style={{ height: `${Math.max(8, level * 40)}px`, opacity: 0.6 + level * 0.4 }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Mic button */}
       <div className="relative">
