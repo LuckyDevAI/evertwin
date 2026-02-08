@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
@@ -11,10 +11,22 @@ import { useNavigate } from "react-router-dom";
 
 const Index = () => {
   const navigate = useNavigate();
+  const interacted = useRef(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => navigate("/home"), 3000);
-    return () => clearTimeout(timer);
+    const cancel = () => { interacted.current = true; };
+    window.addEventListener("scroll", cancel, { once: true });
+    window.addEventListener("touchmove", cancel, { once: true });
+
+    const timer = setTimeout(() => {
+      if (!interacted.current) navigate("/home");
+    }, 3000);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", cancel);
+      window.removeEventListener("touchmove", cancel);
+    };
   }, [navigate]);
 
   const handleAccedi = () => navigate("/home");
