@@ -158,12 +158,16 @@ const MemoryUploader = ({ onUploadComplete }: MemoryUploaderProps) => {
         .getPublicUrl(filePath);
 
       // Save metadata to database
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
       const { error: dbError } = await supabase.from("memories").insert({
         title: title.trim(),
         description: description.trim() || null,
         file_path: publicUrl,
         file_type: file.type.startsWith("image/") ? "image" : "video",
         year: year ? parseInt(year) : null,
+        user_id: user.id,
       });
 
       if (dbError) throw dbError;
