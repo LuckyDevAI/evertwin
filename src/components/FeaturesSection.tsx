@@ -155,7 +155,7 @@ const FeaturesSection = () => {
         <div className="text-center mb-16">
           <span className="text-primary text-sm font-medium tracking-wider uppercase">Ambiti di Applicazione</span>
           <h2 className="font-display text-3xl md:text-4xl font-bold mt-4 mb-4">
-            Dove il Gemello Digitale<br />Fa la Differenza
+            Dove il Gemello Digitale<br />fa la Differenza
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Dalla medicina personalizzata allo sport professionistico, scopri come la tecnologia 
