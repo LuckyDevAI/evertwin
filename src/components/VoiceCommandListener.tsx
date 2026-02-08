@@ -38,7 +38,7 @@ const VoiceCommandListener = ({ onOpenDashboard, onNavigateTab, onScrollToSectio
     { phrases: ['torna su', 'vai in cima'], action: () => window.scrollTo({ top: 0, behavior: 'smooth' }), description: 'Torna in cima alla pagina', category: 'navigazione' },
     
     // Controllo dashboard
-    { phrases: ['apri chat', 'apri chiacchiera'], action: () => { onOpenDashboard(); onNavigateTab?.('chat'); }, description: 'Apri la chat', category: 'dashboard' },
+    { phrases: ['apri chat', 'apri chiacchiera', 'chat', 'parliamo'], action: () => { onOpenDashboard(); onNavigateTab?.('chat'); }, description: 'Apri la chat', category: 'dashboard' },
     { phrases: ['apri foto', 'mostra foto'], action: () => { onOpenDashboard(); onNavigateTab?.('photo'); }, description: 'Apri le foto', category: 'dashboard' },
     { phrases: ['apri video', 'mostra video'], action: () => { onOpenDashboard(); onNavigateTab?.('video'); }, description: 'Apri i video', category: 'dashboard' },
     { phrases: ['apri storie', 'mostra storie'], action: () => { onOpenDashboard(); onNavigateTab?.('stories'); }, description: 'Apri le storie', category: 'dashboard' },

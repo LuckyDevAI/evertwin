@@ -2,64 +2,44 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Mic, MicOff, Save } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, Save, PhoneOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
+import ChatMessages from "@/components/chat/ChatMessages";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
 
+// Close keywords — like hanging up a phone
+const CLOSE_PHRASES = [
+  "chiudi chat", "fine", "a dopo", "ti richiamo",
+  "ciao", "riattacco", "riattacca",
+];
+
 const ChatWithSelf = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [chatActive, setChatActive] = useState(false);
+  const [isVoiceActive, setIsVoiceActive] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const { toast } = useToast();
   const { t } = useLanguage();
 
-  const toggleMic = useCallback(() => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      toast({ title: "Non supportato", description: "Il tuo browser non supporta il riconoscimento vocale.", variant: "destructive" });
-      return;
-    }
-    const recognition = new SpeechRecognition();
-    recognition.lang = "it-IT";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(prev => prev ? prev + " " + transcript : transcript);
-    };
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsListening(true);
-  }, [isListening, toast]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Cleanup recognition on unmount
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    return () => {
+      recognitionRef.current?.abort();
+    };
+  }, []);
 
-  const sendMessage = async () => {
-    if (!input.trim() || isLoading) return;
+  const sendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || isLoading) return;
 
-    const userMessage: Message = { role: "user", content: input.trim() };
+    const userMessage: Message = { role: "user", content: text.trim() };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
@@ -69,9 +49,7 @@ const ChatWithSelf = () => {
         body: { messages: [...messages, userMessage] },
       });
 
-      if (response.error) {
-        throw new Error(response.error.message);
-      }
+      if (response.error) throw new Error(response.error.message);
 
       const assistantMessage: Message = {
         role: "assistant",
@@ -88,79 +66,182 @@ const ChatWithSelf = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isLoading, messages, toast, t]);
+
+  const closeChat = useCallback(() => {
+    recognitionRef.current?.abort();
+    setIsVoiceActive(false);
+    setChatActive(false);
+    toast({ title: "Chat terminata", description: "A dopo! 👋" });
+  }, [toast]);
+
+  const startVoiceSession = useCallback(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({ title: "Non supportato", description: "Il tuo browser non supporta il riconoscimento vocale.", variant: "destructive" });
+      return;
+    }
+
+    setChatActive(true);
+    setIsVoiceActive(true);
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "it-IT";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (!event.results[i].isFinal) continue;
+        const transcript = event.results[i][0].transcript.trim();
+        const lower = transcript.toLowerCase();
+
+        // Check close phrases
+        if (CLOSE_PHRASES.some(p => lower.includes(p))) {
+          closeChat();
+          return;
+        }
+
+        // Send as message
+        if (transcript) {
+          sendMessage(transcript);
+        }
+      }
+    };
+
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (event.error === 'not-allowed') {
+        setIsVoiceActive(false);
+        toast({ title: "Permesso negato", description: "Abilita il microfono per usare la chat vocale.", variant: "destructive" });
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        setTimeout(() => {
+          if (recognitionRef.current && isVoiceActive) {
+            try { recognitionRef.current.start(); } catch {}
+          }
+        }, 500);
+      }
+    };
+
+    recognition.onend = () => {
+      // Auto-restart if still active
+      setTimeout(() => {
+        if (recognitionRef.current && isVoiceActive) {
+          try { recognitionRef.current.start(); } catch {}
+        }
+      }, 100);
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  }, [toast, closeChat, sendMessage, isVoiceActive]);
+
+  const stopVoice = useCallback(() => {
+    recognitionRef.current?.abort();
+    setIsVoiceActive(false);
+  }, []);
+
+  const toggleVoice = useCallback(() => {
+    if (isVoiceActive) {
+      stopVoice();
+    } else {
+      startVoiceSession();
+    }
+  }, [isVoiceActive, stopVoice, startVoiceSession]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      sendMessage();
+      sendMessage(input);
     }
   };
 
+  // Inactive state — show start button
+  if (!chatActive) {
+    return (
+      <div className="space-y-4">
+        <div className="text-center mb-2">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-primary mb-1.5">
+            <Sparkles className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <h3 className="font-display text-lg font-semibold">{t('chat.title')}</h3>
+          <p className="text-sm text-muted-foreground">{t('chat.description')}</p>
+        </div>
+
+        <div className="h-[300px] border border-border rounded-xl p-4 bg-secondary/20 flex flex-col items-center justify-center gap-6">
+          <Bot className="h-12 w-12 text-muted-foreground opacity-50" />
+          <p className="text-sm text-muted-foreground text-center">
+            {t('chat.empty')}<br />{t('chat.empty.hint')}
+          </p>
+          <div className="flex flex-col items-center gap-3">
+            <Button
+              onClick={startVoiceSession}
+              size="lg"
+              className="gap-2 rounded-full px-6"
+            >
+              <Mic className="h-5 w-5" />
+              Inizia Chat con microfono
+            </Button>
+            <Button
+              onClick={() => setChatActive(true)}
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+            >
+              oppure scrivi un messaggio
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Di' <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Apri chat"</code>, <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Chat"</code> o <code className="bg-secondary px-1.5 py-0.5 rounded text-xs">"Parliamo"</code> per attivare
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Active chat state
   return (
     <div className="space-y-4">
-      <div className="text-center mb-2">
-        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-primary mb-1.5">
-          <Sparkles className="h-5 w-5 text-primary-foreground" />
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-primary">
+            <Sparkles className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
         </div>
-        <h3 className="font-display text-lg font-semibold">{t('chat.title')}</h3>
-        <p className="text-sm text-muted-foreground">
-          {t('chat.description')}
-        </p>
+        <div className="flex items-center gap-2">
+          {/* Voice toggle */}
+          <Button
+            onClick={toggleVoice}
+            variant={isVoiceActive ? "default" : "outline"}
+            size="sm"
+            className={`rounded-full gap-1.5 ${isVoiceActive ? 'animate-pulse' : ''}`}
+          >
+            {isVoiceActive ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+            {isVoiceActive ? "In ascolto..." : "Microfono"}
+          </Button>
+          {/* Hang up */}
+          <Button
+            onClick={closeChat}
+            variant="destructive"
+            size="sm"
+            className="rounded-full gap-1.5"
+          >
+            <PhoneOff className="h-4 w-4" />
+            Chiudi
+          </Button>
+        </div>
       </div>
 
+      {/* Voice status */}
+      {isVoiceActive && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
+          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+          Microfono attivo — Di' <strong>"Chiudi chat"</strong>, <strong>"Ciao"</strong> o <strong>"Fine"</strong> per terminare
+        </div>
+      )}
+
       {/* Chat Messages */}
-      <div className="h-[300px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
-        {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-            <Bot className="h-12 w-12 mb-3 opacity-50" />
-            <p className="text-sm text-center">
-              {t('chat.empty')}<br />
-              {t('chat.empty.hint')}
-            </p>
-          </div>
-        ) : (
-          messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex gap-3 ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              {message.role === "assistant" && (
-                <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center flex-shrink-0">
-                  <Bot className="h-4 w-4 text-primary-foreground" />
-                </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-xl px-4 py-2 ${
-                  message.role === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-foreground"
-                }`}
-              >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-              </div>
-              {message.role === "user" && (
-                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
-                  <User className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-          ))
-        )}
-        {isLoading && (
-          <div className="flex gap-3 justify-start">
-            <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center flex-shrink-0">
-              <Bot className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <div className="bg-secondary rounded-xl px-4 py-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-            </div>
-          </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
+      <ChatMessages messages={messages} isLoading={isLoading} />
 
       {/* Input */}
       <div className="flex gap-2">
@@ -174,15 +255,15 @@ const ChatWithSelf = () => {
         />
         <div className="flex flex-col gap-1">
           <Button
-            onClick={toggleMic}
-            variant={isListening ? "destructive" : "outline"}
+            onClick={toggleVoice}
+            variant={isVoiceActive ? "destructive" : "outline"}
             className="h-auto flex-1"
-            title="Attiva il microfono"
+            title={isVoiceActive ? "Disattiva microfono" : "Attiva microfono"}
           >
-            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            {isVoiceActive ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </Button>
           <Button
-            onClick={sendMessage}
+            onClick={() => sendMessage(input)}
             disabled={!input.trim() || isLoading}
             className="h-auto flex-1"
           >
