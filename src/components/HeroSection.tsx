@@ -42,7 +42,7 @@ const HeroSection = () => {
               </Button>
               <Button variant="outline-glow" size="xl">
                 <Play className="h-5 w-5" />
-                {t('hero.cta.video')}
+                20+ funzioni e tante altre in arrivo, Registrati subito per avere tutte le novità.
               </Button>
             </div>
 
