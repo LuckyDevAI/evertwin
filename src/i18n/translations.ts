@@ -59,7 +59,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'cta.description': 'Unisciti a centinaia di aziende che stanno già utilizzando i gemelli digitali per ottimizzare le operazioni e ridurre i costi.',
     'cta.trial': 'Inizia la Prova Gratuita',
     'cta.expert': 'Parla con un Esperto',
-    'cta.terms': '14 giorni di prova gratuita • Nessuna carta di credito richiesta',
+    'cta.terms': '10 giorni di prova gratuita • Nessuna carta di credito richiesta',
     
     // Footer
     'footer.rights': 'Tutti i diritti riservati.',
