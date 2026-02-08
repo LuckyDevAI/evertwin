@@ -104,7 +104,21 @@ Deno.serve(async (req) => {
 
     if (!firecrawlResponse.ok) {
       console.error("Firecrawl error:", firecrawlData);
-      throw new Error(firecrawlData.error || "Failed to scrape social media");
+      const errMsg = firecrawlData.error || "Failed to scrape social media";
+      
+      // Handle unsupported sites gracefully
+      if (errMsg.includes("do not support this site")) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: `Il sito ${socialLink.platform} non è supportato per la scansione automatica. Piattaforme come Facebook, Instagram e X richiedono autenticazione e non possono essere scansionate direttamente.`,
+            unsupported: true,
+          }),
+          { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      throw new Error(errMsg);
     }
 
     const scrapedData = firecrawlData.data || firecrawlData;
