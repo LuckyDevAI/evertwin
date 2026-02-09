@@ -279,7 +279,11 @@ const LocalAIManager = () => {
           <div className="space-y-2">
             <label className="text-sm font-medium">Scegli modello A.I.</label>
             <div className="grid gap-2">
-              {AVAILABLE_MODELS.map((model) => (
+              {[...AVAILABLE_MODELS].sort((a, b) => {
+                const aCached = cachedModels.has(a.id) ? 1 : 0;
+                const bCached = cachedModels.has(b.id) ? 1 : 0;
+                return bCached - aCached;
+              }).map((model) => (
                 <button
                   key={model.id}
                   onClick={() => setSelectedModelId(model.id)}
