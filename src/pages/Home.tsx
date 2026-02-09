@@ -167,7 +167,6 @@ const Home = () => {
     { id: "cuckoo", icon: Bird, label: "Cucù" },
     { id: "heirs", icon: Shield, label: t('tab.heirs') },
     { id: "export", icon: Settings, label: t('tab.export') },
-    { id: "work", icon: Briefcase, label: t('tab.work') },
     { id: "profile", icon: UserPen, label: "Profilo" },
     { id: "language", icon: Globe, label: t('tab.language') || "Lingua" },
     { id: "music", icon: Music, label: "Musica" },
@@ -363,6 +362,7 @@ const Home = () => {
               { icon: "✈️", label: "Viaggi" },
               { icon: "📚", label: "Libri" },
               { icon: "🌳", label: "Albero genealogico" },
+              { icon: "💼", label: "Lavoro" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
