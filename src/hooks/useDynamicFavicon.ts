@@ -48,7 +48,7 @@ export function useDynamicFavicon() {
       if (session?.user) {
         loadProfilePhoto();
       } else {
-        setIcon('/favicon.ico');
+        setIcon('/favicon.png');
       }
     });
 
