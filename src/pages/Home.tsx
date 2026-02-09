@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -44,7 +44,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage";
 
 interface ProfileData {
   first_name: string | null;
@@ -176,6 +176,7 @@ const Home = () => {
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
+    { id: "storage", icon: HardDrive, label: "Spazio di Archiviazione" },
     { id: "grocery", icon: ShoppingCart, label: "Spesa" },
     { id: "timer", icon: Timer, label: "Timer" },
     { id: "uazap", icon: MessageCircle, label: "VideoChiama con Uazap" },
@@ -407,6 +408,7 @@ const Home = () => {
             : activeTab === "music" ? <MusicManager />
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LocalAIManager />
+            : activeTab === "storage" ? <StorageQuotaDisplay />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "theme" ? (
               <div className="space-y-2">
