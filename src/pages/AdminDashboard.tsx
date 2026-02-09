@@ -30,16 +30,43 @@ interface UserRoleRow {
   created_at: string;
 }
 
+const PLANS = [
+  { value: "free", label: "FREE", storage: 1, price: 0 },
+  { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
+  { value: "oro", label: "ORO", storage: 15, price: 20 },
+  { value: "platino", label: "PLATINO", storage: 30, price: 30 },
+  { value: "palladio", label: "PALLADIO", storage: 70, price: 50 },
+  { value: "plutonio", label: "PLUTONIO", storage: 120, price: 70 },
+  { value: "uranio", label: "URANIO", storage: 200, price: 100 },
+];
+
+interface SubRow {
+  subscription_id: string | null;
+  user_id: string;
+  email: string | null;
+  display_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  plan: string | null;
+  storage_limit_gb: number | null;
+  price_yearly: number | null;
+  starts_at: string | null;
+  expires_at: string | null;
+  is_active: boolean | null;
+}
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { isAdmin } = useUserRole();
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [userRoles, setUserRoles] = useState<UserRoleRow[]>([]);
   const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [subscriptions, setSubscriptions] = useState<SubRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRole, setSelectedRole] = useState<"admin" | "manager">("manager");
+  const [assigningPlan, setAssigningPlan] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -47,15 +74,17 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const [profilesRes, rolesRes, statsRes] = await Promise.all([
+    const [profilesRes, rolesRes, statsRes, subsRes] = await Promise.all([
       supabase.from("profiles").select("user_id, email, display_name, created_at").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("*"),
       supabase.rpc("admin_get_stats"),
+      supabase.rpc("admin_get_subscriptions"),
     ]);
 
     if (profilesRes.data) setProfiles(profilesRes.data);
     if (rolesRes.data) setUserRoles(rolesRes.data as UserRoleRow[]);
     if (statsRes.data) setStats(statsRes.data as Record<string, number>);
+    if (subsRes.data) setSubscriptions(subsRes.data as SubRow[]);
     setLoading(false);
   };
 
@@ -91,6 +120,25 @@ const AdminDashboard = () => {
     }
     toast.success("Ruolo rimosso");
     fetchData();
+  };
+
+  const assignPlan = async (userId: string, planValue: string) => {
+    const plan = PLANS.find(p => p.value === planValue);
+    if (!plan) return;
+    setAssigningPlan(userId);
+    const { error } = await supabase.rpc("admin_set_subscription", {
+      _user_id: userId,
+      _plan: plan.value,
+      _storage_limit_gb: plan.storage,
+      _price_yearly: plan.price,
+    });
+    if (error) {
+      toast.error("Errore nell'assegnazione del piano");
+    } else {
+      toast.success(`Piano ${plan.label} assegnato!`);
+      fetchData();
+    }
+    setAssigningPlan(null);
   };
 
   const getUserRole = (userId: string) => {
@@ -279,23 +327,84 @@ const AdminDashboard = () => {
           </TabsContent>
 
           {/* TAB: Subscriptions */}
-          <TabsContent value="subscriptions">
+          <TabsContent value="subscriptions" className="space-y-6">
+            {/* Plan Overview */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              {PLANS.map((plan) => {
+                const count = subscriptions.filter(s => s.plan === plan.value).length;
+                return (
+                  <Card key={plan.value} className="border-border">
+                    <CardContent className="pt-3 pb-2 px-3 text-center">
+                      <p className="font-bold text-foreground text-sm">{plan.label}</p>
+                      <p className="text-xs text-muted-foreground">{plan.storage} GB — €{plan.price}/anno</p>
+                      <p className="text-lg font-bold text-primary mt-1">{count}</p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {/* Users + Plan Assignment */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <CreditCard className="h-5 w-5" /> Gestione Abbonamenti
+                  <CreditCard className="h-5 w-5" /> Assegna Piano agli Utenti
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-muted-foreground">
-                <p>Sezione in costruzione — qui potrai gestire piani, fatturazione e quote storage degli utenti.</p>
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {["FREE", "ARGENTO", "ORO", "PLATINO", "PALLADIO", "PLUTONIO", "URANIO"].map((plan) => (
-                    <Card key={plan} className="border-border">
-                      <CardContent className="pt-4 text-center">
-                        <p className="font-bold text-foreground">{plan}</p>
-                      </CardContent>
-                    </Card>
-                  ))}
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Utente</TableHead>
+                        <TableHead>Piano attuale</TableHead>
+                        <TableHead>Storage</TableHead>
+                        <TableHead>Scadenza</TableHead>
+                        <TableHead>Assegna piano</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {subscriptions.map((sub) => (
+                        <TableRow key={sub.user_id}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-sm">{sub.first_name || sub.display_name || sub.email || "—"} {sub.last_name || ""}</p>
+                              <p className="text-xs text-muted-foreground">{sub.email}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={sub.plan ? "default" : "secondary"}>
+                              {(sub.plan || "free").toUpperCase()}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {sub.storage_limit_gb ?? 1} GB
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {sub.expires_at ? new Date(sub.expires_at).toLocaleDateString("it-IT") : "—"}
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={sub.plan || "free"}
+                              onValueChange={(value) => assignPlan(sub.user_id, value)}
+                              disabled={assigningPlan === sub.user_id}
+                            >
+                              <SelectTrigger className="w-36 h-8 text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {PLANS.map((p) => (
+                                  <SelectItem key={p.value} value={p.value}>
+                                    {p.label} ({p.storage}GB)
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               </CardContent>
             </Card>

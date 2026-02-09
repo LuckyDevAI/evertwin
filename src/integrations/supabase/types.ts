@@ -891,6 +891,45 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          is_active: boolean
+          plan: string
+          price_yearly: number
+          starts_at: string
+          storage_limit_gb: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          plan?: string
+          price_yearly?: number
+          starts_at?: string
+          storage_limit_gb?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          plan?: string
+          price_yearly?: number
+          starts_at?: string
+          storage_limit_gb?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1065,6 +1104,32 @@ export type Database = {
     }
     Functions: {
       admin_get_stats: { Args: never; Returns: Json }
+      admin_get_subscriptions: {
+        Args: never
+        Returns: {
+          display_name: string
+          email: string
+          expires_at: string
+          first_name: string
+          is_active: boolean
+          last_name: string
+          plan: string
+          price_yearly: number
+          starts_at: string
+          storage_limit_gb: number
+          subscription_id: string
+          user_id: string
+        }[]
+      }
+      admin_set_subscription: {
+        Args: {
+          _plan: string
+          _price_yearly: number
+          _storage_limit_gb: number
+          _user_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
