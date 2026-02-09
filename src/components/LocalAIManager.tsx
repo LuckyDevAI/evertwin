@@ -4,8 +4,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, ChevronDown
 } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useToast } from "@/hooks/use-toast";
 
 interface ChatMessage {
@@ -429,38 +430,43 @@ const LocalAIManager = () => {
 
           {/* Other available models */}
           {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).length > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted-foreground font-medium">Cambia modello A.I.</p>
-              <div className="grid gap-1.5">
-                {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).map((model) => (
-                  <button
-                    key={model.id}
-                    onClick={() => {
-                      unloadModel();
-                      setTimeout(() => {
-                        setSelectedModelId(model.id);
-                      }, 100);
-                    }}
-                    disabled={isGenerating}
-                    className="p-2.5 rounded-lg border border-border hover:border-primary/50 bg-secondary/20 text-left transition-all disabled:opacity-50"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-xs">{model.name}</span>
-                        {cachedModels.has(model.id) && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
-                            <CheckCircle className="h-2.5 w-2.5" />
-                            Scaricato
-                          </span>
-                        )}
+            <Collapsible>
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded-lg hover:bg-secondary/30 transition-colors">
+                <span className="text-xs text-muted-foreground font-medium">Cambia modello di A.I. locale</span>
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className="grid gap-1.5 mt-1.5">
+                  {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).map((model) => (
+                    <button
+                      key={model.id}
+                      onClick={() => {
+                        unloadModel();
+                        setTimeout(() => {
+                          setSelectedModelId(model.id);
+                        }, 100);
+                      }}
+                      disabled={isGenerating}
+                      className="p-2.5 rounded-lg border border-border hover:border-primary/50 bg-secondary/20 text-left transition-all disabled:opacity-50"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-xs">{model.name}</span>
+                          {cachedModels.has(model.id) && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
+                              <CheckCircle className="h-2.5 w-2.5" />
+                              Scaricato
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-muted-foreground">{model.size}</span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground">{model.size}</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{model.description}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{model.description}</p>
+                    </button>
+                  ))}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           )}
         </div>
       )}
