@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -176,29 +177,17 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-8">
         {/* Stats - horizontal scroll on mobile */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
             {[
               { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary", tab: "users" },
               { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500", tab: "users" },
               { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive", tab: "users" },
               { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500", tab: "users" },
-              { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500", tab: null },
-              { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400", tab: null },
-              { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500", tab: null },
-              { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500", tab: null },
-              { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500", tab: null },
-              { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500", tab: null },
-              { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500", tab: null },
-              { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500", tab: null },
-              { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400", tab: null },
-              { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500", tab: null },
-              { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500", tab: null },
-              { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500", tab: null },
             ].map(({ icon: Icon, label, value, color, tab }) => (
               <Card
                 key={label}
-                className={tab ? "cursor-pointer hover:border-primary/50 transition-colors" : ""}
-                onClick={() => tab && setActiveTab(tab)}
+                className="cursor-pointer hover:border-primary/50 transition-colors"
+                onClick={() => setActiveTab(tab)}
               >
                 <CardContent className="pt-3 pb-2 px-3 flex items-center gap-2 sm:gap-3">
                   <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${color} flex-shrink-0`} />
@@ -210,6 +199,48 @@ const AdminDashboard = () => {
               </Card>
             ))}
         </div>
+
+        {/* Collapsible Feature Stats */}
+        <Collapsible className="mb-6 sm:mb-8">
+          <Card>
+            <CollapsibleTrigger className="w-full text-left">
+              <CardHeader className="py-3 px-4 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-primary" /> Funzioni
+                </CardTitle>
+                <span className="text-xs text-muted-foreground">▾ espandi</span>
+              </CardHeader>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="pt-0 pb-3 px-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500" },
+                    { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400" },
+                    { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
+                    { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
+                    { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500" },
+                    { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
+                    { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
+                    { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
+                    { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
+                    { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
+                    { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
+                    { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
+                  ].map(({ icon: Icon, label, value, color }) => (
+                    <div key={label} className="flex items-center gap-2 p-2 rounded-md border border-border">
+                      <Icon className={`h-4 w-4 ${color} flex-shrink-0`} />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold leading-tight">{value}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{label}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
