@@ -315,7 +315,7 @@ const Home = () => {
                   style={{
                     color,
                     ...(activeTab === id ? {
-                      boxShadow: '0 0 8px rgba(253,224,71,0.4), 0 0 16px rgba(253,224,71,0.2)',
+                      boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
                       textShadow: '0 0 8px rgba(253,224,71,0.6)',
                     } : {}),
                   }}
