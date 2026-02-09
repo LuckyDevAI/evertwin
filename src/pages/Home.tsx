@@ -361,6 +361,7 @@ const Home = () => {
               { icon: "💊", label: "Farmaci smart" },
               { icon: "❤️", label: "Salute" },
               { icon: "✈️", label: "Viaggi" },
+              { icon: "📚", label: "Libri" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
