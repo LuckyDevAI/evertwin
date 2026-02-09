@@ -82,7 +82,7 @@ const RemindersManager = ({ onSave }: RemindersManagerProps) => {
         user_id: user.id,
         title: reminder.title,
         description: reminder.description || null,
-        remind_at: reminder.remind_at,
+        remind_at: new Date(reminder.remind_at).toISOString(),
         recurrence_type: reminder.recurrence_type,
         recurrence_days: reminder.recurrence_days.length > 0 ? reminder.recurrence_days : null,
       });
@@ -268,11 +268,17 @@ const RemindersManager = ({ onSave }: RemindersManagerProps) => {
                     <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {format(new Date(reminder.remind_at), 'dd MMM yyyy', { locale: it })}
+                        {(() => {
+                          const d = new Date(reminder.remind_at);
+                          return format(d, 'dd MMM yyyy', { locale: it });
+                        })()}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {format(new Date(reminder.remind_at), 'HH:mm')}
+                        {(() => {
+                          const d = new Date(reminder.remind_at);
+                          return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+                        })()}
                       </span>
                     </div>
                   </div>
