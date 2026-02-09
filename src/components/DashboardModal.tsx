@@ -277,12 +277,18 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                       <button
                         key={id}
                         onClick={() => setActiveTab(id)}
-                        className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                        className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
                           activeTab === id
                             ? "bg-primary/20"
                             : "hover:bg-secondary"
                         }`}
-                        style={{ color: flagColor }}
+                        style={{
+                          color: flagColor,
+                          ...(activeTab === id ? {
+                            boxShadow: `0 0 8px ${flagColor}66, 0 0 16px ${flagColor}33`,
+                            textShadow: `0 0 6px ${flagColor}88`,
+                          } : {}),
+                        }}
                       >
                         <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                         {label}
