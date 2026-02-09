@@ -158,55 +158,57 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b border-border bg-card">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
-              <ArrowLeft className="h-5 w-5" />
+        <div className="container mx-auto px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" onClick={() => navigate("/")}>
+              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
-            <Crown className="h-6 w-6 text-primary" />
-            <h1 className="font-display text-xl font-bold">Admin Dashboard</h1>
+            <Crown className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
+            <h1 className="font-display text-lg sm:text-xl font-bold">Admin Dashboard</h1>
           </div>
-          <Badge variant="outline" className="text-primary border-primary">
+          <Badge variant="outline" className="text-primary border-primary text-xs">
             <Shield className="h-3 w-3 mr-1" /> Admin
           </Badge>
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          {[
-            { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary" },
-            { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500" },
-            { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive" },
-            { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500" },
-            { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500" },
-            { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400" },
-            { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
-            { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
-            { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500" },
-            { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
-            { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
-            { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
-            { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
-            { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
-            { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
-            { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
-          ].map(({ icon: Icon, label, value, color }) => (
-            <Card key={label}>
-              <CardContent className="pt-4 pb-3 px-4 flex items-center gap-3">
-                <Icon className={`h-6 w-6 ${color} flex-shrink-0`} />
-                <div>
-                  <p className="text-xl font-bold">{value}</p>
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+      <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-8">
+        {/* Stats - horizontal scroll on mobile */}
+        <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0 mb-6 sm:mb-8">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3 min-w-[640px] sm:min-w-0">
+            {[
+              { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary" },
+              { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500" },
+              { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive" },
+              { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500" },
+              { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500" },
+              { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400" },
+              { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
+              { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
+              { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500" },
+              { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
+              { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
+              { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
+              { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
+              { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
+              { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
+              { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
+            ].map(({ icon: Icon, label, value, color }) => (
+              <Card key={label}>
+                <CardContent className="pt-3 pb-2 px-3 flex items-center gap-2 sm:gap-3">
+                  <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${color} flex-shrink-0`} />
+                  <div className="min-w-0">
+                    <p className="text-lg sm:text-xl font-bold leading-tight">{value}</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
 
         <Tabs defaultValue="users">
-          <TabsList className="flex flex-wrap gap-1 relative z-10">
+          <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" /> Impostazioni</TabsTrigger>
@@ -221,12 +223,12 @@ const AdminDashboard = () => {
                   <UserPlus className="h-5 w-5" /> Assegna Ruolo
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-wrap gap-3">
+              <CardContent className="flex flex-col sm:flex-row flex-wrap gap-3">
                 <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                  <SelectTrigger className="w-64">
+                  <SelectTrigger className="w-full sm:w-64">
                     <SelectValue placeholder="Seleziona utente" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-popover z-50">
                     {profiles.map((p) => (
                       <SelectItem key={p.user_id} value={p.user_id}>
                         {p.email || p.display_name || p.user_id.slice(0, 8)}
@@ -234,27 +236,29 @@ const AdminDashboard = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as "admin" | "manager")}>
-                  <SelectTrigger className="w-40">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button variant="glow" onClick={addRole}>
-                  <UserPlus className="h-4 w-4 mr-1" /> Assegna
-                </Button>
+                <div className="flex gap-3">
+                  <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as "admin" | "manager")}>
+                    <SelectTrigger className="w-32 sm:w-40">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-popover z-50">
+                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="manager">Manager</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button variant="glow" onClick={addRole} className="flex-shrink-0">
+                    <UserPlus className="h-4 w-4 mr-1" /> Assegna
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
             {/* Users Table */}
             <Card>
-              <CardHeader>
-                <div className="flex items-center gap-3">
+              <CardHeader className="px-3 sm:px-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                   <CardTitle className="text-lg">Elenco Utenti</CardTitle>
-                  <div className="relative flex-1 max-w-xs">
+                  <div className="relative flex-1 max-w-full sm:max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Cerca utente..."
@@ -329,7 +333,8 @@ const AdminDashboard = () => {
           {/* TAB: Subscriptions */}
           <TabsContent value="subscriptions" className="space-y-6">
             {/* Plan Overview */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+              <div className="grid grid-cols-4 gap-2 min-w-[500px] sm:min-w-0 sm:grid-cols-4 lg:grid-cols-7">
               {PLANS.map((plan) => {
                 const count = subscriptions.filter(s => s.plan === plan.value).length;
                 return (
@@ -342,6 +347,7 @@ const AdminDashboard = () => {
                   </Card>
                 );
               })}
+              </div>
             </div>
 
             {/* Users + Plan Assignment */}
@@ -392,7 +398,7 @@ const AdminDashboard = () => {
                               <SelectTrigger className="w-36 h-8 text-xs">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="bg-popover z-50">
                                 {PLANS.map((p) => (
                                   <SelectItem key={p.value} value={p.value}>
                                     {p.label} ({p.storage}GB)
