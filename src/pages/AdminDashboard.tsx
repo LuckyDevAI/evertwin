@@ -175,8 +175,7 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-8">
         {/* Stats - horizontal scroll on mobile */}
-        <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0 mb-6 sm:mb-8 relative z-0">
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 min-w-[640px] sm:min-w-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6 sm:mb-8">
             {[
               { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary" },
               { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500" },
@@ -205,7 +204,6 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             ))}
-          </div>
         </div>
 
         <Tabs defaultValue="users">
