@@ -342,9 +342,12 @@ const Home = () => {
         </div>
 
         {/* Funzioni in arrivo */}
-        <div className="border-t border-border/50 pt-3">
-          <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Funzioni in arrivo</p>
-          <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50">
+        <details className="border-t border-border/50 pt-3">
+          <summary className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center gap-1">
+            <ChevronDown className="h-3 w-3 transition-transform duration-200 [details[open]>&]:rotate-180" />
+            Funzioni in arrivo
+          </summary>
+          <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
             {[
               { icon: "🌳", label: "Albero genealogico" },
               { icon: "📸", label: "Album condiviso" },
@@ -372,7 +375,7 @@ const Home = () => {
               </span>
             ))}
           </div>
-        </div>
+        </details>
 
         {/* Storage Quota moved to Profile tab */}
 
