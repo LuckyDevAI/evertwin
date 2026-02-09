@@ -30,6 +30,7 @@ import PushNotificationToggle from "./PushNotificationToggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageId } from "@/i18n/translations";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -50,7 +51,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
   const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "theme" | "language">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
 
   // Handle voice command tab navigation
   useEffect(() => {
@@ -237,42 +238,58 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
 
               {/* Tabs — Chat first, then alphabetical */}
               <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2">
-                {[
-                  { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
-                  // Alphabetical by Italian label
-                  { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
-                  { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
-                  { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
-                  { id: "export" as const, icon: Settings, label: t('tab.export') },
-                  { id: "photo" as const, icon: Camera, label: t('tab.photo') },
-                  { id: "work" as const, icon: Briefcase, label: t('tab.work') },
-                  { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
-                  { id: "music" as const, icon: Music, label: "Musica" },
-                  { id: "profile" as const, icon: UserPen, label: "Profilo" },
-                  { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
-                  { id: "settings" as const, icon: Calendar, label: t('tab.release') },
-                  { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
-                  { id: "health" as const, icon: Heart, label: t('tab.health') },
-                  { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
-                  { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
-                  { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
-                  { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
-                  { id: "video" as const, icon: Video, label: t('tab.video') },
-                  { id: "voice" as const, icon: Mic, label: t('tab.voice') },
-                ].map(({ id, icon: Icon, label }) => (
-                  <button
-                    key={id}
-                    onClick={() => setActiveTab(id)}
-                    className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === id
-                        ? "bg-primary/20 text-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                    {label}
-                  </button>
-                ))}
+                {(() => {
+                  const FLAG_COLORS: Record<LanguageId, string[]> = {
+                    it: ['#009246', '#ffffff', '#CE2B37'],
+                    en: ['#012169', '#ffffff', '#C8102E'],
+                    es: ['#AA151B', '#F1BF00', '#AA151B'],
+                    fr: ['#002395', '#ffffff', '#ED2939'],
+                    de: ['#000000', '#DD0000', '#FFCC00'],
+                  };
+                  const colors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
+
+                  const tabs = [
+                    { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
+                    { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
+                    { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
+                    { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
+                    { id: "export" as const, icon: Settings, label: t('tab.export') },
+                    { id: "photo" as const, icon: Camera, label: t('tab.photo') },
+                    { id: "work" as const, icon: Briefcase, label: t('tab.work') },
+                    { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
+                    { id: "music" as const, icon: Music, label: "Musica" },
+                    { id: "profile" as const, icon: UserPen, label: "Profilo" },
+                    { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
+                    { id: "settings" as const, icon: Calendar, label: t('tab.release') },
+                    { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
+                    { id: "health" as const, icon: Heart, label: t('tab.health') },
+                    { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
+                    { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
+                    { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
+                    { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
+                    { id: "video" as const, icon: Video, label: t('tab.video') },
+                    { id: "voice" as const, icon: Mic, label: t('tab.voice') },
+                  ];
+
+                  return tabs.map(({ id, icon: Icon, label }, index) => {
+                    const flagColor = colors[index % colors.length];
+                    return (
+                      <button
+                        key={id}
+                        onClick={() => setActiveTab(id)}
+                        className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
+                          activeTab === id
+                            ? "bg-primary/20"
+                            : "hover:bg-secondary"
+                        }`}
+                        style={{ color: flagColor }}
+                      >
+                        <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                        {label}
+                      </button>
+                    );
+                  });
+                })()}
               </div>
 
               {/* Storage Quota Display */}
