@@ -35,6 +35,7 @@ import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageId } from "@/i18n/translations";
 import { useReminderNotifications } from "@/hooks/useReminderNotifications";
 import { useAlarmNotifications } from "@/hooks/useAlarmNotifications";
 import { useHealthReminderNotifications } from "@/hooks/useHealthReminderNotifications";
@@ -284,34 +285,49 @@ const Home = () => {
               </span>
             )}
           </div>
-          {tabs.map(({ id, icon: Icon, label }, index) => {
+          {(() => {
+            const FLAG_COLORS: Record<LanguageId, string[]> = {
+              it: ['#009246', '#ffffff', '#CE2B37'],
+              en: ['#012169', '#ffffff', '#C8102E'],
+              es: ['#AA151B', '#F1BF00', '#AA151B'],
+              fr: ['#002395', '#ffffff', '#ED2939'],
+              de: ['#000000', '#DD0000', '#FFCC00'],
+            };
             const rainbowColors = [
-              'hsl(0 100% 50%)',    // rosso
-              'hsl(30 100% 50%)',   // arancione
-              'hsl(60 100% 50%)',   // giallo
-              'hsl(120 100% 40%)',  // verde
-              'hsl(200 100% 50%)',  // azzurro
-              'hsl(240 100% 50%)',  // blu
+              'hsl(0 100% 50%)', 'hsl(30 100% 50%)', 'hsl(60 100% 50%)',
+              'hsl(120 100% 40%)', 'hsl(200 100% 50%)', 'hsl(240 100% 50%)',
             ];
             const isRainbow = currentTheme === 'rainbow';
-            const rainbowColor = isRainbow ? rainbowColors[index % rainbowColors.length] : undefined;
+            const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
-            return (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
-                  activeTab === id
-                    ? isRainbow ? "bg-white/10" : "bg-primary/20 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                }`}
-                style={activeTab === id && isRainbow ? { color: rainbowColor } : isRainbow ? { color: rainbowColor, opacity: 0.6 } : undefined}
-              >
-                <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                {label}
-              </button>
-            );
-          })}
+            return tabs.map(({ id, icon: Icon, label }, index) => {
+              const color = isRainbow
+                ? rainbowColors[index % rainbowColors.length]
+                : flagColors[index % flagColors.length];
+
+              return (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
+                    activeTab === id
+                      ? "bg-primary/20"
+                      : "hover:bg-secondary"
+                  }`}
+                  style={{
+                    color,
+                    ...(activeTab === id ? {
+                      boxShadow: `0 0 8px ${color}66, 0 0 16px ${color}33`,
+                      textShadow: `0 0 6px ${color}88`,
+                    } : {}),
+                  }}
+                >
+                  <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  {label}
+                </button>
+              );
+            });
+          })()}
         </div>
 
         {/* Storage Quota moved to Profile tab */}
