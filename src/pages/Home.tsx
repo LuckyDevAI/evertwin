@@ -360,6 +360,7 @@ const Home = () => {
               { icon: "🎓", label: "Formazione" },
               { icon: "💊", label: "Farmaci smart" },
               { icon: "❤️", label: "Salute" },
+              { icon: "✈️", label: "Viaggi" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
