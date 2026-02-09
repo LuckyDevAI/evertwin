@@ -343,7 +343,7 @@ const Home = () => {
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
-          <summary className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center justify-between">
+          <summary className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center gap-1">
             Funzioni in arrivo
             <ChevronsDown className="h-4 w-4 transition-transform duration-200 [details[open]>&]:rotate-180" />
           </summary>
