@@ -343,6 +343,30 @@ const Home = () => {
           })()}
         </div>
 
+        {/* Funzioni in arrivo */}
+        <div className="border-t border-border/50 pt-3">
+          <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Funzioni in arrivo</p>
+          <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50">
+            {[
+              { icon: "🧠", label: "Diario emotivo" },
+              { icon: "📍", label: "Luoghi del cuore" },
+              { icon: "🎂", label: "Ricorrenze" },
+              { icon: "📧", label: "Lettere future" },
+              { icon: "🐾", label: "Animali domestici" },
+              { icon: "🍳", label: "Ricette di famiglia" },
+              { icon: "🏠", label: "Casa smart" },
+              { icon: "📊", label: "Statistiche" },
+            ].map(({ icon, label }) => (
+              <span
+                key={label}
+                className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg bg-secondary/30 text-muted-foreground cursor-default"
+              >
+                {icon} {label}
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* Storage Quota moved to Profile tab */}
 
         {/* Tab Content */}
