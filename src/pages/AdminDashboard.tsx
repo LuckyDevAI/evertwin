@@ -22,6 +22,8 @@ interface UserProfile {
   user_id: string;
   email: string | null;
   display_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
   created_at: string;
 }
 
@@ -78,13 +80,13 @@ const AdminDashboard = () => {
   const fetchData = async () => {
     setLoading(true);
     const [profilesRes, rolesRes, statsRes, subsRes] = await Promise.all([
-      supabase.from("profiles").select("user_id, email, display_name, created_at").order("created_at", { ascending: false }),
+      supabase.rpc("admin_get_profiles"),
       supabase.from("user_roles").select("*"),
       supabase.rpc("admin_get_stats"),
       supabase.rpc("admin_get_subscriptions"),
     ]);
 
-    if (profilesRes.data) setProfiles(profilesRes.data);
+    if (profilesRes.data) setProfiles(profilesRes.data as UserProfile[]);
     if (rolesRes.data) setUserRoles(rolesRes.data as UserRoleRow[]);
     if (statsRes.data) setStats(statsRes.data as Record<string, number>);
     if (subsRes.data) setSubscriptions(subsRes.data as SubRow[]);
@@ -148,10 +150,13 @@ const AdminDashboard = () => {
     return userRoles.filter((r) => r.user_id === userId);
   };
 
-  const filteredProfiles = profiles.filter((p) =>
-    (p.email?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-    (p.display_name?.toLowerCase() || "").includes(searchTerm.toLowerCase())
-  );
+  const filteredProfiles = profiles.filter((p) => {
+    const term = searchTerm.toLowerCase();
+    return (p.email?.toLowerCase() || "").includes(term) ||
+      (p.display_name?.toLowerCase() || "").includes(term) ||
+      (p.first_name?.toLowerCase() || "").includes(term) ||
+      (p.last_name?.toLowerCase() || "").includes(term);
+  });
 
   const totalUsers = stats?.total_users ?? profiles.length;
   const totalAdmins = stats?.total_admins ?? userRoles.filter((r) => r.role === "admin").length;
@@ -266,7 +271,7 @@ const AdminDashboard = () => {
                   <SelectContent className="bg-popover z-50">
                     {profiles.map((p) => (
                       <SelectItem key={p.user_id} value={p.user_id}>
-                        {p.email || p.display_name || p.user_id.slice(0, 8)}
+                        {p.email || [p.first_name, p.last_name].filter(Boolean).join(" ") || p.user_id.slice(0, 8)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -327,7 +332,7 @@ const AdminDashboard = () => {
                           return (
                             <TableRow key={p.user_id}>
                               <TableCell className="font-mono text-sm">{p.email || "—"}</TableCell>
-                              <TableCell>{p.display_name || "—"}</TableCell>
+                              <TableCell>{[p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"}</TableCell>
                               <TableCell>
                                 <div className="flex gap-1 flex-wrap">
                                   {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
