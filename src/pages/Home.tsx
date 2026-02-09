@@ -362,6 +362,7 @@ const Home = () => {
               { icon: "❤️", label: "Salute" },
               { icon: "✈️", label: "Viaggi" },
               { icon: "📚", label: "Libri" },
+              { icon: "🌳", label: "Albero genealogico" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
