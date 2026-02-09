@@ -15,8 +15,9 @@ import { useNavigate } from "react-router-dom";
 import {
   Users, Shield, Settings, CreditCard, ArrowLeft, Loader2,
   UserPlus, Trash2, Search, Crown, Bell, BookOpen, Camera, Video,
-  Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3
+  Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3, Mail
 } from "lucide-react";
+import AdminEmailSender from "@/components/AdminEmailSender";
 
 interface UserProfile {
   user_id: string;
@@ -251,6 +252,7 @@ const AdminDashboard = () => {
           <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
+            <TabsTrigger value="email"><Mail className="h-4 w-4 mr-1" /> Email</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" /> Impostazioni</TabsTrigger>
           </TabsList>
 
@@ -454,6 +456,10 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="email">
+            <AdminEmailSender userEmails={profiles.map(p => p.email).filter(Boolean) as string[]} />
           </TabsContent>
 
           <TabsContent value="settings">
