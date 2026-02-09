@@ -12,7 +12,8 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import {
   Users, Shield, Settings, CreditCard, ArrowLeft, Loader2,
-  UserPlus, Trash2, Search, Crown
+  UserPlus, Trash2, Search, Crown, Bell, BookOpen, Camera, Video,
+  Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3
 } from "lucide-react";
 
 interface UserProfile {
@@ -34,6 +35,7 @@ const AdminDashboard = () => {
   const { isAdmin } = useUserRole();
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [userRoles, setUserRoles] = useState<UserRoleRow[]>([]);
+  const [stats, setStats] = useState<Record<string, number> | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -45,13 +47,15 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const [profilesRes, rolesRes] = await Promise.all([
+    const [profilesRes, rolesRes, statsRes] = await Promise.all([
       supabase.from("profiles").select("user_id, email, display_name, created_at").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("*"),
+      supabase.rpc("admin_get_stats"),
     ]);
 
     if (profilesRes.data) setProfiles(profilesRes.data);
     if (rolesRes.data) setUserRoles(rolesRes.data as UserRoleRow[]);
+    if (statsRes.data) setStats(statsRes.data as Record<string, number>);
     setLoading(false);
   };
 
@@ -98,9 +102,9 @@ const AdminDashboard = () => {
     (p.display_name?.toLowerCase() || "").includes(searchTerm.toLowerCase())
   );
 
-  const totalUsers = profiles.length;
-  const totalAdmins = userRoles.filter((r) => r.role === "admin").length;
-  const totalManagers = userRoles.filter((r) => r.role === "manager").length;
+  const totalUsers = stats?.total_users ?? profiles.length;
+  const totalAdmins = stats?.total_admins ?? userRoles.filter((r) => r.role === "admin").length;
+  const totalManagers = stats?.total_managers ?? userRoles.filter((r) => r.role === "manager").length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -122,34 +126,35 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-6 py-8">
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <Users className="h-8 w-8 text-primary" />
-              <div>
-                <p className="text-2xl font-bold">{totalUsers}</p>
-                <p className="text-sm text-muted-foreground">Utenti totali</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <Crown className="h-8 w-8 text-destructive" />
-              <div>
-                <p className="text-2xl font-bold">{totalAdmins}</p>
-                <p className="text-sm text-muted-foreground">Admin</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <Shield className="h-8 w-8 text-accent-foreground" />
-              <div>
-                <p className="text-2xl font-bold">{totalManagers}</p>
-                <p className="text-sm text-muted-foreground">Manager</p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+          {[
+            { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary" },
+            { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500" },
+            { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive" },
+            { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500" },
+            { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500" },
+            { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400" },
+            { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
+            { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
+            { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500" },
+            { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
+            { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
+            { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
+            { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
+            { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
+            { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
+            { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
+          ].map(({ icon: Icon, label, value, color }) => (
+            <Card key={label}>
+              <CardContent className="pt-4 pb-3 px-4 flex items-center gap-3">
+                <Icon className={`h-6 w-6 ${color} flex-shrink-0`} />
+                <div>
+                  <p className="text-xl font-bold">{value}</p>
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         <Tabs defaultValue="users">
