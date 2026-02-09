@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import AdminSettings from "@/components/AdminSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
@@ -416,18 +417,8 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          {/* TAB: Settings */}
           <TabsContent value="settings">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Settings className="h-5 w-5" /> Impostazioni Globali
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-muted-foreground">
-                <p>Sezione in costruzione — qui potrai configurare limiti, funzionalità attive e parametri globali dell'app.</p>
-              </CardContent>
-            </Card>
+            <AdminSettings />
           </TabsContent>
         </Tabs>
       </div>
