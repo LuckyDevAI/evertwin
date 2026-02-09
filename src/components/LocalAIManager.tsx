@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -59,8 +59,10 @@ const LocalAIManager = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
+  const [isRecording, setIsRecording] = useState(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const { toast } = useToast();
 
   // Check which models are cached in the browser
@@ -214,6 +216,43 @@ const LocalAIManager = () => {
     }
   };
 
+  const toggleRecording = useCallback(() => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({ title: "Microfono non supportato", description: "Il tuo browser non supporta il riconoscimento vocale", variant: "destructive" });
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'it-IT';
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      let transcript = '';
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInputText(transcript);
+    };
+
+    recognition.onend = () => setIsRecording(false);
+    recognition.onerror = () => {
+      setIsRecording(false);
+      toast({ title: "Errore microfono", variant: "destructive" });
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsRecording(true);
+  }, [isRecording, toast]);
+
   const selectedModel = AVAILABLE_MODELS.find(m => m.id === selectedModelId) || AVAILABLE_MODELS[0];
 
   return (
@@ -357,11 +396,20 @@ const LocalAIManager = () => {
 
           {/* Input */}
           <div className="flex gap-2">
+            <Button
+              onClick={toggleRecording}
+              variant={isRecording ? "destructive" : "outline"}
+              size="icon"
+              className="shrink-0 h-[44px] w-[44px]"
+              disabled={isGenerating}
+            >
+              {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </Button>
             <Textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Scrivi un messaggio..."
+              placeholder="Scrivi o parla..."
               className="min-h-[44px] max-h-[120px] resize-none"
               disabled={isGenerating}
             />

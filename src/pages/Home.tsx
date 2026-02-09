@@ -156,11 +156,10 @@ const Home = () => {
   };
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = [
-    // Top 3 most used
+    { id: "localai", icon: Cpu, label: "A.I. Locale" },
     { id: "chat", icon: MessageCircle, label: t('tab.chat') },
     { id: "photo", icon: Camera, label: t('tab.photo') },
     { id: "video", icon: Video, label: t('tab.video') },
-    { id: "localai", icon: Cpu, label: "A.I. Locale" },
     // Alphabetical
     { id: "call", icon: Phone, label: "Chiama" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
