@@ -348,6 +348,8 @@ const Home = () => {
           <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Funzioni in arrivo</p>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50">
             {[
+              { icon: "📜", label: "Testamento digitale" },
+              { icon: "📸", label: "Album condiviso" },
               { icon: "🧠", label: "Diario emotivo" },
               { icon: "📍", label: "Luoghi del cuore" },
               { icon: "🎂", label: "Ricorrenze" },
@@ -356,6 +358,8 @@ const Home = () => {
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🏠", label: "Casa smart" },
               { icon: "📊", label: "Statistiche" },
+              { icon: "🎓", label: "Formazione" },
+              { icon: "💊", label: "Farmaci smart" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
