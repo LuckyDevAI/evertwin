@@ -68,6 +68,7 @@ const AdminDashboard = () => {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRole, setSelectedRole] = useState<"admin" | "manager">("manager");
   const [assigningPlan, setAssigningPlan] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("users");
 
   useEffect(() => {
     fetchData();
@@ -177,24 +178,28 @@ const AdminDashboard = () => {
         {/* Stats - horizontal scroll on mobile */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6 sm:mb-8">
             {[
-              { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary" },
-              { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500" },
-              { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive" },
-              { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500" },
-              { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500" },
-              { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400" },
-              { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
-              { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
-              { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500" },
-              { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
-              { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
-              { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
-              { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
-              { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
-              { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
-              { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
-            ].map(({ icon: Icon, label, value, color }) => (
-              <Card key={label}>
+              { icon: Users, label: "Utenti totali", value: totalUsers, color: "text-primary", tab: "users" },
+              { icon: Users, label: "Nuovi (7gg)", value: stats?.recent_users ?? 0, color: "text-green-500", tab: "users" },
+              { icon: Crown, label: "Admin", value: totalAdmins, color: "text-destructive", tab: "users" },
+              { icon: Shield, label: "Manager", value: totalManagers, color: "text-blue-500", tab: "users" },
+              { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, color: "text-yellow-500", tab: null },
+              { icon: Bell, label: "Promemoria attivi", value: stats?.active_reminders ?? 0, color: "text-yellow-400", tab: null },
+              { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500", tab: null },
+              { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500", tab: null },
+              { icon: Camera, label: "Ricordi", value: stats?.total_memories ?? 0, color: "text-pink-500", tab: null },
+              { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500", tab: null },
+              { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500", tab: null },
+              { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500", tab: null },
+              { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400", tab: null },
+              { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500", tab: null },
+              { icon: Shield, label: "Eredi", value: stats?.total_heirs ?? 0, color: "text-amber-500", tab: null },
+              { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500", tab: null },
+            ].map(({ icon: Icon, label, value, color, tab }) => (
+              <Card
+                key={label}
+                className={tab ? "cursor-pointer hover:border-primary/50 transition-colors" : ""}
+                onClick={() => tab && setActiveTab(tab)}
+              >
                 <CardContent className="pt-3 pb-2 px-3 flex items-center gap-2 sm:gap-3">
                   <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${color} flex-shrink-0`} />
                   <div className="min-w-0">
@@ -206,7 +211,7 @@ const AdminDashboard = () => {
             ))}
         </div>
 
-        <Tabs defaultValue="users">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
