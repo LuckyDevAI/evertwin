@@ -346,23 +346,23 @@ const Home = () => {
           <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Funzioni in arrivo</p>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50">
             {[
-              { icon: "📜", label: "Testamento digitale" },
-              { icon: "📸", label: "Album condiviso" },
-              { icon: "🧠", label: "Diario emotivo" },
-              { icon: "📍", label: "Luoghi del cuore" },
-              { icon: "🎂", label: "Ricorrenze" },
-              { icon: "📧", label: "Lettere future" },
-              { icon: "🐾", label: "Animali domestici" },
-              { icon: "🍳", label: "Ricette di famiglia" },
-              { icon: "🏠", label: "Casa smart" },
-              { icon: "📊", label: "Statistiche" },
-              { icon: "🎓", label: "Formazione" },
-              { icon: "💊", label: "Farmaci smart" },
-              { icon: "❤️", label: "Salute" },
-              { icon: "✈️", label: "Viaggi" },
-              { icon: "📚", label: "Libri" },
               { icon: "🌳", label: "Albero genealogico" },
+              { icon: "📸", label: "Album condiviso" },
+              { icon: "🐾", label: "Animali domestici" },
+              { icon: "🏠", label: "Casa smart" },
+              { icon: "🧠", label: "Diario emotivo" },
+              { icon: "💊", label: "Farmaci smart" },
+              { icon: "🎓", label: "Formazione" },
               { icon: "💼", label: "Lavoro" },
+              { icon: "📧", label: "Lettere future" },
+              { icon: "📚", label: "Libri" },
+              { icon: "📍", label: "Luoghi del cuore" },
+              { icon: "🍳", label: "Ricette di famiglia" },
+              { icon: "🎂", label: "Ricorrenze" },
+              { icon: "❤️", label: "Salute" },
+              { icon: "📊", label: "Statistiche" },
+              { icon: "📜", label: "Testamento digitale" },
+              { icon: "✈️", label: "Viaggi" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
