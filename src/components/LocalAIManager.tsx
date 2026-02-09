@@ -284,29 +284,81 @@ const LocalAIManager = () => {
                 const bCached = cachedModels.has(b.id) ? 1 : 0;
                 return bCached - aCached;
               }).map((model) => (
-                <button
-                  key={model.id}
-                  onClick={() => setSelectedModelId(model.id)}
-                  className={`p-3 rounded-lg border text-left transition-all ${
-                    selectedModelId === model.id
-                      ? "border-primary bg-primary/10"
-                      : "border-border hover:border-primary/50 bg-secondary/20"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">{model.name}</span>
-                      {cachedModels.has(model.id) && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
-                          <CheckCircle className="h-2.5 w-2.5" />
-                          Scaricato
-                        </span>
-                      )}
+                <div key={model.id} className="space-y-2">
+                  <button
+                    onClick={() => setSelectedModelId(model.id)}
+                    className={`w-full p-3 rounded-lg border text-left transition-all ${
+                      selectedModelId === model.id
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50 bg-secondary/20"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm">{model.name}</span>
+                        {cachedModels.has(model.id) && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
+                            <CheckCircle className="h-2.5 w-2.5" />
+                            Scaricato
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">{model.size}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">{model.size}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">{model.description}</p>
-                </button>
+                    <p className="text-xs text-muted-foreground mt-1">{model.description}</p>
+                  </button>
+
+                  {/* Show chat + mic for cached & selected model */}
+                  {cachedModels.has(model.id) && selectedModelId === model.id && (
+                    <div className="space-y-2 pl-2 pr-2">
+                      <Button
+                        onClick={() => {
+                          setSelectedModelId(model.id);
+                          loadModel();
+                        }}
+                        className="w-full"
+                        size="sm"
+                      >
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        Avvia Chat con {model.name}
+                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={toggleRecording}
+                          variant={isRecording ? "destructive" : "outline"}
+                          size="icon"
+                          className="shrink-0 h-[38px] w-[38px]"
+                        >
+                          {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </Button>
+                        <Textarea
+                          value={inputText}
+                          onChange={(e) => setInputText(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                              e.preventDefault();
+                              setSelectedModelId(model.id);
+                              loadModel();
+                            }
+                          }}
+                          placeholder="Scrivi e premi Invio per avviare..."
+                          className="min-h-[38px] max-h-[80px] resize-none text-sm"
+                        />
+                        <Button
+                          onClick={() => {
+                            setSelectedModelId(model.id);
+                            loadModel();
+                          }}
+                          size="icon"
+                          className="shrink-0 h-[38px] w-[38px]"
+                          disabled={!inputText.trim()}
+                        >
+                          <Send className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           </div>
