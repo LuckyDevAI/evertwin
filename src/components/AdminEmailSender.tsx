@@ -7,12 +7,46 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Mail, Send, Loader2, Users, UserCheck } from "lucide-react";
+import { Mail, Send, Loader2, Users, UserCheck, FileText } from "lucide-react";
 
 interface AdminEmailSenderProps {
   userEmails: string[];
 }
+
+const EMAIL_TEMPLATES = [
+  {
+    label: "Benvenuto",
+    subject: "Benvenuto su EternyTwin! 🎉",
+    body: `<h2>Benvenuto nella famiglia EternyTwin!</h2>
+<p>Siamo felici di averti con noi. Il tuo gemello digitale ti aspetta.</p>
+<p>Inizia subito a caricare ricordi, storie e molto altro per costruire la tua eredità digitale.</p>
+<p>A presto,<br/>Il team EternyTwin</p>`,
+  },
+  {
+    label: "Aggiornamento",
+    subject: "Novità su EternyTwin 🚀",
+    body: `<h2>Nuove funzionalità disponibili!</h2>
+<p>Abbiamo rilasciato importanti aggiornamenti per migliorare la tua esperienza:</p>
+<ul>
+  <li>✨ Nuova funzionalità 1</li>
+  <li>🔧 Miglioramento 2</li>
+  <li>🐛 Correzione bug 3</li>
+</ul>
+<p>Accedi alla tua dashboard per scoprire tutte le novità.</p>
+<p>Il team EternyTwin</p>`,
+  },
+  {
+    label: "Promozione",
+    subject: "Offerta speciale per te! 🎁",
+    body: `<h2>Un'offerta esclusiva ti aspetta!</h2>
+<p>Per ringraziarti della tua fedeltà, abbiamo riservato per te una promozione speciale:</p>
+<p style="font-size:1.2em;font-weight:bold;color:#6366f1;">🎁 Sconto del XX% sul piano Premium</p>
+<p>L'offerta è valida fino al <strong>[data]</strong>. Non lasciarti sfuggire questa occasione!</p>
+<p>Il team EternyTwin</p>`,
+  },
+];
 
 const AdminEmailSender = ({ userEmails }: AdminEmailSenderProps) => {
   const [subject, setSubject] = useState("");
@@ -103,6 +137,34 @@ const AdminEmailSender = ({ userEmails }: AdminEmailSenderProps) => {
               checked={sendToAll}
               onCheckedChange={setSendToAll}
             />
+          </div>
+
+          {/* Template selector */}
+          <div className="space-y-1">
+            <Label className="text-sm flex items-center gap-2">
+              <FileText className="h-4 w-4" /> Template predefinito
+            </Label>
+            <Select
+              onValueChange={(val) => {
+                const tpl = EMAIL_TEMPLATES.find((t) => t.label === val);
+                if (tpl) {
+                  setSubject(tpl.subject);
+                  setBody(tpl.body);
+                  toast.info(`Template "${tpl.label}" caricato`);
+                }
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Scegli un template..." />
+              </SelectTrigger>
+              <SelectContent>
+                {EMAIL_TEMPLATES.map((tpl) => (
+                  <SelectItem key={tpl.label} value={tpl.label}>
+                    {tpl.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Recipient selector */}
