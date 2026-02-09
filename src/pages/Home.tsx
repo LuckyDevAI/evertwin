@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, Fingerprint } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -30,6 +30,7 @@ import WhatsAppManager from "@/components/WhatsAppManager";
 import TimerManager from "@/components/TimerManager";
 import LocalAIManager from "@/components/LocalAIManager";
 import GroceryManager from "@/components/GroceryManager";
+import BiometricSettings from "@/components/BiometricSettings";
 import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -434,6 +435,7 @@ const Home = () => {
                     </Select>
                   </div>
                   <ProfilePhotoUploader />
+                  <BiometricSettings />
                   <StorageQuotaDisplay />
                   <div className="pt-4 border-t border-border">
                     <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">

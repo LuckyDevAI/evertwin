@@ -1,0 +1,232 @@
+import {
+  startRegistration,
+  startAuthentication,
+  browserSupportsWebAuthn,
+} from "@simplewebauthn/browser";
+import type {
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+} from "@simplewebauthn/browser";
+import { supabase } from "@/integrations/supabase/client";
+
+// Re-export for convenience
+export { browserSupportsWebAuthn };
+
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function uint8ArrayToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+// Convert base64 to base64url (required by WebAuthn)
+function base64ToBase64url(base64: string): string {
+  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+const RP_NAME = "EternyTwin";
+const RP_ID = typeof window !== "undefined" ? window.location.hostname : "localhost";
+
+/**
+ * Register a new biometric credential for the authenticated user
+ */
+export async function registerBiometric(): Promise<boolean> {
+  if (!browserSupportsWebAuthn()) {
+    throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
+  }
+
+  // 1. Get challenge from server
+  const { data: challengeData, error: challengeError } = await supabase.functions.invoke(
+    "webauthn-register",
+    { body: { action: "generate-challenge" } }
+  );
+
+  if (challengeError || challengeData?.error) {
+    throw new Error(challengeData?.error || "Errore nella generazione della challenge");
+  }
+
+  // 2. Create registration options
+  const options: PublicKeyCredentialCreationOptionsJSON = {
+    challenge: base64ToBase64url(challengeData.challenge),
+    rp: {
+      name: RP_NAME,
+      id: RP_ID,
+    },
+    user: {
+      id: base64ToBase64url(btoa(challengeData.userId)),
+      name: challengeData.userName,
+      displayName: challengeData.userName,
+    },
+    pubKeyCredParams: [
+      { alg: -7, type: "public-key" },   // ES256
+      { alg: -257, type: "public-key" },  // RS256
+    ],
+    authenticatorSelection: {
+      authenticatorAttachment: "platform", // Only platform authenticators (Face ID, fingerprint)
+      userVerification: "required",
+      residentKey: "preferred",
+    },
+    timeout: 60000,
+    attestation: "none",
+    excludeCredentials: (challengeData.excludeCredentials || []).map((id: string) => ({
+      id: base64ToBase64url(id),
+      type: "public-key" as const,
+    })),
+  };
+
+  // 3. Start registration (triggers biometric prompt)
+  const registration = await startRegistration({ optionsJSON: options });
+
+  // 4. Send credential to server for storage
+  const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+    "webauthn-register",
+    {
+      body: {
+        action: "verify-registration",
+        credential: {
+          credentialId: registration.id,
+          publicKey: registration.response.publicKey || "",
+          counter: 0,
+          deviceName: getDeviceName(),
+        },
+      },
+    }
+  );
+
+  if (verifyError || verifyData?.error) {
+    throw new Error(verifyData?.error || "Errore nella registrazione");
+  }
+
+  return true;
+}
+
+/**
+ * Authenticate with biometrics for login
+ */
+export async function authenticateWithBiometric(email: string): Promise<string | null> {
+  if (!browserSupportsWebAuthn()) {
+    throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
+  }
+
+  // 1. Get challenge from server (no auth needed)
+  const response = await fetch(
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webauthn-authenticate`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify({ action: "generate-challenge", email }),
+    }
+  );
+
+  const challengeData = await response.json();
+  if (challengeData.error) {
+    throw new Error(challengeData.error);
+  }
+
+  // 2. Create authentication options
+  const options: PublicKeyCredentialRequestOptionsJSON = {
+    challenge: base64ToBase64url(challengeData.challenge),
+    rpId: RP_ID,
+    allowCredentials: (challengeData.allowCredentials || []).map((id: string) => ({
+      id: base64ToBase64url(id),
+      type: "public-key" as const,
+    })),
+    userVerification: "required",
+    timeout: 60000,
+  };
+
+  // 3. Start authentication (triggers biometric prompt)
+  const authentication = await startAuthentication({ optionsJSON: options });
+
+  // 4. Verify on server
+  const verifyResponse = await fetch(
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webauthn-authenticate`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify({
+        action: "verify-authentication",
+        email,
+        credentialId: authentication.id,
+      }),
+    }
+  );
+
+  const verifyData = await verifyResponse.json();
+  if (verifyData.error) {
+    throw new Error(verifyData.error);
+  }
+
+  return verifyData.actionLink || null;
+}
+
+/**
+ * Check if user has registered biometric credentials
+ */
+export async function hasBiometricCredentials(): Promise<boolean> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data, error } = await supabase
+    .from("webauthn_credentials")
+    .select("id")
+    .eq("user_id", user.id)
+    .limit(1);
+
+  if (error) return false;
+  return (data?.length || 0) > 0;
+}
+
+/**
+ * Get list of registered biometric credentials
+ */
+export async function getBiometricCredentials() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data } = await supabase
+    .from("webauthn_credentials")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  return data || [];
+}
+
+/**
+ * Delete a biometric credential
+ */
+export async function deleteBiometricCredential(id: string) {
+  const { error } = await supabase
+    .from("webauthn_credentials")
+    .delete()
+    .eq("id", id);
+
+  if (error) throw error;
+}
+
+function getDeviceName(): string {
+  const ua = navigator.userAgent;
+  if (/iPhone/i.test(ua)) return "iPhone (Face ID)";
+  if (/iPad/i.test(ua)) return "iPad (Face ID)";
+  if (/Mac/i.test(ua)) return "Mac (Touch ID)";
+  if (/Android/i.test(ua)) return "Android (Impronta)";
+  if (/Windows/i.test(ua)) return "Windows Hello";
+  return "Dispositivo biometrico";
+}

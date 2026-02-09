@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, UserPlus, LogIn } from "lucide-react";
+import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint } from "lucide-react";
+import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
 
 interface AuthFormProps {
   onSuccess?: () => void;
@@ -17,6 +18,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
+  const [biometricLoading, setBiometricLoading] = useState(false);
+  const [biometricSupported, setBiometricSupported] = useState(false);
+
+  useEffect(() => {
+    setBiometricSupported(browserSupportsWebAuthn());
+  }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +110,47 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       console.error(`${provider} auth error:`, error);
       toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
       setSocialLoading(null);
+    }
+  };
+
+  const handleBiometricLogin = async () => {
+    if (!email.trim()) {
+      toast.error("Inserisci la tua email per l'accesso biometrico");
+      return;
+    }
+
+    setBiometricLoading(true);
+    try {
+      const actionLink = await authenticateWithBiometric(email.trim());
+      if (actionLink) {
+        // Extract token from action link and verify with Supabase
+        const url = new URL(actionLink);
+        const token_hash = url.searchParams.get("token") || url.hash?.split("token=")[1];
+        
+        // Use the action link to sign in
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: token_hash || "",
+          type: "magiclink",
+        });
+        
+        if (error) {
+          // Try direct redirect
+          window.location.href = actionLink;
+          return;
+        }
+        
+        toast.success("Accesso biometrico riuscito!");
+        onSuccess?.();
+      }
+    } catch (error: any) {
+      console.error("Biometric login error:", error);
+      if (error.name === "NotAllowedError") {
+        toast.error("Autenticazione biometrica annullata");
+      } else {
+        toast.error(error.message || "Errore nell'accesso biometrico");
+      }
+    } finally {
+      setBiometricLoading(false);
     }
   };
 
@@ -219,6 +267,24 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           Continua con Apple
         </Button>
       </div>
+
+      {/* Biometric Login Button */}
+      {isLogin && biometricSupported && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full mb-6 border-primary/30 hover:bg-primary/10"
+          onClick={handleBiometricLogin}
+          disabled={loading || socialLoading !== null || biometricLoading}
+        >
+          {biometricLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin mr-2" />
+          ) : (
+            <Fingerprint className="h-5 w-5 mr-2 text-primary" />
+          )}
+          Accedi con biometria
+        </Button>
+      )}
 
       {/* Divider */}
       <div className="relative mb-6">

@@ -1,0 +1,137 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { Fingerprint, Loader2, Trash2, Plus, Smartphone } from "lucide-react";
+import {
+  browserSupportsWebAuthn,
+  registerBiometric,
+  getBiometricCredentials,
+  deleteBiometricCredential,
+} from "@/lib/webauthn";
+
+const BiometricSettings = () => {
+  const [supported, setSupported] = useState(false);
+  const [credentials, setCredentials] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [registering, setRegistering] = useState(false);
+
+  useEffect(() => {
+    setSupported(browserSupportsWebAuthn());
+    loadCredentials();
+  }, []);
+
+  const loadCredentials = async () => {
+    try {
+      const creds = await getBiometricCredentials();
+      setCredentials(creds);
+    } catch (e) {
+      console.error("Error loading biometric credentials:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    setRegistering(true);
+    try {
+      await registerBiometric();
+      toast.success("Biometria registrata con successo!");
+      await loadCredentials();
+    } catch (error: any) {
+      console.error("Registration error:", error);
+      if (error.name === "NotAllowedError") {
+        toast.error("Registrazione annullata");
+      } else {
+        toast.error(error.message || "Errore nella registrazione biometrica");
+      }
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteBiometricCredential(id);
+      toast.success("Credenziale rimossa");
+      setCredentials(prev => prev.filter(c => c.id !== id));
+    } catch (e: any) {
+      toast.error("Errore nella rimozione");
+    }
+  };
+
+  if (!supported) {
+    return (
+      <div className="p-4 rounded-lg bg-secondary/50 border border-border text-sm text-muted-foreground">
+        <Fingerprint className="h-5 w-5 mb-2" />
+        Il tuo browser o dispositivo non supporta l'autenticazione biometrica (WebAuthn).
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="font-display text-lg font-semibold flex items-center gap-2">
+          <Fingerprint className="h-5 w-5 text-primary" />
+          Accesso Biometrico
+        </h3>
+        <p className="text-sm text-muted-foreground mt-1">
+          Usa impronta digitale o Face ID per accedere rapidamente
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center p-4">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      ) : (
+        <>
+          {credentials.length > 0 && (
+            <div className="space-y-2">
+              {credentials.map((cred) => (
+                <div
+                  key={cred.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 border border-border"
+                >
+                  <div className="flex items-center gap-3">
+                    <Smartphone className="h-4 w-4 text-primary" />
+                    <div>
+                      <p className="text-sm font-medium">{cred.device_name || "Dispositivo"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Registrato il {new Date(cred.created_at).toLocaleDateString("it-IT")}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(cred.id)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <Button
+            onClick={handleRegister}
+            disabled={registering}
+            variant="outline"
+            className="w-full"
+          >
+            {registering ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Plus className="h-4 w-4 mr-2" />
+            )}
+            {credentials.length > 0 ? "Aggiungi altro dispositivo" : "Registra biometria"}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default BiometricSettings;
