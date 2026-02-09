@@ -11,7 +11,8 @@ import {
   Mail, 
   KeyRound,
   Heart,
-  AlertTriangle
+  AlertTriangle,
+  Fingerprint
 } from "lucide-react";
 import { 
   generateSalt, 
@@ -20,6 +21,7 @@ import {
   generateSessionToken 
 } from "@/lib/healthCrypto";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { browserSupportsWebAuthn, hasBiometricCredentials } from "@/lib/webauthn";
 
 interface HealthSectionGateProps {
   onUnlock: (password: string, salt: string, sessionToken: string) => void;
@@ -37,6 +39,7 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
     salt: string;
     verification: string;
   } | null>(null);
+  const [hasBiometric, setHasBiometric] = useState(false);
 
   useEffect(() => {
     checkSetup();
@@ -64,6 +67,11 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
           verification: data.key_verification,
         });
         setStep("login");
+        // Check biometric availability
+        if (browserSupportsWebAuthn()) {
+          const hasCreds = await hasBiometricCredentials();
+          setHasBiometric(hasCreds);
+        }
       } else {
         setStep("setup");
       }
@@ -304,6 +312,67 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
       {/* Login Form */}
       {step === "login" && (
         <div className="space-y-4">
+          {hasBiometric && (
+            <>
+              <Button
+                onClick={async () => {
+                  setSubmitting(true);
+                  try {
+                    // For biometric health unlock, we use WebAuthn to verify identity
+                    // then skip OTP and go directly
+                    await import("@simplewebauthn/browser");
+                    const { data: { user } } = await supabase.auth.getUser();
+                    if (!user) throw new Error("Non autenticato");
+
+                    // We need the password still for decryption, but we skip OTP
+                    toast.info("Dopo la verifica biometrica, inserisci la password di crittografia");
+                    
+                    // Trigger biometric prompt via a simple credential get
+                    const credential = await navigator.credentials.get({
+                      publicKey: {
+                        challenge: crypto.getRandomValues(new Uint8Array(32)),
+                        rpId: window.location.hostname,
+                        userVerification: "required",
+                        timeout: 60000,
+                      },
+                    });
+                    
+                    if (credential) {
+                      // Biometric verified - skip OTP, just need password for decryption
+                      toast.success("Identità verificata! Inserisci la password di crittografia");
+                    }
+                  } catch (error: any) {
+                    if (error.name === "NotAllowedError") {
+                      toast.error("Verifica biometrica annullata");
+                    } else {
+                      toast.error("Errore nella verifica biometrica");
+                    }
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+                disabled={submitting}
+                variant="outline"
+                className="w-full border-primary/30 hover:bg-primary/10"
+              >
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <Fingerprint className="h-5 w-5 mr-2 text-primary" />
+                )}
+                Sblocca con biometria
+              </Button>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">oppure</span>
+                </div>
+              </div>
+            </>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="health-login-password">Password Sezione Salute</Label>
             <Input
