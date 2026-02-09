@@ -163,7 +163,6 @@ const Home = () => {
     { id: "localai", icon: Cpu, label: "A.I. Locale" },
     // Alphabetical
     { id: "call", icon: Phone, label: "Chiama" },
-    { id: "timeline", icon: Clock, label: "Cronistoria Social" },
     { id: "cuckoo", icon: Bird, label: "Cucù" },
     { id: "heirs", icon: Shield, label: t('tab.heirs') },
     { id: "export", icon: Settings, label: t('tab.export') },
@@ -353,6 +352,7 @@ const Home = () => {
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🏠", label: "Casa smart" },
+              { icon: "🕐", label: "Cronistoria Social" },
               { icon: "🧠", label: "Diario emotivo" },
               { icon: "💊", label: "Farmaci smart" },
               { icon: "🎓", label: "Formazione" },
@@ -395,7 +395,7 @@ const Home = () => {
                 <HeirsManager onSave={() => {}} />
               </div>
             )
-            : activeTab === "timeline" ? <SocialTimelineUnified />
+            : activeTab === "timeline" ? null
             : activeTab === "call" ? <CallManager />
             : activeTab === "uazap" ? <WhatsAppManager />
             : activeTab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
