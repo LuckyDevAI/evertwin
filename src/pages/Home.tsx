@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
@@ -63,6 +63,8 @@ const Home = () => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t, currentLanguage, setLanguage, languages } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [autoStartVoice, setAutoStartVoice] = useState(false);
 
   useReminderNotifications();
   useAlarmNotifications();
@@ -71,6 +73,15 @@ const Home = () => {
   const { currentTheme, setTheme } = useTheme();
   useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);
+
+  // Deep link: /home?voice=true → auto-start voice chat
+  useEffect(() => {
+    if (searchParams.get('voice') === 'true' && user) {
+      setActiveTab('chat');
+      setAutoStartVoice(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, user, setSearchParams]);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
@@ -338,7 +349,7 @@ const Home = () => {
           {activeTab === "photo" ? <ProfilePhotoUploader />
             : activeTab === "video" ? <VideoUploader onSave={() => {}} />
             : activeTab === "voice" ? <VoiceSamplesUploader />
-            : activeTab === "chat" ? <ChatWithSelf />
+            : activeTab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
             : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
             : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
             : activeTab === "alarms" ? <AlarmsManager onSave={() => {}} />

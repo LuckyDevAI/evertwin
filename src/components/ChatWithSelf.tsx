@@ -21,7 +21,12 @@ const CLOSE_PHRASES = [
   "ciao", "riattacco", "riattacca",
 ];
 
-const ChatWithSelf = () => {
+interface ChatWithSelfProps {
+  autoStartVoice?: boolean;
+  onVoiceStarted?: () => void;
+}
+
+const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -130,6 +135,14 @@ const ChatWithSelf = () => {
     pendingMessagesRef.current = [];
     toast({ title: "Chat terminata", description: "A dopo! 👋" });
   }, [toast]);
+
+  // Auto-start voice from deep link
+  useEffect(() => {
+    if (autoStartVoice) {
+      startVoiceSession();
+      onVoiceStarted?.();
+    }
+  }, [autoStartVoice]);
 
   const startVoiceSession = useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
