@@ -182,18 +182,23 @@ const SocialLinksManager = () => {
       });
 
       if (error) {
-        // supabase.functions.invoke wraps non-2xx as FunctionsHttpError
-        // Try to parse the response body for structured error
+        // FunctionsHttpError: try to read the response body
         let errorBody: any = null;
         try {
-          errorBody = typeof error.context?.body === 'string' 
-            ? JSON.parse(error.context.body) 
-            : (data || null);
-        } catch {}
+          // The error.context is a Response object in newer versions
+          if (error.context instanceof Response) {
+            errorBody = await error.context.json();
+          } else if (typeof error.context?.body === 'string') {
+            errorBody = JSON.parse(error.context.body);
+          }
+        } catch {
+          // fallback: data may contain the parsed response
+          errorBody = data;
+        }
 
-        if (errorBody?.unsupported || data?.unsupported) {
+        if (errorBody?.unsupported) {
           toast.error(
-            data?.error || errorBody?.error || "Questa piattaforma non è supportata per la scansione automatica.",
+            errorBody.error || "Questa piattaforma non è supportata per la scansione automatica.",
             { duration: 6000 }
           );
           return;
@@ -211,6 +216,13 @@ const SocialLinksManager = () => {
         toast.error(data.error, { duration: 6000 });
       } else {
         throw new Error(data.error);
+      }
+    } catch (err: any) {
+      // Final fallback: check if the error message contains "unsupported" info
+      if (!err?.message?.includes('non-2xx')) {
+        toast.error("Errore durante la scansione");
+      } else {
+        toast.error("Questa piattaforma non è supportata per la scansione automatica.", { duration: 6000 });
       }
     } finally {
       setScanningId(null);
