@@ -206,7 +206,7 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="users">
-          <TabsList className="flex flex-wrap gap-1">
+          <TabsList className="flex flex-wrap gap-1 relative z-10">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" /> Impostazioni</TabsTrigger>
