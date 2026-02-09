@@ -174,7 +174,6 @@ const Home = () => {
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
     { id: "settings", icon: Calendar, label: t('tab.release') },
     { id: "routines", icon: RotateCcw, label: t('tab.routines') },
-    { id: "health", icon: Heart, label: t('tab.health') },
     { id: "sport", icon: Dumbbell, label: t('tab.sport') },
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
@@ -360,6 +359,7 @@ const Home = () => {
               { icon: "📊", label: "Statistiche" },
               { icon: "🎓", label: "Formazione" },
               { icon: "💊", label: "Farmaci smart" },
+              { icon: "❤️", label: "Salute" },
             ].map(({ icon, label }) => (
               <span
                 key={label}
