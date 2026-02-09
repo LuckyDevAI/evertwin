@@ -177,33 +177,34 @@ const SocialLinksManager = () => {
   const scanLink = async (id: string) => {
     setScanningId(id);
     try {
-      const { data, error } = await supabase.functions.invoke("scan-social", {
-        body: { social_link_id: id },
-      });
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Non autenticato");
 
-      if (error) {
-        // FunctionsHttpError: try to read the response body
-        let errorBody: any = null;
-        try {
-          // The error.context is a Response object in newer versions
-          if (error.context instanceof Response) {
-            errorBody = await error.context.json();
-          } else if (typeof error.context?.body === 'string') {
-            errorBody = JSON.parse(error.context.body);
-          }
-        } catch {
-          // fallback: data may contain the parsed response
-          errorBody = data;
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/scan-social`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.access_token}`,
+            "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ social_link_id: id }),
         }
+      );
 
-        if (errorBody?.unsupported) {
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data?.unsupported) {
           toast.error(
-            errorBody.error || "Questa piattaforma non è supportata per la scansione automatica.",
+            data.error || "Questa piattaforma non è supportata per la scansione automatica.",
             { duration: 6000 }
           );
-          return;
+        } else {
+          toast.error(data?.error || "Errore durante la scansione");
         }
-        throw error;
+        return;
       }
 
       if (data.success) {
@@ -212,18 +213,12 @@ const SocialLinksManager = () => {
         if (selectedLink === id) {
           fetchContents(id);
         }
-      } else if (data.unsupported) {
-        toast.error(data.error, { duration: 6000 });
       } else {
-        throw new Error(data.error);
+        toast.error(data.error || "Errore durante la scansione");
       }
     } catch (err: any) {
-      // Final fallback: check if the error message contains "unsupported" info
-      if (!err?.message?.includes('non-2xx')) {
-        toast.error("Errore durante la scansione");
-      } else {
-        toast.error("Questa piattaforma non è supportata per la scansione automatica.", { duration: 6000 });
-      }
+      console.error("Scan error:", err);
+      toast.error("Errore durante la scansione");
     } finally {
       setScanningId(null);
     }
