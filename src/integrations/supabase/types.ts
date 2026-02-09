@@ -1127,6 +1127,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_profiles: {
+        Args: never
+        Returns: {
+          created_at: string
+          display_name: string
+          email: string
+          first_name: string
+          last_name: string
+          user_id: string
+        }[]
+      }
       admin_get_settings: { Args: never; Returns: Json }
       admin_get_stats: { Args: never; Returns: Json }
       admin_get_subscriptions: {
