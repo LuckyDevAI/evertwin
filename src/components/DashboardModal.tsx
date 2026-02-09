@@ -219,6 +219,9 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                       >
                         <div className="font-medium flex items-center gap-1">
                           {getDisplayName()}
+                          {user?.email && (
+                            <span className="text-[10px] text-muted-foreground font-normal ml-1">{user.email}</span>
+                          )}
                           <ChevronDown className="h-3 w-3 text-muted-foreground" />
                         </div>
                         <div className="text-sm text-muted-foreground">
