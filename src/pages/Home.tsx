@@ -172,7 +172,7 @@ const Home = () => {
     { id: "reminders", icon: Bell, label: t('tab.reminders') },
     { id: "settings", icon: Calendar, label: t('tab.release') },
     { id: "routines", icon: RotateCcw, label: t('tab.routines') },
-    { id: "sport", icon: Dumbbell, label: t('tab.sport') },
+    
     { id: "stories", icon: BookOpen, label: t('tab.stories') },
     { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
     { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
@@ -353,6 +353,7 @@ const Home = () => {
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🏠", label: "Casa smart" },
               { icon: "🕐", label: "Cronistoria Social" },
+              { icon: "🏋️", label: "Sport" },
               { icon: "🧠", label: "Diario emotivo" },
               { icon: "💊", label: "Farmaci smart" },
               { icon: "🎓", label: "Formazione" },
@@ -400,7 +401,7 @@ const Home = () => {
             : activeTab === "uazap" ? <WhatsAppManager />
             : activeTab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
             : activeTab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
-            : activeTab === "sport" ? <SportManager />
+            : activeTab === "sport" ? null
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
             : activeTab === "music" ? <MusicManager />
