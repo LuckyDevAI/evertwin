@@ -431,9 +431,9 @@ const LocalAIManager = () => {
           {/* Other available models */}
           {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).length > 0 && (
             <Collapsible>
-              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded-lg hover:bg-secondary/30 transition-colors">
+              <CollapsibleTrigger className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-secondary/30 transition-colors">
                 <span className="text-xs text-muted-foreground font-medium">Cambia modello di A.I. locale</span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <div className="grid gap-1.5 mt-1.5">
