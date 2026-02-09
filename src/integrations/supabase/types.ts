@@ -56,6 +56,30 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       encrypted_exports: {
         Row: {
           created_at: string
@@ -1103,6 +1127,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_settings: { Args: never; Returns: Json }
       admin_get_stats: { Args: never; Returns: Json }
       admin_get_subscriptions: {
         Args: never
@@ -1128,6 +1153,10 @@ export type Database = {
           _storage_limit_gb: number
           _user_id: string
         }
+        Returns: undefined
+      }
+      admin_update_setting: {
+        Args: { _key: string; _value: Json }
         Returns: undefined
       }
       has_role: {
