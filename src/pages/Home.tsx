@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, Fingerprint } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -343,9 +343,9 @@ const Home = () => {
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
-          <summary className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center gap-1">
-            <ChevronDown className="h-3 w-3 transition-transform duration-200 [details[open]>&]:rotate-180" />
+          <summary className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center justify-between">
             Funzioni in arrivo
+            <ChevronsDown className="h-4 w-4 transition-transform duration-200 [details[open]>&]:rotate-180" />
           </summary>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
             {[
