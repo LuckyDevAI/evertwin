@@ -2,3 +2,6 @@ project_id = "msvftyilkmzpkkmkkses"
 
 [functions.push-vapid-key]
 verify_jwt = false
+
+[functions.validate-purchase]
+verify_jwt = false
