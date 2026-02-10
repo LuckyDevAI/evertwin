@@ -75,25 +75,36 @@ serve(async (req) => {
       });
     }
 
-    // SMTP config via nodemailer
-    const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "465");
+    // SMTP config via nodemailer with robust settings
+    const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "587");
+    const smtpHost = Deno.env.get("SMTP_HOST")!;
+    const smtpFrom = Deno.env.get("SMTP_FROM")!;
+
     const transporter = nodemailer.createTransport({
-      host: Deno.env.get("SMTP_HOST"),
+      host: smtpHost,
       port: smtpPort,
       secure: smtpPort === 465,
       auth: {
         user: Deno.env.get("SMTP_USER"),
         pass: Deno.env.get("SMTP_PASSWORD"),
       },
+      connectionTimeout: 30000,
+      greetingTimeout: 15000,
+      socketTimeout: 30000,
+      pool: false,
+      tls: {
+        rejectUnauthorized: false,
+      },
     });
 
-    const smtpFrom = Deno.env.get("SMTP_FROM")!;
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
 
+    // Send all emails using a single connection attempt per recipient
     for (const recipient of recipients) {
       try {
+        console.log(`Sending to ${recipient} via ${smtpHost}:${smtpPort}...`);
         await transporter.sendMail({
           from: smtpFrom,
           to: recipient,
@@ -101,12 +112,15 @@ serve(async (req) => {
           html: body,
         });
         sent++;
+        console.log(`Sent successfully to ${recipient}`);
       } catch (e: any) {
         failed++;
         errors.push(`${recipient}: ${e.message}`);
         console.error(`Failed to send to ${recipient}:`, e.message);
       }
     }
+
+    transporter.close();
 
     return new Response(
       JSON.stringify({ success: true, sent, failed, total: recipients.length, errors: errors.slice(0, 5) }),
