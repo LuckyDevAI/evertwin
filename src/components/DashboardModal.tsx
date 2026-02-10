@@ -251,14 +251,11 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   };
                   const colors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
-                  const tabs = [
-                    { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
-                    { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
+                  const allTabs = [
                     { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                     { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
                     { id: "export" as const, icon: Settings, label: t('tab.export') },
                     { id: "photo" as const, icon: Camera, label: t('tab.photo') },
-                    { id: "work" as const, icon: Briefcase, label: t('tab.work') },
                     { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                     { id: "music" as const, icon: Music, label: "Musica" },
                     { id: "profile" as const, icon: UserPen, label: "Profilo" },
@@ -269,9 +266,16 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
                     { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
                     { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
+                    { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
                     { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
                     { id: "video" as const, icon: Video, label: t('tab.video') },
                     { id: "voice" as const, icon: Mic, label: t('tab.voice') },
+                    { id: "work" as const, icon: Briefcase, label: t('tab.work') },
+                  ];
+                  const sorted = allTabs.sort((a, b) => a.label.localeCompare(b.label));
+                  const tabs = [
+                    { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
+                    ...sorted,
                   ];
 
                   return tabs.map(({ id, icon: Icon, label }, index) => {
