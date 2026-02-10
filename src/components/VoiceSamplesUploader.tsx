@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import AudioVisualizer from "@/components/AudioVisualizer";
+import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import {
   Collapsible,
   CollapsibleContent,
@@ -628,6 +629,11 @@ const VoiceSamplesUploader = () => {
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
+                  <ContentPrivacyMenu
+                    contentId={sample.id}
+                    onEdit={() => handlePlay(sample)}
+                    onDelete={() => handleDelete(sample)}
+                  />
                 </div>
               </div>
             ))}
