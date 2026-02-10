@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.10";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,7 +51,6 @@ serve(async (req) => {
 
     const { to, subject, body, sendToAll } = await req.json();
 
-    // Validate
     if (!subject || !body) {
       return new Response(JSON.stringify({ error: "Subject and body required" }), {
         status: 400,
@@ -76,43 +75,29 @@ serve(async (req) => {
       });
     }
 
-    // SMTP config
-    const smtpHost = Deno.env.get("SMTP_HOST")!;
+    // SMTP config via nodemailer
     const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "465");
-    const smtpUser = Deno.env.get("SMTP_USER")!;
-    const smtpPassword = Deno.env.get("SMTP_PASSWORD")!;
+    const transporter = nodemailer.createTransport({
+      host: Deno.env.get("SMTP_HOST"),
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: Deno.env.get("SMTP_USER"),
+        pass: Deno.env.get("SMTP_PASSWORD"),
+      },
+    });
+
     const smtpFrom = Deno.env.get("SMTP_FROM")!;
-
-    const client = new SmtpClient();
-
-    // Connect based on port
-    if (smtpPort === 465) {
-      await client.connectTLS({
-        hostname: smtpHost,
-        port: smtpPort,
-        username: smtpUser,
-        password: smtpPassword,
-      });
-    } else {
-      await client.connect({
-        hostname: smtpHost,
-        port: smtpPort,
-        username: smtpUser,
-        password: smtpPassword,
-      });
-    }
-
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
 
     for (const recipient of recipients) {
       try {
-        await client.send({
+        await transporter.sendMail({
           from: smtpFrom,
           to: recipient,
-          subject: subject,
-          content: body,
+          subject,
           html: body,
         });
         sent++;
@@ -122,8 +107,6 @@ serve(async (req) => {
         console.error(`Failed to send to ${recipient}:`, e.message);
       }
     }
-
-    await client.close();
 
     return new Response(
       JSON.stringify({ success: true, sent, failed, total: recipients.length, errors: errors.slice(0, 5) }),
