@@ -155,32 +155,35 @@ const Home = () => {
     return rel?.label || t('rel.owner');
   };
 
-  const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = [
-    { id: "localai", icon: Cpu, label: "A.I. Locale" },
-    { id: "chat", icon: MessageCircle, label: t('tab.chat') },
-    { id: "photo", icon: Camera, label: t('tab.photo') },
-    { id: "video", icon: Video, label: t('tab.video') },
-    // Alphabetical
-    { id: "call", icon: Phone, label: "Chiama" },
-    { id: "cuckoo", icon: Bird, label: "Cucù" },
-    { id: "heirs", icon: Shield, label: t('tab.heirs') },
-    { id: "export", icon: Settings, label: t('tab.export') },
-    { id: "profile", icon: UserPen, label: "Profilo" },
-    { id: "language", icon: Globe, label: t('tab.language') || "Lingua" },
-    { id: "music", icon: Music, label: "Musica" },
-    { id: "reminders", icon: Bell, label: t('tab.reminders') },
-    { id: "settings", icon: Calendar, label: t('tab.release') },
-    { id: "routines", icon: RotateCcw, label: t('tab.routines') },
-    
-    { id: "stories", icon: BookOpen, label: t('tab.stories') },
-    { id: "alarms", icon: AlarmClock, label: t('tab.alarms') },
-    { id: "theme", icon: Palette, label: t('tab.theme') || "Tema" },
-    { id: "storage", icon: HardDrive, label: "Spazio di Archiviazione" },
-    { id: "grocery", icon: ShoppingCart, label: "Spesa" },
-    { id: "timer", icon: Timer, label: "Timer" },
-    { id: "uazap", icon: MessageCircle, label: "VideoChiama con Uazap" },
-    { id: "voice", icon: Mic, label: t('tab.voice') },
-  ];
+  const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
+    const pinned = [
+      { id: "localai" as TabId, icon: Cpu, label: "A.I. Locale" },
+      { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
+    ];
+    const rest = [
+      { id: "photo" as TabId, icon: Camera, label: t('tab.photo') },
+      { id: "video" as TabId, icon: Video, label: t('tab.video') },
+      { id: "call" as TabId, icon: Phone, label: "Chiama" },
+      { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
+      { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
+      { id: "export" as TabId, icon: Settings, label: t('tab.export') },
+      { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
+      { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
+      { id: "music" as TabId, icon: Music, label: "Musica" },
+      { id: "reminders" as TabId, icon: Bell, label: t('tab.reminders') },
+      { id: "settings" as TabId, icon: Calendar, label: t('tab.release') },
+      { id: "routines" as TabId, icon: RotateCcw, label: t('tab.routines') },
+      { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
+      { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
+      { id: "theme" as TabId, icon: Palette, label: t('tab.theme') || "Tema" },
+      { id: "storage" as TabId, icon: HardDrive, label: "Spazio di Archiviazione" },
+      { id: "grocery" as TabId, icon: ShoppingCart, label: "Spesa" },
+      { id: "timer" as TabId, icon: Timer, label: "Timer" },
+      { id: "uazap" as TabId, icon: MessageCircle, label: "VideoChiama con Uazap" },
+      { id: "voice" as TabId, icon: Mic, label: t('tab.voice') },
+    ].sort((a, b) => a.label.localeCompare(b.label));
+    return [...pinned, ...rest];
+  })();
 
   if (loading) {
     return (
