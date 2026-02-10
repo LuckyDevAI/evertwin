@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -28,7 +28,7 @@ import CuckooClock from "@/components/CuckooClock";
 import CallManager from "@/components/CallManager";
 import WhatsAppManager from "@/components/WhatsAppManager";
 import TimerManager from "@/components/TimerManager";
-import LocalAIManager from "@/components/LocalAIManager";
+
 import GroceryManager from "@/components/GroceryManager";
 import BiometricSettings from "@/components/BiometricSettings";
 import { useTheme, themes } from "@/hooks/useTheme";
@@ -44,7 +44,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage";
 
 interface ProfileData {
   first_name: string | null;
@@ -56,7 +56,7 @@ interface ProfileData {
 const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabId>("localai");
+  const [activeTab, setActiveTab] = useState<TabId>("chat");
   const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
   const [groceryAdd, setGroceryAdd] = useState<string | null>(null);
   const [groceryRemove, setGroceryRemove] = useState<string | null>(null);
@@ -156,7 +156,7 @@ const Home = () => {
   };
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = [
-    { id: "localai", icon: Cpu, label: "A.I. Locale" },
+    
     { id: "chat", icon: MessageCircle, label: t('tab.chat') },
     { id: "photo", icon: Camera, label: t('tab.photo') },
     { id: "video", icon: Video, label: t('tab.video') },
@@ -406,7 +406,7 @@ const Home = () => {
             : activeTab === "work" ? <WorkManager />
             : activeTab === "music" ? <MusicManager />
             : activeTab === "cuckoo" ? <CuckooClock />
-            : activeTab === "localai" ? <LocalAIManager />
+            
             : activeTab === "storage" ? <StorageQuotaDisplay />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "theme" ? (
