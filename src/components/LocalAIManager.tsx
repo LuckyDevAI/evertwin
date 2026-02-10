@@ -22,18 +22,6 @@ interface ModelInfo {
 
 const AVAILABLE_MODELS: ModelInfo[] = [
   {
-    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
-    name: "SmolLM2 360M",
-    size: "~250 MB",
-    description: "Ultraleggero, ideale per dispositivi con risorse limitate",
-  },
-  {
-    id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
-    name: "SmolLM2 1.7B",
-    size: "~1 GB",
-    description: "Buon bilanciamento tra qualità e velocità",
-  },
-  {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
     size: "~700 MB",
