@@ -383,80 +383,94 @@ const AdminDashboard = () => {
                           const roles = getUserRole(p.user_id);
                           const isEditing = editingUserId === p.user_id;
                           return (
-                            <TableRow key={p.user_id}>
-                              <TableCell className="font-mono text-sm">{p.email || "—"}</TableCell>
-                              <TableCell>
-                                {isEditing ? (
-                                  <div className="flex flex-col gap-1">
-                                    <Input
-                                      placeholder="Nome"
-                                      value={editForm.first_name}
-                                      onChange={(e) => setEditForm(f => ({ ...f, first_name: e.target.value }))}
-                                      className="h-7 text-sm"
-                                    />
-                                    <Input
-                                      placeholder="Cognome"
-                                      value={editForm.last_name}
-                                      onChange={(e) => setEditForm(f => ({ ...f, last_name: e.target.value }))}
-                                      className="h-7 text-sm"
-                                    />
+                            <>
+                              <TableRow key={p.user_id}>
+                                <TableCell className="font-mono text-sm">{p.email || "—"}</TableCell>
+                                <TableCell>
+                                  {[p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"}
+                                </TableCell>
+                                <TableCell className="text-sm">{p.phone || "—"}</TableCell>
+                                <TableCell>
+                                  <div className="flex gap-1 flex-wrap">
+                                    {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
+                                    {roles.map((r) => (
+                                      <Badge
+                                        key={r.id}
+                                        variant={r.role === "admin" ? "destructive" : "default"}
+                                        className="cursor-pointer"
+                                        onClick={() => removeRole(r.id)}
+                                        title="Clicca per rimuovere"
+                                      >
+                                        {r.role} <Trash2 className="h-3 w-3 ml-1" />
+                                      </Badge>
+                                    ))}
                                   </div>
-                                ) : (
-                                  [p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"
-                                )}
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                {isEditing ? (
-                                  <Input
-                                    placeholder="Telefono"
-                                    value={editForm.phone}
-                                    onChange={(e) => setEditForm(f => ({ ...f, phone: e.target.value }))}
-                                    className="h-7 text-sm w-32"
-                                  />
-                                ) : (
-                                  p.phone || "—"
-                                )}
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex gap-1 flex-wrap">
-                                  {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
-                                  {roles.map((r) => (
-                                    <Badge
-                                      key={r.id}
-                                      variant={r.role === "admin" ? "destructive" : "default"}
-                                      className="cursor-pointer"
-                                      onClick={() => removeRole(r.id)}
-                                      title="Clicca per rimuovere"
-                                    >
-                                      {r.role} <Trash2 className="h-3 w-3 ml-1" />
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-sm text-muted-foreground">
-                                {new Date(p.created_at).toLocaleDateString("it-IT")}
-                              </TableCell>
-                              <TableCell>
-                                {isEditing ? (
-                                  <div className="flex gap-1">
-                                    <Button variant="default" size="sm" onClick={saveUser} disabled={savingUser} className="gap-1">
-                                      {savingUser ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                                      Salva
-                                    </Button>
-                                    <Button variant="ghost" size="sm" onClick={cancelEditing} className="gap-1">
-                                      <X className="h-3 w-3" /> Annulla
-                                    </Button>
-                                    <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id)} className="gap-1 text-destructive hover:text-destructive">
-                                      <Trash2 className="h-3 w-3" /> Cancella
-                                    </Button>
-                                  </div>
-                                ) : (
-                                  <Button variant="ghost" size="sm" onClick={() => startEditing(p)} className="gap-1">
-                                    <Pencil className="h-3 w-3" /> Modifica
+                                </TableCell>
+                                <TableCell className="text-sm text-muted-foreground">
+                                  {new Date(p.created_at).toLocaleDateString("it-IT")}
+                                </TableCell>
+                                <TableCell>
+                                  <Button variant="ghost" size="sm" onClick={() => isEditing ? cancelEditing() : startEditing(p)} className="gap-1">
+                                    {isEditing ? <><X className="h-3 w-3" /> Chiudi</> : <><Pencil className="h-3 w-3" /> Modifica</>}
                                   </Button>
-                                )}
-                              </TableCell>
-                            </TableRow>
+                                </TableCell>
+                              </TableRow>
+                              {isEditing && (
+                                <TableRow>
+                                  <TableCell colSpan={6} className="bg-muted/50 border-t-0">
+                                    <div className="p-3 space-y-3">
+                                      <p className="text-sm font-semibold text-muted-foreground mb-2">Modifica profilo: {p.email}</p>
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div>
+                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Nome</label>
+                                          <Input
+                                            placeholder="Nome"
+                                            value={editForm.first_name}
+                                            onChange={(e) => setEditForm(f => ({ ...f, first_name: e.target.value }))}
+                                          />
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Cognome</label>
+                                          <Input
+                                            placeholder="Cognome"
+                                            value={editForm.last_name}
+                                            onChange={(e) => setEditForm(f => ({ ...f, last_name: e.target.value }))}
+                                          />
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Display Name</label>
+                                          <Input
+                                            placeholder="Display Name"
+                                            value={editForm.display_name}
+                                            onChange={(e) => setEditForm(f => ({ ...f, display_name: e.target.value }))}
+                                          />
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Telefono</label>
+                                          <Input
+                                            placeholder="Telefono"
+                                            value={editForm.phone}
+                                            onChange={(e) => setEditForm(f => ({ ...f, phone: e.target.value }))}
+                                          />
+                                        </div>
+                                      </div>
+                                      <div className="flex gap-2 pt-1">
+                                        <Button variant="default" size="sm" onClick={saveUser} disabled={savingUser} className="gap-1">
+                                          {savingUser ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                                          Salva modifiche
+                                        </Button>
+                                        <Button variant="ghost" size="sm" onClick={cancelEditing} className="gap-1">
+                                          <X className="h-3 w-3" /> Annulla
+                                        </Button>
+                                        <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id)} className="gap-1 text-destructive hover:text-destructive ml-auto">
+                                          <Trash2 className="h-3 w-3" /> Cancella utente
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </TableCell>
+                                </TableRow>
+                              )}
+                            </>
                           );
                         })}
                       </TableBody>
