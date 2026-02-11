@@ -15,7 +15,8 @@ import { useNavigate } from "react-router-dom";
 import {
   Users, Shield, Settings, CreditCard, ArrowLeft, Loader2,
   UserPlus, Trash2, Search, Crown, Bell, BookOpen, Camera, Video,
-  Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3, Mail
+  Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3, Mail,
+  Pencil, Save, X
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
 
@@ -25,6 +26,7 @@ interface UserProfile {
   display_name: string | null;
   first_name: string | null;
   last_name: string | null;
+  phone: string | null;
   created_at: string;
 }
 
@@ -73,7 +75,9 @@ const AdminDashboard = () => {
   const [selectedRole, setSelectedRole] = useState<"admin" | "manager">("manager");
   const [assigningPlan, setAssigningPlan] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("users");
-
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "", phone: "" });
+  const [savingUser, setSavingUser] = useState(false);
   useEffect(() => {
     fetchData();
   }, []);
@@ -149,6 +153,51 @@ const AdminDashboard = () => {
 
   const getUserRole = (userId: string) => {
     return userRoles.filter((r) => r.user_id === userId);
+  };
+
+  const startEditing = (p: UserProfile) => {
+    setEditingUserId(p.user_id);
+    setEditForm({
+      first_name: p.first_name || "",
+      last_name: p.last_name || "",
+      display_name: p.display_name || "",
+      phone: (p as any).phone || "",
+    });
+  };
+
+  const cancelEditing = () => {
+    setEditingUserId(null);
+    setEditForm({ first_name: "", last_name: "", display_name: "", phone: "" });
+  };
+
+  const saveUser = async () => {
+    if (!editingUserId) return;
+    setSavingUser(true);
+    const { error } = await supabase.from("profiles").update({
+      first_name: editForm.first_name || null,
+      last_name: editForm.last_name || null,
+      display_name: editForm.display_name || null,
+      phone: editForm.phone || null,
+    }).eq("user_id", editingUserId);
+    if (error) {
+      toast.error("Errore nel salvataggio");
+    } else {
+      toast.success("Profilo aggiornato!");
+      cancelEditing();
+      fetchData();
+    }
+    setSavingUser(false);
+  };
+
+  const deleteUser = async (userId: string) => {
+    if (!confirm("Sei sicuro di voler eliminare questo profilo? L'operazione è irreversibile.")) return;
+    const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
+    if (error) {
+      toast.error("Errore nell'eliminazione del profilo");
+    } else {
+      toast.success("Profilo eliminato");
+      fetchData();
+    }
   };
 
   const filteredProfiles = profiles.filter((p) => {
@@ -323,6 +372,7 @@ const AdminDashboard = () => {
                         <TableRow>
                           <TableHead>Email</TableHead>
                           <TableHead>Nome</TableHead>
+                          <TableHead>Telefono</TableHead>
                           <TableHead>Ruoli</TableHead>
                           <TableHead>Registrato</TableHead>
                           <TableHead>Azioni</TableHead>
@@ -331,10 +381,42 @@ const AdminDashboard = () => {
                       <TableBody>
                         {filteredProfiles.map((p) => {
                           const roles = getUserRole(p.user_id);
+                          const isEditing = editingUserId === p.user_id;
                           return (
                             <TableRow key={p.user_id}>
                               <TableCell className="font-mono text-sm">{p.email || "—"}</TableCell>
-                              <TableCell>{[p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"}</TableCell>
+                              <TableCell>
+                                {isEditing ? (
+                                  <div className="flex flex-col gap-1">
+                                    <Input
+                                      placeholder="Nome"
+                                      value={editForm.first_name}
+                                      onChange={(e) => setEditForm(f => ({ ...f, first_name: e.target.value }))}
+                                      className="h-7 text-sm"
+                                    />
+                                    <Input
+                                      placeholder="Cognome"
+                                      value={editForm.last_name}
+                                      onChange={(e) => setEditForm(f => ({ ...f, last_name: e.target.value }))}
+                                      className="h-7 text-sm"
+                                    />
+                                  </div>
+                                ) : (
+                                  [p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"
+                                )}
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                {isEditing ? (
+                                  <Input
+                                    placeholder="Telefono"
+                                    value={editForm.phone}
+                                    onChange={(e) => setEditForm(f => ({ ...f, phone: e.target.value }))}
+                                    className="h-7 text-sm w-32"
+                                  />
+                                ) : (
+                                  p.phone || "—"
+                                )}
+                              </TableCell>
                               <TableCell>
                                 <div className="flex gap-1 flex-wrap">
                                   {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
@@ -355,11 +437,26 @@ const AdminDashboard = () => {
                                 {new Date(p.created_at).toLocaleDateString("it-IT")}
                               </TableCell>
                               <TableCell>
-                                <Button variant="ghost" size="sm" onClick={() => {
-                                  setSelectedUserId(p.user_id);
-                                }}>
-                                  Gestisci
-                                </Button>
+                                {isEditing ? (
+                                  <div className="flex gap-1">
+                                    <Button variant="default" size="sm" onClick={saveUser} disabled={savingUser} className="gap-1">
+                                      {savingUser ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                                      Salva
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={cancelEditing} className="gap-1">
+                                      <X className="h-3 w-3" /> Annulla
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="flex gap-1">
+                                    <Button variant="ghost" size="sm" onClick={() => startEditing(p)} className="gap-1">
+                                      <Pencil className="h-3 w-3" /> Modifica
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id)} className="gap-1 text-destructive hover:text-destructive">
+                                      <Trash2 className="h-3 w-3" /> Cancella
+                                    </Button>
+                                  </div>
+                                )}
                               </TableCell>
                             </TableRow>
                           );
