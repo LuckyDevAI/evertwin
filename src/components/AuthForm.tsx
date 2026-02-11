@@ -4,7 +4,8 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, Phone } from "lucide-react";
+import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User } from "lucide-react";
+import PhoneInput from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
 
 interface AuthFormProps {
@@ -353,17 +354,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
                 required
               />
             </div>
-            <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                type="tel"
-                placeholder="Cellulare * (per OTP 2FA)"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="pl-10 bg-secondary border-border"
-                required
-              />
-            </div>
+            <PhoneInput
+              value={phone}
+              onChange={setPhone}
+              placeholder="Cellulare (per OTP 2FA)"
+              required
+            />
           </>
         )}
         <div className="relative">
