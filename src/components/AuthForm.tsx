@@ -4,7 +4,7 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint } from "lucide-react";
+import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, Phone } from "lucide-react";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
 
 interface AuthFormProps {
@@ -16,6 +16,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
@@ -31,6 +34,17 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (!email.trim() || !password.trim()) {
       toast.error("Inserisci email e password");
       return;
+    }
+
+    if (!isLogin) {
+      if (!firstName.trim() || !lastName.trim()) {
+        toast.error("Nome e cognome sono obbligatori");
+        return;
+      }
+      if (!phone.trim()) {
+        toast.error("Il numero di cellulare è obbligatorio (necessario per OTP 2FA)");
+        return;
+      }
     }
 
     if (password.length < 6) {
@@ -50,14 +64,30 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         toast.success("Accesso effettuato!");
         onSuccess?.();
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: window.location.origin,
+            data: {
+              first_name: firstName.trim(),
+              last_name: lastName.trim(),
+              phone: phone.trim(),
+            },
           },
         });
         if (error) throw error;
+        
+        // Update profile with first_name, last_name, phone
+        if (data.user) {
+          await supabase.from("profiles").update({
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+            display_name: `${firstName.trim()} ${lastName.trim()}`,
+            phone: phone.trim(),
+          }).eq("user_id", data.user.id);
+        }
+        
         toast.success("Controlla la tua email per confermare la registrazione!");
       }
     } catch (error: any) {
@@ -299,6 +329,43 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       </div>
 
       <form onSubmit={handleAuth} className="space-y-4">
+        {!isLogin && (
+          <>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Nome *"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="pl-10 bg-secondary border-border"
+                required
+              />
+            </div>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Cognome *"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="pl-10 bg-secondary border-border"
+                required
+              />
+            </div>
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="tel"
+                placeholder="Cellulare * (per OTP 2FA)"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="pl-10 bg-secondary border-border"
+                required
+              />
+            </div>
+          </>
+        )}
         <div className="relative">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
