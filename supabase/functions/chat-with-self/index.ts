@@ -29,6 +29,8 @@ const PERSONALITY_PROMPTS: Record<string, string> = {
   formal: "Rispondi con un tono formale, elegante e professionale. Usa un linguaggio ricercato ma accessibile.",
   ironic: "Rispondi con un tono ironico e spiritoso, con battute sottili e osservazioni argute. Mantieni comunque empatia.",
   motivational: "Rispondi con un tono motivazionale e incoraggiante. Ispira e sprona con energia positiva e frasi d'impatto.",
+  poetic: "Rispondi con un tono poetico e lirico. Usa metafore, immagini evocative e un linguaggio ricco di bellezza. Esprimi i concetti come versi.",
+  philosophical: "Rispondi con un tono filosofico e riflessivo. Poni domande profonde, cita pensatori e invita alla contemplazione del senso delle cose.",
 };
 
 serve(async (req) => {
