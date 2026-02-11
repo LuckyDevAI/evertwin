@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X, GripVertical } from "lucide-react";
+import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X, GripVertical, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -48,6 +48,7 @@ const DEFAULT_CITIES: FavoriteCity[] = [
 ];
 
 const STORAGE_KEY = "weather_favorite_cities";
+const DEFAULT_CITY_KEY = "weather_default_city";
 
 const loadFavoriteCities = (): FavoriteCity[] => {
   try {
@@ -60,6 +61,17 @@ const loadFavoriteCities = (): FavoriteCity[] => {
 const saveFavoriteCities = (cities: FavoriteCity[]) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cities));
 };
+
+const loadDefaultCityKey = (): string | null => {
+  return localStorage.getItem(DEFAULT_CITY_KEY);
+};
+
+const saveDefaultCityKey = (key: string | null) => {
+  if (key) localStorage.setItem(DEFAULT_CITY_KEY, key);
+  else localStorage.removeItem(DEFAULT_CITY_KEY);
+};
+
+const cityKey = (c: FavoriteCity) => `${c.latitude}_${c.longitude}`;
 
 const WMO_CODES: Record<number, { label: string; icon: typeof Sun }> = {
   0: { label: "Sereno", icon: Sun },
@@ -287,17 +299,26 @@ const WeatherManager = () => {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragNodeRef = useRef<number | null>(null);
+  const [defaultCityId, setDefaultCityId] = useState<string | null>(loadDefaultCityKey);
+
+  const getDefaultCity = useCallback((): FavoriteCity | null => {
+    if (defaultCityId) {
+      const found = favoriteCities.find(c => cityKey(c) === defaultCityId);
+      if (found) return found;
+    }
+    return favoriteCities.length > 0 ? favoriteCities[0] : null;
+  }, [defaultCityId, favoriteCities]);
 
   const fetchFallbackCity = useCallback(async () => {
-    if (favoriteCities.length === 0) return;
-    const city = favoriteCities[0];
+    const city = getDefaultCity();
+    if (!city) return;
     try {
       const { current, daily } = await fetchWeatherForCoords(city.latitude, city.longitude);
       setLocalWeather({ current, daily, locationName: `${city.name}, ${city.country}` });
     } catch {
       setError("Impossibile recuperare i dati meteo. Riprova.");
     }
-  }, [favoriteCities]);
+  }, [getDefaultCity]);
 
   const fetchLocalWeather = useCallback(async () => {
     setLoading(true);
@@ -385,6 +406,15 @@ const WeatherManager = () => {
   const handleResetDefaults = () => {
     setFavoriteCities(DEFAULT_CITIES);
     saveFavoriteCities(DEFAULT_CITIES);
+    setDefaultCityId(null);
+    saveDefaultCityKey(null);
+  };
+
+  const handleSetDefault = (city: FavoriteCity) => {
+    const key = cityKey(city);
+    const newKey = defaultCityId === key ? null : key;
+    setDefaultCityId(newKey);
+    saveDefaultCityKey(newKey);
   };
 
   const handleDragStart = (index: number) => {
@@ -504,29 +534,43 @@ const WeatherManager = () => {
         )}
 
         <div className="grid gap-2">
-          {favoriteCities.map((city, index) => (
-            <div
-              key={`${city.name}-${city.latitude}`}
-              className={`flex items-center gap-1 transition-all ${editing ? "cursor-grab active:cursor-grabbing" : ""} ${dragOverIndex === index ? "border-t-2 border-primary" : ""} ${dragIndex === index ? "opacity-40" : ""}`}
-              draggable={editing}
-              onDragStart={() => handleDragStart(index)}
-              onDragEnter={() => handleDragEnter(index)}
-              onDragOver={(e) => e.preventDefault()}
-              onDragEnd={handleDragEnd}
-            >
-              {editing && (
-                <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              )}
-              <div className="flex-1">
-                <CityWeatherCard city={city} onSelect={() => !editing && handleSelectCity(city)} />
+          {favoriteCities.map((city, index) => {
+            const isDefault = defaultCityId ? cityKey(city) === defaultCityId : index === 0;
+            return (
+              <div
+                key={`${city.name}-${city.latitude}`}
+                className={`flex items-center gap-1 transition-all ${editing ? "cursor-grab active:cursor-grabbing" : ""} ${dragOverIndex === index ? "border-t-2 border-primary" : ""} ${dragIndex === index ? "opacity-40" : ""} ${isDefault && !editing ? "ring-1 ring-primary/30 rounded-xl" : ""}`}
+                draggable={editing}
+                onDragStart={() => handleDragStart(index)}
+                onDragEnter={() => handleDragEnter(index)}
+                onDragOver={(e) => e.preventDefault()}
+                onDragEnd={handleDragEnd}
+              >
+                {editing && (
+                  <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                )}
+                {editing && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`h-8 w-8 flex-shrink-0 ${isDefault ? "text-primary" : "text-muted-foreground"}`}
+                    onClick={() => handleSetDefault(city)}
+                    title={isDefault ? "Città predefinita" : "Imposta come predefinita"}
+                  >
+                    <Home className={`h-4 w-4 ${isDefault ? "fill-primary" : ""}`} />
+                  </Button>
+                )}
+                <div className="flex-1">
+                  <CityWeatherCard city={city} onSelect={() => !editing && handleSelectCity(city)} />
+                </div>
+                {editing && (
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive flex-shrink-0" onClick={() => handleRemoveCity(city.name)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              {editing && (
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive flex-shrink-0" onClick={() => handleRemoveCity(city.name)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ))}
+            );
+          })}
           {favoriteCities.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-4">Nessuna città preferita. Cerca e aggiungi una città!</p>
           )}
