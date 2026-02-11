@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -284,6 +284,9 @@ const WeatherManager = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<GeoSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const dragNodeRef = useRef<number | null>(null);
 
   const fetchLocalWeather = useCallback(async () => {
     setLoading(true);
@@ -376,6 +379,33 @@ const WeatherManager = () => {
     saveFavoriteCities(DEFAULT_CITIES);
   };
 
+  const handleDragStart = (index: number) => {
+    dragNodeRef.current = index;
+    setDragIndex(index);
+  };
+
+  const handleDragEnter = (index: number) => {
+    if (dragNodeRef.current === null) return;
+    setDragOverIndex(index);
+  };
+
+  const handleDragEnd = () => {
+    if (dragNodeRef.current === null || dragOverIndex === null || dragNodeRef.current === dragOverIndex) {
+      setDragIndex(null);
+      setDragOverIndex(null);
+      dragNodeRef.current = null;
+      return;
+    }
+    const updated = [...favoriteCities];
+    const [removed] = updated.splice(dragNodeRef.current, 1);
+    updated.splice(dragOverIndex, 0, removed);
+    setFavoriteCities(updated);
+    saveFavoriteCities(updated);
+    setDragIndex(null);
+    setDragOverIndex(null);
+    dragNodeRef.current = null;
+  };
+
   // Show city detail view
   if (selectedCity) {
     if (cityLoading) {
@@ -466,8 +496,19 @@ const WeatherManager = () => {
         )}
 
         <div className="grid gap-2">
-          {favoriteCities.map((city) => (
-            <div key={`${city.name}-${city.latitude}`} className="flex items-center gap-1">
+          {favoriteCities.map((city, index) => (
+            <div
+              key={`${city.name}-${city.latitude}`}
+              className={`flex items-center gap-1 transition-all ${editing ? "cursor-grab active:cursor-grabbing" : ""} ${dragOverIndex === index ? "border-t-2 border-primary" : ""} ${dragIndex === index ? "opacity-40" : ""}`}
+              draggable={editing}
+              onDragStart={() => handleDragStart(index)}
+              onDragEnter={() => handleDragEnter(index)}
+              onDragOver={(e) => e.preventDefault()}
+              onDragEnd={handleDragEnd}
+            >
+              {editing && (
+                <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+              )}
               <div className="flex-1">
                 <CityWeatherCard city={city} onSelect={() => !editing && handleSelectCity(city)} />
               </div>
