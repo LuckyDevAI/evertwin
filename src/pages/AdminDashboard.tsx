@@ -19,6 +19,7 @@ import {
   Pencil, Save, X
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
+import PhoneInput from "@/components/PhoneInput";
 
 interface UserProfile {
   user_id: string;
@@ -447,10 +448,10 @@ const AdminDashboard = () => {
                                         </div>
                                         <div>
                                           <label className="text-xs font-medium text-muted-foreground mb-1 block">Telefono</label>
-                                          <Input
-                                            placeholder="Telefono"
+                                          <PhoneInput
                                             value={editForm.phone}
-                                            onChange={(e) => setEditForm(f => ({ ...f, phone: e.target.value }))}
+                                            onChange={(val) => setEditForm(f => ({ ...f, phone: val }))}
+                                            placeholder="Numero di telefono"
                                           />
                                         </div>
                                       </div>
