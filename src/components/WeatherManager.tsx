@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
-import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
 
 interface CurrentWeather {
   temperature: number;
@@ -26,6 +25,26 @@ interface WeatherData {
   daily: DailyForecast[];
   locationName: string;
 }
+
+interface FavoriteCity {
+  name: string;
+  latitude: number;
+  longitude: number;
+  country: string;
+}
+
+const FAVORITE_CITIES: FavoriteCity[] = [
+  { name: "Roma", latitude: 41.9028, longitude: 12.4964, country: "Italia" },
+  { name: "Milano", latitude: 45.4642, longitude: 9.19, country: "Italia" },
+  { name: "Napoli", latitude: 40.8518, longitude: 14.2681, country: "Italia" },
+  { name: "Londra", latitude: 51.5074, longitude: -0.1278, country: "Regno Unito" },
+  { name: "Parigi", latitude: 48.8566, longitude: 2.3522, country: "Francia" },
+  { name: "New York", latitude: 40.7128, longitude: -74.006, country: "USA" },
+  { name: "Tokyo", latitude: 35.6762, longitude: 139.6503, country: "Giappone" },
+  { name: "Barcellona", latitude: 41.3874, longitude: 2.1686, country: "Spagna" },
+  { name: "Berlino", latitude: 52.52, longitude: 13.405, country: "Germania" },
+  { name: "Dubai", latitude: 25.2048, longitude: 55.2708, country: "EAU" },
+];
 
 const WMO_CODES: Record<number, { label: string; icon: typeof Sun }> = {
   0: { label: "Sereno", icon: Sun },
@@ -70,136 +89,102 @@ const formatDay = (dateStr: string): string => {
   return date.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
 };
 
-const WeatherManager = () => {
-  const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const fetchWeatherForCoords = async (latitude: number, longitude: number): Promise<{ current: CurrentWeather; daily: DailyForecast[] }> => {
+  const res = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7`
+  );
+  if (!res.ok) throw new Error("Errore nel recupero dati meteo");
+  const data = await res.json();
 
-  const fetchWeather = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Get user location
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: false,
-          timeout: 10000,
-        });
-      });
-
-      const { latitude, longitude } = position.coords;
-
-      // Reverse geocoding for location name
-      let locationName = "La tua posizione";
-      try {
-        const geoRes = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&count=1`
-        );
-        if (geoRes.ok) {
-          const geoData = await geoRes.json();
-          if (geoData.results?.[0]) {
-            locationName = `${geoData.results[0].name}, ${geoData.results[0].country}`;
-          }
-        }
-      } catch {
-        // fallback name is fine
-      }
-
-      // Fetch weather
-      const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7`
-      );
-
-      if (!res.ok) throw new Error("Errore nel recupero dati meteo");
-
-      const data = await res.json();
-
-      const current: CurrentWeather = {
-        temperature: Math.round(data.current.temperature_2m),
-        apparentTemperature: Math.round(data.current.apparent_temperature),
-        humidity: data.current.relative_humidity_2m,
-        windSpeed: Math.round(data.current.wind_speed_10m),
-        weatherCode: data.current.weather_code,
-        isDay: data.current.is_day === 1,
-      };
-
-      const daily: DailyForecast[] = data.daily.time.map((date: string, i: number) => ({
-        date,
-        temperatureMax: Math.round(data.daily.temperature_2m_max[i]),
-        temperatureMin: Math.round(data.daily.temperature_2m_min[i]),
-        weatherCode: data.daily.weather_code[i],
-        precipitationSum: data.daily.precipitation_sum[i],
-        windSpeedMax: Math.round(data.daily.wind_speed_10m_max[i]),
-      }));
-
-      setWeather({ current, daily, locationName });
-    } catch (err: any) {
-      if (err.code === 1) {
-        setError("Permesso di geolocalizzazione negato. Abilita la posizione per vedere il meteo.");
-      } else {
-        setError("Impossibile recuperare i dati meteo. Riprova.");
-      }
-      console.error("Weather error:", err);
-    } finally {
-      setLoading(false);
-    }
+  return {
+    current: {
+      temperature: Math.round(data.current.temperature_2m),
+      apparentTemperature: Math.round(data.current.apparent_temperature),
+      humidity: data.current.relative_humidity_2m,
+      windSpeed: Math.round(data.current.wind_speed_10m),
+      weatherCode: data.current.weather_code,
+      isDay: data.current.is_day === 1,
+    },
+    daily: data.daily.time.map((date: string, i: number) => ({
+      date,
+      temperatureMax: Math.round(data.daily.temperature_2m_max[i]),
+      temperatureMin: Math.round(data.daily.temperature_2m_min[i]),
+      weatherCode: data.daily.weather_code[i],
+      precipitationSum: data.daily.precipitation_sum[i],
+      windSpeedMax: Math.round(data.daily.wind_speed_10m_max[i]),
+    })),
   };
+};
+
+// Mini weather card for favorite cities list
+const CityWeatherCard = ({ city, onSelect }: { city: FavoriteCity; onSelect: () => void }) => {
+  const [temp, setTemp] = useState<number | null>(null);
+  const [code, setCode] = useState<number>(0);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetchWeather();
-  }, []);
+    fetchWeatherForCoords(city.latitude, city.longitude)
+      .then(({ current }) => {
+        setTemp(current.temperature);
+        setCode(current.weatherCode);
+        setLoaded(true);
+      })
+      .catch(() => setLoaded(true));
+  }, [city.latitude, city.longitude]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-3 text-muted-foreground">Caricamento meteo...</span>
+  const info = getWeatherInfo(code);
+  const Icon = info.icon;
+
+  return (
+    <button
+      onClick={onSelect}
+      className="flex items-center justify-between w-full p-3 rounded-xl border border-border bg-card hover:bg-secondary/50 transition-colors"
+    >
+      <div className="flex items-center gap-3">
+        <Star className="h-4 w-4 text-primary/40" />
+        <div className="text-left">
+          <div className="text-sm font-medium">{city.name}</div>
+          <div className="text-xs text-muted-foreground">{city.country}</div>
+        </div>
       </div>
-    );
-  }
+      {loaded && temp !== null ? (
+        <div className="flex items-center gap-2">
+          <Icon className="h-5 w-5 text-primary" />
+          <span className="text-lg font-bold">{temp}°</span>
+        </div>
+      ) : (
+        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+      )}
+    </button>
+  );
+};
 
-  if (error) {
-    return (
-      <div className="text-center py-8 space-y-4">
-        <Cloud className="h-12 w-12 mx-auto text-muted-foreground opacity-50" />
-        <p className="text-muted-foreground">{error}</p>
-        <Button variant="outline" size="sm" onClick={fetchWeather}>
-          <RefreshCcw className="h-4 w-4 mr-2" />
-          Riprova
-        </Button>
-      </div>
-    );
-  }
-
-  if (!weather) return null;
-
+// Full weather detail view
+const WeatherDetail = ({ weather, onBack }: { weather: WeatherData; onBack?: () => void }) => {
   const currentInfo = getWeatherInfo(weather.current.weatherCode);
   const CurrentIcon = currentInfo.icon;
 
   return (
     <div className="space-y-6">
+      {onBack && (
+        <Button variant="ghost" size="sm" onClick={onBack} className="mb-2">
+          <ChevronLeft className="h-4 w-4 mr-1" />
+          Torna alle città
+        </Button>
+      )}
+
       {/* Current Weather */}
       <div className="rounded-2xl border border-border bg-card p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4" />
-            {weather.locationName}
-          </div>
-          <Button variant="ghost" size="sm" onClick={fetchWeather}>
-            <RefreshCcw className="h-4 w-4" />
-          </Button>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+          <MapPin className="h-4 w-4" />
+          {weather.locationName}
         </div>
 
         <div className="flex items-center gap-6">
           <CurrentIcon className="h-16 w-16 text-primary flex-shrink-0" />
           <div>
-            <div className="text-5xl font-bold tracking-tight">
-              {weather.current.temperature}°
-            </div>
-            <div className="text-sm text-muted-foreground mt-1">
-              {currentInfo.label}
-            </div>
+            <div className="text-5xl font-bold tracking-tight">{weather.current.temperature}°</div>
+            <div className="text-sm text-muted-foreground mt-1">{currentInfo.label}</div>
           </div>
         </div>
 
@@ -235,28 +220,21 @@ const WeatherManager = () => {
           {weather.daily.map((day) => {
             const dayInfo = getWeatherInfo(day.weatherCode);
             const DayIcon = dayInfo.icon;
-
             return (
-              <div
-                key={day.date}
-                className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
-              >
-                <div className="w-24 text-sm font-medium capitalize">
-                  {formatDay(day.date)}
-                </div>
+              <div key={day.date} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
+                <div className="w-24 text-sm font-medium capitalize">{formatDay(day.date)}</div>
                 <div className="flex items-center gap-2 flex-1 justify-center">
                   <DayIcon className="h-5 w-5 text-primary" />
-                  <span className="text-xs text-muted-foreground hidden sm:inline">
-                    {dayInfo.label}
-                  </span>
+                  <span className="text-xs text-muted-foreground hidden sm:inline">{dayInfo.label}</span>
                 </div>
-                {day.precipitationSum > 0 && (
+                {day.precipitationSum > 0 ? (
                   <div className="flex items-center gap-1 text-xs text-primary w-16">
                     <Droplets className="h-3 w-3" />
                     {day.precipitationSum.toFixed(1)}mm
                   </div>
+                ) : (
+                  <div className="w-16" />
                 )}
-                {day.precipitationSum === 0 && <div className="w-16" />}
                 <div className="text-sm text-right w-20">
                   <span className="font-semibold">{day.temperatureMax}°</span>
                   <span className="text-muted-foreground ml-1">{day.temperatureMin}°</span>
@@ -264,6 +242,115 @@ const WeatherManager = () => {
               </div>
             );
           })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const WeatherManager = () => {
+  const [localWeather, setLocalWeather] = useState<WeatherData | null>(null);
+  const [selectedCity, setSelectedCity] = useState<FavoriteCity | null>(null);
+  const [cityWeather, setCityWeather] = useState<WeatherData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [cityLoading, setCityLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchLocalWeather = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000 });
+      });
+      const { latitude, longitude } = position.coords;
+
+      let locationName = "La tua posizione";
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&count=1`);
+        if (geoRes.ok) {
+          const geoData = await geoRes.json();
+          if (geoData.results?.[0]) locationName = `${geoData.results[0].name}, ${geoData.results[0].country}`;
+        }
+      } catch { /* fallback */ }
+
+      const { current, daily } = await fetchWeatherForCoords(latitude, longitude);
+      setLocalWeather({ current, daily, locationName });
+    } catch (err: any) {
+      if (err.code === 1) {
+        setError("Permesso di geolocalizzazione negato. Abilita la posizione per vedere il meteo.");
+      } else {
+        setError("Impossibile recuperare i dati meteo. Riprova.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLocalWeather();
+  }, [fetchLocalWeather]);
+
+  const handleSelectCity = async (city: FavoriteCity) => {
+    setSelectedCity(city);
+    setCityLoading(true);
+    try {
+      const { current, daily } = await fetchWeatherForCoords(city.latitude, city.longitude);
+      setCityWeather({ current, daily, locationName: `${city.name}, ${city.country}` });
+    } catch {
+      setCityWeather(null);
+    } finally {
+      setCityLoading(false);
+    }
+  };
+
+  // Show city detail view
+  if (selectedCity) {
+    if (cityLoading) {
+      return (
+        <div className="flex items-center justify-center p-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-3 text-muted-foreground">Caricamento meteo di {selectedCity.name}...</span>
+        </div>
+      );
+    }
+    if (cityWeather) {
+      return <WeatherDetail weather={cityWeather} onBack={() => { setSelectedCity(null); setCityWeather(null); }} />;
+    }
+  }
+
+  // Main view
+  return (
+    <div className="space-y-6">
+      {/* Local weather */}
+      {loading ? (
+        <div className="flex items-center justify-center p-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-3 text-muted-foreground">Caricamento meteo...</span>
+        </div>
+      ) : error ? (
+        <div className="text-center py-8 space-y-4">
+          <Cloud className="h-12 w-12 mx-auto text-muted-foreground opacity-50" />
+          <p className="text-muted-foreground">{error}</p>
+          <Button variant="outline" size="sm" onClick={fetchLocalWeather}>
+            <RefreshCcw className="h-4 w-4 mr-2" />
+            Riprova
+          </Button>
+        </div>
+      ) : localWeather ? (
+        <WeatherDetail weather={localWeather} />
+      ) : null}
+
+      {/* Favorite Cities */}
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
+          <Star className="h-5 w-5 text-primary" />
+          Città preferite
+        </h3>
+        <div className="grid gap-2">
+          {FAVORITE_CITIES.map((city) => (
+            <CityWeatherCard key={city.name} city={city} onSelect={() => handleSelectCity(city)} />
+          ))}
         </div>
       </div>
     </div>
