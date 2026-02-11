@@ -363,7 +363,7 @@ const Home = () => {
               { icon: "🎬", label: "Film preferiti" },
               
               { icon: "🏋️", label: "Sport" },
-              { icon: "🧠", label: "Diario emotivo" },
+              { icon: "🧠", label: "Diario privato" },
               { icon: "📖", label: "Diario pubblico" },
               { icon: "💊", label: "Farmaci smart" },
               { icon: "🎓", label: "Formazione" },
