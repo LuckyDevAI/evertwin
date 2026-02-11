@@ -364,6 +364,7 @@ const Home = () => {
               
               { icon: "🏋️", label: "Sport" },
               { icon: "🧠", label: "Diario emotivo" },
+              { icon: "📖", label: "Diario pubblico" },
               { icon: "💊", label: "Farmaci smart" },
               { icon: "🎓", label: "Formazione" },
               { icon: "💼", label: "Lavoro" },
