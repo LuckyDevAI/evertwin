@@ -45,7 +45,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social";
 
 interface ProfileData {
   first_name: string | null;
@@ -179,6 +179,7 @@ const Home = () => {
       { id: "theme" as TabId, icon: Palette, label: t('tab.theme') || "Tema" },
       { id: "storage" as TabId, icon: HardDrive, label: "Spazio di Archiviazione" },
       { id: "grocery" as TabId, icon: ShoppingCart, label: "Spesa" },
+      { id: "social" as TabId, icon: Globe, label: "Social Media Manager" },
       { id: "subscription" as TabId, icon: Crown, label: "Abbonamento" },
       { id: "timer" as TabId, icon: Timer, label: "Timer" },
       { id: "uazap" as TabId, icon: MessageCircle, label: "VideoChiama con Uazap" },
@@ -357,7 +358,7 @@ const Home = () => {
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🏠", label: "Casa smart" },
-              { icon: "🕐", label: "Cronistoria Social" },
+              
               { icon: "🏋️", label: "Sport" },
               { icon: "🧠", label: "Diario emotivo" },
               { icon: "💊", label: "Farmaci smart" },
@@ -401,6 +402,7 @@ const Home = () => {
                 <HeirsManager onSave={() => {}} />
               </div>
             )
+            : activeTab === "social" ? <SocialTimelineUnified />
             : activeTab === "timeline" ? null
             : activeTab === "call" ? <CallManager />
             : activeTab === "uazap" ? <WhatsAppManager />
