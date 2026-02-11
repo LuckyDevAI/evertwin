@@ -1201,6 +1201,7 @@ export type Database = {
           email: string
           first_name: string
           last_name: string
+          phone: string
           user_id: string
         }[]
       }
