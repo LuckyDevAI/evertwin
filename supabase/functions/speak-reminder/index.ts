@@ -35,7 +35,7 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const { text, userId } = body;
+    const { text, userId, useClonedVoice } = body;
 
     // Validate text input
     if (!validateText(text)) {
@@ -84,23 +84,28 @@ serve(async (req) => {
       );
     }
 
-    // Cerca la voce clonata dell'utente
+    // Cerca la voce clonata dell'utente (default: usa voce clonata se disponibile)
     let voiceId = "JBFqnCBsd6RMkjVDRZzb"; // George - voce di default
+    const shouldUseCloned = useClonedVoice !== false; // default true
 
-    const { data: voiceSample } = await supabase
-      .from("voice_samples")
-      .select("elevenlabs_voice_id")
-      .eq("user_id", targetUserId)
-      .eq("status", "cloned")
-      .not("elevenlabs_voice_id", "is", null)
-      .limit(1)
-      .single();
+    if (shouldUseCloned) {
+      const { data: voiceSample } = await supabase
+        .from("voice_samples")
+        .select("elevenlabs_voice_id")
+        .eq("user_id", targetUserId)
+        .in("status", ["cloned", "ready"])
+        .not("elevenlabs_voice_id", "is", null)
+        .limit(1)
+        .single();
 
-    if (voiceSample?.elevenlabs_voice_id) {
-      voiceId = voiceSample.elevenlabs_voice_id;
-      console.log("Usando voce clonata:", voiceId);
+      if (voiceSample?.elevenlabs_voice_id) {
+        voiceId = voiceSample.elevenlabs_voice_id;
+        console.log("Usando voce clonata:", voiceId);
+      } else {
+        console.log("Voce clonata non trovata, uso voce di default");
+      }
     } else {
-      console.log("Voce clonata non trovata, uso voce di default");
+      console.log("Usando voce di default per scelta utente");
     }
 
     // Genera l'audio con ElevenLabs

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,18 +34,99 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [isVoiceActive, setIsVoiceActive] = useState(false);
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true); // TTS on by default
+  const [useClonedVoice, setUseClonedVoice] = useState(true); // Cloned voice by default
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
 
-  // Cleanup recognition on unmount
+  // Cleanup recognition and audio on unmount
   useEffect(() => {
     return () => {
       recognitionRef.current?.abort();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
     };
   }, []);
+
+  // Speak text using ElevenLabs TTS
+  const speakText = useCallback(async (text: string) => {
+    if (!ttsEnabled) return;
+
+    // Stop any currently playing audio
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    // Pause recognition while speaking to avoid echo
+    if (recognitionRef.current && isVoiceActive) {
+      try { recognitionRef.current.stop(); } catch {}
+    }
+
+    setIsSpeaking(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            text: text.substring(0, 1000), // Limit to 1000 chars
+            useClonedVoice,
+          }),
+        }
+      );
+
+      if (!response.ok) throw new Error("TTS failed");
+
+      const data = await response.json();
+      if (data.audioContent) {
+        const audioUrl = `data:audio/mpeg;base64,${data.audioContent}`;
+        const audio = new Audio(audioUrl);
+        audioRef.current = audio;
+
+        audio.onended = () => {
+          setIsSpeaking(false);
+          audioRef.current = null;
+          // Resume recognition after speaking
+          if (recognitionRef.current && isVoiceActive) {
+            try { recognitionRef.current.start(); } catch {}
+          }
+        };
+
+        audio.onerror = () => {
+          setIsSpeaking(false);
+          audioRef.current = null;
+          if (recognitionRef.current && isVoiceActive) {
+            try { recognitionRef.current.start(); } catch {}
+          }
+        };
+
+        await audio.play();
+      }
+    } catch (error) {
+      console.error("TTS error:", error);
+      setIsSpeaking(false);
+      // Resume recognition even on error
+      if (recognitionRef.current && isVoiceActive) {
+        try { recognitionRef.current.start(); } catch {}
+      }
+    }
+  }, [ttsEnabled, useClonedVoice, isVoiceActive]);
 
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
@@ -67,6 +148,9 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         content: response.data.content,
       };
       setMessages((prev) => [...prev, assistantMessage]);
+
+      // Speak the response aloud
+      speakText(response.data.content);
     } catch (error) {
       console.error("Chat error:", error);
       toast({
@@ -77,14 +161,20 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, messages, toast, t]);
+  }, [isLoading, messages, toast, t, speakText]);
 
   const requestCloseChat = useCallback(() => {
     recognitionRef.current?.abort();
     setIsVoiceActive(false);
 
+    // Stop any playing audio
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsSpeaking(false);
+
     if (messages.length > 0) {
-      // Store messages and show save prompt
       pendingMessagesRef.current = [...messages];
       setShowSavePrompt(true);
       setChatActive(false);
@@ -221,7 +311,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
   };
 
-  // Save prompt state — shown after closing chat with messages
+  // Save prompt state
   if (showSavePrompt) {
     return (
       <div className="space-y-4">
@@ -250,7 +340,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             />
           </div>
 
-          {/* Preview of last messages */}
           <div className="max-h-[150px] overflow-y-auto space-y-1.5 border-t border-border pt-2">
             {pendingMessagesRef.current.slice(-4).map((msg, i) => (
               <div key={i} className={`text-xs p-1.5 rounded ${
@@ -265,31 +354,21 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           </div>
 
           <div className="flex gap-2">
-            <Button
-              onClick={saveConversation}
-              disabled={isSaving}
-              className="flex-1"
-              size="sm"
-            >
+            <Button onClick={saveConversation} disabled={isSaving} className="flex-1" size="sm">
               {isSaving ? "Salvataggio..." : "💾 Salva chiacchierata"}
             </Button>
-            <Button
-              onClick={discardConversation}
-              variant="ghost"
-              size="sm"
-            >
+            <Button onClick={discardConversation} variant="ghost" size="sm">
               No, scarta
             </Button>
           </div>
         </div>
 
-        {/* Saved chats registry */}
         <SavedChatsRegistry />
       </div>
     );
   }
 
-  // Inactive state — show start button + saved chats
+  // Inactive state
   if (!chatActive) {
     return (
       <div className="space-y-4">
@@ -307,20 +386,11 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             {t('chat.empty')}<br />{t('chat.empty.hint')}
           </p>
           <div className="flex flex-col items-center gap-3">
-            <Button
-              onClick={startVoiceSession}
-              size="lg"
-              className="gap-2 rounded-full px-6"
-            >
+            <Button onClick={startVoiceSession} size="lg" className="gap-2 rounded-full px-6">
               <Mic className="h-5 w-5" />
               Inizia Chat con microfono
             </Button>
-            <Button
-              onClick={() => setChatActive(true)}
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground"
-            >
+            <Button onClick={() => setChatActive(true)} variant="ghost" size="sm" className="text-muted-foreground">
               oppure scrivi un messaggio
             </Button>
           </div>
@@ -329,7 +399,45 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           </p>
         </div>
 
-        {/* Saved chats registry */}
+        {/* Voice preference */}
+        <div className="p-3 rounded-lg border border-border bg-card space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium flex items-center gap-2">
+              <Volume2 className="h-4 w-4 text-primary" />
+              Voce del gemello
+            </span>
+            <Button
+              variant={ttsEnabled ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTtsEnabled(!ttsEnabled)}
+              className="gap-1.5"
+            >
+              {ttsEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+              {ttsEnabled ? "Attiva" : "Disattiva"}
+            </Button>
+          </div>
+          {ttsEnabled && (
+            <div className="flex gap-2">
+              <Button
+                variant={useClonedVoice ? "default" : "outline"}
+                size="sm"
+                onClick={() => setUseClonedVoice(true)}
+                className="flex-1 text-xs"
+              >
+                🎙️ La mia voce
+              </Button>
+              <Button
+                variant={!useClonedVoice ? "default" : "outline"}
+                size="sm"
+                onClick={() => setUseClonedVoice(false)}
+                className="flex-1 text-xs"
+              >
+                🗣️ Altra voce
+              </Button>
+            </div>
+          )}
+        </div>
+
         <SavedChatsRegistry />
       </div>
     );
@@ -344,8 +452,23 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             <Sparkles className="h-4 w-4 text-primary-foreground" />
           </div>
           <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
+          {isSpeaking && (
+            <div className="flex items-center gap-1 text-xs text-primary">
+              <Volume2 className="h-3 w-3 animate-pulse" />
+              Parla...
+            </div>
+          )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <Button
+            onClick={() => setTtsEnabled(!ttsEnabled)}
+            variant="ghost"
+            size="sm"
+            className="rounded-full"
+            title={ttsEnabled ? "Disattiva voce" : "Attiva voce"}
+          >
+            {ttsEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
           <Button
             onClick={toggleVoice}
             variant={isVoiceActive ? "default" : "outline"}
@@ -371,6 +494,19 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Microfono attivo — Di' <strong>"Chiudi chat"</strong>, <strong>"Ciao"</strong> o <strong>"Fine"</strong> per terminare
+        </div>
+      )}
+
+      {/* Voice mode indicator */}
+      {ttsEnabled && (
+        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-secondary/50 text-xs text-muted-foreground">
+          <span>Voce: {useClonedVoice ? "🎙️ La mia voce" : "🗣️ Altra voce"}</span>
+          <button
+            onClick={() => setUseClonedVoice(!useClonedVoice)}
+            className="text-primary hover:underline"
+          >
+            Cambia
+          </button>
         </div>
       )}
 
