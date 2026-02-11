@@ -446,16 +446,14 @@ const AdminDashboard = () => {
                                     <Button variant="ghost" size="sm" onClick={cancelEditing} className="gap-1">
                                       <X className="h-3 w-3" /> Annulla
                                     </Button>
-                                  </div>
-                                ) : (
-                                  <div className="flex gap-1">
-                                    <Button variant="ghost" size="sm" onClick={() => startEditing(p)} className="gap-1">
-                                      <Pencil className="h-3 w-3" /> Modifica
-                                    </Button>
                                     <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id)} className="gap-1 text-destructive hover:text-destructive">
                                       <Trash2 className="h-3 w-3" /> Cancella
                                     </Button>
                                   </div>
+                                ) : (
+                                  <Button variant="ghost" size="sm" onClick={() => startEditing(p)} className="gap-1">
+                                    <Pencil className="h-3 w-3" /> Modifica
+                                  </Button>
                                 )}
                               </TableCell>
                             </TableRow>
