@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft } from "lucide-react";
+import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface CurrentWeather {
   temperature: number;
@@ -33,7 +34,7 @@ interface FavoriteCity {
   country: string;
 }
 
-const FAVORITE_CITIES: FavoriteCity[] = [
+const DEFAULT_CITIES: FavoriteCity[] = [
   { name: "Roma", latitude: 41.9028, longitude: 12.4964, country: "Italia" },
   { name: "Milano", latitude: 45.4642, longitude: 9.19, country: "Italia" },
   { name: "Napoli", latitude: 40.8518, longitude: 14.2681, country: "Italia" },
@@ -45,6 +46,20 @@ const FAVORITE_CITIES: FavoriteCity[] = [
   { name: "Berlino", latitude: 52.52, longitude: 13.405, country: "Germania" },
   { name: "Dubai", latitude: 25.2048, longitude: 55.2708, country: "EAU" },
 ];
+
+const STORAGE_KEY = "weather_favorite_cities";
+
+const loadFavoriteCities = (): FavoriteCity[] => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return DEFAULT_CITIES;
+};
+
+const saveFavoriteCities = (cities: FavoriteCity[]) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cities));
+};
 
 const WMO_CODES: Record<number, { label: string; icon: typeof Sun }> = {
   0: { label: "Sereno", icon: Sun },
@@ -248,6 +263,15 @@ const WeatherDetail = ({ weather, onBack }: { weather: WeatherData; onBack?: () 
   );
 };
 
+// City search result type
+interface GeoSearchResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  country: string;
+  admin1?: string;
+}
+
 const WeatherManager = () => {
   const [localWeather, setLocalWeather] = useState<WeatherData | null>(null);
   const [selectedCity, setSelectedCity] = useState<FavoriteCity | null>(null);
@@ -255,6 +279,11 @@ const WeatherManager = () => {
   const [loading, setLoading] = useState(true);
   const [cityLoading, setCityLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [favoriteCities, setFavoriteCities] = useState<FavoriteCity[]>(loadFavoriteCities);
+  const [editing, setEditing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<GeoSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
 
   const fetchLocalWeather = useCallback(async () => {
     setLoading(true);
@@ -304,6 +333,49 @@ const WeatherManager = () => {
     }
   };
 
+  const handleRemoveCity = (cityName: string) => {
+    const updated = favoriteCities.filter(c => c.name !== cityName);
+    setFavoriteCities(updated);
+    saveFavoriteCities(updated);
+  };
+
+  const handleSearchCity = async () => {
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery)}&count=5&language=it`);
+      if (res.ok) {
+        const data = await res.json();
+        setSearchResults(data.results || []);
+      }
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleAddCity = (result: GeoSearchResult) => {
+    const exists = favoriteCities.some(c => c.latitude === result.latitude && c.longitude === result.longitude);
+    if (exists) return;
+    const newCity: FavoriteCity = {
+      name: result.name,
+      latitude: result.latitude,
+      longitude: result.longitude,
+      country: result.country,
+    };
+    const updated = [...favoriteCities, newCity];
+    setFavoriteCities(updated);
+    saveFavoriteCities(updated);
+    setSearchQuery("");
+    setSearchResults([]);
+  };
+
+  const handleResetDefaults = () => {
+    setFavoriteCities(DEFAULT_CITIES);
+    saveFavoriteCities(DEFAULT_CITIES);
+  };
+
   // Show city detail view
   if (selectedCity) {
     if (cityLoading) {
@@ -343,14 +415,72 @@ const WeatherManager = () => {
 
       {/* Favorite Cities */}
       <div className="rounded-2xl border border-border bg-card p-6">
-        <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
-          <Star className="h-5 w-5 text-primary" />
-          Città preferite
-        </h3>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-display text-lg font-semibold flex items-center gap-2">
+            <Star className="h-5 w-5 text-primary" />
+            Città preferite
+          </h3>
+          <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>
+            {editing ? <X className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
+            {editing ? "Chiudi" : "Modifica"}
+          </Button>
+        </div>
+
+        {editing && (
+          <div className="mb-4 space-y-3">
+            {/* Search bar */}
+            <div className="flex gap-2">
+              <Input
+                placeholder="Cerca città..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearchCity()}
+                className="flex-1"
+              />
+              <Button size="sm" onClick={handleSearchCity} disabled={searching}>
+                {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              </Button>
+            </div>
+
+            {/* Search results */}
+            {searchResults.length > 0 && (
+              <div className="space-y-1 border border-border rounded-xl p-2">
+                {searchResults.map((r, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleAddCity(r)}
+                    className="flex items-center justify-between w-full p-2 rounded-lg hover:bg-secondary/50 transition-colors text-sm"
+                  >
+                    <span>{r.name}{r.admin1 ? `, ${r.admin1}` : ""}, {r.country}</span>
+                    <Plus className="h-4 w-4 text-primary" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <Button variant="outline" size="sm" onClick={handleResetDefaults} className="w-full text-xs">
+              <RefreshCcw className="h-3 w-3 mr-1" />
+              Ripristina città predefinite
+            </Button>
+          </div>
+        )}
+
         <div className="grid gap-2">
-          {FAVORITE_CITIES.map((city) => (
-            <CityWeatherCard key={city.name} city={city} onSelect={() => handleSelectCity(city)} />
+          {favoriteCities.map((city) => (
+            <div key={`${city.name}-${city.latitude}`} className="flex items-center gap-1">
+              <div className="flex-1">
+                <CityWeatherCard city={city} onSelect={() => !editing && handleSelectCity(city)} />
+              </div>
+              {editing && (
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive flex-shrink-0" onClick={() => handleRemoveCity(city.name)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           ))}
+          {favoriteCities.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">Nessuna città preferita. Cerca e aggiungi una città!</p>
+          )}
         </div>
       </div>
     </div>
