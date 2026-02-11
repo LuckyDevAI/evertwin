@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -31,6 +31,7 @@ import TimerManager from "@/components/TimerManager";
 import LocalAIManager from "@/components/LocalAIManager";
 import GroceryManager from "@/components/GroceryManager";
 import BiometricSettings from "@/components/BiometricSettings";
+import WeatherManager from "@/components/WeatherManager";
 import SubscriptionManager from "@/components/SubscriptionManager";
 import { useTheme, themes } from "@/hooks/useTheme";
 import VoiceCommandListener from "@/components/VoiceCommandListener";
@@ -45,7 +46,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather";
 
 interface ProfileData {
   first_name: string | null;
@@ -179,6 +180,7 @@ const Home = () => {
       { id: "theme" as TabId, icon: Palette, label: t('tab.theme') || "Tema" },
       { id: "storage" as TabId, icon: HardDrive, label: "Spazio di Archiviazione" },
       { id: "grocery" as TabId, icon: ShoppingCart, label: "Spesa" },
+      { id: "weather" as TabId, icon: CloudSun, label: "Meteo" },
       { id: "social" as TabId, icon: Globe, label: "Social Media Manager" },
       { id: "subscription" as TabId, icon: Crown, label: "Abbonamento" },
       { id: "timer" as TabId, icon: Timer, label: "Timer" },
@@ -403,6 +405,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "social" ? <SocialTimelineUnified />
+            : activeTab === "weather" ? <WeatherManager />
             : activeTab === "timeline" ? null
             : activeTab === "call" ? <CallManager />
             : activeTab === "uazap" ? <WhatsAppManager />
