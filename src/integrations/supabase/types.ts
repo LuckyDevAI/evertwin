@@ -564,6 +564,7 @@ export type Database = {
           first_name: string | null
           id: string
           last_name: string | null
+          phone: string | null
           relationship: string | null
           release_active: boolean | null
           release_mode: string | null
@@ -580,6 +581,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           last_name?: string | null
+          phone?: string | null
           relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
@@ -596,6 +598,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           last_name?: string | null
+          phone?: string | null
           relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
