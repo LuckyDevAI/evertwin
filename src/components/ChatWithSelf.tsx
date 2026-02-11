@@ -17,8 +17,8 @@ interface Message {
 }
 
 const CLOSE_PHRASES = [
-  "chiudi chat", "fine", "a dopo", "ti richiamo",
-  "ciao", "riattacco", "riattacca",
+  "chiudi chat", "chiudi la chat", "termina chat", "termina la chat",
+  "riattacco", "riattacca", "ti richiamo dopo",
 ];
 
 const PERSONALITIES = [
