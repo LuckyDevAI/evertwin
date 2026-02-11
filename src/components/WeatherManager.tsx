@@ -288,6 +288,17 @@ const WeatherManager = () => {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragNodeRef = useRef<number | null>(null);
 
+  const fetchFallbackCity = useCallback(async () => {
+    if (favoriteCities.length === 0) return;
+    const city = favoriteCities[0];
+    try {
+      const { current, daily } = await fetchWeatherForCoords(city.latitude, city.longitude);
+      setLocalWeather({ current, daily, locationName: `${city.name}, ${city.country}` });
+    } catch {
+      setError("Impossibile recuperare i dati meteo. Riprova.");
+    }
+  }, [favoriteCities]);
+
   const fetchLocalWeather = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -308,16 +319,13 @@ const WeatherManager = () => {
 
       const { current, daily } = await fetchWeatherForCoords(latitude, longitude);
       setLocalWeather({ current, daily, locationName });
-    } catch (err: any) {
-      if (err.code === 1) {
-        setError("Permesso di geolocalizzazione negato. Abilita la posizione per vedere il meteo.");
-      } else {
-        setError("Impossibile recuperare i dati meteo. Riprova.");
-      }
+    } catch {
+      // Fallback to first favorite city
+      await fetchFallbackCity();
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchFallbackCity]);
 
   useEffect(() => {
     fetchLocalWeather();
