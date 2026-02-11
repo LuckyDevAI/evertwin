@@ -1,9 +1,10 @@
 import { useRef, useEffect } from "react";
-import { Bot, User, Loader2 } from "lucide-react";
+import { Bot, User, Loader2, Image as ImageIcon } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  images?: string[];
 }
 
 interface ChatMessagesProps {
@@ -48,6 +49,18 @@ const ChatMessages = ({ messages, isLoading }: ChatMessagesProps) => {
               }`}
             >
               <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              {message.images && message.images.length > 0 && (
+                <div className="mt-2 space-y-2">
+                  {message.images.map((img, imgIdx) => (
+                    <img
+                      key={imgIdx}
+                      src={img}
+                      alt={`Immagine generata ${imgIdx + 1}`}
+                      className="rounded-lg max-w-full max-h-[250px] object-contain border border-border"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
             {message.role === "user" && (
               <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
