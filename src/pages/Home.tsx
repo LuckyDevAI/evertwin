@@ -360,6 +360,7 @@ const Home = () => {
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🏠", label: "Casa smart" },
+              { icon: "🎬", label: "Film preferiti" },
               
               { icon: "🏋️", label: "Sport" },
               { icon: "🧠", label: "Diario emotivo" },
@@ -374,6 +375,7 @@ const Home = () => {
               { icon: "❤️", label: "Salute" },
               { icon: "📊", label: "Statistiche" },
               { icon: "📜", label: "Testamento digitale" },
+              { icon: "📺", label: "Serie preferite" },
               { icon: "✈️", label: "Viaggi" },
             ].map(({ icon, label }) => (
               <span
