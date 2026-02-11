@@ -370,6 +370,8 @@ const Home = () => {
               { icon: "📧", label: "Lettere future" },
               { icon: "📚", label: "Libri" },
               { icon: "📍", label: "Luoghi del cuore" },
+              { icon: "🎥", label: "Mio Film" },
+              { icon: "📺", label: "Mia Serie" },
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🎂", label: "Ricorrenze" },
               { icon: "❤️", label: "Salute" },
