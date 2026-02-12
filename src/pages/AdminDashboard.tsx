@@ -375,6 +375,7 @@ const AdminDashboard = () => {
                           <TableHead>Nome</TableHead>
                           <TableHead>Telefono</TableHead>
                           <TableHead>Ruoli</TableHead>
+                          <TableHead>Piano</TableHead>
                           <TableHead>Registrato</TableHead>
                           <TableHead>Azioni</TableHead>
                         </TableRow>
@@ -407,6 +408,17 @@ const AdminDashboard = () => {
                                     ))}
                                   </div>
                                 </TableCell>
+                                <TableCell>
+                                  {(() => {
+                                    const sub = subscriptions.find(s => s.user_id === p.user_id);
+                                    const planLabel = sub?.plan ? (PLANS.find(pl => pl.value === sub.plan)?.label || sub.plan.toUpperCase()) : "—";
+                                    return sub?.plan ? (
+                                      <Badge variant="outline" className="uppercase text-[10px]">{planLabel}</Badge>
+                                    ) : (
+                                      <span className="text-xs text-muted-foreground">—</span>
+                                    );
+                                  })()}
+                                </TableCell>
                                 <TableCell className="text-sm text-muted-foreground">
                                   {new Date(p.created_at).toLocaleDateString("it-IT")}
                                 </TableCell>
@@ -418,7 +430,7 @@ const AdminDashboard = () => {
                               </TableRow>
                               {isEditing && (
                                 <TableRow>
-                                  <TableCell colSpan={6} className="bg-muted/50 border-t-0">
+                                  <TableCell colSpan={7} className="bg-muted/50 border-t-0">
                                     <div className="p-3 space-y-3">
                                       <p className="text-sm font-semibold text-muted-foreground mb-2">Modifica profilo: {p.email}</p>
                                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
