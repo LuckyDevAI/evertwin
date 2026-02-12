@@ -130,7 +130,9 @@ const ContentPrivacyMenu = ({
             HAI IL TOTALE CONTROLLO DEI TUOI DATI.
             <br />
             <span className="opacity-70">
-              (GDPR Ue 2016/679, General Data Protection Regulation)
+              (GDPR Ue 2016/679,
+              <br />
+              General Data Protection Regulation)
             </span>
           </p>
         </div>
