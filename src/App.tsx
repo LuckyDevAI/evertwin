@@ -9,6 +9,7 @@ import HeirViewer from "./pages/HeirViewer";
 import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminDashboard";
 import ManagerDashboard from "./pages/ManagerDashboard";
+import SubscriptionsDashboard from "./pages/SubscriptionsDashboard";
 import RoleGuard from "./components/RoleGuard";
 import NotFound from "./pages/NotFound";
 import Install from "./pages/Install";
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
           <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
+          <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
           <Route path="/install" element={<Install />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
