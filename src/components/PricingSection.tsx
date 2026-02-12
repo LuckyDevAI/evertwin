@@ -3,13 +3,13 @@ import { Check, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const plans = [
-  { name: "FREE", storage: "1 GB", price: null, highlight: false },
-  { name: "ARGENTO", storage: "5 GB", price: "10", highlight: false },
-  { name: "ORO", storage: "15 GB", price: "20", highlight: true },
-  { name: "PLATINO", storage: "30 GB", price: "30", highlight: false },
-  { name: "PALLADIO", storage: "70 GB", price: "50", highlight: false },
-  { name: "PLUTONIO", storage: "120 GB", price: "70", highlight: false },
-  { name: "URANIO", storage: "200 GB", price: "100", highlight: false },
+  { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false },
+  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false },
+  { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true },
+  { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false },
+  { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false },
+  { nameKey: "pricing.plan.plutonium", storage: "120 GB", price: "70", highlight: false },
+  { nameKey: "pricing.plan.uranium", storage: "200 GB", price: "100", highlight: false },
 ];
 
 const PricingSection = () => {
@@ -30,7 +30,7 @@ const PricingSection = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
           {plans.map((plan) => (
             <div
-              key={plan.name}
+              key={plan.nameKey}
               className={`relative rounded-2xl p-5 flex flex-col items-center text-center transition-all duration-300 hover:scale-105 ${
                 plan.highlight
                   ? "bg-gradient-to-br from-vivid-red via-vivid-green to-vivid-blue text-primary-foreground shadow-xl shadow-vivid-red/25 ring-2 ring-vivid-green scale-[1.02]"
@@ -44,7 +44,7 @@ const PricingSection = () => {
               )}
 
               <h3 className={`text-sm font-bold tracking-wider mt-2 mb-3 ${plan.highlight ? '' : 'text-foreground'}`}>
-                {plan.name}
+                {t(plan.nameKey)}
               </h3>
 
               <div className="mb-1">

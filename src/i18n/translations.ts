@@ -72,6 +72,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.freeDays': '10 Giorni Free',
     'pricing.renewal': 'RINNOVO',
     'pricing.renewalDesc': '7 giorni prima della scadenza annuale riceverai un avviso, con cui potrai rinnovare o cambiare il tuo piano.',
+    'pricing.plan.free': 'FREE',
+    'pricing.plan.silver': 'ARGENTO',
+    'pricing.plan.gold': 'ORO',
+    'pricing.plan.platinum': 'PLATINO',
+    'pricing.plan.palladium': 'PALLADIO',
+    'pricing.plan.plutonium': 'PLUTONIO',
+    'pricing.plan.uranium': 'URANIO',
     
     // Privacy Menu
     'privacy.localOnly': 'Solo Locale',
@@ -416,6 +423,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.freeDays': '10 Days Free',
     'pricing.renewal': 'RENEWAL',
     'pricing.renewalDesc': '7 days before annual expiry you will receive a notice, with which you can renew or change your plan.',
+    'pricing.plan.free': 'FREE',
+    'pricing.plan.silver': 'SILVER',
+    'pricing.plan.gold': 'GOLD',
+    'pricing.plan.platinum': 'PLATINUM',
+    'pricing.plan.palladium': 'PALLADIUM',
+    'pricing.plan.plutonium': 'PLUTONIUM',
+    'pricing.plan.uranium': 'URANIUM',
     
     // Privacy Menu
     'privacy.localOnly': 'Local Only',
@@ -974,6 +988,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.freeDays': '10 Días Gratis',
     'pricing.renewal': 'RENOVACIÓN',
     'pricing.renewalDesc': '7 días antes del vencimiento anual recibirás un aviso, con el cual podrás renovar o cambiar tu plan.',
+    'pricing.plan.free': 'GRATIS',
+    'pricing.plan.silver': 'PLATA',
+    'pricing.plan.gold': 'ORO',
+    'pricing.plan.platinum': 'PLATINO',
+    'pricing.plan.palladium': 'PALADIO',
+    'pricing.plan.plutonium': 'PLUTONIO',
+    'pricing.plan.uranium': 'URANIO',
     
     // Privacy Menu
     'privacy.localOnly': 'Solo Local',
@@ -1293,6 +1314,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.freeDays': '10 Jours Gratuits',
     'pricing.renewal': 'RENOUVELLEMENT',
     'pricing.renewalDesc': '7 jours avant l\'expiration annuelle, vous recevrez un avis pour renouveler ou changer votre plan.',
+    'pricing.plan.free': 'GRATUIT',
+    'pricing.plan.silver': 'ARGENT',
+    'pricing.plan.gold': 'OR',
+    'pricing.plan.platinum': 'PLATINE',
+    'pricing.plan.palladium': 'PALLADIUM',
+    'pricing.plan.plutonium': 'PLUTONIUM',
+    'pricing.plan.uranium': 'URANIUM',
     
     // Privacy Menu
     'privacy.localOnly': 'Local Uniquement',
@@ -1612,6 +1640,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.freeDays': '10 Tage Kostenlos',
     'pricing.renewal': 'VERLÄNGERUNG',
     'pricing.renewalDesc': '7 Tage vor dem jährlichen Ablauf erhalten Sie eine Benachrichtigung, um Ihren Plan zu verlängern oder zu ändern.',
+    'pricing.plan.free': 'KOSTENLOS',
+    'pricing.plan.silver': 'SILBER',
+    'pricing.plan.gold': 'GOLD',
+    'pricing.plan.platinum': 'PLATIN',
+    'pricing.plan.palladium': 'PALLADIUM',
+    'pricing.plan.plutonium': 'PLUTONIUM',
+    'pricing.plan.uranium': 'URAN',
     
     // Privacy Menu
     'privacy.localOnly': 'Nur Lokal',
