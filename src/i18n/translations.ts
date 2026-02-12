@@ -80,6 +80,22 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.plan.plutonium': 'PLUTONIO',
     'pricing.plan.uranium': 'URANIO',
     
+    // Subscription Manager
+    'sub.title': 'Il Tuo Abbonamento',
+    'sub.mobileTitle': 'Abbonamenti',
+    'sub.mobileDesc': 'Gli abbonamenti sono disponibili dall\'app mobile. Scarica l\'app per Google Play o Apple App Store per gestire il tuo piano.',
+    'sub.currentPlan': 'Piano attuale',
+    'sub.choosePlan': 'Scegli il piano perfetto per le tue esigenze',
+    'sub.hasPlan': 'Attualmente hai il piano',
+    'sub.popular': 'Popolare',
+    'sub.active': 'Attivo',
+    'sub.subscribe': 'Abbonati',
+    'sub.perYear': '/anno',
+    'sub.storage': 'storage',
+    'sub.restore': 'Ripristina acquisti',
+    'sub.restoring': 'Ripristino acquisti in corso...',
+    'sub.restored': 'Acquisti ripristinati!',
+    'sub.purchaseError': 'Errore durante l\'acquisto',
     // Privacy Menu
     'privacy.localOnly': 'Solo Locale',
     'privacy.alsoOnline': 'Anche Online',
@@ -138,6 +154,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.work': 'Lavoro',
     'tab.theme': 'Tema',
     'tab.language': 'Lingua',
+    'tab.storage': 'Spazio di Archiviazione',
+    'tab.grocery': 'Spesa',
+    'tab.weather': 'Meteo',
+    'tab.social-manager': 'Social Media Manager',
+    'tab.subscription': 'Abbonamento',
+    'tab.timer': 'Timer',
+    'tab.uazap': 'VideoChiama con Uazap',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -431,6 +454,23 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URANIUM',
     
+    // Subscription Manager
+    'sub.title': 'Your Subscription',
+    'sub.mobileTitle': 'Subscriptions',
+    'sub.mobileDesc': 'Subscriptions are available from the mobile app. Download the app from Google Play or Apple App Store to manage your plan.',
+    'sub.currentPlan': 'Current plan',
+    'sub.choosePlan': 'Choose the perfect plan for your needs',
+    'sub.hasPlan': 'You currently have the plan',
+    'sub.popular': 'Popular',
+    'sub.active': 'Active',
+    'sub.subscribe': 'Subscribe',
+    'sub.perYear': '/year',
+    'sub.storage': 'storage',
+    'sub.restore': 'Restore purchases',
+    'sub.restoring': 'Restoring purchases...',
+    'sub.restored': 'Purchases restored!',
+    'sub.purchaseError': 'Error during purchase',
+
     // Privacy Menu
     'privacy.localOnly': 'Local Only',
     'privacy.alsoOnline': 'Also Online',
@@ -475,6 +515,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.work': 'Work',
     'tab.theme': 'Theme',
     'tab.language': 'Language',
+    'tab.storage': 'Storage Space',
+    'tab.grocery': 'Groceries',
+    'tab.weather': 'Weather',
+    'tab.social-manager': 'Social Media Manager',
+    'tab.subscription': 'Subscription',
+    'tab.timer': 'Timer',
+    'tab.uazap': 'Video Call with Uazap',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -762,6 +809,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.work': 'Trabajo',
     'tab.theme': 'Tema',
     'tab.language': 'Idioma',
+    'tab.storage': 'Espacio de Almacenamiento',
+    'tab.grocery': 'Compras',
+    'tab.weather': 'Clima',
+    'tab.social-manager': 'Gestor de Redes Sociales',
+    'tab.subscription': 'Suscripción',
+    'tab.timer': 'Temporizador',
+    'tab.uazap': 'Videollamada con Uazap',
     
     // Sport Section
     'sport.title': 'Deporte & Rendimiento',
@@ -996,6 +1050,23 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.plan.plutonium': 'PLUTONIO',
     'pricing.plan.uranium': 'URANIO',
     
+    // Subscription Manager
+    'sub.title': 'Tu Suscripción',
+    'sub.mobileTitle': 'Suscripciones',
+    'sub.mobileDesc': 'Las suscripciones están disponibles desde la app móvil. Descarga la app de Google Play o Apple App Store para gestionar tu plan.',
+    'sub.currentPlan': 'Plan actual',
+    'sub.choosePlan': 'Elige el plan perfecto para tus necesidades',
+    'sub.hasPlan': 'Actualmente tienes el plan',
+    'sub.popular': 'Popular',
+    'sub.active': 'Activo',
+    'sub.subscribe': 'Suscribirse',
+    'sub.perYear': '/año',
+    'sub.storage': 'almacenamiento',
+    'sub.restore': 'Restaurar compras',
+    'sub.restoring': 'Restaurando compras...',
+    'sub.restored': '¡Compras restauradas!',
+    'sub.purchaseError': 'Error durante la compra',
+
     // Privacy Menu
     'privacy.localOnly': 'Solo Local',
     'privacy.alsoOnline': 'También Online',
@@ -1088,6 +1159,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.work': 'Travail',
     'tab.theme': 'Thème',
     'tab.language': 'Langue',
+    'tab.storage': 'Espace de Stockage',
+    'tab.grocery': 'Courses',
+    'tab.weather': 'Météo',
+    'tab.social-manager': 'Gestionnaire de Réseaux Sociaux',
+    'tab.subscription': 'Abonnement',
+    'tab.timer': 'Minuteur',
+    'tab.uazap': 'Appel Vidéo avec Uazap',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -1322,6 +1400,23 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URANIUM',
     
+    // Subscription Manager
+    'sub.title': 'Votre Abonnement',
+    'sub.mobileTitle': 'Abonnements',
+    'sub.mobileDesc': 'Les abonnements sont disponibles depuis l\'application mobile. Téléchargez l\'app sur Google Play ou Apple App Store pour gérer votre plan.',
+    'sub.currentPlan': 'Plan actuel',
+    'sub.choosePlan': 'Choisissez le plan parfait pour vos besoins',
+    'sub.hasPlan': 'Vous avez actuellement le plan',
+    'sub.popular': 'Populaire',
+    'sub.active': 'Actif',
+    'sub.subscribe': 'S\'abonner',
+    'sub.perYear': '/an',
+    'sub.storage': 'stockage',
+    'sub.restore': 'Restaurer les achats',
+    'sub.restoring': 'Restauration des achats...',
+    'sub.restored': 'Achats restaurés !',
+    'sub.purchaseError': 'Erreur lors de l\'achat',
+
     // Privacy Menu
     'privacy.localOnly': 'Local Uniquement',
     'privacy.alsoOnline': 'Aussi en Ligne',
@@ -1414,6 +1509,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'tab.work': 'Arbeit',
     'tab.theme': 'Design',
     'tab.language': 'Sprache',
+    'tab.storage': 'Speicherplatz',
+    'tab.grocery': 'Einkaufsliste',
+    'tab.weather': 'Wetter',
+    'tab.social-manager': 'Social-Media-Manager',
+    'tab.subscription': 'Abonnement',
+    'tab.timer': 'Timer',
+    'tab.uazap': 'Videoanruf mit Uazap',
     
     // Sport Section
     'sport.title': 'Sport & Leistung',
@@ -1648,6 +1750,23 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URAN',
     
+    // Subscription Manager
+    'sub.title': 'Ihr Abonnement',
+    'sub.mobileTitle': 'Abonnements',
+    'sub.mobileDesc': 'Abonnements sind über die mobile App verfügbar. Laden Sie die App aus Google Play oder Apple App Store herunter, um Ihren Plan zu verwalten.',
+    'sub.currentPlan': 'Aktueller Plan',
+    'sub.choosePlan': 'Wählen Sie den perfekten Plan für Ihre Bedürfnisse',
+    'sub.hasPlan': 'Sie haben derzeit den Plan',
+    'sub.popular': 'Beliebt',
+    'sub.active': 'Aktiv',
+    'sub.subscribe': 'Abonnieren',
+    'sub.perYear': '/Jahr',
+    'sub.storage': 'Speicher',
+    'sub.restore': 'Käufe wiederherstellen',
+    'sub.restoring': 'Käufe werden wiederhergestellt...',
+    'sub.restored': 'Käufe wiederhergestellt!',
+    'sub.purchaseError': 'Fehler beim Kauf',
+
     // Privacy Menu
     'privacy.localOnly': 'Nur Lokal',
     'privacy.alsoOnline': 'Auch Online',

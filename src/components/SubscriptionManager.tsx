@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Crown, RefreshCw, Smartphone, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface SubscriptionManagerProps {
   userId: string;
 }
 
 const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
+  const { t } = useLanguage();
   const {
     ready,
     products,
@@ -26,14 +28,14 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
     try {
       await purchase(productId);
     } catch {
-      toast.error("Errore durante l'acquisto");
+      toast.error(t('sub.purchaseError'));
     }
   };
 
   const handleRestore = async () => {
-    toast.info("Ripristino acquisti in corso...");
+    toast.info(t('sub.restoring'));
     await restorePurchases();
-    toast.success("Acquisti ripristinati!");
+    toast.success(t('sub.restored'));
   };
 
   if (platform === "web") {
@@ -41,11 +43,10 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Smartphone className="h-5 w-5" /> Abbonamenti
+            <Smartphone className="h-5 w-5" /> {t('sub.mobileTitle')}
           </CardTitle>
           <CardDescription>
-            Gli abbonamenti sono disponibili dall'app mobile.
-            Scarica l'app per Google Play o Apple App Store per gestire il tuo piano.
+            {t('sub.mobileDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -53,7 +54,7 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
             <div className="flex items-center gap-2">
               <Crown className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                Piano attuale: <strong className="text-primary uppercase">{currentPlan}</strong>
+                {t('sub.currentPlan')}: <strong className="text-primary uppercase">{currentPlan}</strong>
               </span>
             </div>
           )}
@@ -75,12 +76,12 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Crown className="h-5 w-5 text-primary" /> Il Tuo Abbonamento
+            <Crown className="h-5 w-5 text-primary" /> {t('sub.title')}
           </CardTitle>
           <CardDescription>
             {currentPlan
-              ? `Attualmente hai il piano ${currentPlan.toUpperCase()}`
-              : "Scegli il piano perfetto per le tue esigenze"}
+              ? `${t('sub.hasPlan')} ${currentPlan.toUpperCase()}`
+              : t('sub.choosePlan')}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -99,6 +100,7 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
             isCurrentPlan={currentPlan === product.plan}
             purchasing={purchasing === product.id}
             onPurchase={() => handlePurchase(product.id)}
+            t={t}
           />
         ))}
       </div>
@@ -106,7 +108,7 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
       <div className="flex justify-center pt-2">
         <Button variant="ghost" size="sm" onClick={handleRestore} className="text-xs">
           <RefreshCw className="h-3 w-3 mr-1" />
-          Ripristina acquisti
+          {t('sub.restore')}
         </Button>
       </div>
     </div>
@@ -118,11 +120,13 @@ const ProductCard = ({
   isCurrentPlan,
   purchasing,
   onPurchase,
+  t,
 }: {
   product: IAPProduct;
   isCurrentPlan: boolean;
   purchasing: boolean;
   onPurchase: () => void;
+  t: (key: string) => string;
 }) => {
   const isPopular = product.plan === "oro";
 
@@ -139,7 +143,7 @@ const ProductCard = ({
       {isPopular && !isCurrentPlan && (
         <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10">
           <Badge className="bg-primary text-primary-foreground text-[10px] px-2 py-0.5 flex items-center gap-1">
-            <Zap className="h-2.5 w-2.5" /> Popolare
+            <Zap className="h-2.5 w-2.5" /> {t('sub.popular')}
           </Badge>
         </div>
       )}
@@ -147,7 +151,7 @@ const ProductCard = ({
       {isCurrentPlan && (
         <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10">
           <Badge className="bg-primary text-primary-foreground text-[10px] px-2 py-0.5 flex items-center gap-1">
-            <Check className="h-2.5 w-2.5" /> Attivo
+            <Check className="h-2.5 w-2.5" /> {t('sub.active')}
           </Badge>
         </div>
       )}
@@ -159,11 +163,11 @@ const ProductCard = ({
           <span className="text-2xl font-extrabold text-primary">
             {product.storePrice || `€${product.priceYearly}`}
           </span>
-          <span className="text-xs text-muted-foreground">/anno</span>
+          <span className="text-xs text-muted-foreground">{t('sub.perYear')}</span>
         </div>
 
         <p className="text-xs text-muted-foreground">
-          {product.storageGb} GB storage
+          {product.storageGb} GB {t('sub.storage')}
         </p>
 
         <Button
@@ -177,10 +181,10 @@ const ProductCard = ({
             <Loader2 className="h-3 w-3 animate-spin mr-1" />
           ) : isCurrentPlan ? (
             <>
-              <Check className="h-3 w-3 mr-1" /> Attivo
+              <Check className="h-3 w-3 mr-1" /> {t('sub.active')}
             </>
           ) : (
-            "Abbonati"
+            t('sub.subscribe')
           )}
         </Button>
       </CardContent>
