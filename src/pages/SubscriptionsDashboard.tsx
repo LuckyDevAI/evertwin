@@ -272,11 +272,16 @@ const SubscriptionsDashboard = () => {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {row.plan ? (
-                            <Badge variant="outline" className="uppercase text-xs">
-                              {PLANS.find(p => p.value === row.plan)?.label || row.plan}
-                            </Badge>
-                          ) : (
+                          {row.plan ? (() => {
+                            const isExpired = row.expires_at && new Date(row.expires_at) < new Date();
+                            const isFrozen = row.plan === "free" && isExpired;
+                            const planLabel = isFrozen ? "FROZEN" : (PLANS.find(p => p.value === row.plan)?.label || row.plan);
+                            return (
+                              <Badge variant={isFrozen ? "destructive" : "outline"} className="uppercase text-xs">
+                                {planLabel}
+                              </Badge>
+                            );
+                          })() : (
                             <span className="text-xs text-muted-foreground">—</span>
                           )}
                         </TableCell>
