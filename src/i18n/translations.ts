@@ -135,7 +135,13 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'admsub.editNote': 'Il piano precedente verrà disattivato e il nuovo piano partirà da oggi con scadenza tra 1 anno.',
     'admsub.cancel': 'Annulla',
     'admsub.save': 'Salva',
-    
+
+    // Frozen
+    'frozen.title': 'Account Sospeso',
+    'frozen.message': 'Il tuo periodo di prova gratuita di 10 giorni è terminato. Per continuare ad usare EternyTwin, sottoscrivi un abbonamento tramite Google Play o App Store.',
+    'frozen.subscribe': 'Sottoscrivi Abbonamento',
+    'frozen.contact': 'Contatta il supporto per assistenza.',
+
     // Privacy Menu
     'privacy.localOnly': 'Solo Locale',
     'privacy.alsoOnline': 'Anche Online',
@@ -549,6 +555,12 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'admsub.editNote': 'The previous plan will be deactivated and the new plan will start today expiring in 1 year.',
     'admsub.cancel': 'Cancel',
     'admsub.save': 'Save',
+
+    // Frozen
+    'frozen.title': 'Account Suspended',
+    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.subscribe': 'Subscribe Now',
+    'frozen.contact': 'Contact support for assistance.',
 
     // Privacy Menu
     'privacy.localOnly': 'Local Only',
@@ -1185,6 +1197,12 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'admsub.cancel': 'Cancelar',
     'admsub.save': 'Guardar',
 
+    // Frozen
+    'frozen.title': 'Cuenta Suspendida',
+    'frozen.message': 'Tu período de prueba gratuito de 10 días ha terminado. Para seguir usando EternyTwin, suscríbete a través de Google Play o App Store.',
+    'frozen.subscribe': 'Suscribirse Ahora',
+    'frozen.contact': 'Contacta al soporte para asistencia.',
+
     // Privacy Menu
     'privacy.localOnly': 'Solo Local',
     'privacy.alsoOnline': 'También Online',
@@ -1574,6 +1592,12 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'admsub.cancel': 'Annuler',
     'admsub.save': 'Sauvegarder',
 
+    // Frozen
+    'frozen.title': 'Compte Suspendu',
+    'frozen.message': 'Votre période d\'essai gratuite de 10 jours est terminée. Pour continuer à utiliser EternyTwin, abonnez-vous via Google Play ou App Store.',
+    'frozen.subscribe': 'S\'abonner Maintenant',
+    'frozen.contact': 'Contactez le support pour obtenir de l\'aide.',
+
     // Privacy Menu
     'privacy.localOnly': 'Local Uniquement',
     'privacy.alsoOnline': 'Aussi en Ligne',
@@ -1962,6 +1986,12 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'admsub.editNote': 'Der vorherige Plan wird deaktiviert und der neue Plan beginnt heute mit Ablauf in 1 Jahr.',
     'admsub.cancel': 'Abbrechen',
     'admsub.save': 'Speichern',
+
+    // Frozen
+    'frozen.title': 'Konto Gesperrt',
+    'frozen.message': 'Ihre 10-tägige kostenlose Testphase ist abgelaufen. Um EternyTwin weiter zu nutzen, abonnieren Sie über Google Play oder App Store.',
+    'frozen.subscribe': 'Jetzt Abonnieren',
+    'frozen.contact': 'Kontaktieren Sie den Support für Hilfe.',
 
     // Privacy Menu
     'privacy.localOnly': 'Nur Lokal',

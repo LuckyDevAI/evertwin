@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
+import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import HeirsManager from "@/components/HeirsManager";
 import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
@@ -77,6 +78,7 @@ const Home = () => {
   const { currentTheme, setTheme } = useTheme();
   useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);
+  const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
 
   // Deep link: /home?voice=true → auto-start voice chat
   useEffect(() => {
@@ -204,6 +206,25 @@ const Home = () => {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="w-full max-w-md">
           <AuthForm onSuccess={() => {}} />
+        </div>
+      </div>
+    );
+  }
+
+  // Frozen account: only show subscription options
+  if (isFrozen) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-6">
+          <div className="text-center space-y-4">
+            <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
+              <Snowflake className="h-10 w-10 text-destructive" />
+            </div>
+            <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
+            <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
+          </div>
+          <SubscriptionManager userId={user.id} />
+          <p className="text-center text-xs text-muted-foreground">{t('frozen.contact')}</p>
         </div>
       </div>
     );
