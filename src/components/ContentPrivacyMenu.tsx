@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface ContentPrivacyState {
   isOnline: boolean;
@@ -32,6 +33,7 @@ const ContentPrivacyMenu = ({
   onAdd,
   onDelete,
 }: ContentPrivacyMenuProps) => {
+  const { t } = useLanguage();
   const [state, setState] = useState<ContentPrivacyState>({
     isOnline: initialState?.isOnline ?? false,
     isPublic: initialState?.isPublic ?? false,
@@ -42,6 +44,12 @@ const ContentPrivacyMenu = ({
     const newState = { ...state, [key]: value };
     setState(newState);
     onStateChange?.(contentId, newState);
+  };
+
+  const renderMultiline = (text: string) => {
+    return text.split('\n').map((line, i, arr) => (
+      <span key={i}>{line}{i < arr.length - 1 && <br />}</span>
+    ));
   };
 
   return (
@@ -65,7 +73,7 @@ const ContentPrivacyMenu = ({
             className="text-xs font-medium"
             style={{ color: state.isOnline ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
-            {state.isOnline ? "Anche Online" : "Solo Locale"}
+            {state.isOnline ? t('privacy.alsoOnline') : t('privacy.localOnly')}
           </span>
           <Switch
             checked={state.isOnline}
@@ -80,7 +88,7 @@ const ContentPrivacyMenu = ({
             className="text-xs font-medium"
             style={{ color: state.isPublic ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
-            {state.isPublic ? "Contenuto Pubblico" : "Contenuto Privato"}
+            {state.isPublic ? t('privacy.public') : t('privacy.private')}
           </span>
           <Switch
             checked={state.isPublic}
@@ -96,8 +104,8 @@ const ContentPrivacyMenu = ({
             style={{ color: state.isBackup ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isBackup
-              ? <>Aggiungere ai Backup<br />di Apple o di Android</>
-              : <>Non aggiungere ai Backup<br />di Apple o di Android</>}
+              ? renderMultiline(t('privacy.backupOn'))
+              : renderMultiline(t('privacy.backupOff'))}
           </span>
           <Switch
             checked={state.isBackup}
@@ -111,15 +119,15 @@ const ContentPrivacyMenu = ({
         <div className="grid grid-cols-3 gap-1 py-1">
           <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Pencil className="h-3.5 w-3.5 shrink-0" />
-            Modifica
+            {t('privacy.edit')}
           </Button>
           <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Plus className="h-3.5 w-3.5 shrink-0" />
-            Aggiungi
+            {t('privacy.add')}
           </Button>
           <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1.5 h-9 w-full justify-center text-destructive hover:text-destructive">
             <Trash2 className="h-3.5 w-3.5 shrink-0" />
-            Cancella
+            {t('privacy.delete')}
           </Button>
         </div>
 
@@ -127,12 +135,12 @@ const ContentPrivacyMenu = ({
         <DropdownMenuSeparator />
         <div className="pt-1">
           <p className="text-[10px] text-muted-foreground text-center leading-tight">
-            HAI IL TOTALE CONTROLLO DEI TUOI DATI.
+            {t('privacy.gdpr1')}
             <br />
             <span className="opacity-70">
-              (GDPR Ue 2016/679,
+              {t('privacy.gdpr2')}
               <br />
-              General Data Protection Regulation)
+              {t('privacy.gdpr3')}
             </span>
           </p>
         </div>
