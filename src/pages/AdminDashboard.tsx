@@ -413,7 +413,14 @@ const AdminDashboard = () => {
                                     const sub = subscriptions.find(s => s.user_id === p.user_id);
                                     const planLabel = sub?.plan ? (PLANS.find(pl => pl.value === sub.plan)?.label || sub.plan.toUpperCase()) : "—";
                                     return sub?.plan ? (
-                                      <Badge variant="outline" className="uppercase text-[10px]">{planLabel}</Badge>
+                                      <div>
+                                        <Badge variant="outline" className="uppercase text-[10px]">{planLabel}</Badge>
+                                        {sub.expires_at && (
+                                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                                            {new Date(sub.expires_at).toLocaleDateString("it-IT")}
+                                          </p>
+                                        )}
+                                      </div>
                                     ) : (
                                       <span className="text-xs text-muted-foreground">—</span>
                                     );
