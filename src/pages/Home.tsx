@@ -68,6 +68,7 @@ const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoStartVoice, setAutoStartVoice] = useState(false);
+  const [selectedUpcoming, setSelectedUpcoming] = useState<string | null>(null);
 
   useReminderNotifications();
   useAlarmNotifications();
@@ -382,14 +383,50 @@ const Home = () => {
               { icon: "🎟️", label: "Tickets" },
               { icon: "✈️", label: "Viaggi" },
             ].map(({ icon, label }) => (
-              <span
+              <button
                 key={label}
-                className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg bg-secondary/30 text-muted-foreground cursor-default"
+                type="button"
+                onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
+                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
+                  selectedUpcoming === label 
+                    ? "bg-primary/20 text-primary ring-1 ring-primary/40 opacity-100" 
+                    : "bg-secondary/30 text-muted-foreground hover:bg-secondary/50 hover:opacity-80"
+                }`}
               >
                 {icon} {label}
-              </span>
+              </button>
             ))}
           </div>
+          {selectedUpcoming && (
+            <div className="mt-3 p-4 rounded-xl border border-primary/20 bg-primary/5 text-center space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+              <p className="text-lg font-semibold text-foreground">
+                {(() => { const item = [
+                  { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
+                  { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
+                  { icon: "📖", label: "Diario pubblico" }, { icon: "💊", label: "Farmaci smart" }, { icon: "🎬", label: "Film preferiti" },
+                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "Lavoro" }, { icon: "📧", label: "Lettere future" },
+                  { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
+                  { icon: "📺", label: "Mia Serie" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
+                  { icon: "❤️", label: "Salute" }, { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
+                  { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" }, { icon: "🎟️", label: "Tickets" },
+                  { icon: "✈️", label: "Viaggi" },
+                ].find(i => i.label === selectedUpcoming); return item ? `${item.icon} ${item.label}` : selectedUpcoming; })()}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Nuova funzione in arrivo.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                La troverai nelle funzioni quando sarà attiva.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedUpcoming(null)}
+                className="mt-2 text-xs text-primary hover:underline"
+              >
+                Chiudi
+              </button>
+            </div>
+          )}
         </details>
 
         {/* Storage Quota moved to Profile tab */}
