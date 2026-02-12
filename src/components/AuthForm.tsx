@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User } from "lucide-react";
-import PhoneInput from "@/components/PhoneInput";
+import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
 
 interface AuthFormProps {
@@ -42,8 +42,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         toast.error("Nome e cognome sono obbligatori");
         return;
       }
-      if (!phone.trim()) {
-        toast.error("Il numero di cellulare è obbligatorio (necessario per OTP 2FA)");
+      const phoneValidation = validatePhone(phone);
+      if (!phoneValidation.valid) {
+        toast.error(phoneValidation.message || "Numero di telefono non valido");
         return;
       }
     }
@@ -359,6 +360,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
               onChange={setPhone}
               placeholder="Cellulare (per OTP 2FA)"
               required
+              showValidation
             />
           </>
         )}
