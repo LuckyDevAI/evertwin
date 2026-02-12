@@ -3,13 +3,13 @@ import { Check, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const plans = [
-  { name: "FREE", storage: "1 GB", price: null, label: "10 Giorni Free", highlight: false },
-  { name: "ARGENTO", storage: "5 GB", price: "10", label: "€/anno", highlight: false },
-  { name: "ORO", storage: "15 GB", price: "20", label: "€/anno", highlight: true },
-  { name: "PLATINO", storage: "30 GB", price: "30", label: "€/anno", highlight: false },
-  { name: "PALLADIO", storage: "70 GB", price: "50", label: "€/anno", highlight: false },
-  { name: "PLUTONIO", storage: "120 GB", price: "70", label: "€/anno", highlight: false },
-  { name: "URANIO", storage: "200 GB", price: "100", label: "€/anno", highlight: false },
+  { name: "FREE", storage: "1 GB", price: null, highlight: false },
+  { name: "ARGENTO", storage: "5 GB", price: "10", highlight: false },
+  { name: "ORO", storage: "15 GB", price: "20", highlight: true },
+  { name: "PLATINO", storage: "30 GB", price: "30", highlight: false },
+  { name: "PALLADIO", storage: "70 GB", price: "50", highlight: false },
+  { name: "PLUTONIO", storage: "120 GB", price: "70", highlight: false },
+  { name: "URANIO", storage: "200 GB", price: "100", highlight: false },
 ];
 
 const PricingSection = () => {
@@ -20,10 +20,10 @@ const PricingSection = () => {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-            {t('pricing.title') !== 'pricing.title' ? t('pricing.title') : 'Scegli il Tuo Piano'}
+            {t('pricing.title')}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            {t('pricing.subtitle') !== 'pricing.subtitle' ? t('pricing.subtitle') : 'Inizia gratis, poi scegli il piano perfetto per le tue esigenze.'}
+            {t('pricing.subtitle')}
           </p>
         </div>
 
@@ -39,7 +39,7 @@ const PricingSection = () => {
             >
               {plan.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-vivid-blue text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                  <Zap className="h-3 w-3" /> Popolare
+                  <Zap className="h-3 w-3" /> {t('pricing.popular')}
                 </div>
               )}
 
@@ -52,17 +52,17 @@ const PricingSection = () => {
                   <div className="flex items-baseline justify-center gap-1">
                     <span className={`text-3xl font-extrabold ${!plan.highlight ? 'text-vivid-green' : ''}`}>{plan.price}</span>
                     <span className={`text-sm ${plan.highlight ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                      {plan.label}
+                      {t('pricing.perYear')}
                     </span>
                   </div>
                 ) : (
-                  <div className="text-lg font-bold">{plan.label}</div>
+                  <div className="text-lg font-bold">{t('pricing.freeDays')}</div>
                 )}
               </div>
 
               <div className={`flex items-center gap-1.5 mt-3 mb-4 text-sm ${plan.highlight ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
                 <Check className={`h-4 w-4 ${!plan.highlight ? 'text-vivid-red' : ''}`} />
-                <span>{plan.storage} storage</span>
+                <span>{plan.storage} {t('pricing.storage')}</span>
               </div>
 
               <Button
@@ -70,18 +70,16 @@ const PricingSection = () => {
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
               >
-                {plan.price ? 'Scegli' : 'Inizia Gratis'}
+                {plan.price ? t('pricing.choose') : t('pricing.startFree')}
               </Button>
             </div>
           ))}
 
           {/* Casella RINNOVO come 8° elemento nella griglia */}
           <div className="relative rounded-2xl p-5 flex flex-col items-center justify-start text-center transition-all duration-300 hover:scale-105 bg-card border border-border shadow-lg">
-            <h3 className="text-sm font-bold tracking-wider mt-2 mb-3 text-foreground">RINNOVO</h3>
+            <h3 className="text-sm font-bold tracking-wider mt-2 mb-3 text-foreground">{t('pricing.renewal')}</h3>
             <p className="text-muted-foreground text-xs leading-relaxed -mt-[10px]">
-              7 giorni prima della scadenza annuale riceverai un avviso,
-              <br />
-              con cui potrai rinnovare o cambiare il tuo piano.
+              {t('pricing.renewalDesc')}
             </p>
           </div>
         </div>
