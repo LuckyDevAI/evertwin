@@ -56,7 +56,7 @@ const ContentPrivacyMenu = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-72 p-4 space-y-4"
+        className="w-80 p-4 space-y-3"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Switch I: Solo Locale / Anche Online */}
@@ -108,17 +108,17 @@ const ContentPrivacyMenu = ({
 
         {/* Edit Actions */}
         <DropdownMenuSeparator />
-        <div className="flex items-center justify-center gap-2 py-1">
-          <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1">
-            <Pencil className="h-3 w-3" />
+        <div className="grid grid-cols-3 gap-1 py-1">
+          <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1.5 h-9 w-full justify-center">
+            <Pencil className="h-3.5 w-3.5 shrink-0" />
             Modifica
           </Button>
-          <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1">
-            <Plus className="h-3 w-3" />
+          <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1.5 h-9 w-full justify-center">
+            <Plus className="h-3.5 w-3.5 shrink-0" />
             Aggiungi
           </Button>
-          <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1 text-destructive hover:text-destructive">
-            <Trash2 className="h-3 w-3" />
+          <Button variant="ghost" size="sm" onClick={onDelete} className="text-xs gap-1.5 h-9 w-full justify-center text-destructive hover:text-destructive">
+            <Trash2 className="h-3.5 w-3.5 shrink-0" />
             Cancella
           </Button>
         </div>
