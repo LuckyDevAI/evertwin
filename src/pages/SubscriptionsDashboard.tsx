@@ -274,7 +274,7 @@ const SubscriptionsDashboard = () => {
                         <TableCell>
                           {row.plan ? (
                             <Badge variant="outline" className="uppercase text-xs">
-                              {row.plan}
+                              {PLANS.find(p => p.value === row.plan)?.label || row.plan}
                             </Badge>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
