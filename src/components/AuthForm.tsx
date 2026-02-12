@@ -358,7 +358,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             <PhoneInput
               value={phone}
               onChange={setPhone}
-              placeholder="Cellulare (per OTP 2FA)"
+              placeholder="Cellulare (per OTP 2FA) Solo"
               required
               showValidation
             />
