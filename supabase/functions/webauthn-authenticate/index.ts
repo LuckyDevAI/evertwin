@@ -22,9 +22,8 @@ serve(async (req) => {
       if (!email) throw new Error("Email is required");
 
       // Find user by email
-      const { data: userData } = await supabase.auth.admin.listUsers();
-      const targetUser = userData?.users?.find(u => u.email === email);
-      if (!targetUser) throw new Error("User not found");
+      const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
+      if (userError || !targetUser) throw new Error("User not found");
 
       // Get user's credentials
       const { data: credentials } = await supabase
@@ -60,9 +59,8 @@ serve(async (req) => {
       if (!email || !credentialId) throw new Error("Missing fields");
 
       // Find user
-      const { data: userData } = await supabase.auth.admin.listUsers();
-      const targetUser = userData?.users?.find(u => u.email === email);
-      if (!targetUser) throw new Error("User not found");
+      const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
+      if (userError || !targetUser) throw new Error("User not found");
 
       // Verify challenge exists
       const { data: challenges } = await supabase
