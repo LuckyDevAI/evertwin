@@ -86,19 +86,22 @@ serve(async (req) => {
       );
     }
 
-    // Heir security check
+    // Heir security check with audit logging
     if (ownerId && authenticatedUserId && ownerId !== authenticatedUserId) {
+      const heirUserEmail = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "";
       const { data: heirCheck } = await supabase
         .from("heirs").select("id")
         .eq("owner_id", ownerId)
-        .eq("heir_email", (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "")
+        .eq("heir_email", heirUserEmail)
         .single();
       if (!heirCheck) {
+        console.warn(`[AUDIT] Unauthorized heir access attempt: user=${authenticatedUserId} tried to access owner=${ownerId}`);
         return new Response(
           JSON.stringify({ error: "Accesso non autorizzato" }),
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
+      console.info(`[AUDIT] Heir access granted: heir=${authenticatedUserId} (${heirUserEmail}) accessing owner=${ownerId}`);
     }
 
     // Handle image generation request
