@@ -1,13 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
-import "@fontsource/cascadia-code/400.css";
-import "@fontsource/cascadia-code/500.css";
-import "@fontsource/cascadia-code/600.css";
-import "@fontsource/cascadia-code/700.css";
-import "@fontsource/barlow-condensed/400.css";
-import "@fontsource/barlow-condensed/500.css";
-import "@fontsource/barlow-condensed/600.css";
-import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/oswald/400.css";
+import "@fontsource/oswald/500.css";
+import "@fontsource/oswald/600.css";
+import "@fontsource/oswald/700.css";
 import App from "./App.tsx";
 import "./index.css";
 
