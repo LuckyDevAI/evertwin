@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Oswald', 'sans-serif'],
-        display: ['Oswald', 'sans-serif'],
-        condensed: ['Oswald', 'sans-serif'],
+        sans: ['Roboto Condensed', 'sans-serif'],
+        display: ['Roboto Condensed', 'sans-serif'],
+        condensed: ['Roboto Condensed', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
