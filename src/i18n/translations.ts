@@ -1,4 +1,4 @@
-export type LanguageId = 'it' | 'en' | 'es' | 'fr' | 'de';
+export type LanguageId = 'it' | 'en' | 'en-us' | 'es' | 'fr' | 'de';
 
 export interface Language {
   id: LanguageId;
@@ -9,12 +9,13 @@ export interface Language {
 export const languages: Language[] = [
   { id: 'it', name: 'Italiano', flag: '🇮🇹' },
   { id: 'en', name: 'English', flag: '🇬🇧' },
+  { id: 'en-us', name: 'English (US)', flag: '🇺🇸' },
   { id: 'es', name: 'Español', flag: '🇪🇸' },
   { id: 'fr', name: 'Français', flag: '🇫🇷' },
   { id: 'de', name: 'Deutsch', flag: '🇩🇪' },
 ];
 
-export const translations: Record<LanguageId, Record<string, string>> = {
+export const translations: Record<string, Record<string, string>> = {
   it: {
     // Navbar
     'nav.features': 'Funzionalità',
@@ -2012,3 +2013,7 @@ export const translations: Record<LanguageId, Record<string, string>> = {
     'language.change': 'Sprache ändern',
   },
 };
+
+// en-us shares all translations with en (British English)
+// Add US-specific overrides here if needed in the future
+translations['en-us'] = { ...translations['en'] };

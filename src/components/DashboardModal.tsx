@@ -245,6 +245,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   const FLAG_COLORS: Record<LanguageId, string[]> = {
                     it: ['#009246', '#ffffff', '#CE2B37'],
                     en: ['#012169', '#ffffff', '#C8102E'],
+                    'en-us': ['#3C3B6E', '#ffffff', '#B22234'],
                     es: ['#AA151B', '#F1BF00', '#AA151B'],
                     fr: ['#002395', '#ffffff', '#ED2939'],
                     de: ['#000000', '#DD0000', '#FFCC00'],
