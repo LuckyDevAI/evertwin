@@ -13,6 +13,7 @@ import SubscriptionsDashboard from "./pages/SubscriptionsDashboard";
 import RoleGuard from "./components/RoleGuard";
 import NotFound from "./pages/NotFound";
 import Install from "./pages/Install";
+import Store from "./pages/Store";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
           <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
           <Route path="/install" element={<Install />} />
+          <Route path="/store" element={<Store />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
