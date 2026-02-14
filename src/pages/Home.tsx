@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
@@ -6,36 +6,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
-import HeirsManager from "@/components/HeirsManager";
-import FamilyTreeVisualization from "@/components/FamilyTreeVisualization";
-import EncryptedExport from "@/components/EncryptedExport";
-import ProfileSettings from "@/components/ProfileSettings";
-import SocialTimelineUnified from "@/components/SocialTimelineUnified";
-import ProfilePhotoUploader from "@/components/ProfilePhotoUploader";
-import VoiceSamplesUploader from "@/components/VoiceSamplesUploader";
-import RemindersManager from "@/components/RemindersManager";
-import AlarmsManager from "@/components/AlarmsManager";
-import RoutinesManager from "@/components/RoutinesManager";
-import ChatWithSelf from "@/components/ChatWithSelf";
-import StoriesManager from "@/components/StoriesManager";
-import VideoUploader from "@/components/VideoUploader";
-
-import StorageQuotaDisplay from "@/components/StorageQuotaDisplay";
-import SportManager from "@/components/SportManager";
-import HealthManager from "@/components/HealthManager";
-import WorkManager from "@/components/WorkManager";
-import MusicManager from "@/components/MusicManager";
-import CuckooClock from "@/components/CuckooClock";
-import CallManager from "@/components/CallManager";
-import WhatsAppManager from "@/components/WhatsAppManager";
-import TimerManager from "@/components/TimerManager";
-import LocalAIManager from "@/components/LocalAIManager";
-import GroceryManager from "@/components/GroceryManager";
-import BiometricSettings from "@/components/BiometricSettings";
-import WeatherManager from "@/components/WeatherManager";
-import SubscriptionManager from "@/components/SubscriptionManager";
-import { useTheme, themes } from "@/hooks/useTheme";
-import VoiceCommandListener from "@/components/VoiceCommandListener";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -46,6 +16,43 @@ import { useHealthReminderNotifications } from "@/hooks/useHealthReminderNotific
 import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
+import { useTheme, themes } from "@/hooks/useTheme";
+
+// Lazy-loaded components to reduce main bundle size and FID
+const HeirsManager = lazy(() => import("@/components/HeirsManager"));
+const FamilyTreeVisualization = lazy(() => import("@/components/FamilyTreeVisualization"));
+const EncryptedExport = lazy(() => import("@/components/EncryptedExport"));
+const ProfileSettings = lazy(() => import("@/components/ProfileSettings"));
+const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
+const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
+const VoiceSamplesUploader = lazy(() => import("@/components/VoiceSamplesUploader"));
+const RemindersManager = lazy(() => import("@/components/RemindersManager"));
+const AlarmsManager = lazy(() => import("@/components/AlarmsManager"));
+const RoutinesManager = lazy(() => import("@/components/RoutinesManager"));
+const ChatWithSelf = lazy(() => import("@/components/ChatWithSelf"));
+const StoriesManager = lazy(() => import("@/components/StoriesManager"));
+const VideoUploader = lazy(() => import("@/components/VideoUploader"));
+const StorageQuotaDisplay = lazy(() => import("@/components/StorageQuotaDisplay"));
+const SportManager = lazy(() => import("@/components/SportManager"));
+const HealthManager = lazy(() => import("@/components/HealthManager"));
+const WorkManager = lazy(() => import("@/components/WorkManager"));
+const MusicManager = lazy(() => import("@/components/MusicManager"));
+const CuckooClock = lazy(() => import("@/components/CuckooClock"));
+const CallManager = lazy(() => import("@/components/CallManager"));
+const WhatsAppManager = lazy(() => import("@/components/WhatsAppManager"));
+const TimerManager = lazy(() => import("@/components/TimerManager"));
+const LocalAIManager = lazy(() => import("@/components/LocalAIManager"));
+const GroceryManager = lazy(() => import("@/components/GroceryManager"));
+const BiometricSettings = lazy(() => import("@/components/BiometricSettings"));
+const WeatherManager = lazy(() => import("@/components/WeatherManager"));
+const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
+const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
+
+const LazyFallback = () => (
+  <div className="flex items-center justify-center py-8">
+    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather";
 
@@ -232,22 +239,24 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <VoiceCommandListener
-        onOpenDashboard={() => {}}
-        onNavigateTab={(tab) => setActiveTab(tab as TabId)}
-        onTimerCommand={(minutes, seconds) => {
-          setActiveTab('timer');
-          setTimerPreset({ minutes, seconds });
-        }}
-        onGroceryAdd={(item) => {
-          setActiveTab('grocery');
-          setGroceryAdd(item);
-        }}
-        onGroceryRemove={(item) => {
-          setActiveTab('grocery');
-          setGroceryRemove(item);
-        }}
-      />
+      <Suspense fallback={null}>
+        <VoiceCommandListener
+          onOpenDashboard={() => {}}
+          onNavigateTab={(tab) => setActiveTab(tab as TabId)}
+          onTimerCommand={(minutes, seconds) => {
+            setActiveTab('timer');
+            setTimerPreset({ minutes, seconds });
+          }}
+          onGroceryAdd={(item) => {
+            setActiveTab('grocery');
+            setGroceryAdd(item);
+          }}
+          onGroceryRemove={(item) => {
+            setActiveTab('grocery');
+            setGroceryRemove(item);
+          }}
+        />
+      </Suspense>
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
         {/* User Header */}
         <div className="flex items-center justify-between pt-4">
@@ -466,6 +475,7 @@ const Home = () => {
         {/* Storage Quota moved to Profile tab */}
 
         {/* Tab Content */}
+        <Suspense fallback={<LazyFallback />}>
         <div>
           {activeTab === "photo" ? <ProfilePhotoUploader />
             : activeTab === "video" ? <VideoUploader onSave={() => {}} />
@@ -573,6 +583,7 @@ const Home = () => {
             : <EncryptedExport />
           }
         </div>
+        </Suspense>
       </div>
     </div>
   );
