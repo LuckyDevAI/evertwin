@@ -10,8 +10,12 @@ export function useLanguage() {
       if (saved && languages.some(l => l.id === saved)) {
         return saved as LanguageId;
       }
-      // Detect browser language
-      const browserLang = navigator.language.split('-')[0];
+      // Detect browser language (check full locale first, then base language)
+      const browserLocale = navigator.language.toLowerCase();
+      if (languages.some(l => l.id === browserLocale)) {
+        return browserLocale as LanguageId;
+      }
+      const browserLang = browserLocale.split('-')[0];
       if (languages.some(l => l.id === browserLang)) {
         return browserLang as LanguageId;
       }
