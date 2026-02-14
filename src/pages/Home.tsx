@@ -366,7 +366,7 @@ const Home = () => {
                   style={{
                     color,
                     ...(isDark ? {
-                      WebkitTextStroke: '0.5px rgba(253,224,71,0.7)',
+                      WebkitTextStroke: '0.25px rgba(253,224,71,0.35)',
                     } : {}),
                     ...(activeTab === id ? {
                       boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
