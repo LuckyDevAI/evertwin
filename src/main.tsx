@@ -1,9 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
-import "@fontsource/oswald/400.css";
-import "@fontsource/oswald/500.css";
-import "@fontsource/oswald/600.css";
-import "@fontsource/oswald/700.css";
+import "@fontsource/roboto-condensed/400.css";
+import "@fontsource/roboto-condensed/500.css";
+import "@fontsource/roboto-condensed/600.css";
+import "@fontsource/roboto-condensed/700.css";
 import App from "./App.tsx";
 import "./index.css";
 
