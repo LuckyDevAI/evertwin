@@ -54,6 +54,15 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
   const { t, currentLanguage } = useLanguage();
 
   // Handle voice command tab navigation
+  const isDarkColor = (hex: string) => {
+    if (hex.startsWith('hsl')) return false;
+    const c = hex.replace('#', '');
+    const r = parseInt(c.substring(0, 2), 16);
+    const g = parseInt(c.substring(2, 4), 16);
+    const b = parseInt(c.substring(4, 6), 16);
+    return (r * 299 + g * 587 + b * 114) / 1000 < 80;
+  };
+
   useEffect(() => {
     if (isOpen && initialTab) {
       setActiveTab(initialTab as typeof activeTab);
@@ -290,6 +299,9 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                         }`}
                         style={{
                           color: flagColor,
+                          ...(isDarkColor(flagColor) ? {
+                            WebkitTextStroke: '0.5px rgba(253,224,71,0.7)',
+                          } : {}),
                           ...(activeTab === id ? {
                             boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
                             textShadow: '0 0 8px rgba(253,224,71,0.6)',
