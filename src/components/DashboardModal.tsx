@@ -300,7 +300,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                         style={{
                           color: flagColor,
                           ...(isDarkColor(flagColor) ? {
-                            WebkitTextStroke: '0.25px rgba(253,224,71,0.35)',
+                            WebkitTextStroke: '0.25px rgba(255,255,255,0.35)',
                           } : {}),
                           ...(activeTab === id ? {
                             boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
