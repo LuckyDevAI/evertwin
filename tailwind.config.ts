@@ -15,7 +15,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Cascadia Code', 'monospace'],
-        display: ['Cascadia Code', 'monospace'],
+        display: ['Barlow Condensed', 'Cascadia Code', 'sans-serif'],
+        condensed: ['Barlow Condensed', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
