@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Cascadia Code font imported via @fontsource in main.tsx */
+/* Oswald font imported via @fontsource in main.tsx */
 
 @layer base {
   :root {
@@ -69,11 +69,6 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Cascadia Code', monospace;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cascadia Code', monospace;
   }
 }
 
