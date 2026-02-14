@@ -21,6 +21,7 @@
     "@ffmpeg/util": "^0.12.2",
     "@fontsource/barlow-condensed": "^5.2.8",
     "@fontsource/cascadia-code": "^5.2.3",
+    "@fontsource/oswald": "^5.2.8",
     "@hookform/resolvers": "^3.10.0",
     "@lovable.dev/cloud-auth-js": "^0.0.2",
     "@mlc-ai/web-llm": "^0.2.80",

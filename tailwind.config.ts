@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Cascadia Code', 'monospace'],
-        display: ['Barlow Condensed', 'Cascadia Code', 'sans-serif'],
-        condensed: ['Barlow Condensed', 'sans-serif'],
+        sans: ['Oswald', 'sans-serif'],
+        display: ['Oswald', 'sans-serif'],
+        condensed: ['Oswald', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
