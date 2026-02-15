@@ -22,12 +22,12 @@ const CLOSE_PHRASES = [
 ];
 
 const PERSONALITIES = [
+  { key: "my_personality", label: "🪞 Mia Personalità", icon: Smile },
   { key: "friendly", label: "😊 Amichevole", icon: Smile },
   { key: "formal", label: "👔 Formale", icon: Briefcase },
   { key: "ironic", label: "😏 Ironico", icon: Flame },
   { key: "motivational", label: "💪 Motivazionale", icon: GraduationCap },
-  { key: "poetic", label: "🎶 Poetico", icon: Smile },
-  { key: "philosophical", label: "🧠 Filosofico", icon: GraduationCap },
+  { key: "poetic_philosophical", label: "🎶🧠 Poetico-Filosofico", icon: GraduationCap },
 ] as const;
 
 const QUICK_SUGGESTIONS = [
@@ -55,7 +55,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [useClonedVoice, setUseClonedVoice] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [personality, setPersonality] = useState("friendly");
+  const [personality, setPersonality] = useState("my_personality");
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
