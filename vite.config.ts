@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
       manifest: {
-        name: "EternyTwin – Il tuo Gemello Digitale",
-        short_name: "EternyTwin",
+        name: "Mio Gemello – Il tuo Gemello Digitale",
+        short_name: "Mio Gemello",
         description: "Preserva la tua identità digitale per sempre.",
         theme_color: "#0f172a",
         background_color: "#0f172a",
