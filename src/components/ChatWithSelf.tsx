@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Image as ImageIcon, Smile, Briefcase, Flame, GraduationCap } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useQueryClient } from "@tanstack/react-query";
@@ -173,14 +173,17 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       if (response.error) throw new Error(response.error.message);
       const assistantMessage: Message = { role: "assistant", content: response.data.content };
       setMessages(prev => [...prev, assistantMessage]);
-      speakText(response.data.content);
+      // Auto-read: speak automatically after receiving response
+      if (ttsEnabled) {
+        speakText(response.data.content);
+      }
     } catch (error) {
       console.error("Chat error:", error);
       toast({ title: t('common.error'), description: t('chat.error'), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, messages, toast, t, speakText, personality, generateImage]);
+  }, [isLoading, messages, toast, t, speakText, personality, generateImage, ttsEnabled]);
 
   const requestCloseChat = useCallback(() => {
     recognitionRef.current?.abort();
@@ -269,6 +272,16 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
   };
+
+  // Helper: read last assistant message aloud
+  const readLastResponse = useCallback(() => {
+    const lastAssistant = [...messages].reverse().find(m => m.role === "assistant");
+    if (lastAssistant) {
+      speakText(lastAssistant.content);
+    } else {
+      toast({ title: "Nessuna risposta", description: "Non c'è ancora una risposta da leggere." });
+    }
+  }, [messages, speakText, toast]);
 
   // Save prompt
   if (showSavePrompt) {
@@ -386,64 +399,46 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     );
   }
 
+
+
+
   // Active chat
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-primary">
-            <Sparkles className="h-4 w-4 text-primary-foreground" />
+    <div className="flex flex-col h-full space-y-3">
+      {/* Header */}
+      <div className="flex items-center gap-2">
+        <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-primary">
+          <Sparkles className="h-4 w-4 text-primary-foreground" />
+        </div>
+        <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
+        {isSpeaking && (
+          <div className="flex items-center gap-1 text-xs text-primary ml-auto">
+            <Volume2 className="h-3 w-3 animate-pulse" /> Legge...
           </div>
-          <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
-          {isSpeaking && (
-            <div className="flex items-center gap-1 text-xs text-primary">
-              <Volume2 className="h-3 w-3 animate-pulse" /> Parla...
-            </div>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button onClick={() => setTtsEnabled(!ttsEnabled)} variant="ghost" size="sm" className="rounded-full" title={ttsEnabled ? "Disattiva voce" : "Attiva voce"}>
-            {ttsEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </Button>
-          <Button onClick={toggleVoice} variant={isVoiceActive ? "default" : "outline"} size="sm" className={`rounded-full gap-1.5 ${isVoiceActive ? 'animate-pulse' : ''}`}>
-            {isVoiceActive ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-            {isVoiceActive ? "In ascolto..." : "Microfono"}
-          </Button>
-          <Button onClick={requestCloseChat} variant="destructive" size="sm" className="rounded-full gap-1.5">
-            <PhoneOff className="h-4 w-4" /> Chiudi
-          </Button>
-        </div>
+        )}
       </div>
 
-      {/* Personality indicator */}
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary/50 text-xs text-muted-foreground">
-        <span>🎭 {PERSONALITIES.find(p => p.key === personality)?.label}</span>
-        <div className="flex gap-1 ml-auto">
-          {PERSONALITIES.map(p => (
-            <button key={p.key} onClick={() => setPersonality(p.key)} className={`px-2 py-0.5 rounded-full text-[10px] transition-colors ${personality === p.key ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
-              {p.label.split(' ')[0]}
-            </button>
-          ))}
-        </div>
+      {/* Personality quick selector */}
+      <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-secondary/50 text-xs overflow-x-auto">
+        <span className="text-muted-foreground shrink-0">🎭</span>
+        {PERSONALITIES.map(p => (
+          <button key={p.key} onClick={() => setPersonality(p.key)} className={`px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap transition-colors ${personality === p.key ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
+            {p.label.split(' ')[0]} {p.label.split(' ').slice(1).join(' ')}
+          </button>
+        ))}
       </div>
 
       {isVoiceActive && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          Microfono attivo — Di' <strong>"Chiudi chat"</strong>, <strong>"Ciao"</strong> o <strong>"Fine"</strong> per terminare
+          Microfono attivo — parla liberamente
         </div>
       )}
 
-      {ttsEnabled && (
-        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-secondary/50 text-xs text-muted-foreground">
-          <span>Voce: {useClonedVoice ? "🎙️ La mia voce" : "🗣️ Altra voce"}</span>
-          <button onClick={() => setUseClonedVoice(!useClonedVoice)} className="text-primary hover:underline">Cambia</button>
-        </div>
-      )}
-
+      {/* Messages area */}
       <ChatMessages messages={messages} isLoading={isLoading || isGeneratingImage} />
 
-      {/* Quick suggestions - show when no messages or few messages */}
+      {/* Quick suggestions */}
       {messages.length < 3 && !isLoading && !isGeneratingImage && (
         <div className="flex flex-wrap gap-1.5">
           {QUICK_SUGGESTIONS.map((suggestion, i) => (
@@ -458,32 +453,62 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         </div>
       )}
 
-      <div className="flex gap-2">
-        <Textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={t('chat.placeholder')}
-          className="min-h-[60px] resize-none"
-          disabled={isLoading || isGeneratingImage}
-        />
-        <div className="flex flex-col gap-1">
-          <Button
-            onClick={() => generateImage(input || "Un'immagine artistica che mi rappresenta")}
-            variant="outline"
-            className="h-auto flex-1"
-            title="Genera immagine"
-            disabled={isLoading || isGeneratingImage}
-          >
-            <ImageIcon className="h-4 w-4" />
-          </Button>
-          <Button onClick={toggleVoice} variant={isVoiceActive ? "destructive" : "outline"} className="h-auto flex-1" title={isVoiceActive ? "Disattiva microfono" : "Attiva microfono"}>
-            {isVoiceActive ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </Button>
-          <Button onClick={() => sendMessage(input)} disabled={!input.trim() || isLoading || isGeneratingImage} className="h-auto flex-1">
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
+      {/* Text input */}
+      <Textarea
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={t('chat.placeholder')}
+        className="min-h-[50px] resize-none"
+        disabled={isLoading || isGeneratingImage}
+      />
+
+      {/* Fixed button bar: Parla | Invia | Leggi | Fine */}
+      <div className="flex gap-2 items-center">
+        {/* PARLA - Microphone toggle */}
+        <Button
+          onClick={toggleVoice}
+          variant={isVoiceActive ? "default" : "outline"}
+          size="sm"
+          className={`flex-1 gap-1.5 rounded-full ${isVoiceActive ? 'animate-pulse' : ''}`}
+        >
+          {isVoiceActive ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+          {isVoiceActive ? "Ascolta..." : "Parla"}
+        </Button>
+
+        {/* INVIA - Send message */}
+        <Button
+          onClick={() => sendMessage(input)}
+          disabled={!input.trim() || isLoading || isGeneratingImage}
+          size="sm"
+          className="flex-1 gap-1.5 rounded-full"
+        >
+          <Send className="h-4 w-4" />
+          Invia
+        </Button>
+
+        {/* LEGGI - Read last response aloud */}
+        <Button
+          onClick={readLastResponse}
+          variant={isSpeaking ? "default" : "outline"}
+          size="sm"
+          disabled={isSpeaking || messages.filter(m => m.role === "assistant").length === 0}
+          className={`flex-1 gap-1.5 rounded-full ${isSpeaking ? 'animate-pulse' : ''}`}
+        >
+          <Volume2 className="h-4 w-4" />
+          {isSpeaking ? "Legge..." : "Leggi"}
+        </Button>
+
+        {/* FINE - Close chat */}
+        <Button
+          onClick={requestCloseChat}
+          variant="destructive"
+          size="sm"
+          className="flex-1 gap-1.5 rounded-full"
+        >
+          <PhoneOff className="h-4 w-4" />
+          Fine
+        </Button>
       </div>
     </div>
   );
