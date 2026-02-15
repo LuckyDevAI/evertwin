@@ -206,7 +206,9 @@ const LocalAIManager = () => {
 
   const toggleRecording = useCallback(() => {
     if (isRecording) {
-      recognitionRef.current?.stop();
+      const ref = recognitionRef.current;
+      recognitionRef.current = null; // Prevent auto-restart in onend
+      ref?.stop();
       setIsRecording(false);
       return;
     }
@@ -218,20 +220,38 @@ const LocalAIManager = () => {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'it-IT';
 
+    let finalTranscript = '';
+
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let transcript = '';
+      let interim = '';
       for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript + ' ';
+        } else {
+          interim += event.results[i][0].transcript;
+        }
       }
-      setInputText(transcript);
+      setInputText((finalTranscript + interim).trim());
     };
 
-    recognition.onend = () => setIsRecording(false);
-    recognition.onerror = () => {
+    recognition.onend = () => {
+      // Auto-restart if still recording (browser may stop unexpectedly)
+      if (recognitionRef.current && isRecording) {
+        try {
+          recognition.start();
+        } catch {
+          setIsRecording(false);
+        }
+      } else {
+        setIsRecording(false);
+      }
+    };
+    recognition.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return; // Ignore non-critical errors
       setIsRecording(false);
       toast({ title: "Errore microfono", variant: "destructive" });
     };
