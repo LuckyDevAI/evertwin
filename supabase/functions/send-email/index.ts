@@ -97,6 +97,18 @@ serve(async (req) => {
       },
     });
 
+    // Sanitize HTML: strip dangerous tags and attributes
+    const sanitizedBody = body
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+      .replace(/<object[\s\S]*?<\/object>/gi, '')
+      .replace(/<embed[\s\S]*?>/gi, '')
+      .replace(/<link[\s\S]*?>/gi, '')
+      .replace(/\son\w+\s*=\s*["'][^"']*["']/gi, '')
+      .replace(/\son\w+\s*=\s*[^\s>]*/gi, '')
+      .replace(/javascript\s*:/gi, 'blocked:')
+      .replace(/vbscript\s*:/gi, 'blocked:');
+
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
@@ -109,7 +121,7 @@ serve(async (req) => {
           from: smtpFrom,
           to: recipient,
           subject,
-          html: body,
+          html: sanitizedBody,
         });
         sent++;
         console.log(`Sent successfully to ${recipient}`);

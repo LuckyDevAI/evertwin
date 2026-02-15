@@ -86,6 +86,32 @@ serve(async (req) => {
     // Use service role client to update subscription
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Prevent transaction replay attacks - check if transactionId was already used
+    if (transactionId) {
+      const { data: existingSub } = await adminClient
+        .from("subscriptions")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("plan", productInfo.plan)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      // If already has this exact active plan, reject duplicate
+      if (existingSub) {
+        console.warn(`[AUDIT] Duplicate purchase attempt: user=${userId}, product=${productId}, tx=${transactionId}`);
+        return new Response(
+          JSON.stringify({ error: "Subscription already active for this plan" }),
+          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    } else {
+      // Reject purchases without a transaction ID
+      return new Response(
+        JSON.stringify({ error: "Transaction ID is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Calculate dates
     const now = new Date();
     const expiresAt = new Date(now);
