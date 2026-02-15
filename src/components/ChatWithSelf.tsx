@@ -77,11 +77,41 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const speakText = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    if (window.speechSynthesis?.speaking) { window.speechSynthesis.cancel(); }
     if (recognitionRef.current && isVoiceActive) {
       try { recognitionRef.current.stop(); } catch {}
     }
     setIsSpeaking(true);
 
+    // If NOT using cloned voice, use free browser speechSynthesis (no API cost)
+    if (!useClonedVoice) {
+      try {
+        const utterance = new SpeechSynthesisUtterance(text.substring(0, 1000));
+        utterance.lang = "it-IT";
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        // Try to pick an Italian voice
+        const voices = window.speechSynthesis.getVoices();
+        const italianVoice = voices.find(v => v.lang.startsWith("it"));
+        if (italianVoice) utterance.voice = italianVoice;
+        utterance.onend = () => {
+          setIsSpeaking(false);
+          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+        };
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+        };
+        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        console.error("Browser TTS error:", error);
+        setIsSpeaking(false);
+        if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+      }
+      return;
+    }
+
+    // Cloned voice: use ElevenLabs via edge function
     // Pre-create and unlock Audio element within user gesture context
     const audio = new Audio();
     audio.preload = "auto";
@@ -100,7 +130,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
             "Authorization": `Bearer ${session.access_token}`,
           },
-          body: JSON.stringify({ text: text.substring(0, 1000), useClonedVoice }),
+          body: JSON.stringify({ text: text.substring(0, 1000), useClonedVoice: true }),
         }
       );
       if (!response.ok) throw new Error("TTS failed");
@@ -120,8 +150,18 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         setIsSpeaking(false); audioRef.current = null;
       }
     } catch (error) {
-      console.error("TTS error:", error);
-      setIsSpeaking(false); audioRef.current = null;
+      console.error("ElevenLabs TTS error:", error);
+      // Fallback to browser TTS if ElevenLabs fails
+      try {
+        const utterance = new SpeechSynthesisUtterance(text.substring(0, 500));
+        utterance.lang = "it-IT";
+        utterance.onend = () => { setIsSpeaking(false); if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} } };
+        utterance.onerror = () => { setIsSpeaking(false); };
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setIsSpeaking(false);
+      }
+      audioRef.current = null;
       if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
     }
   }, [ttsEnabled, useClonedVoice, isVoiceActive]);
