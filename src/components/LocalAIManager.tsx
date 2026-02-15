@@ -48,9 +48,14 @@ const LocalAIManager = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const [isRecording, setIsRecording] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animFrameRef = useRef<number | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
 
   // Check which models are cached in the browser
@@ -207,9 +212,17 @@ const LocalAIManager = () => {
   const toggleRecording = useCallback(() => {
     if (isRecording) {
       const ref = recognitionRef.current;
-      recognitionRef.current = null; // Prevent auto-restart in onend
+      recognitionRef.current = null;
       ref?.stop();
       setIsRecording(false);
+      // Stop audio analysis
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (audioContextRef.current) audioContextRef.current.close();
+      if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
+      audioContextRef.current = null;
+      analyserRef.current = null;
+      streamRef.current = null;
+      setAudioLevel(0);
       return;
     }
 
@@ -259,6 +272,28 @@ const LocalAIManager = () => {
     recognitionRef.current = recognition;
     recognition.start();
     setIsRecording(true);
+
+    // Start audio level monitoring
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      streamRef.current = stream;
+      const audioContext = new AudioContext();
+      audioContextRef.current = audioContext;
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      analyserRef.current = analyser;
+      const source = audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      const updateLevel = () => {
+        if (!analyserRef.current) return;
+        analyser.getByteFrequencyData(dataArray);
+        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+        setAudioLevel(Math.min(avg / 128, 1)); // Normalize 0-1
+        animFrameRef.current = requestAnimationFrame(updateLevel);
+      };
+      updateLevel();
+    }).catch(() => { /* mic already granted via SpeechRecognition */ });
   }, [isRecording, toast]);
 
   const selectedModel = AVAILABLE_MODELS.find(m => m.id === selectedModelId) || AVAILABLE_MODELS[0];
@@ -331,14 +366,27 @@ const LocalAIManager = () => {
                         Avvia Chat con {model.name}
                       </Button>
                       <div className="flex gap-2">
-                        <Button
-                          onClick={toggleRecording}
-                          variant={isRecording ? "destructive" : "outline"}
-                          size="icon"
-                          className="shrink-0 h-[38px] w-[38px]"
-                        >
-                          {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                        </Button>
+                        <div className="relative shrink-0">
+                          <Button
+                            onClick={toggleRecording}
+                            variant={isRecording ? "destructive" : "outline"}
+                            size="icon"
+                            className="h-[38px] w-[38px] relative overflow-hidden"
+                          >
+                            {isRecording && (
+                              <span
+                                className="absolute inset-0 rounded-md bg-primary/20 transition-transform origin-bottom"
+                                style={{ transform: `scaleY(${audioLevel})` }}
+                              />
+                            )}
+                            <span className="relative z-10">
+                              {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                            </span>
+                          </Button>
+                          {isRecording && (
+                            <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-destructive animate-pulse" />
+                          )}
+                        </div>
                         <Textarea
                           value={inputText}
                           onChange={(e) => setInputText(e.target.value)}
@@ -460,15 +508,28 @@ const LocalAIManager = () => {
 
           {/* Input */}
           <div className="flex gap-2">
-            <Button
-              onClick={toggleRecording}
-              variant={isRecording ? "destructive" : "outline"}
-              size="icon"
-              className="shrink-0 h-[44px] w-[44px]"
-              disabled={isGenerating}
-            >
-              {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </Button>
+            <div className="relative shrink-0">
+              <Button
+                onClick={toggleRecording}
+                variant={isRecording ? "destructive" : "outline"}
+                size="icon"
+                className="h-[44px] w-[44px] relative overflow-hidden"
+                disabled={isGenerating}
+              >
+                {isRecording && (
+                  <span
+                    className="absolute inset-0 rounded-md bg-primary/20 transition-transform origin-bottom"
+                    style={{ transform: `scaleY(${audioLevel})` }}
+                  />
+                )}
+                <span className="relative z-10">
+                  {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </span>
+              </Button>
+              {isRecording && (
+                <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-destructive animate-pulse" />
+              )}
+            </div>
             <Textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
