@@ -81,9 +81,16 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       try { recognitionRef.current.stop(); } catch {}
     }
     setIsSpeaking(true);
+
+    // Pre-create and unlock Audio element within user gesture context
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.play().catch(() => {}); // unlock for autoplay policy
+    audioRef.current = audio;
+
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      if (!session) { setIsSpeaking(false); return; }
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
         {
@@ -99,8 +106,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       if (!response.ok) throw new Error("TTS failed");
       const data = await response.json();
       if (data.audioContent) {
-        const audio = new Audio(`data:audio/mpeg;base64,${data.audioContent}`);
-        audioRef.current = audio;
+        audio.src = `data:audio/mpeg;base64,${data.audioContent}`;
         audio.onended = () => {
           setIsSpeaking(false); audioRef.current = null;
           if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
@@ -110,10 +116,12 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
         };
         await audio.play();
+      } else {
+        setIsSpeaking(false); audioRef.current = null;
       }
     } catch (error) {
       console.error("TTS error:", error);
-      setIsSpeaking(false);
+      setIsSpeaking(false); audioRef.current = null;
       if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
     }
   }, [ttsEnabled, useClonedVoice, isVoiceActive]);
