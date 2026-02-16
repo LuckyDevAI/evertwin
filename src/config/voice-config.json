@@ -45,7 +45,7 @@
       "enabled": true
     },
     "voiceClone": {
-      "enabled": true,
+      "enabled": false,
       "maxTextLength": 300
     }
   },
