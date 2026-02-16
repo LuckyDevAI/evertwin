@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,12 +7,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-function base64UrlToUint8Array(base64Url: string): Uint8Array {
-  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(base64 + padding);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
+// ── VAPID helpers ──
 
 function uint8ArrayToBase64Url(arr: Uint8Array): string {
   let binary = "";
@@ -21,7 +15,6 @@ function uint8ArrayToBase64Url(arr: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// Create VAPID JWT token
 async function createVapidJwt(
   privateKeyJwk: JsonWebKey,
   audience: string,
@@ -29,19 +22,10 @@ async function createVapidJwt(
 ): Promise<string> {
   const header = { typ: "JWT", alg: "ES256" };
   const now = Math.floor(Date.now() / 1000);
-  const payload = {
-    aud: audience,
-    exp: now + 12 * 60 * 60, // 12 hours
-    sub: subject,
-  };
+  const payload = { aud: audience, exp: now + 12 * 60 * 60, sub: subject };
 
-  const headerB64 = uint8ArrayToBase64Url(
-    new TextEncoder().encode(JSON.stringify(header))
-  );
-  const payloadB64 = uint8ArrayToBase64Url(
-    new TextEncoder().encode(JSON.stringify(payload))
-  );
-
+  const headerB64 = uint8ArrayToBase64Url(new TextEncoder().encode(JSON.stringify(header)));
+  const payloadB64 = uint8ArrayToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
   const signingInput = `${headerB64}.${payloadB64}`;
 
   const key = await crypto.subtle.importKey(
@@ -58,14 +42,11 @@ async function createVapidJwt(
     new TextEncoder().encode(signingInput)
   );
 
-  // Convert DER signature to raw r||s format (64 bytes)
   const sigArray = new Uint8Array(signature);
   let rawSig: Uint8Array;
-  
   if (sigArray.length === 64) {
     rawSig = sigArray;
   } else {
-    // DER format: parse r and s
     const r = parseDerInt(sigArray, 3);
     const sOffset = 3 + sigArray[3] + 2;
     const s = parseDerInt(sigArray, sOffset);
@@ -74,8 +55,7 @@ async function createVapidJwt(
     rawSig.set(padTo32(s), 32);
   }
 
-  const sigB64 = uint8ArrayToBase64Url(rawSig);
-  return `${signingInput}.${sigB64}`;
+  return `${signingInput}.${uint8ArrayToBase64Url(rawSig)}`;
 }
 
 function parseDerInt(buf: Uint8Array, offset: number): Uint8Array {
@@ -91,8 +71,9 @@ function padTo32(bytes: Uint8Array): Uint8Array {
   return padded;
 }
 
-// Send a single push notification
-async function sendPushNotification(
+// ── Web Push (VAPID) ──
+
+async function sendWebPush(
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
   payload: string,
   vapidPublicKey: string,
@@ -101,16 +82,8 @@ async function sendPushNotification(
   try {
     const url = new URL(subscription.endpoint);
     const audience = `${url.protocol}//${url.host}`;
+    const jwt = await createVapidJwt(vapidPrivateKeyJwk, audience, "mailto:noreply@eternytwin.lovable.app");
 
-    const jwt = await createVapidJwt(
-      vapidPrivateKeyJwk,
-      audience,
-      "mailto:noreply@eternytwin.lovable.app"
-    );
-
-    // Encrypt the payload using Web Push encryption (aes128gcm)
-    // For simplicity, we send without encryption (payload in body as-is)
-    // Most push services accept this for non-sensitive data
     const response = await fetch(subscription.endpoint, {
       method: "POST",
       headers: {
@@ -126,13 +99,128 @@ async function sendPushNotification(
       const text = await response.text();
       return { success: false, statusCode: response.status, error: text };
     }
-
     return { success: true, statusCode: response.status };
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Unknown error";
     return { success: false, error: msg };
   }
 }
+
+// ── FCM (Firebase Cloud Messaging HTTP v1) ──
+
+let cachedAccessToken: { token: string; expiresAt: number } | null = null;
+
+async function getGoogleAccessToken(serviceAccount: {
+  client_email: string;
+  private_key: string;
+  token_uri: string;
+}): Promise<string> {
+  if (cachedAccessToken && Date.now() < cachedAccessToken.expiresAt - 60_000) {
+    return cachedAccessToken.token;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const claimSet = {
+    iss: serviceAccount.client_email,
+    scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: serviceAccount.token_uri,
+    iat: now,
+    exp: now + 3600,
+  };
+
+  const enc = (obj: unknown) =>
+    btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  const signingInput = `${enc(header)}.${enc(claimSet)}`;
+
+  // Import RSA private key
+  const pemContent = serviceAccount.private_key
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\n/g, "");
+  const binaryKey = Uint8Array.from(atob(pemContent), (c) => c.charCodeAt(0));
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "pkcs8",
+    binaryKey,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const sig = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    cryptoKey,
+    new TextEncoder().encode(signingInput)
+  );
+
+  const jwt = `${signingInput}.${btoa(String.fromCharCode(...new Uint8Array(sig)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "")}`;
+
+  const res = await fetch(serviceAccount.token_uri, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Google OAuth error: ${errText}`);
+  }
+
+  const data = await res.json();
+  cachedAccessToken = { token: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+  return data.access_token;
+}
+
+async function sendFcmPush(
+  fcmToken: string,
+  title: string,
+  body: string,
+  serviceAccount: { client_email: string; private_key: string; token_uri: string; project_id: string }
+): Promise<{ success: boolean; statusCode?: number; error?: string }> {
+  try {
+    const accessToken = await getGoogleAccessToken(serviceAccount);
+
+    const response = await fetch(
+      `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: {
+            token: fcmToken,
+            notification: { title, body },
+            android: {
+              priority: "high",
+              notification: { icon: "ic_notification", color: "#6366f1" },
+            },
+            apns: {
+              payload: { aps: { sound: "default", badge: 1 } },
+            },
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const text = await response.text();
+      return { success: false, statusCode: response.status, error: text };
+    }
+    return { success: true, statusCode: response.status };
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Unknown error";
+    return { success: false, error: msg };
+  }
+}
+
+// ── Main handler ──
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -144,7 +232,7 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify authentication
+    // Auth
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Auth required" }), {
@@ -163,8 +251,6 @@ serve(async (req) => {
     }
 
     const { title, body: notifBody, userId } = await req.json();
-
-    // Users can only send push to themselves
     const targetUserId = userId || user.id;
     if (targetUserId !== user.id) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -173,23 +259,10 @@ serve(async (req) => {
       });
     }
 
-    // Get VAPID keys
-    const { data: vapidData, error: vapidError } = await supabase
-      .from("vapid_keys")
-      .select("public_key, private_key")
-      .limit(1)
-      .single();
-
-    if (vapidError || !vapidData) {
-      throw new Error("VAPID keys not configured");
-    }
-
-    const privateKeyJwk = JSON.parse(vapidData.private_key);
-
-    // Get user's push subscriptions
+    // Get subscriptions
     const { data: subscriptions } = await supabase
       .from("push_subscriptions")
-      .select("subscription_json")
+      .select("subscription_json, endpoint")
       .eq("user_id", targetUserId)
       .not("subscription_json", "is", null);
 
@@ -200,32 +273,68 @@ serve(async (req) => {
       );
     }
 
-    const payload = JSON.stringify({
-      title: title || "EternyTwin",
-      body: notifBody || "",
-      icon: "/pwa-icon-192.png",
-      badge: "/pwa-icon-192.png",
-    });
+    // Separate FCM vs Web Push subscriptions
+    const fcmSubs = subscriptions.filter((s) => s.endpoint?.startsWith("fcm://"));
+    const webSubs = subscriptions.filter((s) => !s.endpoint?.startsWith("fcm://"));
 
-    const results = await Promise.all(
-      subscriptions.map((sub) =>
-        sendPushNotification(
-          sub.subscription_json as any,
-          payload,
-          vapidData.public_key,
-          privateKeyJwk
-        )
-      )
-    );
+    const results: { success: boolean; statusCode?: number; error?: string }[] = [];
+    const notifTitle = title || "EternyTwin";
+    const notifBodyText = notifBody || "";
+
+    // ── Send FCM notifications ──
+    if (fcmSubs.length > 0) {
+      const firebaseJson = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
+      if (firebaseJson) {
+        const sa = JSON.parse(firebaseJson);
+        const fcmResults = await Promise.all(
+          fcmSubs.map((sub) => {
+            const subJson = sub.subscription_json as any;
+            const fcmToken = subJson?.token || sub.endpoint?.replace("fcm://", "");
+            return sendFcmPush(fcmToken, notifTitle, notifBodyText, sa);
+          })
+        );
+        results.push(...fcmResults);
+      } else {
+        console.warn("FIREBASE_SERVICE_ACCOUNT not configured, skipping FCM notifications");
+        fcmSubs.forEach(() => results.push({ success: false, error: "FCM not configured" }));
+      }
+    }
+
+    // ── Send Web Push notifications ──
+    if (webSubs.length > 0) {
+      const { data: vapidData, error: vapidError } = await supabase
+        .from("vapid_keys")
+        .select("public_key, private_key")
+        .limit(1)
+        .single();
+
+      if (vapidError || !vapidData) {
+        webSubs.forEach(() => results.push({ success: false, error: "VAPID keys not configured" }));
+      } else {
+        const privateKeyJwk = JSON.parse(vapidData.private_key);
+        const payload = JSON.stringify({
+          title: notifTitle,
+          body: notifBodyText,
+          icon: "/pwa-icon-192.png",
+          badge: "/pwa-icon-192.png",
+        });
+
+        const webResults = await Promise.all(
+          webSubs.map((sub) => sendWebPush(sub.subscription_json as any, payload, vapidData.public_key, privateKeyJwk))
+        );
+        results.push(...webResults);
+      }
+    }
 
     // Clean up expired subscriptions (410 Gone)
+    const allSubs = [...fcmSubs, ...webSubs];
     const expiredIndexes = results
       .map((r, i) => (r.statusCode === 410 ? i : -1))
       .filter((i) => i >= 0);
 
     if (expiredIndexes.length > 0) {
       for (const idx of expiredIndexes) {
-        const sub = subscriptions[idx].subscription_json as any;
+        const sub = allSubs[idx];
         await supabase
           .from("push_subscriptions")
           .delete()
