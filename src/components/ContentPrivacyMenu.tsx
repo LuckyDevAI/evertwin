@@ -115,12 +115,12 @@ const ContentPrivacyMenu = ({
         {/* Legend */}
         <div className="flex items-center justify-center gap-4 pt-1">
           <div className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "hsl(0,100%,51%)" }} />
-            <span className="text-[10px] text-muted-foreground">Attivo / Per tutti</span>
-          </div>
-          <div className="flex items-center gap-1.5">
             <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "hsl(119,100%,51%)" }} />
             <span className="text-[10px] text-muted-foreground">Disattivo / Solo per me</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "hsl(0,100%,51%)" }} />
+            <span className="text-[10px] text-muted-foreground">Attivo / Per tutti</span>
           </div>
         </div>
 
