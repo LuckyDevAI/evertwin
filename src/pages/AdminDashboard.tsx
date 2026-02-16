@@ -19,6 +19,7 @@ import {
   Pencil, Save, X
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
+import AdminBroadcastPush from "@/components/AdminBroadcastPush";
 import PhoneInput from "@/components/PhoneInput";
 
 interface UserProfile {
@@ -302,6 +303,7 @@ const AdminDashboard = () => {
           <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
+            <TabsTrigger value="push"><Bell className="h-4 w-4 mr-1" /> Push</TabsTrigger>
             <TabsTrigger value="email"><Mail className="h-4 w-4 mr-1" /> Email</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" /> Impostazioni</TabsTrigger>
           </TabsList>
@@ -586,6 +588,10 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="push">
+            <AdminBroadcastPush />
           </TabsContent>
 
           <TabsContent value="email">
