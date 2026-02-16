@@ -13,7 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 interface ContentPrivacyState {
   isOnline: boolean;
   isPublic: boolean;
-  isBackup: boolean;
+  isTraining: boolean;
 }
 
 interface ContentPrivacyMenuProps {
@@ -37,7 +37,7 @@ const ContentPrivacyMenu = ({
   const [state, setState] = useState<ContentPrivacyState>({
     isOnline: initialState?.isOnline ?? false,
     isPublic: initialState?.isPublic ?? false,
-    isBackup: initialState?.isBackup ?? false,
+    isTraining: initialState?.isTraining ?? false,
   });
 
   const handleChange = (key: keyof ContentPrivacyState, value: boolean) => {
@@ -94,6 +94,21 @@ const ContentPrivacyMenu = ({
             checked={state.isPublic}
             onCheckedChange={(val) => handleChange("isPublic", val)}
             className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
+          />
+        </div>
+
+        {/* Switch III: Training */}
+        <div className="flex items-center justify-between gap-3">
+          <span
+            className="text-xs font-medium"
+            style={{ color: state.isTraining ? "hsl(119,100%,51%)" : "hsl(0,100%,51%)" }}
+          >
+            {state.isTraining ? "Usa per addestrare il mio Gemello" : "Non usare per addestrare"}
+          </span>
+          <Switch
+            checked={state.isTraining}
+            onCheckedChange={(val) => handleChange("isTraining", val)}
+            className="data-[state=checked]:bg-vivid-green data-[state=unchecked]:bg-vivid-red"
           />
         </div>
 
