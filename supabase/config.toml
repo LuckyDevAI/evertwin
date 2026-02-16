@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.validate-purchase]
 verify_jwt = false
+
+[functions.broadcast-push]
+verify_jwt = false
