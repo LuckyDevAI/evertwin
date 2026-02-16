@@ -9,10 +9,16 @@ const Transcriber = () => {
   const [transcript, setTranscript] = useState('');
   const [isTranscribing, setIsTranscribing] = useState(false);
 
-  const handleRecording = async (audio: Float32Array) => {
+  const handleRecording = async (blob: Blob) => {
     setIsTranscribing(true);
     try {
-      const text = await transcribe(audio);
+      const arrayBuffer = await blob.arrayBuffer();
+      const audioCtx = new AudioContext({ sampleRate: 16000 });
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+      const pcm = decoded.getChannelData(0);
+      await audioCtx.close();
+
+      const text = await transcribe(pcm);
       setTranscript(text);
     } catch {
       setTranscript('Errore nella trascrizione');

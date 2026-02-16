@@ -9,7 +9,7 @@ export function useVoiceSuite() {
   const stt = useSpeechToText();
   const tts = useTextToSpeech();
   const clone = useVoiceClone();
-  const recorder = useAudioRecorder({ sampleRate: config.audio.sampleRate });
+  const recorder = useAudioRecorder(config.audio.sampleRate);
 
   return {
     config,
