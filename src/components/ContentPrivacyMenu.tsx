@@ -97,23 +97,6 @@ const ContentPrivacyMenu = ({
           />
         </div>
 
-        {/* Switch III: Backup */}
-        <div className="flex items-center justify-between gap-3">
-          <span
-            className="text-xs font-medium"
-            style={{ color: state.isBackup ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
-          >
-            {state.isBackup
-              ? renderMultiline(t('privacy.backupOn'))
-              : renderMultiline(t('privacy.backupOff'))}
-          </span>
-          <Switch
-            checked={state.isBackup}
-            onCheckedChange={(val) => handleChange("isBackup", val)}
-            className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
-          />
-        </div>
-
         {/* Edit Actions */}
         <DropdownMenuSeparator />
         <div className="grid grid-cols-3 gap-1 py-1">
