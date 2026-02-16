@@ -103,7 +103,7 @@ const ContentPrivacyMenu = ({
             className="text-xs font-medium"
             style={{ color: state.isTraining ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
-            {state.isTraining ? <>Usa per addestrare<br />il mio Gemello Eterno</> : <>Non usare per addestrare<br />il mio Gemello Eterno</>}
+            {state.isTraining ? <>Usa per addestrare<br />il mio Gemello Digitale</> : <>Non usare per addestrare<br />il mio Gemello Digitale</>}
           </span>
           <Switch
             checked={state.isTraining}
