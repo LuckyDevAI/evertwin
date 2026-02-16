@@ -101,14 +101,14 @@ const ContentPrivacyMenu = ({
         <div className="flex items-center justify-between gap-3">
           <span
             className="text-xs font-medium"
-            style={{ color: state.isTraining ? "hsl(119,100%,51%)" : "hsl(0,100%,51%)" }}
+            style={{ color: state.isTraining ? "hsl(0,100%,51%)" : "hsl(119,100%,51%)" }}
           >
             {state.isTraining ? "Usa per addestrare il mio Gemello" : "Non usare per addestrare"}
           </span>
           <Switch
             checked={state.isTraining}
             onCheckedChange={(val) => handleChange("isTraining", val)}
-            className="data-[state=checked]:bg-vivid-green data-[state=unchecked]:bg-vivid-red"
+            className="data-[state=checked]:bg-vivid-red data-[state=unchecked]:bg-vivid-green"
           />
         </div>
 
