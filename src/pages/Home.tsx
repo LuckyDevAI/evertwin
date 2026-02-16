@@ -47,6 +47,7 @@ const BiometricSettings = lazy(() => import("@/components/BiometricSettings"));
 const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
+const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
@@ -54,7 +55,7 @@ const LazyFallback = () => (
   </div>
 );
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite";
 
 interface ProfileData {
   first_name: string | null;
@@ -196,6 +197,7 @@ const Home = () => {
       { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "voice" as TabId, icon: Mic, label: t('tab.voice') },
+      { id: "voicesuite" as TabId, icon: Mic, label: "VoiceSuite" },
     ].sort((a, b) => a.label.localeCompare(b.label));
     return [...pinned, ...rest];
   })();
@@ -505,6 +507,7 @@ const Home = () => {
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LocalAIManager />
             : activeTab === "storage" ? <StorageQuotaDisplay />
+            : activeTab === "voicesuite" ? <VoiceSuiteDashboard />
             : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "theme" ? (
