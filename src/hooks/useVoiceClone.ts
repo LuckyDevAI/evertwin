@@ -1,45 +1,52 @@
-import { useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { useVoiceConfig } from '@/hooks/useVoiceConfig';
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
-interface UseVoiceCloneReturn {
-  cloneVoice: (sampleIds: string[]) => Promise<string | null>;
-  isCloning: boolean;
-  error: string | null;
-  voiceId: string | null;
-}
+export function useVoiceClone() {
+  const [voiceProfile, setVoiceProfile] = useState<any>(null);
 
-export function useVoiceClone(): UseVoiceCloneReturn {
-  const config = useVoiceConfig();
-  const [isCloning, setIsCloning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [voiceId, setVoiceId] = useState<string | null>(null);
+  async function createVoiceProfile(samples: Blob[]) {
+    // Upload samples to storage, then invoke edge function
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("Not authenticated");
 
-  const cloneVoice = useCallback(async (sampleIds: string[]): Promise<string | null> => {
-    if (sampleIds.length < config.models.voiceClone.minSamples) {
-      setError(`Servono almeno ${config.models.voiceClone.minSamples} campioni vocali`);
-      return null;
+    const sampleIds: string[] = [];
+
+    for (let i = 0; i < samples.length; i++) {
+      const fileName = `sample_${Date.now()}_${i}.webm`;
+      const filePath = `${user.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("voice-samples")
+        .upload(filePath, samples[i], { contentType: "audio/webm" });
+
+      if (uploadError) throw uploadError;
+
+      const { data: row, error: insertError } = await supabase
+        .from("voice_samples")
+        .insert({
+          user_id: user.id,
+          file_name: fileName,
+          file_path: filePath,
+          file_type: "audio/webm",
+          status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (insertError) throw insertError;
+      sampleIds.push(row.id);
     }
 
-    setIsCloning(true);
-    setError(null);
-    try {
-      const { data, error: fnError } = await supabase.functions.invoke('clone-voice', {
-        body: { sampleIds },
-      });
+    const { data, error } = await supabase.functions.invoke("clone-voice", {
+      body: { sampleIds },
+    });
 
-      if (fnError) throw fnError;
-      if (data?.error) throw new Error(data.error);
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
 
-      setVoiceId(data.voiceId);
-      return data.voiceId;
-    } catch (e: any) {
-      setError(e.message ?? 'Errore clonazione vocale');
-      return null;
-    } finally {
-      setIsCloning(false);
-    }
-  }, [config.models.voiceClone.minSamples]);
+    setVoiceProfile(data);
+    return data.voiceProfile ?? data.voiceId;
+  }
 
-  return { cloneVoice, isCloning, error, voiceId };
+  return { voiceProfile, createVoiceProfile };
 }
