@@ -1,0 +1,56 @@
+{
+  "app": {
+    "name": "VoiceSuite",
+    "version": "1.0.0",
+    "platforms": ["web", "ios", "android"]
+  },
+  "audio": {
+    "sampleRate": 16000,
+    "channels": 1,
+    "format": "pcm16",
+    "bufferSize": 4096
+  },
+  "models": {
+    "speechToText": {
+      "engine": "whisper-tiny",
+      "format": "onnx",
+      "modelId": "onnx-community/whisper-tiny",
+      "language": "it"
+    },
+    "textToSpeech": {
+      "engine": "kokoro",
+      "format": "onnx",
+      "modelId": "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "dtype": "q8",
+      "defaultVoice": "it_female_01",
+      "pitch": 1.0,
+      "rate": 1.0
+    },
+    "voiceClone": {
+      "engine": "elevenlabs",
+      "format": "cloud",
+      "minSamples": 5,
+      "sampleDurationSeconds": 8
+    }
+  },
+  "features": {
+    "speechToText": {
+      "enabled": true,
+      "vad": {
+        "enabled": true,
+        "silenceMs": 900
+      }
+    },
+    "textToSpeech": {
+      "enabled": true
+    },
+    "voiceClone": {
+      "enabled": true,
+      "maxTextLength": 300
+    }
+  },
+  "permissions": {
+    "microphone": true,
+    "storage": true
+  }
+}
