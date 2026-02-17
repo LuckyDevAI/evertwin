@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, AudioLines } from "lucide-react";
+import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, AudioLines, HelpCircle } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -50,6 +50,7 @@ const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 const STTAgent = lazy(() => import("@/components/STTAgent"));
+const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
@@ -57,7 +58,7 @@ const LazyFallback = () => (
   </div>
 );
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq";
 
 interface ProfileData {
   first_name: string | null;
@@ -181,6 +182,7 @@ const Home = () => {
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
       { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
+      { id: "faq" as TabId, icon: HelpCircle, label: "F.A.Q." },
       { id: "stt" as TabId, icon: AudioLines, label: "STT Agent" },
       { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
@@ -587,6 +589,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "stt" ? <STTAgent />
+            : activeTab === "faq" ? <FAQChatbot />
             : null
           }
         </div>
