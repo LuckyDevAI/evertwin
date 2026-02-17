@@ -1056,6 +1056,36 @@ export type Database = {
         }
         Relationships: []
       }
+      twin_learning_checkpoints: {
+        Row: {
+          created_at: string
+          data_category: string
+          id: string
+          items_count: number
+          last_learned_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data_category: string
+          id?: string
+          items_count?: number
+          last_learned_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data_category?: string
+          id?: string
+          items_count?: number
+          last_learned_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
