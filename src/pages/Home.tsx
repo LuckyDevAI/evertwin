@@ -26,7 +26,6 @@ const EncryptedImport = lazy(() => import("@/components/EncryptedImport"));
 const ProfileSettings = lazy(() => import("@/components/ProfileSettings"));
 const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
 const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
-const VoiceSamplesUploader = lazy(() => import("@/components/VoiceSamplesUploader"));
 const RemindersManager = lazy(() => import("@/components/RemindersManager"));
 const AlarmsManager = lazy(() => import("@/components/AlarmsManager"));
 const RoutinesManager = lazy(() => import("@/components/RoutinesManager"));
@@ -199,7 +198,6 @@ const Home = () => {
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
       { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
-      { id: "voice" as TabId, icon: Mic, label: t('tab.voice') },
       { id: "voicesuite" as TabId, icon: Mic, label: "VoiceSuite" },
     ].sort((a, b) => a.label.localeCompare(b.label));
     return [...pinned, ...rest];
@@ -489,7 +487,6 @@ const Home = () => {
         <div>
           {activeTab === "photo" ? <ProfilePhotoUploader />
             : activeTab === "video" ? <VideoUploader onSave={() => {}} />
-            : activeTab === "voice" ? <VoiceSamplesUploader />
             : activeTab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
             : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
             : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
