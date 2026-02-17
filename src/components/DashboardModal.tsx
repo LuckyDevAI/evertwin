@@ -265,7 +265,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   const allTabs = [
                     { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                     { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
-                    { id: "export" as const, icon: Settings, label: t('tab.export') },
+                    { id: "profile" as const, icon: UserPen, label: "Profilo" },
                     { id: "photo" as const, icon: Camera, label: t('tab.photo') },
                     { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                     { id: "music" as const, icon: Music, label: "Musica" },
@@ -317,8 +317,10 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 })()}
               </div>
 
-              {/* Storage Quota Display */}
+              {/* Storage Quota + Backup/Restore */}
               <StorageQuotaDisplay />
+              <EncryptedExport />
+              <EncryptedImport />
 
               {/* Tab Content */}
               {activeTab === "photo" ? (
@@ -413,9 +415,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     <ProfilePhotoUploader />
                   </div>
                 </div>
-              ) : (
-                <div className="space-y-6"><EncryptedExport /><EncryptedImport /></div>
-              )}
+              ) : null}
             </div>
           )}
         </div>

@@ -181,7 +181,7 @@ const Home = () => {
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
       { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
-      { id: "export" as TabId, icon: Settings, label: t('tab.export') },
+      { id: "stt" as TabId, icon: AudioLines, label: "STT Agent" },
       { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
       { id: "music" as TabId, icon: Music, label: "Musica" },
@@ -509,7 +509,7 @@ const Home = () => {
             : activeTab === "music" ? <MusicManager />
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LocalAIManager />
-            : activeTab === "storage" ? <StorageQuotaDisplay />
+            : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
             : activeTab === "voicesuite" ? <VoiceSuiteDashboard />
             : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
@@ -587,7 +587,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "stt" ? <STTAgent />
-            : <div className="space-y-6"><EncryptedExport /><EncryptedImport /></div>
+            : null
           }
         </div>
         </Suspense>
