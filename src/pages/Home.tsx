@@ -314,9 +314,7 @@ const Home = () => {
                     </div>
                   </div>
                   <span className="text-xs text-muted-foreground block">
-                    Stai usando il tuo
-                    <br />
-                    Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                    Stai usando il tuo Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
                   </span>
                 </div>
               </>
