@@ -7,6 +7,7 @@ import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
 import EncryptedExport from "./EncryptedExport";
+import EncryptedImport from "./EncryptedImport";
 import ProfileSettings from "./ProfileSettings";
 import SocialTimelineUnified from "./SocialTimelineUnified";
 import ProfilePhotoUploader from "./ProfilePhotoUploader";
@@ -413,7 +414,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   </div>
                 </div>
               ) : (
-                <EncryptedExport />
+                <div className="space-y-6"><EncryptedExport /><EncryptedImport /></div>
               )}
             </div>
           )}

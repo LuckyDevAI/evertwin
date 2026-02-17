@@ -22,6 +22,7 @@ import { useTheme, themes } from "@/hooks/useTheme";
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
 const FamilyTreeVisualization = lazy(() => import("@/components/FamilyTreeVisualization"));
 const EncryptedExport = lazy(() => import("@/components/EncryptedExport"));
+const EncryptedImport = lazy(() => import("@/components/EncryptedImport"));
 const ProfileSettings = lazy(() => import("@/components/ProfileSettings"));
 const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
 const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
@@ -586,7 +587,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "stt" ? <STTAgent />
-            : <EncryptedExport />
+            : <div className="space-y-6"><EncryptedExport /><EncryptedImport /></div>
           }
         </div>
         </Suspense>
