@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, Download, UserCircle } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, UserCircle, RefreshCw, BookOpen } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -12,6 +12,7 @@ import ChatMessages from "@/components/chat/ChatMessages";
 import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 
 interface Message {
   role: "user" | "assistant";
@@ -52,7 +53,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [chatActive, setChatActive] = useState(false);
-  const [isVoiceActive, setIsVoiceActive] = useState(false);
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -60,9 +60,10 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [personality, setPersonality] = useState("my_personality");
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [isReinstructing, setIsReinstructing] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lastProcessedRef = useRef("");
   const { toast } = useToast();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
@@ -70,9 +71,19 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const voiceClone = useVoiceClone();
   const hasCloneProfile = voiceClone.activeProfile !== null;
 
+  // Advanced STT hook (replaces manual SpeechRecognition)
+  const stt = useSpeechRecognition({
+    language: "it-IT",
+    continuous: true,
+    interimResults: true,
+    autoRestart: true,
+  });
+
+  const isVoiceActive = stt.state.status === "listening";
+
   useEffect(() => {
     return () => {
-      recognitionRef.current?.abort();
+      stt.abort();
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -88,23 +99,42 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
   }, [voiceClone.state.profiles]);
 
+  // Process final transcript segments from advanced STT
+  useEffect(() => {
+    if (!isVoiceActive) return;
+    const finalSegments = stt.state.segments.filter(s => s.isFinal);
+    if (finalSegments.length === 0) return;
+    
+    const lastSegment = finalSegments[finalSegments.length - 1];
+    if (lastSegment.text === lastProcessedRef.current) return;
+    lastProcessedRef.current = lastSegment.text;
+
+    const transcript = lastSegment.text.trim();
+    if (!transcript) return;
+
+    if (CLOSE_PHRASES.some(p => transcript.toLowerCase().includes(p))) {
+      requestCloseChat();
+      return;
+    }
+    sendMessage(transcript);
+  }, [stt.state.segments]);
+
   const speakText = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     if (window.speechSynthesis?.speaking) { window.speechSynthesis.cancel(); }
     kokoroTTS.stop();
-    if (recognitionRef.current && isVoiceActive) {
-      try { recognitionRef.current.stop(); } catch {}
+    if (isVoiceActive) {
+      stt.pause();
     }
     setIsSpeaking(true);
 
     const onDone = () => {
       setIsSpeaking(false);
-      if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+      if (isVoiceActive) { stt.resume(); }
     };
 
     if (!useClonedVoice) {
-      // "Altra voce" → Kokoro local TTS
       try {
         kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
       } catch {
@@ -113,7 +143,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       return;
     }
 
-    // "La mia voce" → Local VoiceClone (replaces ElevenLabs)
     if (hasCloneProfile) {
       try {
         await voiceClone.speakWithClone(text.substring(0, 500));
@@ -129,7 +158,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       return;
     }
 
-    // No clone profile → fallback to Kokoro
     try {
       kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
     } catch {
@@ -164,7 +192,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
 
-    // Check if the user wants to generate an image
     const lowerText = text.trim().toLowerCase();
     if (lowerText.startsWith("genera un'immagine") || lowerText.startsWith("genera immagine") || lowerText.startsWith("crea un'immagine") || lowerText.startsWith("disegna")) {
       generateImage(text.trim());
@@ -184,7 +211,6 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       if (response.error) throw new Error(response.error.message);
       const assistantMessage: Message = { role: "assistant", content: response.data.content };
       setMessages(prev => [...prev, assistantMessage]);
-      // Auto-read: speak automatically after receiving response
       if (ttsEnabled) {
         speakText(response.data.content);
       }
@@ -197,8 +223,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   }, [isLoading, messages, toast, t, speakText, personality, generateImage, ttsEnabled]);
 
   const requestCloseChat = useCallback(() => {
-    recognitionRef.current?.abort();
-    setIsVoiceActive(false);
+    stt.abort();
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     kokoroTTS.stop();
     setIsSpeaking(false);
@@ -243,49 +268,87 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     toast({ title: "Chat terminata", description: "A dopo! 👋" });
   }, [toast]);
 
+  // Ri-istruisci: sync IndexedDB transcripts to Supabase + reload context
+  const handleReinstruct = useCallback(async () => {
+    setIsReinstructing(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non autenticato");
+
+      // Sync any IndexedDB transcripts to Supabase
+      try {
+        const { listTranscripts } = await import("@/utils/transcriptStore");
+        const localTranscripts = await listTranscripts();
+        if (localTranscripts.length > 0) {
+          for (const t of localTranscripts) {
+            const fullText = t.segments.map((s: any) => s.text).join(" ");
+            if (fullText.trim().length > 10) {
+              await supabase.from("stt_transcripts").upsert({
+                id: t.id,
+                user_id: user.id,
+                content: fullText.trim().slice(0, 5000),
+                language: t.language,
+                duration_seconds: Math.round(t.duration),
+                word_count: t.wordCount,
+              }, { onConflict: "id" });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("No local transcripts to sync:", e);
+      }
+
+      // Force a fresh context load by sending a special re-instruct message
+      const response = await supabase.functions.invoke("chat-with-self", {
+        body: {
+          messages: [{ role: "user", content: "Ri-istruisciti: rileggi tutti i miei dati (storie, ricordi, conversazioni, trascrizioni, lavoro, musica, sport) e dimmi un breve riassunto di quello che sai di me." }],
+          personality,
+        },
+      });
+
+      if (response.error) throw new Error(response.error.message);
+
+      setChatActive(true);
+      setMessages([
+        { role: "user", content: "🔄 Ri-istruisci il gemello" },
+        { role: "assistant", content: response.data.content },
+      ]);
+
+      if (ttsEnabled) {
+        speakText(response.data.content);
+      }
+
+      toast({ title: "Gemello ri-istruito! 🧠", description: "Ho riletto tutti i tuoi dati e aggiornato la mia conoscenza." });
+    } catch (error: any) {
+      console.error("Reinstruct error:", error);
+      toast({ title: "Errore", description: error.message || "Impossibile ri-istruire il gemello.", variant: "destructive" });
+    } finally {
+      setIsReinstructing(false);
+    }
+  }, [personality, ttsEnabled, speakText, toast]);
+
   useEffect(() => {
     if (autoStartVoice) { startVoiceSession(); onVoiceStarted?.(); }
   }, [autoStartVoice]);
 
   const startVoiceSession = useCallback(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
+    if (!stt.state.isSupported) {
       toast({ title: "Non supportato", description: "Il tuo browser non supporta il riconoscimento vocale.", variant: "destructive" });
       return;
     }
-    setChatActive(true); setIsVoiceActive(true);
-    const recognition = new SpeechRecognition();
-    recognition.lang = "it-IT"; recognition.continuous = true; recognition.interimResults = false;
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (!event.results[i].isFinal) continue;
-        const transcript = event.results[i][0].transcript.trim();
-        if (CLOSE_PHRASES.some(p => transcript.toLowerCase().includes(p))) { requestCloseChat(); return; }
-        if (transcript) sendMessage(transcript);
-      }
-    };
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      if (event.error === 'not-allowed') {
-        setIsVoiceActive(false);
-        toast({ title: "Permesso negato", description: "Abilita il microfono.", variant: "destructive" });
-      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-        setTimeout(() => { if (recognitionRef.current && isVoiceActive) try { recognitionRef.current.start(); } catch {} }, 500);
-      }
-    };
-    recognition.onend = () => {
-      setTimeout(() => { if (recognitionRef.current && isVoiceActive) try { recognitionRef.current.start(); } catch {} }, 100);
-    };
-    recognitionRef.current = recognition; recognition.start();
-  }, [toast, requestCloseChat, sendMessage, isVoiceActive]);
+    setChatActive(true);
+    lastProcessedRef.current = "";
+    stt.clearTranscript();
+    stt.start();
+  }, [toast, stt]);
 
-  const stopVoice = useCallback(() => { recognitionRef.current?.abort(); setIsVoiceActive(false); }, []);
-  const toggleVoice = useCallback(() => { isVoiceActive ? stopVoice() : startVoiceSession(); }, [isVoiceActive, stopVoice, startVoiceSession]);
+  const stopVoice = useCallback(() => { stt.stop(); }, [stt]);
+  const toggleVoice = useCallback(() => { if (isVoiceActive) { stopVoice(); } else { startVoiceSession(); } }, [isVoiceActive, stopVoice, startVoiceSession]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
   };
 
-  // Helper: read last assistant message aloud
   const readLastResponse = useCallback(() => {
     const lastAssistant = [...messages].reverse().find(m => m.role === "assistant");
     if (lastAssistant) {
@@ -418,13 +481,40 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           )}
         </div>
 
+        {/* Ri-istruisci button */}
+        <div className="p-3 rounded-lg border border-primary/20 bg-primary/5 space-y-2">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">Ri-istruisci il Gemello</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Forza la rilettura di tutti i tuoi dati: storie, conversazioni salvate, trascrizioni vocali, lavoro, musica e sport. Il gemello aggiornerà la sua conoscenza.
+          </p>
+          <Button
+            onClick={handleReinstruct}
+            disabled={isReinstructing}
+            variant="outline"
+            size="sm"
+            className="w-full gap-2"
+          >
+            {isReinstructing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Rilettura in corso...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4" />
+                🧠 Rileggi tutti i miei dati
+              </>
+            )}
+          </Button>
+        </div>
+
         <SavedChatsRegistry />
       </div>
     );
   }
-
-
-
 
   // Active chat
   return (
@@ -456,6 +546,11 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Microfono attivo — parla liberamente
+          {stt.state.interimTranscript && (
+            <span className="ml-auto text-muted-foreground italic truncate max-w-[150px]">
+              {stt.state.interimTranscript}
+            </span>
+          )}
         </div>
       )}
 

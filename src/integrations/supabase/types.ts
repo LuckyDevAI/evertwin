@@ -987,6 +987,36 @@ export type Database = {
         }
         Relationships: []
       }
+      stt_transcripts: {
+        Row: {
+          content: string
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          language: string | null
+          user_id: string
+          word_count: number | null
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language?: string | null
+          user_id: string
+          word_count?: number | null
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language?: string | null
+          user_id?: string
+          word_count?: number | null
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string
