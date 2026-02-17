@@ -301,19 +301,24 @@ const Home = () => {
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    Titolare. Stai usando il tuo
+                    Titolare.
                   </div>
                 </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-[140px]">
-                    <div 
-                      className="h-full bg-primary rounded-full transition-all duration-500" 
-                      style={{ width: `${gemello.percent}%` }} 
-                    />
-                  </div>
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                <div className="mt-2 space-y-0.5">
+                  <span className="text-xs text-muted-foreground">
+                    Stai usando il tuo
                   </span>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-[140px]">
+                      <div 
+                        className="h-full bg-primary rounded-full transition-all duration-500" 
+                        style={{ width: `${gemello.percent}%` }} 
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                    </span>
+                  </div>
                 </div>
               </>
               )}
