@@ -136,35 +136,11 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     try {
-      // Detect if we're on a custom domain (not lovable.app or lovableproject.com)
-      const isCustomDomain =
-        !window.location.hostname.includes("lovable.app") &&
-        !window.location.hostname.includes("lovableproject.com") &&
-        !window.location.hostname.includes("localhost");
+      const { error } = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
 
-      if (isCustomDomain) {
-        // Bypass auth-bridge for custom domains to avoid 404
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider,
-          options: {
-            redirectTo: window.location.origin,
-            skipBrowserRedirect: true,
-          },
-        });
-
-        if (error) throw error;
-
-        if (data?.url) {
-          window.location.href = data.url;
-        }
-      } else {
-        // For Lovable domains, use managed OAuth flow
-        const { error } = await lovable.auth.signInWithOAuth(provider, {
-          redirect_uri: window.location.origin,
-        });
-
-        if (error) throw error;
-      }
+      if (error) throw error;
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
       toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
