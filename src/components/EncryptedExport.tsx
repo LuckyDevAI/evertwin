@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Download, Shield, Key, Loader2, UsbIcon, Lock, CheckCircle, HardDrive, Mail, RefreshCw, Copy, Monitor } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
+import { markBackupDone } from "@/components/BackupSuggestionBanner";
 
 // Generate 10-char alphanumeric code
 const generateAccessCode = (): string => {
@@ -136,6 +137,11 @@ const EncryptedExport = () => {
       });
 
       setExportComplete(true);
+
+      // Mark backup done so the suggestion banner resets
+      const estimatedSize = new Blob([JSON.stringify(exportData)]).size;
+      markBackupDone(estimatedSize);
+
       toast.success("Backup scaricato! Salva il file su disco o USB.");
     } catch (error: any) {
       console.error("Export error:", error);
