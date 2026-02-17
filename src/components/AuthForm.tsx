@@ -294,7 +294,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       </div>
 
       {/* Biometric Login Button */}
-      {isLogin && biometricSupported && (
+      {isLogin && (
         <Button
           type="button"
           variant="outline"
