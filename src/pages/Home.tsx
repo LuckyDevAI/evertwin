@@ -304,21 +304,20 @@ const Home = () => {
                     Titolare.
                   </div>
                 </div>
-                <div className="mt-2 space-y-0.5">
-                  <span className="text-xs text-muted-foreground">
-                    Stai usando il tuo
-                  </span>
+                <div className="mt-2 space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-[140px]">
+                    <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden max-w-[160px]">
                       <div 
                         className="h-full bg-primary rounded-full transition-all duration-500" 
                         style={{ width: `${gemello.percent}%` }} 
                       />
                     </div>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
-                    </span>
                   </div>
+                  <span className="text-xs text-muted-foreground block">
+                    Stai usando il tuo
+                    <br />
+                    Gemello Digitale al <span className="text-primary font-semibold">{gemello.percent}%</span>
+                  </span>
                 </div>
               </>
               )}
