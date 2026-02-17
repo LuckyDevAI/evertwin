@@ -142,22 +142,23 @@ serve(async (req) => {
       );
     }
 
-    // Fetch all context data + saved chats for memory
+    // Fetch all context data + saved chats + STT transcripts for memory
     const [
       profileResult, storiesResult, videosResult, remindersResult,
       routinesResult, socialsResult, musicResult, sportResult, workResult,
-      savedChatsResult
+      savedChatsResult, sttTranscriptsResult
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", targetUserId).single(),
-      supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(20),
+      supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(50),
       supabase.from("videos").select("title, description, video_date").eq("user_id", targetUserId).order("video_date", { ascending: false }).limit(20),
       supabase.from("reminders").select("title, description, remind_at, recurrence_type").eq("user_id", targetUserId).eq("is_active", true).limit(20),
       supabase.from("routines").select("title, description, routine_type, days_of_week, trigger_time").eq("user_id", targetUserId).eq("is_active", true).limit(10),
       supabase.from("social_links").select("platform, url").eq("user_id", targetUserId).eq("is_active", true),
-      supabase.from("music_preferences").select("title, artist, album, genre, source").eq("user_id", targetUserId).limit(30),
-      supabase.from("sport_activities").select("activity_type, title, description, duration_minutes, distance_km, calories, activity_date").eq("user_id", targetUserId).order("activity_date", { ascending: false }).limit(20),
+      supabase.from("music_preferences").select("title, artist, album, genre, source").eq("user_id", targetUserId).limit(50),
+      supabase.from("sport_activities").select("activity_type, title, description, duration_minutes, distance_km, calories, activity_date").eq("user_id", targetUserId).order("activity_date", { ascending: false }).limit(30),
       supabase.from("work_experiences").select("company, role, sector, description, start_date, end_date, is_current, skills").eq("user_id", targetUserId).order("start_date", { ascending: false }).limit(10),
-      supabase.from("saved_chats").select("title, messages, created_at").eq("user_id", targetUserId).order("created_at", { ascending: false }).limit(5),
+      supabase.from("saved_chats").select("title, messages, created_at").eq("user_id", targetUserId).order("created_at", { ascending: false }).limit(20),
+      supabase.from("stt_transcripts").select("content, language, created_at").eq("user_id", targetUserId).order("created_at", { ascending: false }).limit(15),
     ]);
 
     const profile = profileResult.data;
@@ -170,6 +171,7 @@ serve(async (req) => {
     const sports = sportResult.data || [];
     const works = workResult.data || [];
     const savedChats = savedChatsResult.data || [];
+    const sttTranscripts = sttTranscriptsResult.data || [];
 
     if (profile?.display_name) userName = profile.display_name;
 
@@ -276,6 +278,15 @@ serve(async (req) => {
         return `- "${c.title}" (${date}): ${preview}`;
       }).join('\n');
       contextSections.push(`CONVERSAZIONI PASSATE (MEMORIA):\n${memoryContext}`);
+    }
+
+    // STT transcripts as additional context
+    if (sttTranscripts.length > 0) {
+      const sttContext = sttTranscripts.map(t => {
+        const date = new Date(t.created_at).toLocaleDateString('it-IT');
+        return `- (${date}, ${t.language}): ${t.content.substring(0, 300)}${t.content.length > 300 ? '...' : ''}`;
+      }).join('\n');
+      contextSections.push(`TRASCRIZIONI VOCALI (STT):\n${sttContext}`);
     }
 
     const fullContext = contextSections.length > 0
