@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, Download } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useQueryClient } from "@tanstack/react-query";
@@ -468,6 +469,17 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Microfono attivo — parla liberamente
+        </div>
+      )}
+
+      {/* Kokoro TTS model loading indicator */}
+      {kokoroTTS.state === "loading" && !useClonedVoice && (
+        <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-accent/50 border border-accent text-xs text-accent-foreground animate-in fade-in slide-in-from-top-1">
+          <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+          <div className="flex-1 space-y-1">
+            <span className="font-medium">Caricamento modello vocale Kokoro…</span>
+            <Progress value={undefined} className="h-1.5" />
+          </div>
         </div>
       )}
 
