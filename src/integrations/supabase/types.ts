@@ -1373,6 +1373,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      hash_otp_code: { Args: { otp: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "manager"
