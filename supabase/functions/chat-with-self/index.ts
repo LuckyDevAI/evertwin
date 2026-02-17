@@ -33,6 +33,12 @@ const PERSONALITY_PROMPTS: Record<string, string> = {
   philosophical: "Rispondi con un tono filosofico e riflessivo. Poni domande profonde, cita pensatori e invita alla contemplazione del senso delle cose.",
 };
 
+// Data categories tracked for learning
+const DATA_CATEGORIES = [
+  "stories", "music", "sport", "work", "saved_chats",
+  "stt_transcripts", "videos", "reminders", "routines", "social_links"
+];
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -40,8 +46,104 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { messages, ownerId, personality, generateImage } = body;
+    const { messages, ownerId, personality, generateImage, checkUnread } = body;
 
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    let targetUserId = ownerId;
+    let authenticatedUserId: string | null = null;
+
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader) {
+      const token = authHeader.replace("Bearer ", "");
+      const { data: { user } } = await supabase.auth.getUser(token);
+      if (user) {
+        authenticatedUserId = user.id;
+        if (!ownerId) targetUserId = user.id;
+      }
+    }
+
+    if (!targetUserId) {
+      return new Response(
+        JSON.stringify({ error: "Autenticazione richiesta" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // === CHECK UNREAD action: detect new data since last learning ===
+    if (checkUnread) {
+      const { data: checkpoints } = await supabase
+        .from("twin_learning_checkpoints")
+        .select("data_category, last_learned_at, items_count")
+        .eq("user_id", targetUserId);
+
+      const cpMap: Record<string, { lastLearned: string; count: number }> = {};
+      (checkpoints || []).forEach((cp: any) => {
+        cpMap[cp.data_category] = { lastLearned: cp.last_learned_at, count: cp.items_count };
+      });
+
+      // Count current items per category
+      const [
+        storiesCount, musicCount, sportCount, workCount,
+        chatsCount, sttCount, videosCount, remindersCount,
+        routinesCount, socialsCount
+      ] = await Promise.all([
+        supabase.from("stories").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("music_preferences").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("sport_activities").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("work_experiences").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("saved_chats").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("stt_transcripts").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("videos").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
+        supabase.from("reminders").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
+        supabase.from("routines").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
+        supabase.from("social_links").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
+      ]);
+
+      const currentCounts: Record<string, number> = {
+        stories: storiesCount.count || 0,
+        music: musicCount.count || 0,
+        sport: sportCount.count || 0,
+        work: workCount.count || 0,
+        saved_chats: chatsCount.count || 0,
+        stt_transcripts: sttCount.count || 0,
+        videos: videosCount.count || 0,
+        reminders: remindersCount.count || 0,
+        routines: routinesCount.count || 0,
+        social_links: socialsCount.count || 0,
+      };
+
+      const unreadCategories: { category: string; newItems: number }[] = [];
+      let totalNew = 0;
+
+      for (const cat of DATA_CATEGORIES) {
+        const cp = cpMap[cat];
+        const current = currentCounts[cat] || 0;
+        if (!cp) {
+          // Never learned - all items are new
+          if (current > 0) {
+            unreadCategories.push({ category: cat, newItems: current });
+            totalNew += current;
+          }
+        } else if (current > cp.count) {
+          const diff = current - cp.count;
+          unreadCategories.push({ category: cat, newItems: diff });
+          totalNew += diff;
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ hasUnread: totalNew > 0, totalNew, unreadCategories }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate messages for chat actions
     if (!validateMessages(messages)) {
       return new Response(
         JSON.stringify({ error: "Messaggi non validi" }),
@@ -56,37 +158,14 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    let targetUserId = ownerId;
     let userName = "amico";
     let isOwner = true;
-    let authenticatedUserId: string | null = null;
 
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader) {
-      const token = authHeader.replace("Bearer ", "");
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) {
-        authenticatedUserId = user.id;
-        if (!ownerId) targetUserId = user.id;
-        else isOwner = user.id === ownerId;
-      }
+    if (ownerId && authenticatedUserId) {
+      isOwner = authenticatedUserId === ownerId;
     }
 
-    if (!targetUserId) {
-      return new Response(
-        JSON.stringify({ error: "Autenticazione richiesta" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Heir security check with audit logging
+    // Heir security check
     if (ownerId && authenticatedUserId && ownerId !== authenticatedUserId) {
       const heirUserEmail = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "";
       const { data: heirCheck } = await supabase
@@ -142,7 +221,7 @@ serve(async (req) => {
       );
     }
 
-    // Fetch all context data + saved chats + STT transcripts for memory
+    // Fetch all context data
     const [
       profileResult, storiesResult, videosResult, remindersResult,
       routinesResult, socialsResult, musicResult, sportResult, workResult,
@@ -174,6 +253,31 @@ serve(async (req) => {
     const sttTranscripts = sttTranscriptsResult.data || [];
 
     if (profile?.display_name) userName = profile.display_name;
+
+    // Update learning checkpoints after reading all data
+    const checkpointCounts: Record<string, number> = {
+      stories: stories.length,
+      music: music.length,
+      sport: sports.length,
+      work: works.length,
+      saved_chats: savedChats.length,
+      stt_transcripts: sttTranscripts.length,
+      videos: videos.length,
+      reminders: reminders.length,
+      routines: routines.length,
+      social_links: socials.length,
+    };
+
+    // Upsert checkpoints (fire and forget)
+    const upsertPromises = Object.entries(checkpointCounts).map(([cat, count]) =>
+      supabase.from("twin_learning_checkpoints").upsert({
+        user_id: targetUserId,
+        data_category: cat,
+        last_learned_at: new Date().toISOString(),
+        items_count: count,
+      }, { onConflict: "user_id,data_category" })
+    );
+    Promise.all(upsertPromises).catch(e => console.warn("Checkpoint upsert error:", e));
 
     let contextSections = [];
 
@@ -267,7 +371,6 @@ serve(async (req) => {
       contextSections.push(`ESPERIENZE LAVORATIVE:\n${workContext}`);
     }
 
-    // Memory: include summaries of recent saved chats
     if (savedChats.length > 0) {
       const memoryContext = savedChats.map(c => {
         const date = new Date(c.created_at).toLocaleDateString('it-IT');
@@ -280,7 +383,6 @@ serve(async (req) => {
       contextSections.push(`CONVERSAZIONI PASSATE (MEMORIA):\n${memoryContext}`);
     }
 
-    // STT transcripts as additional context
     if (sttTranscripts.length > 0) {
       const sttContext = sttTranscripts.map(t => {
         const date = new Date(t.created_at).toLocaleDateString('it-IT');

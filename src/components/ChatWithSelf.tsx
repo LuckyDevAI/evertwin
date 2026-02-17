@@ -61,6 +61,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [personality, setPersonality] = useState("my_personality");
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isReinstructing, setIsReinstructing] = useState(false);
+  const [unreadInfo, setUnreadInfo] = useState<{ hasUnread: boolean; totalNew: number; categories: { category: string; newItems: number }[] } | null>(null);
+  const [autoReinstructDone, setAutoReinstructDone] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastProcessedRef = useRef("");
@@ -81,7 +83,9 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
   const isVoiceActive = stt.state.status === "listening";
 
+  // Check for unread data on mount
   useEffect(() => {
+    checkUnreadData();
     return () => {
       stt.abort();
       if (audioRef.current) {
@@ -90,6 +94,29 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       }
       kokoroTTS.stop();
     };
+  }, []);
+
+  const CATEGORY_LABELS: Record<string, string> = {
+    stories: "storie", music: "musica", sport: "sport", work: "lavoro",
+    saved_chats: "chat salvate", stt_transcripts: "trascrizioni vocali",
+    videos: "video", reminders: "promemoria", routines: "routine", social_links: "social",
+  };
+
+  const checkUnreadData = useCallback(async () => {
+    try {
+      const response = await supabase.functions.invoke("chat-with-self", {
+        body: { checkUnread: true },
+      });
+      if (!response.error && response.data) {
+        setUnreadInfo({
+          hasUnread: response.data.hasUnread,
+          totalNew: response.data.totalNew,
+          categories: response.data.unreadCategories || [],
+        });
+      }
+    } catch (e) {
+      console.warn("Check unread error:", e);
+    }
   }, []);
 
   // Auto-select first clone profile if available
@@ -164,6 +191,49 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       onDone();
     }
   }, [ttsEnabled, useClonedVoice, isVoiceActive, hasCloneProfile]);
+
+  // Auto ri-istruzione when unread data detected
+  useEffect(() => {
+    if (!unreadInfo?.hasUnread || autoReinstructDone || isReinstructing) return;
+    if (unreadInfo.totalNew <= 0) return;
+
+    setAutoReinstructDone(true);
+    const catDesc = unreadInfo.categories.map(c => `${c.newItems} ${CATEGORY_LABELS[c.category] || c.category}`).join(", ");
+
+    (async () => {
+      setIsReinstructing(true);
+      toast({
+        title: "🧠 Nuovi dati rilevati!",
+        description: `Trovati ${unreadInfo.totalNew} nuovi elementi (${catDesc}). Ri-istruzione automatica...`,
+      });
+
+      try {
+        const response = await supabase.functions.invoke("chat-with-self", {
+          body: {
+            messages: [{ role: "user", content: `Ho aggiunto nuovi dati: ${catDesc}. Rileggi tutto e dimmi cosa hai imparato di nuovo su di me.` }],
+            personality,
+          },
+        });
+
+        if (response.error) throw new Error(response.error.message);
+
+        setChatActive(true);
+        setMessages([
+          { role: "user", content: `🔄 Auto ri-istruzione (${unreadInfo.totalNew} nuovi elementi: ${catDesc})` },
+          { role: "assistant", content: response.data.content },
+        ]);
+
+        speakText(response.data.content);
+        setUnreadInfo(null);
+        toast({ title: "Gemello aggiornato! 🧠", description: `Ho appreso ${unreadInfo.totalNew} nuovi elementi.` });
+      } catch (error: any) {
+        console.error("Auto reinstruct error:", error);
+        toast({ title: "Errore", description: error.message || "Errore nella ri-istruzione.", variant: "destructive" });
+      } finally {
+        setIsReinstructing(false);
+      }
+    })();
+  }, [unreadInfo, autoReinstructDone, isReinstructing]);
 
   const generateImage = useCallback(async (prompt: string) => {
     setIsGeneratingImage(true);
@@ -482,13 +552,20 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         </div>
 
         {/* Ri-istruisci button */}
-        <div className="p-3 rounded-lg border border-primary/20 bg-primary/5 space-y-2">
+        <div className={`p-3 rounded-lg border space-y-2 ${unreadInfo?.hasUnread ? 'border-primary bg-primary/10 animate-pulse' : 'border-primary/20 bg-primary/5'}`}>
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Ri-istruisci il Gemello</span>
+            {unreadInfo?.hasUnread && (
+              <span className="ml-auto text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded-full">
+                {unreadInfo.totalNew} nuovi
+              </span>
+            )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Forza la rilettura di tutti i tuoi dati: storie, conversazioni salvate, trascrizioni vocali, lavoro, musica e sport. Il gemello aggiornerà la sua conoscenza.
+            {unreadInfo?.hasUnread
+              ? `Nuovi dati da apprendere: ${unreadInfo.categories.map(c => `${c.newItems} ${CATEGORY_LABELS[c.category] || c.category}`).join(", ")}`
+              : "Forza la rilettura di tutti i tuoi dati. Il gemello aggiornerà la sua conoscenza."}
           </p>
           <Button
             onClick={handleReinstruct}
