@@ -2,13 +2,14 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useQueryClient } from "@tanstack/react-query";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import ChatMessages from "@/components/chat/ChatMessages";
 import SavedChatsRegistry from "@/components/SavedChatsRegistry";
+import { useTTS } from "@/hooks/useTTS";
 
 interface Message {
   role: "user" | "assistant";
@@ -63,6 +64,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const { toast } = useToast();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
+  const kokoroTTS = useTTS();
 
   useEffect(() => {
     return () => {
@@ -71,6 +73,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         audioRef.current.pause();
         audioRef.current = null;
       }
+      kokoroTTS.stop();
     };
   }, []);
 
@@ -78,6 +81,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     if (!ttsEnabled) return;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     if (window.speechSynthesis?.speaking) { window.speechSynthesis.cancel(); }
+    kokoroTTS.stop();
     if (recognitionRef.current && isVoiceActive) {
       try { recognitionRef.current.stop(); } catch {}
     }
@@ -85,26 +89,17 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
     // If NOT using cloned voice, use free browser speechSynthesis (no API cost)
     if (!useClonedVoice) {
+      // Use Kokoro local TTS (free, private, no API cost)
       try {
-        const utterance = new SpeechSynthesisUtterance(text.substring(0, 1000));
-        utterance.lang = "it-IT";
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
-        // Try to pick an Italian voice
-        const voices = window.speechSynthesis.getVoices();
-        const italianVoice = voices.find(v => v.lang.startsWith("it"));
-        if (italianVoice) utterance.voice = italianVoice;
-        utterance.onend = () => {
+        kokoroTTS.speak(text.substring(0, 500)).then(() => {
           setIsSpeaking(false);
           if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        };
-        utterance.onerror = () => {
+        }).catch(() => {
           setIsSpeaking(false);
           if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        };
-        window.speechSynthesis.speak(utterance);
+        });
       } catch (error) {
-        console.error("Browser TTS error:", error);
+        console.error("Kokoro TTS error:", error);
         setIsSpeaking(false);
         if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
       }
@@ -229,6 +224,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     recognitionRef.current?.abort();
     setIsVoiceActive(false);
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    kokoroTTS.stop();
     setIsSpeaking(false);
     if (messages.length > 0) {
       pendingMessagesRef.current = [...messages];
@@ -527,17 +523,34 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           Invia
         </Button>
 
-        {/* LEGGI - Read last response aloud */}
-        <Button
-          onClick={readLastResponse}
-          variant={isSpeaking ? "default" : "outline"}
-          size="sm"
-          disabled={isSpeaking || messages.filter(m => m.role === "assistant").length === 0}
-          className={`flex-1 gap-1.5 rounded-full ${isSpeaking ? 'animate-pulse' : ''}`}
-        >
-          <Volume2 className="h-4 w-4" />
-          {isSpeaking ? "Legge..." : "Leggi"}
-        </Button>
+        {/* LEGGI - Read last response aloud / Pause / Stop */}
+        {(kokoroTTS.state === "speaking" || kokoroTTS.state === "paused") && !useClonedVoice ? (
+          <>
+            {kokoroTTS.state === "speaking" ? (
+              <Button onClick={() => kokoroTTS.pause()} variant="outline" size="sm" className="flex-1 gap-1.5 rounded-full">
+                <Pause className="h-4 w-4" /> Pausa
+              </Button>
+            ) : (
+              <Button onClick={() => kokoroTTS.resume()} variant="outline" size="sm" className="flex-1 gap-1.5 rounded-full">
+                <Volume2 className="h-4 w-4" /> Riprendi
+              </Button>
+            )}
+            <Button onClick={() => { kokoroTTS.stop(); setIsSpeaking(false); }} variant="destructive" size="sm" className="gap-1.5 rounded-full">
+              <Square className="h-4 w-4" />
+            </Button>
+          </>
+        ) : (
+          <Button
+            onClick={readLastResponse}
+            variant={isSpeaking ? "default" : "outline"}
+            size="sm"
+            disabled={isSpeaking || messages.filter(m => m.role === "assistant").length === 0}
+            className={`flex-1 gap-1.5 rounded-full ${isSpeaking ? 'animate-pulse' : ''}`}
+          >
+            <Volume2 className="h-4 w-4" />
+            {isSpeaking ? "Legge..." : "Leggi"}
+          </Button>
+        )}
 
         {/* FINE - Close chat */}
         <Button
