@@ -107,6 +107,75 @@ export type Database = {
         }
         Relationships: []
       }
+      faq_conversations: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          question: string
+          user_id: string
+          was_helpful: boolean | null
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          question: string
+          user_id: string
+          was_helpful?: boolean | null
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          question?: string
+          user_id?: string
+          was_helpful?: boolean | null
+        }
+        Relationships: []
+      }
+      faq_entries: {
+        Row: {
+          answer: string
+          category: string | null
+          created_at: string
+          helpful_count: number | null
+          id: string
+          is_active: boolean | null
+          not_helpful_count: number | null
+          question: string
+          source: string | null
+          updated_at: string
+          usage_count: number | null
+        }
+        Insert: {
+          answer: string
+          category?: string | null
+          created_at?: string
+          helpful_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          not_helpful_count?: number | null
+          question: string
+          source?: string | null
+          updated_at?: string
+          usage_count?: number | null
+        }
+        Update: {
+          answer?: string
+          category?: string | null
+          created_at?: string
+          helpful_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          not_helpful_count?: number | null
+          question?: string
+          source?: string | null
+          updated_at?: string
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
       grocery_items: {
         Row: {
           created_at: string
