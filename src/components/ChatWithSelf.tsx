@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, Download } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, Download, UserCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -11,6 +11,7 @@ import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import ChatMessages from "@/components/chat/ChatMessages";
 import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 import { useTTS } from "@/hooks/useTTS";
+import { useVoiceClone } from "@/hooks/useVoiceClone";
 
 interface Message {
   role: "user" | "assistant";
@@ -66,6 +67,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const { t } = useLanguage();
   const queryClient = useQueryClient();
   const kokoroTTS = useTTS();
+  const voiceClone = useVoiceClone();
+  const hasCloneProfile = voiceClone.activeProfile !== null;
 
   useEffect(() => {
     return () => {
@@ -78,6 +81,13 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     };
   }, []);
 
+  // Auto-select first clone profile if available
+  useEffect(() => {
+    if (voiceClone.state.profiles.length > 0 && !voiceClone.state.activeProfileId) {
+      voiceClone.selectProfile(voiceClone.state.profiles[0].id);
+    }
+  }, [voiceClone.state.profiles]);
+
   const speakText = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
@@ -88,79 +98,44 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
     setIsSpeaking(true);
 
-    // If NOT using cloned voice, use free browser speechSynthesis (no API cost)
+    const onDone = () => {
+      setIsSpeaking(false);
+      if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+    };
+
     if (!useClonedVoice) {
-      // Use Kokoro local TTS (free, private, no API cost)
+      // "Altra voce" → Kokoro local TTS
       try {
-        kokoroTTS.speak(text.substring(0, 500)).then(() => {
-          setIsSpeaking(false);
-          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        }).catch(() => {
-          setIsSpeaking(false);
-          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        });
-      } catch (error) {
-        console.error("Kokoro TTS error:", error);
-        setIsSpeaking(false);
-        if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+        kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
+      } catch {
+        onDone();
       }
       return;
     }
 
-    // Cloned voice: use ElevenLabs via edge function
-    // Pre-create and unlock Audio element within user gesture context
-    const audio = new Audio();
-    audio.preload = "auto";
-    audio.play().catch(() => {}); // unlock for autoplay policy
-    audioRef.current = audio;
-
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { setIsSpeaking(false); return; }
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ text: text.substring(0, 1000), useClonedVoice: true }),
-        }
-      );
-      if (!response.ok) throw new Error("TTS failed");
-      const data = await response.json();
-      if (data.audioContent) {
-        audio.src = `data:audio/mpeg;base64,${data.audioContent}`;
-        audio.onended = () => {
-          setIsSpeaking(false); audioRef.current = null;
-          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        };
-        audio.onerror = () => {
-          setIsSpeaking(false); audioRef.current = null;
-          if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
-        };
-        await audio.play();
-      } else {
-        setIsSpeaking(false); audioRef.current = null;
-      }
-    } catch (error) {
-      console.error("ElevenLabs TTS error:", error);
-      // Fallback to browser TTS if ElevenLabs fails
+    // "La mia voce" → Local VoiceClone (replaces ElevenLabs)
+    if (hasCloneProfile) {
       try {
-        const utterance = new SpeechSynthesisUtterance(text.substring(0, 500));
-        utterance.lang = "it-IT";
-        utterance.onend = () => { setIsSpeaking(false); if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} } };
-        utterance.onerror = () => { setIsSpeaking(false); };
-        window.speechSynthesis.speak(utterance);
+        await voiceClone.speakWithClone(text.substring(0, 500));
+        onDone();
       } catch {
-        setIsSpeaking(false);
+        console.warn("VoiceClone fallback to Kokoro");
+        try {
+          kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
+        } catch {
+          onDone();
+        }
       }
-      audioRef.current = null;
-      if (recognitionRef.current && isVoiceActive) { try { recognitionRef.current.start(); } catch {} }
+      return;
     }
-  }, [ttsEnabled, useClonedVoice, isVoiceActive]);
+
+    // No clone profile → fallback to Kokoro
+    try {
+      kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
+    } catch {
+      onDone();
+    }
+  }, [ttsEnabled, useClonedVoice, isVoiceActive, hasCloneProfile]);
 
   const generateImage = useCallback(async (prompt: string) => {
     setIsGeneratingImage(true);
@@ -424,9 +399,21 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             </Button>
           </div>
           {ttsEnabled && (
-            <div className="flex gap-2">
-              <Button variant={useClonedVoice ? "default" : "outline"} size="sm" onClick={() => setUseClonedVoice(true)} className="flex-1 text-xs">🎙️ La mia voce</Button>
-              <Button variant={!useClonedVoice ? "default" : "outline"} size="sm" onClick={() => setUseClonedVoice(false)} className="flex-1 text-xs">🗣️ Altra voce</Button>
+            <div className="space-y-2">
+              <div className="flex gap-2">
+                <Button variant={useClonedVoice ? "default" : "outline"} size="sm" onClick={() => setUseClonedVoice(true)} className="flex-1 text-xs">🎙️ La mia voce</Button>
+                <Button variant={!useClonedVoice ? "default" : "outline"} size="sm" onClick={() => setUseClonedVoice(false)} className="flex-1 text-xs">🗣️ Altra voce</Button>
+              </div>
+              {useClonedVoice && (
+                <div className="flex items-center gap-2 text-[10px] font-mono px-2">
+                  <UserCircle className="h-3 w-3 text-muted-foreground" />
+                  {hasCloneProfile ? (
+                    <span className="text-primary">Profilo: {voiceClone.activeProfile!.name}</span>
+                  ) : (
+                    <span className="text-muted-foreground">Nessun profilo — crea uno in VoiceClone</span>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
