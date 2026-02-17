@@ -391,7 +391,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-muted-foreground">Cognome <span className="text-xs font-normal opacity-70">(ma basta il Nome)</span></label>
                       <Input
-                        placeholder="Cognome"
+                        placeholder="Opzionale"
                         value={profileData.last_name || ''}
                         onChange={(e) => handleProfileUpdate('last_name', e.target.value)}
                       />
