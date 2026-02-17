@@ -139,7 +139,22 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
         .order("video_date", { ascending: false, nullsFirst: false });
 
       if (error) throw error;
-      setVideos((data as unknown as VideoItem[]) || []);
+      
+      // Generate signed URLs for each video
+      const videosWithUrls = await Promise.all(
+        ((data as unknown as VideoItem[]) || []).map(async (video) => {
+          // If file_path is already a full URL (legacy), keep it; otherwise generate signed URL
+          if (video.file_path.startsWith("http")) {
+            return video;
+          }
+          const { data: signedData } = await supabase.storage
+            .from("videos")
+            .createSignedUrl(video.file_path, 3600); // 1 hour expiry
+          return { ...video, file_path: signedData?.signedUrl || video.file_path };
+        })
+      );
+      
+      setVideos(videosWithUrls);
     } catch (error) {
       console.error("Error fetching videos:", error);
     } finally {
@@ -231,17 +246,13 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("videos")
-        .getPublicUrl(fileName);
-
       const { error: insertError } = await supabase
         .from("videos" as any)
         .insert({
           user_id: userData.user.id,
           title: title.trim(),
           description: description.trim() || null,
-          file_path: urlData.publicUrl,
+          file_path: fileName,
           video_date: videoDate || null,
         });
 
@@ -264,12 +275,24 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
     }
   };
 
-  const handleDelete = async (id: string, filePath: string) => {
+  const handleDelete = async (id: string, _filePath: string) => {
     try {
-      // Extract file name from URL
-      const fileName = filePath.split("/videos/")[1];
-      if (fileName) {
-        await supabase.storage.from("videos").remove([fileName]);
+      // Get original file path from DB before deleting
+      const { data: videoRecord } = await supabase
+        .from("videos" as any)
+        .select("file_path")
+        .eq("id", id)
+        .maybeSingle();
+      
+      const storagePath = (videoRecord as any)?.file_path;
+      if (storagePath) {
+        // Handle both legacy full URLs and new storage paths
+        const fileName = storagePath.startsWith("http") 
+          ? storagePath.split("/videos/")[1]?.split("?")[0]
+          : storagePath;
+        if (fileName) {
+          await supabase.storage.from("videos").remove([fileName]);
+        }
       }
 
       const { error } = await supabase
