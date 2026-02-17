@@ -51,6 +51,7 @@ const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListene
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 const STTAgent = lazy(() => import("@/components/STTAgent"));
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
+const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
@@ -325,6 +326,11 @@ const Home = () => {
           </div>
           {/* Logout removed — session persists for 30 days */}
         </div>
+
+        {/* Backup suggestion banner */}
+        <Suspense fallback={null}>
+          <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
+        </Suspense>
 
         {/* Promo line */}
         <p className="text-center text-sm text-muted-foreground">
