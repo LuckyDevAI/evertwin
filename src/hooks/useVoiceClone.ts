@@ -1,254 +1,369 @@
-import { useState, useCallback, useRef } from "react";
-import { analyzeVoice, computeTransform, type VoiceProfile, type VoiceTransform } from "@/utils/voiceAnalyzer";
-import { transformAudio, audioBufferToWav, playAudioBuffer } from "@/utils/voiceTransformer";
-import { synthesizeSpeech } from "@/lib/kokoro";
+// src/hooks/useVoiceClone.ts
+// Main orchestration hook for Voice Clone Agent — no external APIs
 
-const STORAGE_KEY = "voiceclone_profiles";
-const MIN_RECORDING_SEC = 5;
+import { useState, useRef, useCallback, useEffect } from "react";
+import { analyzeVoice, type VoiceProfile } from "@/utils/voiceAnalyzer";
+import { applyVoiceProfileToBuffer, audioBufferToWav } from "@/utils/voiceTransformer";
+import {
+  saveProfile, listProfiles,
+  deleteProfile, profileCount,
+} from "@/utils/voiceProfileStore";
 
-export type RecordingStatus = "idle" | "recording" | "processing" | "ready" | "error";
-export type PlaybackStatus = "idle" | "generating" | "transforming" | "playing";
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export type RecordingStatus =
+  | "idle"
+  | "recording"
+  | "processing"
+  | "ready"
+  | "error";
+
+export type PlaybackStatus =
+  | "idle"
+  | "generating"
+  | "transforming"
+  | "playing"
+  | "error";
+
+export interface WaveformData {
+  timeDomain:    Float32Array;
+  frequencyData: Uint8Array;
+}
 
 export interface VoiceCloneState {
-  recordingStatus: RecordingStatus;
+  recordingStatus:  RecordingStatus;
+  playbackStatus:   PlaybackStatus;
+  profiles:         VoiceProfile[];
+  activeProfileId:  string | null;
   recordingSeconds: number;
-  playbackStatus: PlaybackStatus;
-  profiles: VoiceProfile[];
-  activeProfileId: string | null;
-  profileCount: number;
-  error: string | null;
-  waveformData: Float32Array | null;
-  spectrumData: Uint8Array | null;
-  lastOutputUrl: string | null;
+  analysisProgress: number;        // 0-100
+  error:            string | null;
+  waveform:         WaveformData | null;
+  lastOutputUrl:    string | null; // object URL of the last generated WAV
+  profileCount:     number;
 }
 
-function loadProfiles(): VoiceProfile[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
+const MIN_RECORDING_SEC = 5;
+const MAX_RECORDING_SEC = 120;
 
-function saveProfiles(profiles: VoiceProfile[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-}
+// ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useVoiceClone() {
-  const [state, setState] = useState<VoiceCloneState>(() => {
-    const profiles = loadProfiles();
-    return {
-      recordingStatus: "idle",
-      recordingSeconds: 0,
-      playbackStatus: "idle",
-      profiles,
-      activeProfileId: profiles[0]?.id ?? null,
-      profileCount: profiles.length,
-      error: null,
-      waveformData: null,
-      spectrumData: null,
-      lastOutputUrl: null,
-    };
+  const [state, setState] = useState<VoiceCloneState>({
+    recordingStatus:  "idle",
+    playbackStatus:   "idle",
+    profiles:         [],
+    activeProfileId:  null,
+    recordingSeconds: 0,
+    analysisProgress: 0,
+    error:            null,
+    waveform:         null,
+    lastOutputUrl:    null,
+    profileCount:     0,
   });
 
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const audioBufferRef = useRef<AudioBuffer | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animFrameRef = useRef<number>(0);
-  const streamRef = useRef<MediaStream | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const mediaRecorderRef  = useRef<MediaRecorder | null>(null);
+  const audioChunksRef    = useRef<Blob[]>([]);
+  const streamRef         = useRef<MediaStream | null>(null);
+  const timerRef          = useRef<ReturnType<typeof setInterval> | null>(null);
+  const analyserRef       = useRef<AnalyserNode | null>(null);
+  const audioCtxRef       = useRef<AudioContext | null>(null);
+  const animFrameRef      = useRef<number>(0);
+  const currentProfileRef = useRef<VoiceProfile | null>(null);
+  const outputUrlRef      = useRef<string | null>(null);
 
-  const update = useCallback((patch: Partial<VoiceCloneState>) => {
-    setState(prev => ({ ...prev, ...patch }));
+  // ── Load profiles on mount ─────────────────────────────────────────────────
+  useEffect(() => {
+    const load = async () => {
+      const profiles = await listProfiles();
+      const count    = await profileCount();
+      setState(s => ({ ...s, profiles, profileCount: count }));
+    };
+    load();
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      cancelAnimationFrame(animFrameRef.current);
+      stopStream();
+    };
   }, []);
 
-  // ── Live visualization during recording ─────────────────────────────────
-  const startVisualization = useCallback((stream: MediaStream) => {
-    const ctx = new AudioContext();
-    audioCtxRef.current = ctx;
-    const source = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 2048;
-    source.connect(analyser);
-    analyserRef.current = analyser;
+  // ── Sync activeProfile ref ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (state.activeProfileId) {
+      const found = state.profiles.find(p => p.id === state.activeProfileId) ?? null;
+      currentProfileRef.current = found;
+    } else {
+      currentProfileRef.current = null;
+    }
+  }, [state.activeProfileId, state.profiles]);
 
-    const waveArray = new Float32Array(analyser.fftSize);
-    const freqArray = new Uint8Array(analyser.frequencyBinCount);
+  // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  const setErr = (msg: string) => setState(s => ({ ...s, error: msg, recordingStatus: "error" }));
+
+  function stopStream() {
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current = null;
+  }
+
+  function startWaveformLoop(analyser: AnalyserNode) {
+    const timeDomain    = new Float32Array(analyser.fftSize);
+    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
 
     const tick = () => {
-      analyser.getFloatTimeDomainData(waveArray);
-      analyser.getByteFrequencyData(freqArray);
-      update({ waveformData: new Float32Array(waveArray), spectrumData: new Uint8Array(freqArray) });
+      analyser.getFloatTimeDomainData(timeDomain);
+      analyser.getByteFrequencyData(frequencyData);
+      setState(s => ({
+        ...s,
+        waveform: {
+          timeDomain:    Float32Array.from(timeDomain),
+          frequencyData: Uint8Array.from(frequencyData),
+        },
+      }));
       animFrameRef.current = requestAnimationFrame(tick);
     };
-    tick();
-  }, [update]);
+    animFrameRef.current = requestAnimationFrame(tick);
+  }
 
-  const stopVisualization = useCallback(() => {
-    cancelAnimationFrame(animFrameRef.current);
-    audioCtxRef.current?.close();
-    audioCtxRef.current = null;
-    analyserRef.current = null;
-  }, []);
+  // ─── Recording ──────────────────────────────────────────────────────────────
 
-  // ── Recording ───────────────────────────────────────────────────────────
   const startRecording = useCallback(async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setState(s => ({ ...s, error: null, recordingSeconds: 0, analysisProgress: 0 }));
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          sampleRate:       44100,
+          channelCount:     1,
+        },
+      });
       streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
+
+      // Set up real-time waveform
+      const ctx      = new AudioContext({ sampleRate: 44100 });
+      audioCtxRef.current = ctx;
+      const source   = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+      startWaveformLoop(analyser);
+
+      // MediaRecorder
+      audioChunksRef.current = [];
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "audio/ogg;codecs=opus";
+
+      const recorder = new MediaRecorder(stream, { mimeType });
       mediaRecorderRef.current = recorder;
-      chunksRef.current = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+      recorder.start(100);
 
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-
-      recorder.onstop = async () => {
-        stopVisualization();
-        update({ recordingStatus: "processing", waveformData: null, spectrumData: null });
-
-        try {
-          const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-          const arrayBuf = await blob.arrayBuffer();
-          const actx = new AudioContext();
-          const audioBuf = await actx.decodeAudioData(arrayBuf);
-          await actx.close();
-          audioBufferRef.current = audioBuf;
-
-          // Generate static waveform/spectrum from buffer
-          const channelData = audioBuf.getChannelData(0);
-          const downsampled = new Float32Array(1024);
-          const step = Math.floor(channelData.length / 1024);
-          for (let i = 0; i < 1024; i++) downsampled[i] = channelData[i * step] ?? 0;
-
-          update({ recordingStatus: "ready", waveformData: downsampled });
-        } catch (err: any) {
-          update({ recordingStatus: "error", error: err.message });
-        }
-      };
-
-      update({ recordingStatus: "recording", recordingSeconds: 0, error: null });
-      recorder.start(250);
-
-      let sec = 0;
+      // Timer
+      let seconds = 0;
       timerRef.current = setInterval(() => {
-        sec++;
-        update({ recordingSeconds: sec });
-        if (sec >= 120) stopRecording();
+        seconds++;
+        setState(s => ({ ...s, recordingSeconds: seconds }));
+        if (seconds >= MAX_RECORDING_SEC) stopRecording();
       }, 1000);
 
-      startVisualization(stream);
-    } catch (err: any) {
-      update({ recordingStatus: "error", error: `Microfono non disponibile: ${err.message}` });
+      setState(s => ({ ...s, recordingStatus: "recording" }));
+    } catch (err) {
+      setErr(`Microfono non accessibile: ${(err as Error).message}`);
     }
-  }, [update, startVisualization, stopVisualization]);
-
-  const stopRecording = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = null;
-    mediaRecorderRef.current?.stop();
-    streamRef.current?.getTracks().forEach(t => t.stop());
   }, []);
 
-  // ── Profile management ──────────────────────────────────────────────────
+  const stopRecording = useCallback(() => {
+    if (!mediaRecorderRef.current) return;
+
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    cancelAnimationFrame(animFrameRef.current);
+
+    const recorder = mediaRecorderRef.current;
+    recorder.onstop = async () => {
+      setState(s => ({ ...s, recordingStatus: "processing", analysisProgress: 10 }));
+      const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType });
+      stopStream();
+      audioCtxRef.current?.close();
+      audioCtxRef.current = null;
+
+      try {
+        setState(s => ({ ...s, analysisProgress: 30 }));
+        const arrayBuffer = await blob.arrayBuffer();
+        const decodeCtx   = new AudioContext({ sampleRate: 44100 });
+        const audioBuffer = await decodeCtx.decodeAudioData(arrayBuffer);
+        decodeCtx.close();
+
+        setState(s => ({ ...s, analysisProgress: 60 }));
+        const wavBlob = audioBufferToWav(audioBuffer);
+
+        setState(s => ({ ...s, analysisProgress: 80 }));
+        setState(s => ({
+          ...s,
+          recordingStatus:  "ready",
+          analysisProgress: 100,
+          lastOutputUrl: URL.createObjectURL(wavBlob),
+        }));
+        // Store the decoded buffer for analysis
+        (window as any).__vcTempBuffer = audioBuffer;
+        (window as any).__vcTempBlob   = wavBlob;
+      } catch (err) {
+        setErr(`Errore decodifica audio: ${(err as Error).message}`);
+      }
+    };
+
+    recorder.stop();
+    mediaRecorderRef.current = null;
+  }, []);
+
+  // ─── Profile management ──────────────────────────────────────────────────────
+
   const createProfile = useCallback(async (name: string) => {
-    const buf = audioBufferRef.current;
-    if (!buf) return;
-
-    update({ recordingStatus: "processing" });
+    const buffer: AudioBuffer | undefined = (window as any).__vcTempBuffer;
+    const blob: Blob | undefined          = (window as any).__vcTempBlob;
+    if (!buffer) { setErr("Nessuna registrazione disponibile."); return; }
 
     try {
-      const analysis = await analyzeVoice(buf);
-      const transform = computeTransform(analysis.pitchMean);
-
-      const profile: VoiceProfile = {
-        id: crypto.randomUUID(),
-        name,
-        createdAt: new Date().toISOString(),
-        ...analysis,
-        transform,
-      };
-
-      const newProfiles = [...state.profiles, profile];
-      saveProfiles(newProfiles);
-
-      setState(prev => ({
-        ...prev,
-        profiles: newProfiles,
-        profileCount: newProfiles.length,
-        activeProfileId: prev.activeProfileId ?? profile.id,
+      setState(s => ({ ...s, recordingStatus: "processing", analysisProgress: 20 }));
+      const profile = await analyzeVoice(buffer, name.trim() || `Voce ${Date.now()}`, blob);
+      setState(s => ({ ...s, analysisProgress: 70 }));
+      await saveProfile(profile);
+      const profiles = await listProfiles();
+      setState(s => ({
+        ...s,
+        profiles,
+        profileCount:    profiles.length,
+        activeProfileId: profile.id,
         recordingStatus: "idle",
-        waveformData: null,
-        spectrumData: null,
+        analysisProgress: 100,
+        error: null,
       }));
-
-      audioBufferRef.current = null;
-    } catch (err: any) {
-      update({ recordingStatus: "error", error: err.message });
+      delete (window as any).__vcTempBuffer;
+      delete (window as any).__vcTempBlob;
+    } catch (err) {
+      setErr(`Analisi fallita: ${(err as Error).message}`);
     }
-  }, [state.profiles, update]);
+  }, []);
 
-  const selectProfile = useCallback((id: string) => {
-    update({ activeProfileId: id });
-  }, [update]);
+  const selectProfile = useCallback((id: string | null) => {
+    setState(s => ({ ...s, activeProfileId: id, error: null }));
+  }, []);
 
-  const removeProfile = useCallback((id: string) => {
-    const newProfiles = state.profiles.filter(p => p.id !== id);
-    saveProfiles(newProfiles);
-    setState(prev => ({
-      ...prev,
-      profiles: newProfiles,
-      profileCount: newProfiles.length,
-      activeProfileId: prev.activeProfileId === id ? (newProfiles[0]?.id ?? null) : prev.activeProfileId,
+  const removeProfile = useCallback(async (id: string) => {
+    await deleteProfile(id);
+    const profiles = await listProfiles();
+    setState(s => ({
+      ...s,
+      profiles,
+      profileCount:    profiles.length,
+      activeProfileId: s.activeProfileId === id ? (profiles[0]?.id ?? null) : s.activeProfileId,
     }));
-  }, [state.profiles]);
+  }, []);
 
-  // ── Synthesis with clone ────────────────────────────────────────────────
+  // ─── TTS + Voice Clone synthesis ─────────────────────────────────────────────
+
   const speakWithClone = useCallback(async (text: string) => {
-    const profile = state.profiles.find(p => p.id === state.activeProfileId);
-    if (!profile || !text.trim()) return;
+    const profile = currentProfileRef.current;
+    if (!profile) { setErr("Nessun profilo vocale selezionato."); return; }
+    if (!text.trim()) { setErr("Inserisci del testo."); return; }
+
+    if (outputUrlRef.current) {
+      URL.revokeObjectURL(outputUrlRef.current);
+      outputUrlRef.current = null;
+    }
+
+    setState(s => ({ ...s, playbackStatus: "generating", error: null }));
 
     try {
-      update({ playbackStatus: "generating", error: null });
+      const captureCtx = new AudioContext({ sampleRate: 44100 });
+      const dest       = captureCtx.createMediaStreamDestination();
+      const chunks: Blob[] = [];
+      const captureRec  = new MediaRecorder(dest.stream, {
+        mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus" : "audio/ogg;codecs=opus",
+      });
+      captureRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
 
-      // Generate speech with Kokoro TTS
-      const rawAudio = await synthesizeSpeech(text);
+      captureRec.start(100);
 
-      // Create AudioBuffer from Kokoro output
-      const sampleRate = 24000; // Kokoro outputs at 24kHz
-      const ctx = new AudioContext({ sampleRate });
-      const audioBuf = ctx.createBuffer(1, rawAudio.length, sampleRate);
-      audioBuf.copyToChannel(Float32Array.from(rawAudio), 0);
-      await ctx.close();
+      const utterance   = new SpeechSynthesisUtterance(text);
+      const clampedPitch = Math.min(2, Math.max(0, 1 + (profile.transform.pitchShiftSemitones / 12)));
+      utterance.pitch    = clampedPitch;
+      utterance.rate     = profile.transform.rate;
+      utterance.volume   = 1;
 
-      // Apply voice transform
-      update({ playbackStatus: "transforming" });
-      const transformedBuf = await transformAudio(audioBuf, profile.transform);
+      const voices   = speechSynthesis.getVoices();
+      const wantLang = "it";
+      const genderKey = profile.pitchMean < 165 ? "male" : "female";
+      const candidates = voices.filter(v => v.lang.toLowerCase().startsWith(wantLang));
+      const picked     = candidates.find(v => v.name.toLowerCase().includes(genderKey))
+                       ?? candidates[0]
+                       ?? voices[0];
+      if (picked) utterance.voice = picked;
 
-      // Create downloadable URL
-      const wavBlob = audioBufferToWav(transformedBuf);
-      const url = URL.createObjectURL(wavBlob);
-      update({ lastOutputUrl: url });
+      await new Promise<void>((resolve, reject) => {
+        utterance.onend   = () => resolve();
+        utterance.onerror = e => reject(new Error(e.error));
+        speechSynthesis.speak(utterance);
+      });
 
-      // Play
-      update({ playbackStatus: "playing" });
-      await playAudioBuffer(transformedBuf);
+      await new Promise(r => setTimeout(r, 300));
+      captureRec.stop();
 
-      update({ playbackStatus: "idle" });
-    } catch (err: any) {
-      update({ playbackStatus: "idle", error: err.message });
+      const capturedBlob = new Blob(chunks, { type: captureRec.mimeType });
+
+      setState(s => ({ ...s, playbackStatus: "transforming" }));
+
+      let outputUrl: string;
+
+      if (capturedBlob.size > 1000) {
+        const arr    = await capturedBlob.arrayBuffer();
+        const decCtx = new AudioContext({ sampleRate: 44100 });
+        let ttsBuffer: AudioBuffer;
+        try {
+          ttsBuffer = await decCtx.decodeAudioData(arr);
+        } catch {
+          decCtx.close();
+          captureCtx.close();
+          setState(s => ({ ...s, playbackStatus: "playing" }));
+          speechSynthesis.speak(utterance);
+          return;
+        }
+        decCtx.close();
+
+        const transformed = await applyVoiceProfileToBuffer(ttsBuffer, profile);
+        captureCtx.close();
+
+        const wav    = audioBufferToWav(transformed);
+        outputUrl    = URL.createObjectURL(wav);
+      } else {
+        captureCtx.close();
+        setState(s => ({ ...s, playbackStatus: "playing" }));
+        outputUrl = "";
+      }
+
+      outputUrlRef.current = outputUrl || null;
+      setState(s => ({ ...s, playbackStatus: "playing", lastOutputUrl: outputUrl || null }));
+
+      if (outputUrl) {
+        const audio   = new Audio(outputUrl);
+        audio.onended = () => setState(s => ({ ...s, playbackStatus: "idle" }));
+        audio.onerror = () => setState(s => ({ ...s, playbackStatus: "idle" }));
+        await audio.play();
+      } else {
+        setState(s => ({ ...s, playbackStatus: "idle" }));
+      }
+    } catch (err) {
+      setState(s => ({ ...s, playbackStatus: "error", error: `Sintesi fallita: ${(err as Error).message}` }));
     }
-  }, [state.profiles, state.activeProfileId, update]);
+  }, []);
 
-  // ── Derived ─────────────────────────────────────────────────────────────
+  // ─── Expose ──────────────────────────────────────────────────────────────────
+
   const activeProfile = state.profiles.find(p => p.id === state.activeProfileId) ?? null;
-  const isRecordingReady = state.recordingStatus === "ready";
-  const canRecord = state.recordingStatus === "idle" || state.recordingStatus === "ready" || state.recordingStatus === "error";
-  const minDurationMet = state.recordingSeconds >= MIN_RECORDING_SEC;
 
   return {
     state,
@@ -259,9 +374,10 @@ export function useVoiceClone() {
     selectProfile,
     removeProfile,
     speakWithClone,
-    isRecordingReady,
-    canRecord,
-    minDurationMet,
+    isRecordingReady:  state.recordingStatus === "ready",
+    canRecord: state.recordingStatus === "idle" || state.recordingStatus === "error",
+    minDurationMet:  state.recordingSeconds >= MIN_RECORDING_SEC,
     MIN_RECORDING_SEC,
+    MAX_RECORDING_SEC,
   };
 }

@@ -1,9 +1,24 @@
+// src/components/VoiceCloneAgent.tsx
+// Full Voice Clone Agent UI — React + TypeScript + Tailwind — no external APIs
+
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { semitonesToLabel } from "@/utils/voiceTransformer";
 import type { VoiceProfile } from "@/utils/voiceAnalyzer";
-import { Mic, Square, Play, Trash2, Check, Dna, Download, User, Info } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
+const Ic = {
+  mic:     <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>,
+  stop:    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M6 6h12v12H6z"/></svg>,
+  play:    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M8 5v14l11-7z"/></svg>,
+  trash:   <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>,
+  check:   <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>,
+  dna:     <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M7.05 3.05C5.49 1.49 3 2.1 3 4v1c0 1.38 1.12 2.5 2.5 2.5H7V9H5.5C4.12 9 3 10.12 3 11.5v1c0 1.38 1.12 2.5 2.5 2.5H7v1.5H5.5C4.12 16.5 3 17.62 3 19v1c0 1.9 2.49 2.51 4.05.95L8.5 19.5V18h7v1.5l1.45 1.45C18.51 22.51 21 21.9 21 20v-1c0-1.38-1.12-2.5-2.5-2.5H17v-1.5h1.5c1.38 0 2.5-1.12 2.5-2.5v-1c0-1.38-1.12-2.5-2.5-2.5H17V9h1.5C19.88 9 21 7.88 21 6.5v-1c0-1.9-2.49-2.51-4.05-.95L15.5 6V7.5h-7V6zm0 0"/></svg>,
+  wave:    <svg viewBox="0 0 80 24" fill="currentColor" className="w-10 h-6"><rect x="0" y="9" width="6" height="6" rx="3"/><rect x="10" y="5" width="6" height="14" rx="3"/><rect x="20" y="2" width="6" height="20" rx="3"/><rect x="30" y="7" width="6" height="10" rx="3"/><rect x="40" y="0" width="6" height="24" rx="3"/><rect x="50" y="4" width="6" height="16" rx="3"/><rect x="60" y="7" width="6" height="10" rx="3"/><rect x="70" y="10" width="6" height="4" rx="2"/></svg>,
+  export:  <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>,
+  user:    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>,
+  info:    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>,
+};
 
 // ─── Waveform Canvas ──────────────────────────────────────────────────────────
 function WaveformCanvas({ data, color = "#22d3ee", height = 80 }: {
@@ -47,8 +62,8 @@ function WaveformCanvas({ data, color = "#22d3ee", height = 80 }: {
       ref={canvasRef}
       width={600}
       height={height}
-      className="w-full rounded-lg bg-zinc-950"
-      style={{ height: `${height}px` }}
+      className="w-full rounded-lg"
+      style={{ background: "transparent" }}
     />
   );
 }
@@ -65,10 +80,10 @@ function SpectrumCanvas({ data }: { data: Uint8Array | null }) {
     ctx.clearRect(0, 0, W, H);
 
     if (!data) return;
-    const barW = (W / data.length) * 2;
+    const barW = W / data.length * 2;
     for (let i = 0; i < data.length / 2; i++) {
       const barH = (data[i] / 255) * H;
-      const hue = 180 + (i / data.length) * 60;
+      const hue  = 180 + (i / data.length) * 60;
       ctx.fillStyle = `hsl(${hue}, 80%, 55%)`;
       ctx.fillRect(i * barW, H - barH, barW - 1, barH);
     }
@@ -78,9 +93,9 @@ function SpectrumCanvas({ data }: { data: Uint8Array | null }) {
     <canvas
       ref={canvasRef}
       width={600}
-      height={60}
-      className="w-full rounded-lg bg-zinc-950"
-      style={{ height: "60px" }}
+      height={48}
+      className="w-full rounded-lg"
+      style={{ background: "transparent" }}
     />
   );
 }
@@ -100,26 +115,25 @@ function ProfileCard({
     ? "text-sky-400" : profile.pitchMean < 220 ? "text-emerald-400" : "text-rose-400";
 
   return (
-    <div
+    <button
       onClick={onSelect}
-      className={`group relative p-5 rounded-2xl border cursor-pointer transition-all duration-300
+      className={`relative w-full text-left p-4 rounded-2xl border transition-all group
         ${active
-          ? "border-cyan-500/60 bg-cyan-950/20 shadow-[0_0_30px_rgba(6,182,212,0.15)]"
-          : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/60"
-        }`}
+          ? "border-cyan-500/60 bg-cyan-950/30 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+          : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700"}`}
     >
       {active && (
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-500/5 to-transparent pointer-events-none" />
+        <span className="absolute inset-0 rounded-2xl border border-cyan-400/20 animate-pulse pointer-events-none" />
       )}
 
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center border
-            ${active ? "bg-cyan-950 border-cyan-700/60 text-cyan-400" : "bg-zinc-800 border-zinc-700 text-zinc-500"}`}>
-            <User className="h-4 w-4" />
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs
+            ${active ? "bg-cyan-500/20 text-cyan-400" : "bg-zinc-800 text-zinc-400"}`}>
+            {Ic.user}
           </div>
           <div>
-            <p className={`font-bold text-sm ${active ? "text-cyan-300" : "text-zinc-300"}`}>
+            <p className={`text-sm font-semibold ${active ? "text-cyan-300" : "text-zinc-200"}`}>
               {profile.name}
             </p>
             <p className="text-[10px] text-zinc-600 font-mono">
@@ -128,75 +142,78 @@ function ProfileCard({
           </div>
         </div>
         <button
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          onClick={e => { e.stopPropagation(); onDelete(); }}
           className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-zinc-600
             hover:text-red-400 hover:bg-red-950/40 transition-all"
         >
-          <Trash2 className="h-4 w-4" />
+          {Ic.trash}
         </button>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3 mb-3">
+      <div className="grid grid-cols-3 gap-2">
         {[
           { label: "PITCH", value: `${profile.pitchMean > 0 ? Math.round(profile.pitchMean) : "—"} Hz`, color: pitchColor },
-          { label: "TIPO", value: pitchLabel, color: pitchColor },
+          { label: "TIPO",  value: pitchLabel, color: pitchColor },
           { label: "SHIFT", value: semitonesToLabel(profile.transform.pitchShiftSemitones), color: "text-amber-400" },
         ].map(({ label, value, color }) => (
-          <div key={label} className="text-center">
-            <p className="text-[8px] font-mono text-zinc-600 tracking-widest">{label}</p>
+          <div key={label} className="text-center p-2 rounded-lg bg-zinc-950/50">
+            <p className="text-[9px] text-zinc-600 font-mono uppercase tracking-widest mb-0.5">{label}</p>
             <p className={`text-xs font-mono font-bold ${color}`}>{value}</p>
           </div>
         ))}
       </div>
 
-      {/* Transform params */}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-1.5">
         {[
           `Rate ×${profile.transform.rate}`,
           `F-shift ×${profile.transform.formantShift}`,
           `Bass +${profile.transform.bassBoost}dB`,
         ].map(tag => (
-          <span key={tag} className="px-2 py-0.5 rounded-md bg-zinc-800/80 text-[9px] font-mono text-zinc-500">
+          <span key={tag} className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500">
             {tag}
           </span>
         ))}
       </div>
 
       {active && (
-        <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full bg-cyan-500/20 text-[9px] font-mono text-cyan-400 tracking-widest">
-          <Check className="h-3 w-3" /> ATTIVO
+        <div className="mt-2 flex items-center gap-1 text-[10px] text-cyan-500 font-mono">
+          {Ic.check} ATTIVO
         </div>
       )}
-    </div>
+    </button>
   );
 }
 
-// ─── Stat Row ──────────────────────────────────────────────────────────────────
+// ─── Stat row ──────────────────────────────────────────────────────────────────
 function StatRow({ label, value, unit = "" }: { label: string; value: string | number; unit?: string }) {
   return (
-    <div className="flex items-center justify-between py-1.5 border-b border-zinc-800/60 last:border-0">
-      <span className="text-[10px] font-mono text-zinc-600 uppercase tracking-wider">{label}</span>
-      <span className="text-xs font-mono text-zinc-300 font-bold">
-        {value}{unit}
+    <div className="flex items-center justify-between py-2 border-b border-zinc-900">
+      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-600">{label}</span>
+      <span className="text-xs font-mono text-cyan-300">
+        {value}<span className="text-zinc-500 ml-1">{unit}</span>
       </span>
     </div>
   );
 }
 
-// ─── Progress Ring ────────────────────────────────────────────────────────────
+// ─── Progress ring ────────────────────────────────────────────────────────────
 function ProgressRing({ pct, size = 64, stroke = 5, color = "#22d3ee" }: {
   pct: number; size?: number; stroke?: number; color?: string;
 }) {
-  const r = (size - stroke) / 2;
+  const r   = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (pct / 100) * circ;
   return (
-    <svg width={size} height={size} className="transform -rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#27272a" strokeWidth={stroke} />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-        strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-        className="transition-all duration-300" />
+    <svg width={size} height={size} className="-rotate-90">
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#18181b" strokeWidth={stroke} />
+      <circle
+        cx={size/2} cy={size/2} r={r} fill="none"
+        stroke={color} strokeWidth={stroke}
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        style={{ transition: "stroke-dashoffset 0.3s ease" }}
+      />
     </svg>
   );
 }
@@ -212,9 +229,9 @@ export default function VoiceCloneAgent() {
     MIN_RECORDING_SEC,
   } = useVoiceClone();
 
-  const [tab, setTab] = useState<"record" | "profiles" | "synth" | "analyze">("record");
+  const [tab, setTab]         = useState<"record" | "profiles" | "synth" | "analyze">("record");
   const [profileName, setProfileName] = useState("");
-  const [synthText, setSynthText] = useState("");
+  const [synthText, setSynthText]     = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -228,7 +245,7 @@ export default function VoiceCloneAgent() {
     if (state.profiles.length > 0 && !state.activeProfileId) {
       selectProfile(state.profiles[0].id);
     }
-  }, [state.profiles, state.activeProfileId, selectProfile]);
+  }, [state.profiles]);
 
   const handleCreateProfile = useCallback(() => {
     createProfile(profileName || `Voce ${new Date().toLocaleTimeString("it-IT")}`);
@@ -241,14 +258,14 @@ export default function VoiceCloneAgent() {
 
   const isRecording = state.recordingStatus === "recording";
   const isProcessing = state.recordingStatus === "processing";
-  const isSpeaking = state.playbackStatus === "playing" || state.playbackStatus === "generating" || state.playbackStatus === "transforming";
+  const isSpeaking  = state.playbackStatus === "playing" || state.playbackStatus === "generating" || state.playbackStatus === "transforming";
 
   const statusColor = {
-    idle: "text-zinc-500",
-    recording: "text-red-400",
-    processing: "text-amber-400",
-    ready: "text-emerald-400",
-    error: "text-red-500",
+    idle:         "text-zinc-500",
+    recording:    "text-red-400",
+    processing:   "text-amber-400",
+    ready:        "text-emerald-400",
+    error:        "text-red-500",
   }[state.recordingStatus] ?? "text-zinc-500";
 
   return (
@@ -260,135 +277,149 @@ export default function VoiceCloneAgent() {
         @keyframes shimmer { 0%{background-position:-200%} 100%{background-position:200%} }
       `}</style>
 
-      <div className="relative w-full min-h-[600px] rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950"
-        style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+      <div className="min-h-screen bg-[#070808] text-zinc-100 flex flex-col"
+           style={{ fontFamily: "'Syne', sans-serif" }}>
 
         {/* Scanline overlay */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03] z-10"
-          style={{
-            backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)",
-            animation: "scan 8s linear infinite",
-          }}
-        />
+        <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-50"
+             style={{
+               backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,.4) 2px, rgba(255,255,255,.4) 4px)",
+               backgroundSize: "100% 4px",
+             }} />
 
         {/* Header */}
-        <header className="relative z-20 flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur">
-          <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-900 flex items-center justify-center text-cyan-200 shadow-lg shadow-cyan-900/30">
-              <Dna className="h-5 w-5" />
+        <header className="border-b border-cyan-950/60 bg-[#070808]/95 backdrop-blur-sm px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+          <div className="flex items-center gap-4">
+            <div className={`relative w-10 h-10 rounded-xl bg-cyan-950 border border-cyan-800/40
+              flex items-center justify-center text-cyan-400
+              ${isRecording ? "shadow-[0_0_20px_rgba(6,182,212,0.4)]" : ""}`}>
+              {Ic.dna}
               {isRecording && (
-                <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-zinc-950"
-                  style={{ animation: "rec-pulse 1s ease-in-out infinite" }} />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"
+                      style={{ animation: "rec-pulse 1s ease-in-out infinite" }} />
               )}
             </div>
             <div>
-              <h1 className="text-sm font-extrabold tracking-[0.2em] text-zinc-200 uppercase"
-                style={{ fontFamily: "'Syne', sans-serif" }}>
-                VOICECLONE
+              <h1 className="text-lg font-extrabold tracking-tight leading-none"
+                  style={{ fontFamily: "'Syne', sans-serif" }}>
+                VOICE<span className="text-cyan-400">CLONE</span>
               </h1>
-              <p className="text-[9px] text-zinc-600 tracking-[0.15em] uppercase">
+              <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-[0.2em] mt-0.5">
                 No API · Web Audio API · Browser Native
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className={`flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase ${statusColor}`}>
-              <div className={`w-2 h-2 rounded-full ${
-                isRecording ? "bg-red-500" : state.recordingStatus === "ready" ? "bg-emerald-500" : "bg-zinc-700"
-              }`} />
-              {state.recordingStatus.toUpperCase()}
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900 text-xs font-mono">
+              <span className={`w-1.5 h-1.5 rounded-full ${isRecording ? "bg-red-500" : "bg-zinc-600"}`}
+                    style={isRecording ? { animation: "rec-pulse 1s ease-in-out infinite" } : {}} />
+              <span className={statusColor}>{state.recordingStatus.toUpperCase()}</span>
             </div>
-            <div className="text-[10px] font-mono text-zinc-600">
+            <div className="px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900 text-[10px] font-mono text-zinc-500">
               {state.profileCount} profil{state.profileCount === 1 ? "o" : "i"}
             </div>
           </div>
         </header>
 
         {/* Tabs */}
-        <nav className="relative z-20 border-b border-zinc-800 bg-zinc-950/60">
-          <div className="flex overflow-x-auto">
-            {(["record", "profiles", "synth", "analyze"] as const).map(t => {
+        <div className="border-b border-zinc-900 px-6">
+          <div className="flex gap-0">
+            {(["record","profiles","synth","analyze"] as const).map(t => {
               const labels = { record: "01 · REGISTRA", profiles: "02 · PROFILI", synth: "03 · SINTETIZZA", analyze: "04 · ANALISI" };
               return (
                 <button key={t} onClick={() => setTab(t)}
-                  className={`px-5 py-3 text-[10px] font-mono tracking-[0.15em] uppercase border-b-2 transition-all whitespace-nowrap
+                  className={`px-5 py-3 text-[10px] font-mono tracking-[0.15em] uppercase border-b-2 transition-all
                     ${tab === t ? "border-cyan-500 text-cyan-400" : "border-transparent text-zinc-600 hover:text-zinc-400"}`}>
                   {labels[t]}
                 </button>
               );
             })}
           </div>
-        </nav>
+        </div>
 
         {/* Content */}
-        <main className="relative z-20 p-6">
+        <main className="flex-1 p-6 max-w-5xl mx-auto w-full">
 
-          {/* ══ TAB: RECORD ════════════════════════════════════════════════ */}
+          {/* TAB: RECORD */}
           {tab === "record" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Left: controls */}
-                <div className="space-y-6">
-                  <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-5">
-                    <h2 className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Campione vocale</h2>
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-                    {/* Timer + ring */}
-                    <div className="flex items-center gap-6">
-                      <div className="relative">
-                        <ProgressRing pct={Math.min(100, (state.recordingSeconds / 120) * 100)} size={80} stroke={4} />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-lg font-bold text-zinc-200 font-mono">
-                            {String(Math.floor(state.recordingSeconds / 60)).padStart(2, "0")}:{String(state.recordingSeconds % 60).padStart(2, "0")}
-                          </span>
+                <div className="lg:col-span-2 space-y-5">
+                  <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-4">
+                    <h2 className="text-xs font-mono text-zinc-400 uppercase tracking-widest">Campione vocale</h2>
+
+                    <div className="flex items-center gap-4">
+                      <div className="relative flex items-center justify-center">
+                        <ProgressRing
+                          pct={Math.min(100, (state.recordingSeconds / 30) * 100)}
+                          color={isRecording ? "#ef4444" : "#22d3ee"}
+                        />
+                        <div className="absolute text-center">
+                          <p className="text-lg font-mono font-bold leading-none text-zinc-200">
+                            {String(Math.floor(state.recordingSeconds / 60)).padStart(2,"0")}:{String(state.recordingSeconds % 60).padStart(2,"0")}
+                          </p>
                         </div>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-xs text-zinc-400">
+                      <div>
+                        <p className="text-sm text-zinc-300 mb-1">
                           {isRecording ? "Registrazione in corso…" : isRecordingReady ? "Pronto per analisi" : "Premi per iniziare"}
                         </p>
                         <p className="text-[10px] text-zinc-600 font-mono">
                           Min {MIN_RECORDING_SEC}s · Max 120s
                         </p>
                         {isRecording && !minDurationMet && (
-                          <p className="text-[10px] text-amber-500 font-mono">
+                          <p className="text-[10px] text-amber-500 mt-1 font-mono">
                             Registra ancora {MIN_RECORDING_SEC - state.recordingSeconds}s…
                           </p>
                         )}
                       </div>
                     </div>
 
-                    {/* Buttons */}
                     <div className="flex gap-3">
                       {!isRecording ? (
-                        <button onClick={startRecording} disabled={!canRecord}
-                          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-600 border border-cyan-500 text-white text-xs font-mono
-                            hover:bg-cyan-500 transition-all disabled:opacity-40 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
-                          <Mic className="h-4 w-4" /> REC
+                        <button
+                          onClick={startRecording}
+                          disabled={!canRecord || isProcessing}
+                          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl
+                            bg-red-950/40 border border-red-900/60 text-red-400 font-mono text-sm
+                            hover:bg-red-950/70 hover:border-red-700 transition-all
+                            disabled:opacity-40 disabled:cursor-not-allowed
+                            shadow-[0_0_12px_rgba(239,68,68,0.1)]"
+                        >
+                          {Ic.mic} REC
                         </button>
                       ) : (
-                        <button onClick={stopRecording} disabled={!minDurationMet}
-                          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-red-600 border border-red-500 text-white text-xs font-mono
-                            hover:bg-red-500 transition-all disabled:opacity-40 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
-                          <Square className="h-4 w-4" /> STOP
+                        <button
+                          onClick={stopRecording}
+                          disabled={!minDurationMet}
+                          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl
+                            bg-red-500 border border-red-400 text-white font-mono text-sm
+                            hover:bg-red-400 transition-all disabled:opacity-40
+                            shadow-[0_0_20px_rgba(239,68,68,0.4)]"
+                          style={{ animation: "rec-pulse 2s ease-in-out infinite" }}
+                        >
+                          {Ic.stop} STOP
                         </button>
                       )}
                     </div>
 
-                    {/* Tip */}
-                    <div className="p-3 rounded-xl bg-zinc-800/30 border border-zinc-800">
-                      <p className="text-[10px] text-zinc-500 leading-relaxed flex items-start gap-2">
-                        <Info className="h-3 w-3 mt-0.5 shrink-0 text-zinc-600" />
-                        Leggi un testo ad alta voce con tono naturale. Più campioni = migliore qualità. Evita rumore di fondo.
+                    <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800">
+                      <p className="text-[10px] text-zinc-500 font-mono leading-relaxed">
+                        {Ic.info} Leggi un testo ad alta voce con tono naturale.
+                        Più campioni = migliore qualità. Evita rumore di fondo.
                       </p>
                     </div>
                   </div>
 
-                  {/* Analysis progress */}
                   {isProcessing && (
-                    <div className="p-5 rounded-2xl border border-amber-900/40 bg-amber-950/10 space-y-3">
-                      <h3 className="text-[9px] font-mono text-amber-400 uppercase tracking-widest">ANALISI IN CORSO…</h3>
-                      <Progress value={undefined} className="h-1.5" />
+                    <div className="p-4 rounded-2xl border border-amber-900/40 bg-amber-950/20 space-y-3">
+                      <p className="text-xs font-mono text-amber-400">ANALISI IN CORSO…</p>
+                      <div className="h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-amber-500 rounded-full transition-all duration-500"
+                             style={{ width: `${state.analysisProgress}%` }} />
+                      </div>
                       <p className="text-[10px] text-zinc-600 font-mono">
                         Estrazione pitch · formanti · spettro · prosodia
                       </p>
@@ -396,39 +427,45 @@ export default function VoiceCloneAgent() {
                   )}
                 </div>
 
-                {/* Right: waveform + create */}
-                <div className="space-y-4">
-                  <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/40">
-                    <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest mb-2">
+                <div className="lg:col-span-3 space-y-4">
+                  <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/30">
+                    <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest mb-3">
                       Forma d'onda — tempo
                     </p>
-                    <WaveformCanvas data={state.waveformData} height={100} />
+                    <WaveformCanvas
+                      data={state.waveform?.timeDomain ?? null}
+                      color={isRecording ? "#ef4444" : "#22d3ee"}
+                    />
                   </div>
 
-                  <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/40">
-                    <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest mb-2">
+                  <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/30">
+                    <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest mb-3">
                       Spettro — frequenza
                     </p>
-                    <SpectrumCanvas data={state.spectrumData} />
+                    <SpectrumCanvas data={state.waveform?.frequencyData ?? null} />
                   </div>
 
                   {isRecordingReady && (
-                    <div className="p-5 rounded-2xl border border-emerald-900/40 bg-emerald-950/10 space-y-3">
-                      <h3 className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest">✓ REGISTRAZIONE COMPLETATA</h3>
-                      <div className="flex gap-2">
+                    <div className="p-5 rounded-2xl border border-emerald-900/40 bg-emerald-950/20 space-y-3">
+                      <p className="text-xs font-mono text-emerald-400">✓ REGISTRAZIONE COMPLETATA</p>
+                      <div className="flex gap-3">
                         <input
                           ref={nameInputRef}
                           value={profileName}
-                          onChange={(e) => setProfileName(e.target.value)}
+                          onChange={e => setProfileName(e.target.value)}
                           onKeyDown={e => e.key === "Enter" && handleCreateProfile()}
                           placeholder="Nome del profilo (es: Mario)"
                           className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5
                             text-sm text-zinc-200 placeholder:text-zinc-700 focus:outline-none
                             focus:border-emerald-500/60 font-mono"
                         />
-                        <button onClick={handleCreateProfile}
-                          className="px-5 py-2.5 rounded-xl bg-emerald-600 border border-emerald-500 text-white text-xs font-mono
-                            hover:bg-emerald-500 transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                        <button
+                          onClick={handleCreateProfile}
+                          disabled={isProcessing}
+                          className="px-5 py-2.5 rounded-xl bg-emerald-600 border border-emerald-500
+                            text-white text-sm font-mono hover:bg-emerald-500 transition-all
+                            disabled:opacity-50 shadow-[0_0_12px_rgba(5,150,105,0.3)]"
+                        >
                           CREA
                         </button>
                       </div>
@@ -439,12 +476,12 @@ export default function VoiceCloneAgent() {
             </div>
           )}
 
-          {/* ══ TAB: PROFILES ═════════════════════════════════════════════ */}
+          {/* TAB: PROFILES */}
           {tab === "profiles" && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {state.profiles.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 gap-4 text-zinc-700">
-                  <Dna className="h-12 w-12 opacity-30" />
+                  <div className="text-6xl opacity-20">{Ic.dna}</div>
                   <p className="text-sm font-mono">Nessun profilo vocale creato.</p>
                   <button onClick={() => setTab("record")}
                     className="px-5 py-2.5 rounded-xl bg-cyan-950/40 border border-cyan-800/40 text-cyan-400 text-xs font-mono hover:bg-cyan-950/70 transition-all">
@@ -452,9 +489,12 @@ export default function VoiceCloneAgent() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                   {state.profiles.map(p => (
-                    <ProfileCard key={p.id} profile={p} active={p.id === state.activeProfileId}
+                    <ProfileCard
+                      key={p.id}
+                      profile={p}
+                      active={state.activeProfileId === p.id}
                       onSelect={() => selectProfile(p.id)}
                       onDelete={() => removeProfile(p.id)}
                     />
@@ -464,46 +504,47 @@ export default function VoiceCloneAgent() {
             </div>
           )}
 
-          {/* ══ TAB: SYNTH ════════════════════════════════════════════════ */}
+          {/* TAB: SYNTH */}
           {tab === "synth" && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-4">
-                <div className="space-y-4">
+                <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Testo da sintetizzare</h2>
+                    <h2 className="text-xs font-mono text-zinc-400 uppercase tracking-widest">Testo da sintetizzare</h2>
                     {activeProfile && (
-                      <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-cyan-500/10 text-[9px] font-mono text-cyan-400">
-                        <Check className="h-3 w-3" /> {activeProfile.name}
+                      <span className="text-[10px] font-mono text-cyan-500 flex items-center gap-1">
+                        {Ic.check} {activeProfile.name}
                       </span>
                     )}
                   </div>
 
                   <textarea
                     value={synthText}
-                    onChange={(e) => setSynthText(e.target.value)}
+                    onChange={e => setSynthText(e.target.value)}
                     placeholder="Scrivi il testo che verrà letto con la voce clonata…"
                     rows={6}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3
                       text-sm text-zinc-200 placeholder:text-zinc-700 resize-none
-                      focus:outline-none focus:border-cyan-500/40 leading-relaxed font-mono"
+                      focus:outline-none focus:border-cyan-500/40 leading-relaxed"
+                    style={{ fontFamily: "'JetBrains Mono', monospace" }}
                   />
 
                   {isSpeaking && (
                     <div className="flex items-center gap-3 p-3 rounded-xl bg-cyan-950/20 border border-cyan-900/40">
                       <div className="flex gap-1">
-                        {[0, 1, 2, 3, 4].map(i => (
+                        {[0,1,2,3,4].map(i => (
                           <div key={i} className="w-1 bg-cyan-400 rounded-full"
-                            style={{
-                              height: "20px",
-                              animation: `rec-pulse ${0.4 + i * 0.1}s ease-in-out infinite alternate`,
-                              animationDelay: `${i * 80}ms`,
-                            }} />
+                               style={{
+                                 height: "20px",
+                                 animation: `rec-pulse ${0.4+i*0.1}s ease-in-out infinite alternate`,
+                                 animationDelay: `${i*80}ms`,
+                               }} />
                         ))}
                       </div>
                       <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest">
-                        {state.playbackStatus === "generating" && "Generazione TTS…"}
+                        {state.playbackStatus === "generating"   && "Generazione TTS…"}
                         {state.playbackStatus === "transforming" && "Applicazione profilo…"}
-                        {state.playbackStatus === "playing" && "Riproduzione in corso…"}
+                        {state.playbackStatus === "playing"      && "Riproduzione in corso…"}
                       </span>
                     </div>
                   )}
@@ -515,14 +556,15 @@ export default function VoiceCloneAgent() {
                       className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl
                         bg-cyan-600 border border-cyan-500 text-white font-mono text-sm
                         hover:bg-cyan-500 transition-all disabled:opacity-40
-                        shadow-[0_0_20px_rgba(6,182,212,0.2)]">
-                      <Play className="h-4 w-4" /> SINTETIZZA CON CLONE
+                        shadow-[0_0_20px_rgba(6,182,212,0.2)]"
+                    >
+                      {Ic.play} SINTETIZZA CON CLONE
                     </button>
                     {state.lastOutputUrl && (
                       <a href={state.lastOutputUrl} download="voice-clone-output.wav"
                         className="px-4 py-3 rounded-xl border border-zinc-700 bg-zinc-900
                           text-zinc-400 hover:text-zinc-200 hover:border-zinc-500 transition-all flex items-center gap-2 text-sm font-mono">
-                        <Download className="h-4 w-4" /> WAV
+                        {Ic.export} WAV
                       </a>
                     )}
                   </div>
@@ -535,14 +577,13 @@ export default function VoiceCloneAgent() {
                 </div>
               </div>
 
-              {/* Profile mini-card */}
               <div className="space-y-4">
                 {activeProfile ? (
                   <div className="p-5 rounded-2xl border border-cyan-900/40 bg-cyan-950/10 space-y-4">
                     <h3 className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest">Profilo attivo</h3>
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-full bg-cyan-950 border border-cyan-800/40 flex items-center justify-center text-cyan-400">
-                        <User className="h-5 w-5" />
+                        {Ic.user}
                       </div>
                       <div>
                         <p className="font-bold text-cyan-300">{activeProfile.name}</p>
@@ -550,10 +591,10 @@ export default function VoiceCloneAgent() {
                       </div>
                     </div>
                     <div className="space-y-0">
-                      <StatRow label="Pitch medio" value={activeProfile.pitchMean > 0 ? Math.round(activeProfile.pitchMean) : "—"} unit="Hz" />
-                      <StatRow label="Pitch shift" value={semitonesToLabel(activeProfile.transform.pitchShiftSemitones)} />
-                      <StatRow label="Velocità" value={`×${activeProfile.transform.rate}`} />
-                      <StatRow label="Form. shift" value={`×${activeProfile.transform.formantShift}`} />
+                      <StatRow label="Pitch medio"   value={activeProfile.pitchMean > 0 ? Math.round(activeProfile.pitchMean) : "—"} unit="Hz" />
+                      <StatRow label="Pitch shift"   value={semitonesToLabel(activeProfile.transform.pitchShiftSemitones)} />
+                      <StatRow label="Velocità"      value={`×${activeProfile.transform.rate}`} />
+                      <StatRow label="Form. shift"   value={`×${activeProfile.transform.formantShift}`} />
                     </div>
                   </div>
                 ) : (
@@ -565,40 +606,40 @@ export default function VoiceCloneAgent() {
             </div>
           )}
 
-          {/* ══ TAB: ANALYZE ══════════════════════════════════════════════ */}
+          {/* TAB: ANALYZE */}
           {tab === "analyze" && activeProfile && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-3">
                 <h3 className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Pitch (F0)</h3>
-                <StatRow label="Media" value={activeProfile.pitchMean} unit="Hz" />
-                <StatRow label="Mediana" value={activeProfile.pitchMedian} unit="Hz" />
-                <StatRow label="Dev. std" value={activeProfile.pitchStd} unit="Hz" />
-                <StatRow label="Min" value={activeProfile.pitchMin} unit="Hz" />
-                <StatRow label="Max" value={activeProfile.pitchMax} unit="Hz" />
-                <StatRow label="Range" value={activeProfile.pitchRange} unit="Hz" />
-                <StatRow label="Voiced %" value={Math.round(activeProfile.voicedRatio * 100)} unit="%" />
+                <StatRow label="Media"       value={`${activeProfile.pitchMean}`}   unit="Hz" />
+                <StatRow label="Mediana"     value={`${activeProfile.pitchMedian}`} unit="Hz" />
+                <StatRow label="Dev. std"    value={`${activeProfile.pitchStd}`}    unit="Hz" />
+                <StatRow label="Min"         value={`${activeProfile.pitchMin}`}    unit="Hz" />
+                <StatRow label="Max"         value={`${activeProfile.pitchMax}`}    unit="Hz" />
+                <StatRow label="Range"       value={`${activeProfile.pitchRange}`}  unit="Hz" />
+                <StatRow label="Voiced %"    value={`${Math.round(activeProfile.voicedRatio*100)}`} unit="%" />
               </div>
 
               <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-3">
                 <h3 className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Formanti vocali</h3>
-                <StatRow label="F1 (apertura)" value={activeProfile.formants.F1} unit="Hz" />
-                <StatRow label="F2 (lingua)" value={activeProfile.formants.F2} unit="Hz" />
-                <StatRow label="F3 (timbro)" value={activeProfile.formants.F3} unit="Hz" />
-                <StatRow label="Centroide" value={activeProfile.spectralCentroid} unit="Hz" />
-                <StatRow label="Rolloff 85%" value={activeProfile.spectralRolloff} unit="Hz" />
-                <StatRow label="ZCR" value={activeProfile.zeroCrossingRate} />
+                <StatRow label="F1 (apertura)" value={`${activeProfile.formants.F1}`} unit="Hz" />
+                <StatRow label="F2 (lingua)"   value={`${activeProfile.formants.F2}`} unit="Hz" />
+                <StatRow label="F3 (timbro)"   value={`${activeProfile.formants.F3}`} unit="Hz" />
+                <StatRow label="Centroide"      value={`${activeProfile.spectralCentroid}`} unit="Hz" />
+                <StatRow label="Rolloff 85%"    value={`${activeProfile.spectralRolloff}`}  unit="Hz" />
+                <StatRow label="ZCR"            value={`${activeProfile.zeroCrossingRate}`} />
               </div>
 
               <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-3">
                 <h3 className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Dinamica & Trasformazione</h3>
-                <StatRow label="RMS energia" value={activeProfile.rmsEnergy} />
-                <StatRow label="Dyn. range" value={activeProfile.dynamicRange} unit="dB" />
-                <StatRow label="Velocità sillabe" value={activeProfile.speakingRateSyllPerSec} unit="sill/s" />
-                <StatRow label="Pitch shift" value={semitonesToLabel(activeProfile.transform.pitchShiftSemitones)} />
-                <StatRow label="Formant shift" value={`×${activeProfile.transform.formantShift}`} />
-                <StatRow label="Bass boost" value={activeProfile.transform.bassBoost} unit="dB" />
-                <StatRow label="Presence" value={activeProfile.transform.presenceBoost} unit="dB" />
-                <StatRow label="Compressione" value={`${activeProfile.transform.compressionRatio}:1`} />
+                <StatRow label="RMS energia"      value={`${activeProfile.rmsEnergy}`} />
+                <StatRow label="Dyn. range"        value={`${activeProfile.dynamicRange}`} unit="dB" />
+                <StatRow label="Velocità sillabe"  value={`${activeProfile.speakingRateSyllPerSec}`} unit="sill/s" />
+                <StatRow label="Pitch shift"        value={semitonesToLabel(activeProfile.transform.pitchShiftSemitones)} />
+                <StatRow label="Formant shift"      value={`×${activeProfile.transform.formantShift}`} />
+                <StatRow label="Bass boost"         value={`${activeProfile.transform.bassBoost}`} unit="dB" />
+                <StatRow label="Presence"           value={`${activeProfile.transform.presenceBoost}`} unit="dB" />
+                <StatRow label="Compressione"       value={`${activeProfile.transform.compressionRatio}:1`} />
               </div>
             </div>
           )}
@@ -609,7 +650,6 @@ export default function VoiceCloneAgent() {
             </div>
           )}
 
-          {/* Error */}
           {state.error && (
             <div className="mt-4 px-4 py-3 rounded-xl bg-red-950/40 border border-red-900/40 text-red-400 text-xs font-mono">
               {state.error}
