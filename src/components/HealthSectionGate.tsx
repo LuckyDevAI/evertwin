@@ -18,7 +18,8 @@ import {
   generateSalt, 
   generateVerificationHash, 
   verifyPassword,
-  generateSessionToken 
+  generateSessionToken,
+  hashOTPCode 
 } from "@/lib/healthCrypto";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { browserSupportsWebAuthn, hasBiometricCredentials } from "@/lib/webauthn";
@@ -182,12 +183,15 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Non autenticato");
 
-      // Verify OTP
+      // Hash the OTP before comparing
+      const otpHash = await hashOTPCode(otpCode);
+
+      // Verify OTP using hashed value
       const { data: tokens, error } = await supabase
         .from("health_access_tokens")
         .select("*")
         .eq("user_id", user.id)
-        .eq("otp_code", otpCode)
+        .eq("otp_code", otpHash)
         .is("used_at", null)
         .gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: false })

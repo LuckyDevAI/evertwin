@@ -162,6 +162,17 @@ export function generateOTP(): string {
   return otp;
 }
 
+// Hash OTP code using SHA-256 (matches DB function hash_otp_code)
+export async function hashOTPCode(otp: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(otp);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = new Uint8Array(hashBuffer);
+  return Array.from(hashArray)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 // Generate a secure session token
 export function generateSessionToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
