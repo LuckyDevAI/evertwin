@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, Dumbbell, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, AudioLines, HelpCircle } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -49,7 +49,6 @@ const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
-const STTAgent = lazy(() => import("@/components/STTAgent"));
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -184,7 +183,6 @@ const Home = () => {
       { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
       { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
       { id: "faq" as TabId, icon: HelpCircle, label: "F.A.Q." },
-      { id: "stt" as TabId, icon: AudioLines, label: "STT Agent" },
       { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
       { id: "music" as TabId, icon: Music, label: "Musica" },
@@ -203,7 +201,6 @@ const Home = () => {
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "voice" as TabId, icon: Mic, label: t('tab.voice') },
       { id: "voicesuite" as TabId, icon: Mic, label: "VoiceSuite" },
-      { id: "stt" as TabId, icon: AudioLines, label: "STT Agent" },
     ].sort((a, b) => a.label.localeCompare(b.label));
     return [...pinned, ...rest];
   })();
@@ -594,7 +591,6 @@ const Home = () => {
                 </div>
               </div>
             )
-            : activeTab === "stt" ? <STTAgent />
             : activeTab === "faq" ? <FAQChatbot />
             : null
           }
