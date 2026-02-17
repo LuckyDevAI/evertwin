@@ -177,7 +177,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Dashboard
     'dashboard.logout': 'Esci',
-    'dashboard.done': 'Fatto',
+    'dashboard.done': 'Salva',
     'dashboard.owner': 'del Gemello Digitale',
     'dashboard.user': 'Utente',
     
