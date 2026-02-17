@@ -5,9 +5,11 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User } from "lucide-react";
+import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
+import { Capacitor } from "@capacitor/core";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface AuthFormProps {
   onSuccess?: () => void;
@@ -27,7 +29,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
-
+  const [captchaChecked, setCaptchaChecked] = useState(false);
+  const isNative = Capacitor.isNativePlatform();
   useEffect(() => {
     setBiometricSupported(browserSupportsWebAuthn());
   }, []);
@@ -293,8 +296,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login Button */}
-      {isLogin && (
+      {/* Biometric Login - Native only */}
+      {isLogin && isNative && (
         <Button
           type="button"
           variant="outline"
@@ -382,11 +385,26 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           />
         </div>
 
+        {/* Simple CAPTCHA - Web only */}
+        {!isNative && (
+          <div className="flex items-center space-x-3 p-3 rounded-lg border border-border bg-secondary/50">
+            <Checkbox
+              id="captcha"
+              checked={captchaChecked}
+              onCheckedChange={(checked) => setCaptchaChecked(checked === true)}
+            />
+            <label htmlFor="captcha" className="text-sm flex items-center gap-2 cursor-pointer select-none">
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              Non sono un robot
+            </label>
+          </div>
+        )}
+
         <Button
           type="submit"
           variant="glow"
           className="w-full"
-          disabled={loading || socialLoading !== null}
+          disabled={loading || socialLoading !== null || (!isNative && !captchaChecked)}
         >
           {loading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
