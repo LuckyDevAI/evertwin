@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { hashOTPCode } from "@/lib/healthCrypto";
 import { 
   Upload, 
   Lock, 
@@ -15,7 +16,8 @@ import {
   User,
   Shield,
   ArrowLeft,
-  Loader2
+  Loader2,
+  KeyRound
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -51,6 +53,8 @@ const HeirViewer = () => {
   const [file, setFile] = useState<File | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [authMode, setAuthMode] = useState<"file" | "otp">("file");
   const [loading, setLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [decryptedData, setDecryptedData] = useState<DecryptedData | null>(null);
@@ -207,6 +211,102 @@ const HeirViewer = () => {
     }
   };
 
+  const handleOtpAuthenticate = async () => {
+    if (!email || !otpCode) {
+      toast.error("Inserisci email e codice OTP");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Hash the OTP before comparing with DB
+      const otpHash = await hashOTPCode(otpCode.trim());
+
+      // Find a valid token matching this hash + heir email
+      const { data: tokens, error } = await supabase
+        .from("heir_access_tokens")
+        .select("*, heirs!inner(heir_email, owner_id)")
+        .eq("otp_code", otpHash)
+        .is("used_at", null)
+        .gt("expires_at", new Date().toISOString());
+
+      if (error) throw error;
+
+      // Find a token where the heir email matches
+      const validToken = tokens?.find(
+        (t: any) => t.heirs?.heir_email?.toLowerCase() === email.toLowerCase()
+      );
+
+      if (!validToken) {
+        toast.error("Codice OTP non valido, scaduto o email non corrispondente");
+        setLoading(false);
+        return;
+      }
+
+      // Mark token as used
+      await supabase
+        .from("heir_access_tokens")
+        .update({ used_at: new Date().toISOString() })
+        .eq("id", validToken.id);
+
+      // Load owner's public data
+      const ownerId = validToken.heirs?.owner_id || validToken.owner_id;
+      
+      const { data: ownerProfile } = await supabase
+        .from("profiles")
+        .select("display_name, first_name, last_name, email, avatar_url")
+        .eq("user_id", ownerId)
+        .single();
+
+      const { data: memories } = await supabase
+        .from("memories")
+        .select("*")
+        .eq("user_id", ownerId)
+        .order("created_at", { ascending: false });
+
+      const { data: heirs } = await supabase
+        .from("heirs")
+        .select("heir_email, heir_name, relationship")
+        .eq("owner_id", ownerId)
+        .eq("is_hidden", false);
+
+      toast.success("Autenticazione OTP riuscita!");
+      setIsAuthenticated(true);
+      setDecryptedData({
+        version: "1.0",
+        exportDate: new Date().toISOString(),
+        owner: {
+          email: ownerProfile?.email || "",
+          profile: ownerProfile,
+        },
+        authorizedHeirs: (heirs || []).map((h) => ({
+          email: h.heir_email,
+          name: h.heir_name || "",
+          relationship: h.relationship || "",
+        })),
+        memories: (memories || []).map((m) => ({
+          id: m.id,
+          title: m.title,
+          description: m.description || "",
+          file_type: m.file_type,
+          file_path: m.file_path,
+          year: m.year || 0,
+          created_at: m.created_at,
+        })),
+        metadata: {
+          totalMemories: memories?.length || 0,
+          totalHeirs: heirs?.length || 0,
+          encryptedAt: new Date().toISOString(),
+        },
+      });
+    } catch (error: any) {
+      console.error("OTP auth error:", error);
+      toast.error("Errore: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith("image/")) return <Image className="h-5 w-5" />;
     if (fileType.startsWith("video/")) return <Video className="h-5 w-5" />;
@@ -234,7 +334,77 @@ const HeirViewer = () => {
       <main className="container mx-auto px-6 py-12">
         {!isAuthenticated ? (
           <div className="max-w-md mx-auto">
-            {/* Upload Section */}
+            {/* Auth Mode Toggle */}
+            <div className="flex gap-2 mb-6">
+              <Button
+                variant={authMode === "otp" ? "glow" : "outline"}
+                className="flex-1"
+                onClick={() => setAuthMode("otp")}
+              >
+                <KeyRound className="h-4 w-4 mr-2" />
+                Accesso con OTP
+              </Button>
+              <Button
+                variant={authMode === "file" ? "glow" : "outline"}
+                className="flex-1"
+                onClick={() => setAuthMode("file")}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                File .gdtwin
+              </Button>
+            </div>
+
+            {authMode === "otp" ? (
+              /* OTP Authentication */
+              <div className="p-8 rounded-2xl bg-card border border-border text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-primary glow-primary mb-6">
+                  <KeyRound className="h-8 w-8 text-primary-foreground" />
+                </div>
+                
+                <h2 className="font-display text-2xl font-bold mb-2">
+                  Accesso con Codice OTP
+                </h2>
+                <p className="text-muted-foreground mb-6">
+                  Inserisci la tua email e il codice OTP ricevuto via email
+                </p>
+
+                <div className="space-y-4">
+                  <Input
+                    type="email"
+                    placeholder="La tua email autorizzata"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input
+                    type="text"
+                    placeholder="Codice OTP a 6 cifre"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    maxLength={6}
+                    className="text-center text-2xl tracking-[0.5em] font-mono"
+                  />
+                  <Button
+                    variant="glow"
+                    className="w-full"
+                    onClick={handleOtpAuthenticate}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        Verifica in corso...
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="h-4 w-4 mr-2" />
+                        Verifica e Accedi
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+            /* File Upload Section */
             <div className="p-8 rounded-2xl bg-card border border-border text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-primary glow-primary mb-6">
                 {file ? <Unlock className="h-8 w-8 text-primary-foreground" /> : <Lock className="h-8 w-8 text-primary-foreground" />}
@@ -320,6 +490,7 @@ const HeirViewer = () => {
                 </div>
               )}
             </div>
+            )}
 
             {/* Info Box */}
             <div className="mt-6 p-4 rounded-xl bg-secondary/30 border border-border">

@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { UserPlus, Trash2, Users, Mail, Heart, Building, Users2, Star, Loader2, EyeOff } from "lucide-react";
+import { UserPlus, Trash2, Users, Mail, Heart, Building, Users2, Star, Loader2, EyeOff, Send } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface Heir {
@@ -140,6 +140,32 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
     } catch (error) {
       console.error("Error removing heir:", error);
       toast.error(t('heirs.error.remove'));
+    }
+  };
+
+  const [sendingOtpId, setSendingOtpId] = useState<string | null>(null);
+
+  const sendHeirOtp = async (heir: Heir) => {
+    setSendingOtpId(heir.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-heir-otp", {
+        body: {
+          heirId: heir.id,
+          heirEmail: heir.heir_email,
+          heirName: heir.heir_name,
+          anniversaryYear: new Date().getFullYear(),
+        },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast.success(`OTP inviato a ${heir.heir_email}`);
+    } catch (error: any) {
+      console.error("Error sending heir OTP:", error);
+      toast.error(error.message || "Errore nell'invio dell'OTP");
+    } finally {
+      setSendingOtpId(null);
     }
   };
 
@@ -339,14 +365,30 @@ const HeirsManager = ({ onSave }: HeirsManagerProps) => {
                 </div>
               </div>
               
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => removeHeir(heir.id)}
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => sendHeirOtp(heir)}
+                  disabled={sendingOtpId === heir.id}
+                  className="text-muted-foreground hover:text-primary"
+                  title="Invia OTP all'erede"
+                >
+                  {sendingOtpId === heir.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeHeir(heir.id)}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>
