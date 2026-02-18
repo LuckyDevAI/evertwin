@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,7 @@ const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
+const TipsManager = lazy(() => import("@/components/TipsManager"));
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
 const LazyFallback = () => (
@@ -57,7 +58,7 @@ const LazyFallback = () => (
   </div>
 );
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
 
 interface ProfileData {
   first_name: string | null;
@@ -181,6 +182,7 @@ const Home = () => {
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
       { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
+      { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
       { id: "faq" as TabId, icon: HelpCircle, label: "F.A.Q." },
       { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
@@ -413,7 +415,6 @@ const Home = () => {
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🏠", label: "Casa smart" },
-              { icon: "💡", label: "Consigli" },
               { icon: "🍕", label: "Cibi preferiti" },
               { icon: "🧠", label: "Diario privato" },
               { icon: "📖", label: "Diario pubblico" },
@@ -455,7 +456,7 @@ const Home = () => {
               <p className="text-lg font-semibold text-foreground">
                 {(() => { const item = [
                   { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
-                  { icon: "🏠", label: "Casa smart" }, { icon: "💡", label: "Consigli" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
+                  { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
                   { icon: "📖", label: "Diario pubblico" }, { icon: "💊", label: "Farmaci smart" }, { icon: "🎬", label: "Film preferiti" },
                   { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "Lavoro" }, { icon: "📧", label: "Lettere future" },
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
@@ -591,6 +592,7 @@ const Home = () => {
               </div>
             )
             : activeTab === "faq" ? <FAQChatbot />
+            : activeTab === "tips" ? <TipsManager />
             : null
           }
         </div>
