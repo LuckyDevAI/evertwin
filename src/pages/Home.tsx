@@ -50,6 +50,7 @@ const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListene
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const TipsManager = lazy(() => import("@/components/TipsManager"));
+const TwinVoiceAgent = lazy(() => import("@/components/TwinVoiceAgent"));
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
 const LazyFallback = () => (
@@ -58,7 +59,7 @@ const LazyFallback = () => (
   </div>
 );
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
+type TabId = "photo" | "video" | "voice" | "chat" | "twin" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
 
 interface ProfileData {
   first_name: string | null;
@@ -174,6 +175,7 @@ const Home = () => {
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
     const pinned = [
       { id: "localai" as TabId, icon: Cpu, label: "A.I. Locale" },
+      { id: "twin" as TabId, icon: Phone, label: "🪞 Gemello" },
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
     ];
     const rest = [
@@ -491,6 +493,7 @@ const Home = () => {
           {activeTab === "photo" ? <ProfilePhotoUploader />
             : activeTab === "video" ? <VideoUploader onSave={() => {}} />
             : activeTab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
+            : activeTab === "twin" ? <TwinVoiceAgent />
             : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
             : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
             : activeTab === "alarms" ? <AlarmsManager onSave={() => {}} />
