@@ -1,0 +1,148 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.9.10";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Find active FREE subscriptions expiring in exactly 3 days
+    const now = new Date();
+    const threeDaysLater = new Date(now);
+    threeDaysLater.setDate(threeDaysLater.getDate() + 3);
+
+    const dayStart = new Date(threeDaysLater);
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = new Date(threeDaysLater);
+    dayEnd.setHours(23, 59, 59, 999);
+
+    const { data: expiringSubs, error: queryError } = await supabase
+      .from("subscriptions")
+      .select("user_id, plan, expires_at")
+      .eq("is_active", true)
+      .eq("plan", "free")
+      .gte("expires_at", dayStart.toISOString())
+      .lte("expires_at", dayEnd.toISOString());
+
+    if (queryError) {
+      throw new Error(`Query error: ${queryError.message}`);
+    }
+
+    if (!expiringSubs || expiringSubs.length === 0) {
+      return new Response(
+        JSON.stringify({ message: "No expiring plans found", sent: 0 }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get user emails from profiles
+    const userIds = expiringSubs.map((s) => s.user_id);
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("user_id, email, first_name, display_name")
+      .in("user_id", userIds);
+
+    if (!profiles || profiles.length === 0) {
+      return new Response(
+        JSON.stringify({ message: "No profiles found", sent: 0 }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Setup SMTP
+    const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "587");
+    const transporter = nodemailer.createTransport({
+      host: Deno.env.get("SMTP_HOST")!,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: Deno.env.get("SMTP_USER"),
+        pass: Deno.env.get("SMTP_PASSWORD"),
+      },
+      connectionTimeout: 30000,
+      greetingTimeout: 15000,
+      socketTimeout: 30000,
+      pool: false,
+      tls: { rejectUnauthorized: false },
+    });
+
+    const smtpFrom = Deno.env.get("SMTP_FROM")!;
+    let sent = 0;
+    let failed = 0;
+
+    for (const profile of profiles) {
+      if (!profile.email) continue;
+
+      const name = profile.first_name || profile.display_name || "Utente";
+      const sub = expiringSubs.find((s) => s.user_id === profile.user_id);
+      const expiryDate = sub
+        ? new Date(sub.expires_at).toLocaleDateString("it-IT", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })
+        : "—";
+
+      const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; padding: 32px;">
+  <div style="max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 32px;">
+    <h1 style="color: #818cf8; font-size: 22px; margin-bottom: 8px;">⏳ Il tuo piano sta per scadere</h1>
+    <p>Ciao <strong>${name}</strong>,</p>
+    <p>Il tuo piano <strong>FREE 10 GIORNI</strong> su <strong>Eterny Twin</strong> scadrà il <strong>${expiryDate}</strong>.</p>
+    <p>Dopo la scadenza il tuo account verrà congelato e non potrai più accedere ai tuoi dati fino all'acquisto di un piano.</p>
+    <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 Passa a un piano premium</p>
+      <p style="margin: 0; font-size: 14px;">Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre.</p>
+    </div>
+    <p style="font-size: 13px; color: #94a3b8;">Apri l'app Eterny Twin e vai nella sezione Abbonamento per scegliere il piano più adatto a te.</p>
+    <hr style="border: none; border-top: 1px solid #334155; margin: 24px 0;">
+    <p style="font-size: 12px; color: #64748b; text-align: center;">Eterny Twin — I tuoi ricordi, per sempre.</p>
+  </div>
+</body>
+</html>`;
+
+      try {
+        await transporter.sendMail({
+          from: smtpFrom,
+          to: profile.email,
+          subject: "⏳ Il tuo piano Eterny Twin scade tra 3 giorni",
+          html,
+        });
+        sent++;
+        console.log(`Expiry notification sent to ${profile.email}`);
+      } catch (e: any) {
+        failed++;
+        console.error(`Failed to notify ${profile.email}:`, e.message);
+      }
+    }
+
+    transporter.close();
+
+    return new Response(
+      JSON.stringify({ success: true, sent, failed, total: profiles.length }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Unknown error";
+    console.error("notify-expiring-plans error:", msg);
+    return new Response(JSON.stringify({ error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

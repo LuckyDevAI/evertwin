@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.twin-chat]
 verify_jwt = false
+
+[functions.notify-expiring-plans]
+verify_jwt = false
