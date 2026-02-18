@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, ExternalLink, Lightbulb } from "lucide-react";
+import { Plus, Trash2, ExternalLink, Lightbulb, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -31,6 +31,7 @@ const TipsManager = () => {
   const [tips, setTips] = useState<Tip[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [category, setCategory] = useState("altro");
@@ -57,6 +58,24 @@ const TipsManager = () => {
     setLoading(false);
   };
 
+  const resetForm = () => {
+    setTitle("");
+    setUrl("");
+    setCategory("altro");
+    setDescription("");
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (tip: Tip) => {
+    setTitle(tip.title);
+    setUrl(tip.url);
+    setCategory(tip.category);
+    setDescription(tip.description || "");
+    setEditingId(tip.id);
+    setShowForm(true);
+  };
+
   const handleSave = async () => {
     if (!title.trim() || !url.trim()) {
       toast({ title: "Compila titolo e URL", variant: "destructive" });
@@ -66,24 +85,37 @@ const TipsManager = () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const { error } = await supabase.from("tips").insert({
-      user_id: user.id,
-      title: title.trim(),
-      url: url.trim(),
-      category,
-      description: description.trim() || null,
-    });
+    if (editingId) {
+      const { error } = await supabase.from("tips").update({
+        title: title.trim(),
+        url: url.trim(),
+        category,
+        description: description.trim() || null,
+      }).eq("id", editingId);
 
-    if (error) {
-      toast({ title: "Errore nel salvataggio", variant: "destructive" });
+      if (error) {
+        toast({ title: "Errore nell'aggiornamento", variant: "destructive" });
+      } else {
+        toast({ title: "Consiglio aggiornato!" });
+        resetForm();
+        fetchTips();
+      }
     } else {
-      toast({ title: "Consiglio salvato!" });
-      setTitle("");
-      setUrl("");
-      setCategory("altro");
-      setDescription("");
-      setShowForm(false);
-      fetchTips();
+      const { error } = await supabase.from("tips").insert({
+        user_id: user.id,
+        title: title.trim(),
+        url: url.trim(),
+        category,
+        description: description.trim() || null,
+      });
+
+      if (error) {
+        toast({ title: "Errore nel salvataggio", variant: "destructive" });
+      } else {
+        toast({ title: "Consiglio salvato!" });
+        resetForm();
+        fetchTips();
+      }
     }
   };
 
@@ -125,7 +157,7 @@ const TipsManager = () => {
           <Lightbulb className="h-5 w-5 text-primary" />
           Consigli
         </h3>
-        <Button size="sm" onClick={() => setShowForm(!showForm)}>
+        <Button size="sm" onClick={() => { if (showForm && !editingId) { resetForm(); } else { resetForm(); setShowForm(true); } }}>
           <Plus className="h-4 w-4 mr-1" />
           Aggiungi
         </Button>
@@ -165,9 +197,9 @@ const TipsManager = () => {
             maxLength={500}
             className="min-h-[60px]"
           />
-          <div className="flex gap-2">
-            <Button size="sm" onClick={handleSave}>Salva</Button>
-            <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Annulla</Button>
+           <div className="flex gap-2">
+            <Button size="sm" onClick={handleSave}>{editingId ? "Aggiorna" : "Salva"}</Button>
+            <Button size="sm" variant="ghost" onClick={resetForm}>Annulla</Button>
           </div>
         </div>
       )}
@@ -216,9 +248,14 @@ const TipsManager = () => {
                   {CATEGORIES.find(c => c.value === tip.category)?.label || tip.category}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => handleDelete(tip.id)} className="text-destructive hover:text-destructive">
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex flex-col gap-1">
+                <Button variant="ghost" size="sm" onClick={() => handleEdit(tip)} className="text-muted-foreground hover:text-primary">
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => handleDelete(tip.id)} className="text-destructive hover:text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>
