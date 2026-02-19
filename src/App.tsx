@@ -16,6 +16,7 @@ const SubscriptionsDashboard = lazy(() => import("./pages/SubscriptionsDashboard
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Install = lazy(() => import("./pages/Install"));
 const Store = lazy(() => import("./pages/Store"));
+const Plans = lazy(() => import("./pages/Plans"));
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
             <Route path="/install" element={<Install />} />
             <Route path="/store" element={<Store />} />
+            <Route path="/plans" element={<Plans />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

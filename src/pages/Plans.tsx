@@ -1,0 +1,153 @@
+import SubscriptionManager from "@/components/SubscriptionManager";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/hooks/useLanguage";
+import { useAccountStatus } from "@/hooks/useAccountStatus";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Crown, Loader2, Snowflake, Clock } from "lucide-react";
+import { format, differenceInDays } from "date-fns";
+import { it, enUS, es, fr, de } from "date-fns/locale";
+
+const Plans = () => {
+  const { t, currentLanguage } = useLanguage();
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [sub, setSub] = useState<any>(null);
+
+  const { daysLeft, isFrozen } = useAccountStatus(userId ?? undefined);
+  const dateLocale = { it, en: enUS, es, fr, de }[currentLanguage] || it;
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        navigate("/");
+        return;
+      }
+      setUserId(session.user.id);
+
+      const { data } = await supabase
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", session.user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      setSub(data);
+      setLoading(false);
+    };
+    init();
+  }, [navigate]);
+
+  if (loading || !userId) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const expiresAt = sub?.expires_at ? new Date(sub.expires_at) : null;
+  const daysUntilExpiry = expiresAt ? differenceInDays(expiresAt, new Date()) : null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/home")}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Crown className="h-6 w-6 text-primary" />
+              {t('sub.title') || "Abbonamento"}
+            </h1>
+          </div>
+        </div>
+
+        {/* Account Status Banner */}
+        {isFrozen && (
+          <Card className="border-destructive bg-destructive/10">
+            <CardContent className="p-4 flex items-center gap-3">
+              <Snowflake className="h-6 w-6 text-destructive shrink-0" />
+              <div>
+                <p className="font-semibold text-destructive">Account Congelato</p>
+                <p className="text-sm text-muted-foreground">
+                  Il periodo di prova è scaduto. Scegli un piano per riattivare il tuo account.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isFrozen && daysLeft !== null && daysLeft <= 10 && (
+          <Card className="border-yellow-500/50 bg-yellow-500/10">
+            <CardContent className="p-4 flex items-center gap-3">
+              <Clock className="h-6 w-6 text-yellow-600 shrink-0" />
+              <div>
+                <p className="font-semibold text-yellow-700">Prova gratuita</p>
+                <p className="text-sm text-muted-foreground">
+                  {daysLeft > 0
+                    ? `Ti restano ${daysLeft} giorni di prova gratuita.`
+                    : "Ultimo giorno di prova gratuita!"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Current Plan Info */}
+        {sub && (
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg">Piano attuale</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Piano</span>
+                <Badge variant="outline" className="uppercase font-bold">
+                  {sub.plan}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Spazio</span>
+                <span className="text-sm font-medium">{sub.storage_limit_gb} GB</span>
+              </div>
+              {sub.price_yearly > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Prezzo</span>
+                  <span className="text-sm font-medium">€{sub.price_yearly}/anno</span>
+                </div>
+              )}
+              {expiresAt && (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Scadenza</span>
+                  <div className="text-right">
+                    <span className="text-sm font-medium">
+                      {format(expiresAt, "dd MMM yyyy", { locale: dateLocale })}
+                    </span>
+                    {daysUntilExpiry !== null && daysUntilExpiry >= 0 && (
+                      <p className={`text-[10px] ${daysUntilExpiry <= 7 ? "text-destructive font-semibold" : "text-muted-foreground"}`}>
+                        {daysUntilExpiry} giorni rimanenti
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Subscription Manager (IAP) */}
+        <SubscriptionManager userId={userId} />
+      </div>
+    </div>
+  );
+};
+
+export default Plans;
