@@ -49,13 +49,15 @@ const ChatMessages = ({ messages, isLoading }: ChatMessagesProps) => {
               }`}
             >
               <p className="text-sm whitespace-pre-wrap">
-                {message.content.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
-                  /^https?:\/\//.test(part) ? (
-                    <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline text-blue-400 hover:text-blue-300 break-all">
-                      {part}
+                {message.content.split(/(https?:\/\/[^\s]+)/g).map((part, i) => {
+                  if (!/^https?:\/\//.test(part)) return part;
+                  const isNav = /waze\.com|maps\.google|maps\.apple|google\.\w+\/maps/i.test(part);
+                  return (
+                    <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline text-blue-400 hover:text-blue-300 break-all font-semibold">
+                      {isNav ? "📍 PORTAMI LÀ" : part}
                     </a>
-                  ) : part
-                )}
+                  );
+                })}
               </p>
               {message.images && message.images.length > 0 && (
                 <div className="mt-2 space-y-2">
