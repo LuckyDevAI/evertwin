@@ -48,7 +48,15 @@ const ChatMessages = ({ messages, isLoading }: ChatMessagesProps) => {
                   : "bg-secondary text-foreground"
               }`}
             >
-              <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              <p className="text-sm whitespace-pre-wrap">
+                {message.content.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+                  /^https?:\/\//.test(part) ? (
+                    <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline text-blue-400 hover:text-blue-300 break-all">
+                      {part}
+                    </a>
+                  ) : part
+                )}
+              </p>
               {message.images && message.images.length > 0 && (
                 <div className="mt-2 space-y-2">
                   {message.images.map((img, imgIdx) => (
