@@ -81,7 +81,7 @@ const SavedChatsRegistry = () => {
       >
         <MessageCircle className="h-8 w-8" />
         Chiacchierate salvate ({chats.length})
-        {listOpen ? <ChevronUp className="h-12 w-12 ml-auto" /> : <ChevronDown className="h-12 w-12 ml-auto" />}
+        {listOpen ? <ChevronUp className="h-6 w-6 ml-auto" /> : <ChevronDown className="h-6 w-6 ml-auto" />}
       </button>
 
       {listOpen && <div className="space-y-2 max-h-[300px] overflow-y-auto">
@@ -97,9 +97,9 @@ const SavedChatsRegistry = () => {
                     <MessageCircle className="h-3.5 w-3.5 text-primary flex-shrink-0" />
                     <span className="text-sm font-medium truncate">{chat.title}</span>
                     {expandedId === chat.id ? (
-                      <ChevronUp className="h-12 w-12 text-muted-foreground flex-shrink-0" />
+                      <ChevronUp className="h-6 w-6 text-muted-foreground flex-shrink-0" />
                     ) : (
-                      <ChevronDown className="h-12 w-12 text-muted-foreground flex-shrink-0" />
+                      <ChevronDown className="h-6 w-6 text-muted-foreground flex-shrink-0" />
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
