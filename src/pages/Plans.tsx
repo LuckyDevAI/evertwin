@@ -21,7 +21,7 @@ const ALL_PLANS = [
   { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null },
   { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null },
   { plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 0, isLifetime: true, lifetimePrice: 991 },
-  { plan: "americio", label: "AMERICIO", storageGb: 1000, priceYearly: 0, isLifetime: true, lifetimePrice: 1999 },
+  { plan: "americio", label: "AMERICIO", storageGb: 1000, priceYearly: 0, isLifetime: true, lifetimePrice: 1999, lifetimePriceDisplay: "1.999" },
 ];
 
 const Plans = () => {
@@ -192,7 +192,7 @@ const Plans = () => {
                       )}
                     </div>
                     <span className="text-sm font-semibold">
-                      {plan.isLifetime ? `€ ${plan.lifetimePrice?.toLocaleString('it-IT')}/lifetime` : `€ ${plan.priceYearly}/anno`}
+                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
                     </span>
                   </div>
                 ))}
