@@ -280,9 +280,14 @@ export function useVoiceClone() {
     setState(s => ({ ...s, playbackStatus: "generating", error: null }));
 
     try {
-      // Step 1: Generate audio with Kokoro TTS (returns Float32Array at 24kHz)
+      // Step 1: Pick Kokoro voice based on the user's vocal profile (pitch-detected gender)
+      // pitchMean < 165 Hz = male voice range; >= 165 Hz = female voice range
       const { synthesizeSpeech } = await import("@/lib/kokoro");
-      const audioData = await synthesizeSpeech(text.substring(0, 500));
+      const isMale = profile.pitchMean < 165;
+      // Use male/female Kokoro voice as base - this matches the user's natural range
+      // before applying the clone profile transform on top
+      const baseVoice = isMale ? "am_michael" : "af_heart";
+      const audioData = await synthesizeSpeech(text.substring(0, 500), baseVoice);
 
       setState(s => ({ ...s, playbackStatus: "transforming" }));
 
