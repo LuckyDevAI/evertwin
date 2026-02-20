@@ -22,7 +22,7 @@
       "format": "onnx",
       "modelId": "onnx-community/Kokoro-82M-v1.0-ONNX",
       "dtype": "q8",
-      "defaultVoice": "it_female_01",
+      "defaultVoice": "af_heart",
       "pitch": 1.0,
       "rate": 1.0
     },
