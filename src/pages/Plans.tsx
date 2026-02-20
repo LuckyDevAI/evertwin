@@ -14,13 +14,14 @@ import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
-  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false },
-  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false },
-  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false },
-  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70, isLifetime: false },
-  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100, isLifetime: false },
-  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 0, isLifetime: true },
+  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
+  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null },
+  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null },
+  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null },
+  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null },
+  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null },
+  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 0, isLifetime: true, lifetimePrice: 991 },
+  { plan: "americio", label: "AMERICIO", storageGb: 1000, priceYearly: 0, isLifetime: true, lifetimePrice: 1999 },
 ];
 
 const Plans = () => {
@@ -181,7 +182,9 @@ const Plans = () => {
                       <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
                         {plan.label}
                       </Badge>
-                      <span className="text-sm text-muted-foreground">{plan.storageGb} GB</span>
+                      <span className="text-sm text-muted-foreground">
+                        {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
+                      </span>
                       {plan.isLifetime && (
                         <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
                           Lifetime
@@ -189,7 +192,7 @@ const Plans = () => {
                       )}
                     </div>
                     <span className="text-sm font-semibold">
-                      {plan.isLifetime ? "€991/lifetime" : `€${plan.priceYearly}/anno`}
+                      {plan.isLifetime ? `€${plan.lifetimePrice}/lifetime` : `€${plan.priceYearly}/anno`}
                     </span>
                   </div>
                 ))}
