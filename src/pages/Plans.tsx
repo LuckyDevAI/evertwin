@@ -13,6 +13,15 @@ import { it, enUS, es, fr, de } from "date-fns/locale";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 
+const ALL_PLANS = [
+  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10 },
+  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20 },
+  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30 },
+  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50 },
+  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70 },
+  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100 },
+];
+
 const Plans = () => {
   const { t, currentLanguage } = useLanguage();
   const navigate = useNavigate();
@@ -144,6 +153,41 @@ const Plans = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Upgrade Plans */}
+        {sub && (() => {
+          const upgradePlans = ALL_PLANS.filter(p => p.storageGb > sub.storage_limit_gb);
+          if (upgradePlans.length === 0) return null;
+          return (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Crown className="h-5 w-5 text-primary" />
+                  Piani di upgrade disponibili
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {upgradePlans.map((plan) => (
+                  <div
+                    key={plan.plan}
+                    className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30 hover:bg-secondary/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
+                        {plan.label}
+                      </Badge>
+                      <span className="text-sm text-muted-foreground">{plan.storageGb} GB</span>
+                    </div>
+                    <span className="text-sm font-semibold">€{plan.priceYearly}/anno</span>
+                  </div>
+                ))}
+                <p className="text-xs text-muted-foreground text-center pt-1">
+                  Scarica l'app per effettuare l'upgrade
+                </p>
+              </CardContent>
+            </Card>
+          );
+        })()}
 
         {/* Subscription Manager (IAP) */}
         <SubscriptionManager userId={userId} />
