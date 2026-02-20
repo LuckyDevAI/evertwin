@@ -221,32 +221,30 @@ function ProgressRing({ pct, size = 64, stroke = 5, color = "#22d3ee" }: {
 // ─── Reading Texts ────────────────────────────────────────────────────────────
 const READING_TEXTS = [
   {
-    title: "Testo 1 — Il viaggio della memoria",
-    body: `Ogni giorno, dal momento in cui apriamo gli occhi al mattino fino a quando ci addormentiamo la sera, la nostra mente compie un viaggio straordinario attraverso ricordi, emozioni e pensieri. La memoria non è soltanto un archivio passivo di eventi passati: è una forza viva che plasma il modo in cui percepiamo il mondo e noi stessi.
+    title: "Testo 1 — Classico (I Promessi Sposi, Manzoni)",
+    body: `Quel ramo del lago di Como, che volge a mezzogiorno, tra due catene non interrotte di monti, tutto a seni e a golfi, a seconda dello sporgere e del rientrare di quelli, vien, quasi a un tratto, a ristringersi, e a prender corso e figura di fiume, tra un promontorio a destra, e un'ampia costiera dall'altra parte.
 
-Quando incontriamo un vecchio amico per strada, o sentiamo una canzone che ci riporta indietro nel tempo, sperimentiamo qualcosa di magico. Il cervello umano è capace di collegare istante e istante, di costruire ponti tra il passato e il presente con una precisione e una delicatezza sorprendenti.
+Il ponte, che ivi congiunge le due rive, par che renda ancora più sensibile all'occhio questa trasformazione, e segni il punto in cui il lago cessa, e l'Adda rincomincia, per ripigliar poi nome di lago dove le rive, allontanandosi di nuovo, lascian l'acqua distendersi e rallentarsi in nuovi golfi e in nuovi seni.
 
-La scienza ha dimostrato che i ricordi più vividi sono spesso quelli legati alle emozioni forti. Un abbraccio inaspettato, una notizia che ci ha cambiato la vita, il profumo di un piatto che preparava la nonna: queste esperienze si imprimono nella mente con una chiarezza che il tempo fatica a cancellare.
+La costiera, formata dal deposito di tre grossi torrenti, scende appoggiata a due monti contigui, l'uno detto di san Martino, l'altro, con voce lombarda, il Resegone, dai molti suoi cocuzzoli in fila, che in vero lo fanno somigliare a una sega: talché non è chi, al primo vederlo, purché sia di fronte, come per esempio di su le mura di Milano che guardano a settentrione, non lo discerna tosto, a un tal contrassegno, in quella lunga e vasta giogaia, dagli altri monti di nome più oscuro e di forma più comune.
 
-Ma la memoria non riguarda solo il passato. Guardare avanti significa anche costruire nuovi ricordi, nuove esperienze che un giorno diventeranno parte di quella storia interiore che ognuno di noi porta con sé. È per questo che ogni momento vissuto pienamente ha un valore inestimabile.
+Per un buon pezzo, la costa sale con un pendìo lento e continuo; poi si rompe in poggi e in valloncelli, in erte e in ispianate, secondo la varia natura del terreno e il lavoro secolare delle acque. Il lembo estremo, tagliato dalle foci de' torrenti, è quasi tutto ghiaia e ciottoloni; il resto, campi e vigne, sparse di terre, di ville, di casali; in qualche parte boschi, che si prolungano su per la montagna.
 
-La tecnologia oggi ci offre strumenti straordinari per preservare queste memorie: fotografie, video, registrazioni audio. Ma c'è qualcosa che nessuno strumento potrà mai catturare completamente: la voce. La nostra voce è unica, irripetibile, carica di sfumature e di vita. Essa racconta chi siamo senza che dobbiamo pronunciare una sola parola di spiegazione.
+Lucia non aveva ancor finito di dire, che un rumore, un gridìo, un calpestìo di cavalli che s'avvicinava rapidamente, interruppe il dialogo. Tutti si voltano: era una frotta di soldati e di birri, ai quali teneva dietro il capitano di giustizia a cavallo. Alla vista della forza, il frate si scostò da Agnese, e fermò il passo; le donne si strinsero l'una all'altra.
 
-Ecco perché registrare la propria voce, condividere le proprie storie, lasciare una traccia sonora della propria esistenza è un atto profondo e significativo. Non soltanto per chi rimane, ma anche per chi parla: perché nel momento in cui raccontiamo, riviviamo, e nel rivivere, troviamo il senso di tutto ciò che abbiamo vissuto.`,
+L'uomo che aveva in sé qualcosa di grande e di meschino, di generoso e di vile, di perspicace e di cieco; un miscuglio di bene e di male come quasi tutti gli uomini, eccetto che in lui il contrasto era più forte, la lotta più aperta e più avvertita da lui stesso.`,
   },
   {
-    title: "Testo 2 — La luce del tramonto",
-    body: `C'era una volta un vecchio pescatore che abitava in un piccolo villaggio affacciato sul mare. Ogni sera, quando il sole cominciava a scendere verso l'orizzonte, egli posava le reti e si sedeva sugli scogli a guardare il tramonto. Non era una tradizione nata da abitudine: era un rito, un momento sacro che egli aveva coltivato per tutta la vita.
+    title: "Testo 2 — Moderno (La voce digitale del sé)",
+    body: `Viviamo in un'epoca in cui la voce sta diventando il linguaggio universale della tecnologia. Gli assistenti vocali ci ascoltano in casa, i navigatori ci guidano con tono rassicurante, i libri audiolibro ci raccontano storie durante il tragitto in macchina. Ma c'è una domanda che pochi si pongono davvero: cosa succederebbe se potessimo conservare la nostra voce per sempre?
 
-Il tramonto, diceva il vecchio, è l'unico momento della giornata in cui il tempo si ferma davvero. Le luci dell'alba hanno la fretta del nuovo, la promessa di qualcosa da fare, qualcosa da raggiungere. Ma le luci della sera non chiedono nulla. Si limitano a illuminare il mondo per un'ultima volta, con quella generosità silenziosa che appartiene solo a chi non ha più niente da dimostrare.
+Non si tratta di fantascienza. Oggi, grazie all'intelligenza artificiale e all'elaborazione del segnale audio, è possibile analizzare i tratti distintivi di una voce con una precisione impressionante. Il tono fondamentale, le formanti, il ritmo respiratorio, le microinflessioni che distinguono la tua voce da quella di chiunque altro sul pianeta: tutto questo può essere catturato, modellato, preservato.
 
-I bambini del villaggio spesso lo raggiungevano su quegli scogli. Sedevano accanto a lui in silenzio, perché qualcosa in quell'uomo e in quel momento li rendeva quieti senza che nessuno lo chiedesse loro. E il vecchio raccontava: di quando era giovane, di quando il mare era più grande e misterioso, di quando sua moglie portava il pane al tramonto e lo dividevano guardando le onde cambiare colore.
+Pensa a un momento in cui hai sentito la voce di qualcuno che amavi, dopo molto tempo. Forse una vecchia segreteria telefonica, una cassetta registrata decenni fa, un video trovato per caso sul telefono di famiglia. Quel suono ha fatto qualcosa che nessuna fotografia sarebbe riuscita a fare: ti ha riportato non solo l'immagine, ma la presenza. La voce trasporta l'essenza di una persona in modo che nessun altro mezzo di comunicazione riesce a replicare.
 
-Quelle storie non finivano mai davvero. Finivano le parole, ma le storie continuavano nell'aria salmastra, nelle stelle che cominciavano ad apparire, nel rumore lento delle onde che si ritiravano dalla riva come in punta di piedi per non disturbare il silenzio.
+Immagina allora cosa significherebbe lasciare ai tuoi figli, ai tuoi nipoti, a chi verrà dopo di te, non solo le fotografie di una vita, non solo le parole scritte in un diario, ma la tua voce vera, quella di ogni giorno, con tutta la sua calore e le sue imperfezioni. Il suono di come chiamavi il tuo cane. Di come dicevi buonanotte. Di come ridevi quando qualcosa ti sorprendeva davvero.
 
-Oggi quel villaggio è cambiato. Ci sono case nuove, strade asfaltate, internet. Ma ogni sera, quando il sole scende verso il mare, qualcuno si siede ancora su quegli scogli. Non sempre i vecchi. Spesso i giovani. Perché certi rituali hanno una forza che non dipende da chi li ha iniziati, ma dalla verità che portano dentro.
-
-E quella verità è semplice: la vita è fatta di momenti. E i momenti più belli sono quelli in cui non cerchiamo nient'altro che stare dove siamo.`,
+La tecnologia della clonazione vocale non è un trucco, non è un artificio. È uno strumento di memoria. E come tutti gli strumenti potenti, richiede consapevolezza, rispetto, e la volontà di usarlo per qualcosa che conta davvero. La tua voce è il tuo lascito più intimo. Vale la pena preservarla.`,
   },
 ];
 
