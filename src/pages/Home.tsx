@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
@@ -58,6 +58,25 @@ const LazyFallback = () => (
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
 );
+
+class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode; fallback?: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error: Error) { console.warn("Lazy component failed to load:", error); }
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? (
+        <div className="text-center py-8 text-muted-foreground text-sm">
+          ⚠️ Componente non disponibile. Ricarica la pagina.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 type TabId = "photo" | "video" | "voice" | "chat" | "twin" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
 
@@ -493,7 +512,7 @@ const Home = () => {
           {activeTab === "photo" ? <ProfilePhotoUploader />
             : activeTab === "video" ? <VideoUploader onSave={() => {}} />
             : activeTab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
-            : activeTab === "twin" ? <TwinVoiceAgent />
+            : activeTab === "twin" ? <LazyErrorBoundary><TwinVoiceAgent /></LazyErrorBoundary>
             : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
             : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
             : activeTab === "alarms" ? <AlarmsManager onSave={() => {}} />
@@ -516,9 +535,9 @@ const Home = () => {
             : activeTab === "work" ? <WorkManager />
             : activeTab === "music" ? <MusicManager />
             : activeTab === "cuckoo" ? <CuckooClock />
-            : activeTab === "localai" ? <LocalAIManager />
+            : activeTab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
             : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
-            : activeTab === "voicesuite" ? <VoiceSuiteDashboard />
+            : activeTab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
             : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
             : activeTab === "theme" ? (
