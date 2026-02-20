@@ -106,6 +106,10 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [isReinstructing, setIsReinstructing] = useState(false);
   const [unreadInfo, setUnreadInfo] = useState<{ hasUnread: boolean; totalNew: number; categories: { category: string; newItems: number }[] } | null>(null);
   const [autoReinstructDone, setAutoReinstructDone] = useState(false);
+  const [reinstructFrequency, setReinstructFrequency] = useState<7 | 30>(() => {
+    const saved = localStorage.getItem('reinstructFrequency');
+    return saved === '30' ? 30 : 7;
+  });
   // New: voice/text mode + orb + conversation history
   const [mode, setMode] = useState<"voice" | "text">("text");
   const [agentState, setAgentState] = useState<AgentState>("idle");
@@ -685,11 +689,11 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           )}
         </div>
 
-        {/* Ri-istruisci button */}
-        <div className={`p-3 rounded-lg border space-y-2 ${unreadInfo?.hasUnread ? 'border-primary bg-primary/10 animate-pulse' : 'border-primary/20 bg-primary/5'}`}>
+        {/* Ri-istruisci il Gemello Periodicamente */}
+        <div className={`p-3 rounded-lg border space-y-3 ${unreadInfo?.hasUnread ? 'border-primary bg-primary/10 animate-pulse' : 'border-primary/20 bg-primary/5'}`}>
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">Ri-istruisci il Gemello</span>
+            <span className="text-sm font-medium">Re-istruisci il tuo Gemello Periodicamente</span>
             {unreadInfo?.hasUnread && (
               <span className="ml-auto text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded-full">
                 {unreadInfo.totalNew} nuovi
@@ -701,6 +705,30 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
               ? `Nuovi dati da apprendere: ${unreadInfo.categories.map(c => `${c.newItems} ${CATEGORY_LABELS[c.category] || c.category}`).join(", ")}`
               : "Forza la rilettura di tutti i tuoi dati. Il gemello aggiornerà la sua conoscenza."}
           </p>
+
+          {/* Frequency swipe toggle */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Ogni:</span>
+            <div className="flex rounded-full bg-secondary p-0.5 gap-0.5">
+              {([7, 30] as const).map((days) => (
+                <button
+                  key={days}
+                  onClick={() => {
+                    setReinstructFrequency(days);
+                    localStorage.setItem('reinstructFrequency', String(days));
+                  }}
+                  className={`px-3 py-0.5 rounded-full text-xs font-medium transition-all ${
+                    reinstructFrequency === days
+                      ? "bg-primary text-primary-foreground shadow"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {days} giorni
+                </button>
+              ))}
+            </div>
+          </div>
+
           <Button
             onClick={handleReinstruct}
             disabled={isReinstructing}
