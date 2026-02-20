@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Crown, Loader2, Snowflake, Clock } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { it, enUS, es, fr, de } from "date-fns/locale";
+import appStoreBadge from "@/assets/app-store-badge.svg";
+import googlePlayBadge from "@/assets/google-play-badge.svg";
 
 const Plans = () => {
   const { t, currentLanguage } = useLanguage();
@@ -145,6 +147,41 @@ const Plans = () => {
 
         {/* Subscription Manager (IAP) */}
         <SubscriptionManager userId={userId} />
+
+        {/* Download App Badges */}
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-sm text-muted-foreground mb-4 text-center">
+              Scarica l'app per gestire il tuo abbonamento direttamente dallo store
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              <a
+                href="https://apps.apple.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-opacity hover:opacity-80"
+              >
+                <img
+                  src={appStoreBadge}
+                  alt="Scarica su App Store"
+                  className="h-12"
+                />
+              </a>
+              <a
+                href="https://play.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-opacity hover:opacity-80"
+              >
+                <img
+                  src={googlePlayBadge}
+                  alt="Scarica su Google Play"
+                  className="h-12"
+                />
+              </a>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
