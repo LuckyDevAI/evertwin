@@ -238,11 +238,7 @@ const Home = () => {
             <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
           </div>
           <SubscriptionManager userId={user.id} />
-          <p className="text-center text-xs text-muted-foreground">
-            <a href="mailto:supporto@eternytwin.com" className="underline hover:text-primary transition-colors">
-              {t('frozen.contact')}
-            </a>
-          </p>
+          <p className="text-center text-xs text-muted-foreground">{t('frozen.contact')}</p>
         </div>
       </div>
     );
