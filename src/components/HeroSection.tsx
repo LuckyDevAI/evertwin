@@ -43,7 +43,7 @@ const HeroSection = () => {
             </div>
 
             <p className="text-sm text-muted-foreground mt-4 text-center lg:text-left">
-              20+ Funzioni e tante altre in arrivo. Registrati subito per avere tutte le novità.
+              20+ Funzioni AI e tante altre in arrivo. Registrati subito per avere tutte le novità.
             </p>
 
             {/* Stats */}
