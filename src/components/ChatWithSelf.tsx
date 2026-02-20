@@ -75,7 +75,9 @@ const PERSONALITIES = [
   { key: "formal", label: "👔 Formale", icon: Briefcase },
   { key: "ironic", label: "😏 Ironico", icon: Flame },
   { key: "motivational", label: "💪 Motivazionale", icon: GraduationCap },
-  { key: "poetic_philosophical", label: "🎶🧠 Poetico-Filosofico", icon: GraduationCap },
+  { key: "poetic", label: "🎶 Poetico", icon: GraduationCap },
+  { key: "philosophical", label: "🧠 Filosofico", icon: GraduationCap },
+  { key: "coatto", label: "🤌 Coatto", icon: Flame },
 ] as const;
 
 const QUICK_SUGGESTIONS = [

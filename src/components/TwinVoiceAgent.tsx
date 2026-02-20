@@ -34,11 +34,13 @@ interface Conversation {
 const TWIN_NAME = "Echo";
 
 const PERSONALITIES = [
-  { key: "my_personality", label: "🪞 Mia" },
+  { key: "my_personality", label: "🪞 Mia Personalità" },
   { key: "friendly", label: "😊 Amichevole" },
   { key: "ironic", label: "😏 Ironico" },
   { key: "motivational", label: "💪 Motivazionale" },
-  { key: "poetic_philosophical", label: "🎶 Poetico" },
+  { key: "poetic", label: "🎶 Poetico" },
+  { key: "philosophical", label: "🧠 Filosofico" },
+  { key: "coatto", label: "🤌 Coatto" },
 ] as const;
 
 function uid(): string {
