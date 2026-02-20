@@ -238,7 +238,7 @@ const Home = () => {
             <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
           </div>
           <SubscriptionManager userId={user.id} />
-          <p className="text-center text-xs text-muted-foreground">{t('frozen.contact')}</p>
+          <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
         </div>
       </div>
     );
