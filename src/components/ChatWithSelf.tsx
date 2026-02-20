@@ -14,6 +14,7 @@ import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Message {
   role: "user" | "assistant";
@@ -623,19 +624,18 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         {/* Personality selector */}
         <div className="p-3 rounded-lg border border-border bg-card space-y-2">
           <span className="text-sm font-medium">🎭 Personalità del gemello</span>
-          <div className="grid grid-cols-2 gap-2">
-            {PERSONALITIES.map(p => (
-              <Button
-                key={p.key}
-                variant={personality === p.key ? "default" : "outline"}
-                size="sm"
-                onClick={() => setPersonality(p.key)}
-                className="text-xs justify-start"
-              >
-                {p.label}
-              </Button>
-            ))}
-          </div>
+          <Select value={personality} onValueChange={setPersonality}>
+            <SelectTrigger className="w-full text-sm">
+              <SelectValue placeholder="Scegli personalità…" />
+            </SelectTrigger>
+            <SelectContent>
+              {PERSONALITIES.map(p => (
+                <SelectItem key={p.key} value={p.key}>
+                  {p.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="h-[300px] border border-border rounded-xl p-4 bg-secondary/20 flex flex-col items-center justify-center gap-6">
@@ -790,13 +790,20 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       )}
 
       {/* Personality quick selector */}
-      <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-secondary/50 text-xs overflow-x-auto">
-        <span className="text-muted-foreground shrink-0">🎭</span>
-        {PERSONALITIES.map(p => (
-          <button key={p.key} onClick={() => setPersonality(p.key)} className={`px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap transition-colors ${personality === p.key ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
-            {p.label.split(' ')[0]} {p.label.split(' ').slice(1).join(' ')}
-          </button>
-        ))}
+      <div className="flex items-center gap-2 px-2">
+        <span className="text-muted-foreground shrink-0 text-xs">🎭</span>
+        <Select value={personality} onValueChange={setPersonality}>
+          <SelectTrigger className="flex-1 h-7 text-xs">
+            <SelectValue placeholder="Personalità…" />
+          </SelectTrigger>
+          <SelectContent>
+            {PERSONALITIES.map(p => (
+              <SelectItem key={p.key} value={p.key} className="text-xs">
+                {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {isVoiceActive && (
