@@ -264,6 +264,8 @@ export function useVoiceClone() {
   }, []);
 
   // ─── TTS + Voice Clone synthesis ─────────────────────────────────────────────
+  // Uses Kokoro TTS to generate audio, then applies the voice clone profile
+  // to transform the audio to match the user's cloned voice.
 
   const speakWithClone = useCallback(async (text: string) => {
     const profile = currentProfileRef.current;
@@ -278,86 +280,42 @@ export function useVoiceClone() {
     setState(s => ({ ...s, playbackStatus: "generating", error: null }));
 
     try {
-      const captureCtx = new AudioContext({ sampleRate: 44100 });
-      const dest       = captureCtx.createMediaStreamDestination();
-      const chunks: Blob[] = [];
-      const captureRec  = new MediaRecorder(dest.stream, {
-        mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus" : "audio/ogg;codecs=opus",
-      });
-      captureRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-      captureRec.start(100);
-
-      const utterance   = new SpeechSynthesisUtterance(text);
-      const clampedPitch = Math.min(2, Math.max(0, 1 + (profile.transform.pitchShiftSemitones / 12)));
-      utterance.pitch    = clampedPitch;
-      utterance.rate     = profile.transform.rate;
-      utterance.volume   = 1;
-
-      const voices   = speechSynthesis.getVoices();
-      const wantLang = "it";
-      const genderKey = profile.pitchMean < 165 ? "male" : "female";
-      const candidates = voices.filter(v => v.lang.toLowerCase().startsWith(wantLang));
-      const picked     = candidates.find(v => v.name.toLowerCase().includes(genderKey))
-                       ?? candidates[0]
-                       ?? voices[0];
-      if (picked) utterance.voice = picked;
-
-      await new Promise<void>((resolve, reject) => {
-        utterance.onend   = () => resolve();
-        utterance.onerror = e => reject(new Error(e.error));
-        speechSynthesis.speak(utterance);
-      });
-
-      await new Promise(r => setTimeout(r, 300));
-      captureRec.stop();
-
-      const capturedBlob = new Blob(chunks, { type: captureRec.mimeType });
+      // Step 1: Generate audio with Kokoro TTS (returns Float32Array at 24kHz)
+      const { synthesizeSpeech } = await import("@/lib/kokoro");
+      const audioData = await synthesizeSpeech(text.substring(0, 500));
 
       setState(s => ({ ...s, playbackStatus: "transforming" }));
 
-      let outputUrl: string;
+      // Step 2: Wrap raw float samples into an AudioBuffer
+      const ttsCtx = new AudioContext({ sampleRate: 24000 });
+      const ttsBuffer = ttsCtx.createBuffer(1, audioData.length, 24000);
+      ttsBuffer.copyToChannel(Float32Array.from(audioData), 0);
+      ttsCtx.close();
 
-      if (capturedBlob.size > 1000) {
-        const arr    = await capturedBlob.arrayBuffer();
-        const decCtx = new AudioContext({ sampleRate: 44100 });
-        let ttsBuffer: AudioBuffer;
-        try {
-          ttsBuffer = await decCtx.decodeAudioData(arr);
-        } catch {
-          decCtx.close();
-          captureCtx.close();
-          setState(s => ({ ...s, playbackStatus: "playing" }));
-          speechSynthesis.speak(utterance);
-          return;
-        }
-        decCtx.close();
+      // Step 3: Apply voice clone profile (pitch, formants, EQ)
+      const transformed = await applyVoiceProfileToBuffer(ttsBuffer, profile);
 
-        const transformed = await applyVoiceProfileToBuffer(ttsBuffer, profile);
-        captureCtx.close();
+      // Step 4: Encode to WAV and play
+      const wav      = audioBufferToWav(transformed);
+      const outputUrl = URL.createObjectURL(wav);
+      outputUrlRef.current = outputUrl;
 
-        const wav    = audioBufferToWav(transformed);
-        outputUrl    = URL.createObjectURL(wav);
-      } else {
-        captureCtx.close();
-        setState(s => ({ ...s, playbackStatus: "playing" }));
-        outputUrl = "";
-      }
+      setState(s => ({ ...s, playbackStatus: "playing", lastOutputUrl: outputUrl }));
 
-      outputUrlRef.current = outputUrl || null;
-      setState(s => ({ ...s, playbackStatus: "playing", lastOutputUrl: outputUrl || null }));
-
-      if (outputUrl) {
-        const audio   = new Audio(outputUrl);
-        audio.onended = () => setState(s => ({ ...s, playbackStatus: "idle" }));
-        audio.onerror = () => setState(s => ({ ...s, playbackStatus: "idle" }));
-        await audio.play();
-      } else {
+      const audio = new Audio(outputUrl);
+      audio.onended = () => {
         setState(s => ({ ...s, playbackStatus: "idle" }));
-      }
+        URL.revokeObjectURL(outputUrl);
+        outputUrlRef.current = null;
+      };
+      audio.onerror = () => {
+        setState(s => ({ ...s, playbackStatus: "idle" }));
+      };
+      await audio.play();
     } catch (err) {
+      console.error("speakWithClone error:", err);
       setState(s => ({ ...s, playbackStatus: "error", error: `Sintesi fallita: ${(err as Error).message}` }));
+      throw err; // Let ChatWithSelf fallback to Kokoro
     }
   }, []);
 
