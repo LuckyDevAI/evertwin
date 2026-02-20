@@ -192,7 +192,7 @@ const Plans = () => {
                       )}
                     </div>
                     <span className="text-sm font-semibold">
-                      {plan.isLifetime ? `€${plan.lifetimePrice?.toLocaleString('it-IT')}/lifetime` : `€${plan.priceYearly}/anno`}
+                      {plan.isLifetime ? `€ ${plan.lifetimePrice?.toLocaleString('it-IT')}/lifetime` : `€ ${plan.priceYearly}/anno`}
                     </span>
                   </div>
                 ))}
