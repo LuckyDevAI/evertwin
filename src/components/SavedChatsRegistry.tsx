@@ -82,9 +82,9 @@ const SavedChatsRegistry = () => {
         <MessageCircle className="h-8 w-8" />
         Chiacchierate salvate ({chats.length})
         {listOpen ? (
-          <span className="ml-auto flex"><ChevronUp className="h-6 w-6" /><ChevronUp className="h-6 w-6" /></span>
+          <span className="ml-auto flex flex-col -space-y-3"><ChevronUp className="h-6 w-6" /><ChevronUp className="h-6 w-6" /></span>
         ) : (
-          <span className="ml-auto flex"><ChevronDown className="h-6 w-6" /><ChevronDown className="h-6 w-6" /></span>
+          <span className="ml-auto flex flex-col -space-y-3"><ChevronDown className="h-6 w-6" /><ChevronDown className="h-6 w-6" /></span>
         )}
       </button>
 
@@ -101,9 +101,9 @@ const SavedChatsRegistry = () => {
                     <MessageCircle className="h-3.5 w-3.5 text-primary flex-shrink-0" />
                     <span className="text-sm font-medium truncate">{chat.title}</span>
                     {expandedId === chat.id ? (
-                      <span className="flex flex-shrink-0"><ChevronUp className="h-6 w-6 text-muted-foreground" /><ChevronUp className="h-6 w-6 text-muted-foreground" /></span>
+                      <span className="flex flex-col flex-shrink-0 -space-y-3"><ChevronUp className="h-6 w-6 text-muted-foreground" /><ChevronUp className="h-6 w-6 text-muted-foreground" /></span>
                     ) : (
-                      <span className="flex flex-shrink-0"><ChevronDown className="h-6 w-6 text-muted-foreground" /><ChevronDown className="h-6 w-6 text-muted-foreground" /></span>
+                      <span className="flex flex-col flex-shrink-0 -space-y-3"><ChevronDown className="h-6 w-6 text-muted-foreground" /><ChevronDown className="h-6 w-6 text-muted-foreground" /></span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
