@@ -2,9 +2,15 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageCircle, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { MessageCircle, ChevronDown, ChevronUp, Clock, AlignJustify, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
-import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface SavedChat {
   id: string;
@@ -99,14 +105,37 @@ const SavedChatsRegistry = () => {
                   </div>
                 </button>
 
-                <ContentPrivacyMenu
-                  contentId={chat.id}
-                  onEdit={() => {
-                    setExpandedId(expandedId === chat.id ? null : chat.id);
-                  }}
-                  onAdd={() => {}}
-                  onDelete={() => deleteMutation.mutate(chat.id)}
-                />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="p-1.5 rounded-md hover:bg-secondary transition-colors flex-shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <AlignJustify className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-40 bg-popover border border-border shadow-lg z-50"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DropdownMenuItem
+                      className="gap-2 cursor-pointer"
+                      onClick={() => setExpandedId(expandedId === chat.id ? null : chat.id)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      {expandedId === chat.id ? "Chiudi" : "Leggi"}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="gap-2 cursor-pointer text-destructive focus:text-destructive"
+                      onClick={() => deleteMutation.mutate(chat.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Elimina
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
               {/* Expanded: show messages */}
