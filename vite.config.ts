@@ -20,9 +20,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
       manifest: {
-        name: "Mio Gemello – Il tuo Gemello Digitale",
-        short_name: "Mio Gemello",
-        description: "Preserva la tua identità digitale per sempre.",
+        name: "Gemello Digitale – Preserva la Tua Identità per Sempre",
+        short_name: "Gemello Digitale",
+        description: "Il tuo gemello digitale personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
         theme_color: "#0f172a",
         background_color: "#0f172a",
         display: "standalone",
