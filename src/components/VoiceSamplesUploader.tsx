@@ -30,48 +30,34 @@ import {
 // Reading scripts for voice cloning (~3 minutes each)
 const READING_SCRIPTS = [
   {
-    id: "classic",
-    title: "Classico - Ricordi e Tradizioni",
-    description: "Testo narrativo con tono emotivo e riflessivo",
-    content: `Ciao, mi chiamo e questa è la mia voce. Oggi voglio raccontarvi qualcosa di speciale.
+    id: "personal",
+    title: "Personale — Casa della nonna",
+    description: "Testo evocativo personale, caldo e naturale",
+    content: `Quando chiudo gli occhi e penso alla casa della nonna, la prima cosa che sento non è un'immagine. È un odore. Il profumo del sugo che cuoceva lento sul fuoco, con il basilico fresco aggiunto all'ultimo momento, e il pane che mia madre aveva comprato la mattina presto, ancora caldo sotto la carta del fornaio.
 
-Quando ero bambino, passavo le estati a casa dei nonni in campagna. Ricordo il profumo del pane appena sfornato che si diffondeva per tutta la casa già dalle prime ore del mattino. Mia nonna si alzava sempre all'alba per prepararlo, e io la guardavo affascinato impastare la farina con le sue mani esperte.
+La domenica aveva un ritmo tutto suo, in quella casa. Cominciava con i rumori: il tintinnio delle pentole in cucina, la voce di mia madre che canticchiava qualcosa sottovoce mentre girava il cucchiaio di legno nel tegame grande, quello con il manico un po' storto che non si era mai deciso a buttare nessuno. Mio padre leggeva il giornale in salotto, con quella concentrazione seria che aveva solo la domenica mattina, come se le notizie del giorno di festa meritassero più attenzione delle altre.
 
-Il giardino era il mio regno. C'erano alberi di mele, ciliegie e un grande noce sotto il quale mi rifugiavo nelle giornate più calde. Leggevo libri di avventura e sognavo di esplorare terre lontane. A volte mi addormentavo con il libro aperto sul petto, cullato dal canto delle cicale.
+E poi c'era lui. Rufus. Un cocker tutto orecchie e scodinzolii, con quel pelo rossiccio che sembrava prendere fuoco quando il sole del pomeriggio entrava dalla finestra del corridoio. Le sue orecchie erano così lunghe che spesso ci finivano dentro la ciotola quando beveva, e lui alzava la testa tutto bagnato e si scuoteva con quella dignità buffa che solo i cani sanno avere. Si metteva sempre ai piedi della nonna quando lei era seduta in poltrona, come se quella fosse la sua postazione ufficiale nel mondo.
 
-La sera, tutta la famiglia si riuniva intorno al grande tavolo di legno. Si parlava del più e del meno, si rideva, ci si raccontava storie. Mio nonno aveva sempre qualche aneddoto da condividere, episodi della sua gioventù che sembravano usciti da un film d'altri tempi.
+La casa della nonna aveva certi angoli che sembravano fuori dal tempo. Il mobile del corridoio con lo specchio leggermente appannato. La credenza in cucina con i bicchieri di cristallo che nessuno usava mai ma che brillavano come se aspettassero un'occasione speciale. Il divano in salotto dove si stava stretti ma dove stare stretti sembrava giusto, naturale, il modo in cui dovevano stare le cose.
 
-Ho imparato tanto in quelle estati. Ho imparato che la felicità sta nelle piccole cose: una passeggiata al tramonto, il sapore di un pomodoro appena colto dall'orto, il suono delle risate condivise. Ho imparato che il tempo passato con le persone che amiamo è il tesoro più prezioso che abbiamo.
+A tavola, la domenica, si mangiava e si parlava insieme, e le due cose erano inseparabili. Mia madre portava i piatti con quella cura precisa che aveva per le cose importanti. La nonna diceva sempre che mangiare bene era un modo di volersi bene, e lo diceva mentre si alzava per aggiungere ancora un po' di sugo nel piatto di qualcuno che non aveva chiesto.
 
-Ora che sono adulto, cerco di portare con me questi insegnamenti. Ogni volta che sento il profumo del pane, ogni volta che vedo un vecchio noce, i ricordi tornano vividi. E mi ricordano chi sono e da dove vengo.
-
-La memoria è un dono straordinario. Ci permette di rivivere momenti speciali, di tenere vicine le persone che non ci sono più, di tramandare storie e tradizioni. Per questo ho deciso di preservare la mia voce, i miei ricordi, le mie emozioni. Perché un giorno, qualcuno potrà ascoltare queste parole e sentirsi vicino a me.
-
-Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi preziosi da custodire e condividere.`
+Quei pranzi non finivano mai davvero. Finiva il cibo, finiva il vino, finiva il pomeriggio. Ma qualcosa di quel calore restava addosso per tutta la settimana, come il profumo del basilico che si attaccava ai vestiti e che ritrovavi la sera, quando ormai eri a casa tua e la domenica era già diventata un ricordo.`
   },
   {
-    id: "tech",
-    title: "Moderno - Tecnologia e Innovazione",
-    description: "Termini moderni, anglicismi e linguaggio tech",
-    content: `Buongiorno a tutti, oggi vi parlo di come la tecnologia ha trasformato la nostra vita quotidiana.
+    id: "modern",
+    title: "Moderno — La voce digitale del sé",
+    description: "Testo contemporaneo sulla memoria e la tecnologia",
+    content: `Viviamo in un'epoca in cui la voce sta diventando il linguaggio universale della tecnologia. Gli assistenti vocali ci ascoltano in casa, i navigatori ci guidano con tono rassicurante, i libri audiolibro ci raccontano storie durante il tragitto in macchina. Ma c'è una domanda che pochi si pongono davvero: cosa succederebbe se potessimo conservare la nostra voce per sempre?
 
-Ogni mattina, la prima cosa che faccio è controllare le notifiche sul mio smartphone. Apro l'app del meteo per vedere le previsioni, poi do un'occhiata ai social network: Instagram, LinkedIn, TikTok. Il feed è pieno di contenuti interessanti: tutorial, podcast, video in streaming.
+Non si tratta di fantascienza. Oggi, grazie all'intelligenza artificiale e all'elaborazione del segnale audio, è possibile analizzare i tratti distintivi di una voce con una precisione impressionante. Il tono fondamentale, le formanti, il ritmo respiratorio, le microinflessioni che distinguono la tua voce da quella di chiunque altro sul pianeta: tutto questo può essere catturato, modellato, preservato.
 
-Il mio workflow quotidiano inizia con una video call su Zoom o Microsoft Teams. Condividiamo lo schermo, facciamo brainstorming, usiamo tool collaborativi come Notion e Trello. Il project management è diventato tutto digitale. Salviamo i file sul cloud, facciamo backup automatici, e tutto è sincronizzato in real time.
+Pensa a un momento in cui hai sentito la voce di qualcuno che amavi, dopo molto tempo. Forse una vecchia segreteria telefonica, una cassetta registrata decenni fa, un video trovato per caso sul telefono di famiglia. Quel suono ha fatto qualcosa che nessuna fotografia sarebbe riuscita a fare: ti ha riportato non solo l'immagine, ma la presenza. La voce trasporta l'essenza di una persona in modo che nessun altro mezzo di comunicazione riesce a replicare.
 
-Dopo il meeting, controllo le email e rispondo ai messaggi su Slack. Uso ChatGPT e altri strumenti di intelligenza artificiale per velocizzare il mio lavoro. Il machine learning sta rivoluzionando ogni settore: dal marketing all'healthcare, dalla fintech all'e-commerce.
+Immagina allora cosa significherebbe lasciare ai tuoi figli, ai tuoi nipoti, a chi verrà dopo di te, non solo le fotografie di una vita, non solo le parole scritte in un diario, ma la tua voce vera, quella di ogni giorno, con tutta la sua calore e le sue imperfezioni. Il suono di come chiamavi il tuo cane. Di come dicevi buonanotte. Di come ridevi quando qualcosa ti sorprendeva davvero.
 
-A pranzo ordino spesso con le app di food delivery: Deliveroo, Glovo, Just Eat. Pago con Apple Pay o Google Pay, tutto contactless. Nel pomeriggio, se ho bisogno di concentrazione, metto le cuffie bluetooth e ascolto una playlist lo-fi su Spotify.
-
-La sera mi rilasso guardando serie TV in streaming su Netflix o Amazon Prime. A volte faccio gaming online con gli amici, usando Discord per comunicare. L'home entertainment è completamente cambiato rispetto a qualche anno fa.
-
-Per restare in forma uso app di fitness tracking e smartwatch che monitorano i miei step, le calorie e la qualità del sonno. Ho anche dispositivi smart home: Alexa, luci wireless, termostato intelligente. L'Internet of Things rende tutto più comodo.
-
-La cybersecurity è fondamentale: uso password manager, autenticazione a due fattori, e VPN quando navigo su reti pubbliche. I data breach sono sempre più frequenti, quindi è importante proteggere la propria privacy online.
-
-Il futuro è già qui: blockchain, criptovalute, realtà virtuale, metaverso. La digital transformation non si ferma. Dobbiamo restare aggiornati, fare upskilling continuo, essere lifelong learners.
-
-Grazie per aver seguito questo overview del mondo tech. Stay tuned per altri contenuti!`
+La tecnologia della clonazione vocale non è un trucco, non è un artificio. È uno strumento di memoria. E come tutti gli strumenti potenti, richiede consapevolezza, rispetto, e la volontà di usarlo per qualcosa che conta davvero. La tua voce è il tuo lascito più intimo. Vale la pena preservarla.`
   }
 ];
 
