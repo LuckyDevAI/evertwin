@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, HelpCircle, Lightbulb, Snowflake } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -58,34 +58,6 @@ const LazyFallback = () => (
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
 );
-
-const FrozenRedirect = ({ userId, t, navigate }: { userId: string; t: (k: string) => string; navigate: (path: string) => void }) => {
-  const [seconds, setSeconds] = useState(5);
-  useEffect(() => {
-    if (seconds <= 0) { navigate('/plans'); return; }
-    const timer = setTimeout(() => setSeconds(s => s - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [seconds, navigate]);
-
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-4">
-          <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
-            <Snowflake className="h-10 w-10 text-destructive" />
-          </div>
-          <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
-          <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
-          <p className="text-xs text-muted-foreground">Reindirizzamento agli abbonamenti in <strong>{seconds}</strong>s…</p>
-        </div>
-        <Suspense fallback={null}>
-          <SubscriptionManager userId={userId} />
-        </Suspense>
-        <p className="text-center text-xs text-muted-foreground">{t('frozen.contact')}</p>
-      </div>
-    </div>
-  );
-};
 
 type TabId = "photo" | "video" | "voice" | "chat" | "twin" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
 
@@ -255,7 +227,21 @@ const Home = () => {
 
   // Frozen account: only show subscription options
   if (isFrozen) {
-    return <FrozenRedirect userId={user.id} t={t} navigate={navigate} />;
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-6">
+          <div className="text-center space-y-4">
+            <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
+              <Snowflake className="h-10 w-10 text-destructive" />
+            </div>
+            <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
+            <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
+          </div>
+          <SubscriptionManager userId={user.id} />
+          <p className="text-center text-xs text-muted-foreground">{t('frozen.contact')}</p>
+        </div>
+      </div>
+    );
   }
 
   return (
