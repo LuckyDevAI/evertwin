@@ -48,7 +48,7 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
           <CardDescription>
             {t('sub.mobileDesc')}
           </CardDescription>
-          <p className="text-xs text-muted-foreground mt-2 font-medium uppercase tracking-wide">
+          <p className="text-xs text-muted-foreground mt-2 font-medium">
             Gli upgrade intra-annuali saranno rimborsati pro-quota settimanale (1/54 × le settimane non usufruite)
           </p>
         </CardHeader>
