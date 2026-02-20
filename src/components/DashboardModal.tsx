@@ -263,32 +263,30 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   };
                   const colors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
-                  const allTabs = [
+                  const otherTabs = [
+                    { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
                     { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
+                    { id: "faq" as const, icon: HelpCircle, label: "F.A.Q." },
+                    { id: "health" as const, icon: Heart, label: t('tab.health') },
                     { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
-                    { id: "profile" as const, icon: UserPen, label: "Profilo" },
-                    { id: "photo" as const, icon: Camera, label: t('tab.photo') },
                     { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                     { id: "music" as const, icon: Music, label: "Musica" },
+                    { id: "photo" as const, icon: Camera, label: t('tab.photo') },
                     { id: "profile" as const, icon: UserPen, label: "Profilo" },
                     { id: "reminders" as const, icon: Bell, label: t('tab.reminders') },
-                    { id: "settings" as const, icon: Calendar, label: t('tab.release') },
                     { id: "routines" as const, icon: RotateCcw, label: t('tab.routines') },
-                    { id: "health" as const, icon: Heart, label: t('tab.health') },
+                    { id: "settings" as const, icon: Calendar, label: t('tab.release') },
                     { id: "sport" as const, icon: Dumbbell, label: t('tab.sport') },
                     { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
-                    { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
-                    { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
                     { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
+                    { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
                     { id: "video" as const, icon: Video, label: t('tab.video') },
                     { id: "voice" as const, icon: Mic, label: t('tab.voice') },
                     { id: "work" as const, icon: Briefcase, label: t('tab.work') },
-                    { id: "faq" as const, icon: HelpCircle, label: "F.A.Q." },
-                  ];
-                  const sorted = allTabs.sort((a, b) => a.label.localeCompare(b.label));
+                  ].sort((a, b) => a.label.localeCompare(b.label));
                   const tabs = [
                     { id: "chat" as const, icon: MessageCircle, label: t('tab.chat') },
-                    ...sorted,
+                    ...otherTabs,
                   ];
 
                   return tabs.map(({ id, icon: Icon, label }, index) => {
