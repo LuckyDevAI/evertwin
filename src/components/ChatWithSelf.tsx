@@ -291,65 +291,23 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       if (isVoiceActive) { stt.resume(); }
     };
 
-    if (!useClonedVoice) {
-      try {
-        kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
-      } catch {
-        onDone();
-      }
-      return;
-    }
-
-    if (hasCloneProfile) {
+    // Se voce clonata attiva e profilo disponibile, usa quella
+    if (useClonedVoice && hasCloneProfile) {
       try {
         await voiceClone.speakWithClone(text.substring(0, 500));
         onDone();
+        return;
       } catch {
-        console.warn("VoiceClone fallback to ElevenLabs direct");
-        // Fallback: ElevenLabs without voice transform (still Italian, no American accent)
-        try {
-          const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-          const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-          const resp = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` },
-            body: JSON.stringify({ text: text.substring(0, 500) }),
-          });
-          if (resp.ok) {
-            const blob = await resp.blob();
-            const url = URL.createObjectURL(blob);
-            const audio = new Audio(url);
-            audio.onended = () => { URL.revokeObjectURL(url); onDone(); };
-            audio.onerror = onDone;
-            audioRef.current = audio;
-            await audio.play();
-          } else { onDone(); }
-        } catch { onDone(); }
+        console.warn("VoiceClone fallback to Kokoro");
       }
-      return;
     }
 
-    // No clone profile: use ElevenLabs Italian voice directly
+    // Motore principale: Kokoro TTS (locale, offline, nessun costo API)
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-      const resp = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` },
-        body: JSON.stringify({ text: text.substring(0, 500) }),
-      });
-      if (resp.ok) {
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.onended = () => { URL.revokeObjectURL(url); onDone(); };
-        audio.onerror = onDone;
-        audioRef.current = audio;
-        await audio.play();
-      } else {
-        kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
-      }
-    } catch {
+      await kokoroTTS.speak(text.substring(0, 500));
+      onDone();
+    } catch (e) {
+      console.warn("Kokoro fallback to browser TTS:", e);
       onDone();
     }
   }, [ttsEnabled, useClonedVoice, isVoiceActive, hasCloneProfile]);
