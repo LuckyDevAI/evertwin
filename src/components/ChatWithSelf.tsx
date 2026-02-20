@@ -224,6 +224,9 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
   }, [voiceClone.state.profiles]);
 
+  // Accumulated voice input buffer (for "FINE" trigger pattern)
+  const voiceInputBufferRef = useRef<string>("");
+
   // Process final transcript segments from advanced STT
   useEffect(() => {
     if (!isVoiceActive) return;
@@ -241,7 +244,36 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       requestCloseChat();
       return;
     }
-    sendMessage(transcript);
+
+    // "FINE" trigger: accumulate partial sentences and send when user says "fine"
+    const lowerTranscript = transcript.toLowerCase();
+    const endsWithFine = /\bfine\.?$/i.test(transcript) || lowerTranscript.endsWith("fine");
+
+    if (endsWithFine) {
+      // Strip "fine" from the end, combine with any buffered input
+      const cleanText = transcript.replace(/\s*\bfine\.?\s*$/i, "").trim();
+      const fullMessage = voiceInputBufferRef.current
+        ? `${voiceInputBufferRef.current} ${cleanText}`.trim()
+        : cleanText;
+      voiceInputBufferRef.current = "";
+      if (fullMessage) sendMessage(fullMessage);
+    } else {
+      // Buffer short fragments; auto-send longer complete sentences
+      const wordCount = transcript.split(/\s+/).length;
+      if (wordCount >= 6) {
+        // Long enough to be a complete thought — send immediately
+        const fullMessage = voiceInputBufferRef.current
+          ? `${voiceInputBufferRef.current} ${transcript}`.trim()
+          : transcript;
+        voiceInputBufferRef.current = "";
+        sendMessage(fullMessage);
+      } else {
+        // Short fragment — accumulate
+        voiceInputBufferRef.current = voiceInputBufferRef.current
+          ? `${voiceInputBufferRef.current} ${transcript}`
+          : transcript;
+      }
+    }
   }, [stt.state.segments]);
 
   const speakText = useCallback(async (text: string) => {
