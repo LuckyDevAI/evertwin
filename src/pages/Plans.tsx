@@ -14,12 +14,13 @@ import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10 },
-  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20 },
-  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30 },
-  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50 },
-  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70 },
-  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100 },
+  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
+  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false },
+  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false },
+  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false },
+  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70, isLifetime: false },
+  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100, isLifetime: false },
+  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 0, isLifetime: true },
 ];
 
 const Plans = () => {
@@ -170,15 +171,26 @@ const Plans = () => {
                 {upgradePlans.map((plan) => (
                   <div
                     key={plan.plan}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30 hover:bg-secondary/60 transition-colors"
+                    className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                      plan.isLifetime
+                        ? "border-primary/60 bg-primary/10 hover:bg-primary/15"
+                        : "border-border bg-secondary/30 hover:bg-secondary/60"
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
                         {plan.label}
                       </Badge>
                       <span className="text-sm text-muted-foreground">{plan.storageGb} GB</span>
+                      {plan.isLifetime && (
+                        <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
+                          Lifetime
+                        </Badge>
+                      )}
                     </div>
-                    <span className="text-sm font-semibold">€{plan.priceYearly}/anno</span>
+                    <span className="text-sm font-semibold">
+                      {plan.isLifetime ? "Una tantum" : `€${plan.priceYearly}/anno`}
+                    </span>
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground text-center pt-1">
