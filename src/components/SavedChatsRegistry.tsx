@@ -23,6 +23,7 @@ interface SavedChat {
 const SavedChatsRegistry = () => {
   const queryClient = useQueryClient();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [listOpen, setListOpen] = useState(true);
 
   const { data: chats, isLoading } = useQuery({
     queryKey: ["saved-chats"],
@@ -74,29 +75,16 @@ const SavedChatsRegistry = () => {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              <MessageCircle className="h-4 w-4" />
-              Chiacchierate salvate ({chats.length})
-              <ChevronDown className="h-3 w-3" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-48 bg-popover border border-border shadow-lg z-50">
-            <DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive"
-              onClick={() => {
-                chats.forEach(chat => deleteMutation.mutate(chat.id));
-              }}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Elimina tutte
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <button
+        className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors w-full text-left"
+        onClick={() => setListOpen(!listOpen)}
+      >
+        <MessageCircle className="h-4 w-4" />
+        Chiacchierate salvate ({chats.length})
+        {listOpen ? <ChevronUp className="h-3 w-3 ml-auto" /> : <ChevronDown className="h-3 w-3 ml-auto" />}
+      </button>
 
-      <div className="space-y-2 max-h-[300px] overflow-y-auto">
+      {listOpen && <div className="space-y-2 max-h-[300px] overflow-y-auto">
         {chats.map((chat) => (
           <Card key={chat.id} className="border-border/50">
             <CardContent className="p-3">
@@ -178,7 +166,7 @@ const SavedChatsRegistry = () => {
             </CardContent>
           </Card>
         ))}
-      </div>
+      </div>}
     </div>
   );
 };
