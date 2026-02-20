@@ -703,7 +703,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           <p className="text-xs text-muted-foreground">
             {unreadInfo?.hasUnread
               ? `Nuovi dati da apprendere: ${unreadInfo.categories.map(c => `${c.newItems} ${CATEGORY_LABELS[c.category] || c.category}`).join(", ")}`
-              : "Forza la rilettura di tutti i tuoi dati. Il gemello aggiornerà la sua conoscenza."}
+              : `Ogni ${reinstructFrequency} giorni il tuo Gemello AI si aggiorna con gli ultimi dati non ancora introiettati.`}
           </p>
 
           {/* Frequency swipe toggle */}
