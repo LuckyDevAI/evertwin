@@ -11,6 +11,7 @@ import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -451,18 +452,19 @@ export default function TwinVoiceAgent() {
       </div>
 
       {/* Personality selector */}
-      <div className="flex gap-1 overflow-x-auto w-full px-2">
-        {PERSONALITIES.map(p => (
-          <button
-            key={p.key}
-            onClick={() => setPersonality(p.key)}
-            className={`px-3 py-1 rounded-full text-[10px] whitespace-nowrap transition-colors ${
-              personality === p.key ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
+      <div className="w-full px-2">
+        <Select value={personality} onValueChange={setPersonality}>
+          <SelectTrigger className="w-full text-sm">
+            <SelectValue placeholder="Scegli personalità…" />
+          </SelectTrigger>
+          <SelectContent>
+            {PERSONALITIES.map(p => (
+              <SelectItem key={p.key} value={p.key}>
+                {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Messages area */}
