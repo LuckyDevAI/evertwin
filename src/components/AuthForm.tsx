@@ -416,7 +416,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           ) : (
             <>
               <UserPlus className="h-5 w-5" />
-              Registrati
+              Abbonati
             </>
           )}
         </Button>
@@ -441,7 +441,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           className="text-sm text-primary hover:underline"
         >
           {isLogin
-            ? "Non hai un account? Registrati"
+            ? "Non hai un account? Abbonati"
             : "Hai già un account? Accedi"}
         </button>
       </div>
