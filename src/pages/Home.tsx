@@ -543,7 +543,7 @@ const Home = () => {
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
-          <summary className="text-sm font-semibold mb-2 uppercase tracking-wider cursor-pointer list-none flex items-center gap-1" style={{color: '#FFD700', fontSize: '1.5rem'}}>
+          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans" style={{color: '#FFD700', fontSize: '1.5rem'}}>
             Funzioni in arrivo
             <ChevronsDown className="h-8 w-8 transition-transform duration-200 [details[open]>&]:rotate-180" style={{color: '#FFD700'}} />
           </summary>
