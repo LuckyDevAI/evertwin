@@ -218,6 +218,67 @@ function ProgressRing({ pct, size = 64, stroke = 5, color = "#22d3ee" }: {
   );
 }
 
+// ─── Reading Texts ────────────────────────────────────────────────────────────
+const READING_TEXTS = [
+  {
+    title: "Testo 1 — Il viaggio della memoria",
+    body: `Ogni giorno, dal momento in cui apriamo gli occhi al mattino fino a quando ci addormentiamo la sera, la nostra mente compie un viaggio straordinario attraverso ricordi, emozioni e pensieri. La memoria non è soltanto un archivio passivo di eventi passati: è una forza viva che plasma il modo in cui percepiamo il mondo e noi stessi.
+
+Quando incontriamo un vecchio amico per strada, o sentiamo una canzone che ci riporta indietro nel tempo, sperimentiamo qualcosa di magico. Il cervello umano è capace di collegare istante e istante, di costruire ponti tra il passato e il presente con una precisione e una delicatezza sorprendenti.
+
+La scienza ha dimostrato che i ricordi più vividi sono spesso quelli legati alle emozioni forti. Un abbraccio inaspettato, una notizia che ci ha cambiato la vita, il profumo di un piatto che preparava la nonna: queste esperienze si imprimono nella mente con una chiarezza che il tempo fatica a cancellare.
+
+Ma la memoria non riguarda solo il passato. Guardare avanti significa anche costruire nuovi ricordi, nuove esperienze che un giorno diventeranno parte di quella storia interiore che ognuno di noi porta con sé. È per questo che ogni momento vissuto pienamente ha un valore inestimabile.
+
+La tecnologia oggi ci offre strumenti straordinari per preservare queste memorie: fotografie, video, registrazioni audio. Ma c'è qualcosa che nessuno strumento potrà mai catturare completamente: la voce. La nostra voce è unica, irripetibile, carica di sfumature e di vita. Essa racconta chi siamo senza che dobbiamo pronunciare una sola parola di spiegazione.
+
+Ecco perché registrare la propria voce, condividere le proprie storie, lasciare una traccia sonora della propria esistenza è un atto profondo e significativo. Non soltanto per chi rimane, ma anche per chi parla: perché nel momento in cui raccontiamo, riviviamo, e nel rivivere, troviamo il senso di tutto ciò che abbiamo vissuto.`,
+  },
+  {
+    title: "Testo 2 — La luce del tramonto",
+    body: `C'era una volta un vecchio pescatore che abitava in un piccolo villaggio affacciato sul mare. Ogni sera, quando il sole cominciava a scendere verso l'orizzonte, egli posava le reti e si sedeva sugli scogli a guardare il tramonto. Non era una tradizione nata da abitudine: era un rito, un momento sacro che egli aveva coltivato per tutta la vita.
+
+Il tramonto, diceva il vecchio, è l'unico momento della giornata in cui il tempo si ferma davvero. Le luci dell'alba hanno la fretta del nuovo, la promessa di qualcosa da fare, qualcosa da raggiungere. Ma le luci della sera non chiedono nulla. Si limitano a illuminare il mondo per un'ultima volta, con quella generosità silenziosa che appartiene solo a chi non ha più niente da dimostrare.
+
+I bambini del villaggio spesso lo raggiungevano su quegli scogli. Sedevano accanto a lui in silenzio, perché qualcosa in quell'uomo e in quel momento li rendeva quieti senza che nessuno lo chiedesse loro. E il vecchio raccontava: di quando era giovane, di quando il mare era più grande e misterioso, di quando sua moglie portava il pane al tramonto e lo dividevano guardando le onde cambiare colore.
+
+Quelle storie non finivano mai davvero. Finivano le parole, ma le storie continuavano nell'aria salmastra, nelle stelle che cominciavano ad apparire, nel rumore lento delle onde che si ritiravano dalla riva come in punta di piedi per non disturbare il silenzio.
+
+Oggi quel villaggio è cambiato. Ci sono case nuove, strade asfaltate, internet. Ma ogni sera, quando il sole scende verso il mare, qualcuno si siede ancora su quegli scogli. Non sempre i vecchi. Spesso i giovani. Perché certi rituali hanno una forza che non dipende da chi li ha iniziati, ma dalla verità che portano dentro.
+
+E quella verità è semplice: la vita è fatta di momenti. E i momenti più belli sono quelli in cui non cerchiamo nient'altro che stare dove siamo.`,
+  },
+];
+
+function ReadingTexts() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="space-y-2">
+      <p className="text-[10px] text-zinc-600 font-mono uppercase tracking-widest mb-1 flex items-center gap-1">
+        {Ic.info} Leggi uno di questi testi ad alta voce (~3 min)
+      </p>
+      {READING_TEXTS.map((t, i) => (
+        <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/60 overflow-hidden">
+          <button
+            onClick={() => setOpen(open === i ? null : i)}
+            className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-zinc-900/60 transition-all"
+          >
+            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">{t.title}</span>
+            <span className="text-zinc-600 text-xs">{open === i ? "▲" : "▼"}</span>
+          </button>
+          {open === i && (
+            <div className="px-3 pb-3">
+              <p className="text-[11px] text-zinc-400 font-mono leading-relaxed whitespace-pre-line">
+                {t.body}
+              </p>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function VoiceCloneAgent() {
   const {
@@ -405,12 +466,7 @@ export default function VoiceCloneAgent() {
                       )}
                     </div>
 
-                    <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800">
-                      <p className="text-[10px] text-zinc-500 font-mono leading-relaxed">
-                        {Ic.info} Leggi un testo ad alta voce con tono naturale.
-                        Più campioni = migliore qualità. Evita rumore di fondo.
-                      </p>
-                    </div>
+                    <ReadingTexts />
                   </div>
 
                   {isProcessing && (
