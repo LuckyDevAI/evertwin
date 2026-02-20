@@ -208,7 +208,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             ? "Inserisci la tua email per ricevere il link di recupero"
             : isLogin
               ? "Accedi per gestire il tuo gemello digitale"
-              : "Registrati per creare la tua eredità digitale"}
+              : "Abbonati per creare la tua eredità digitale"}
         </p>
       </div>
 
