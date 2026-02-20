@@ -190,7 +190,10 @@ serve(async (req) => {
       ironic: "Tono ironico e spiritoso, con battute sottili.",
       motivational: "Tono motivazionale e incoraggiante.",
       my_personality: "Usa la personalità autentica di chi rappresenti, basata sui dati che conosci.",
+      poetic: "Tono poetico. Usa metafore, immagini evocative e linguaggio lirico.",
+      philosophical: "Tono filosofico. Ragiona in profondità, cita concetti e fai domande esistenziali.",
       poetic_philosophical: "Tono poetico e filosofico. Usa metafore e riflessioni profonde.",
+      coatto: "Tono da romano coatto: slang romano, diretto, schietto, un po' spaccone ma simpatico. Usa espressioni tipiche romane.",
     };
 
     const systemPrompt = `Sei il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
