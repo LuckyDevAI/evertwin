@@ -299,7 +299,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Chat
     'chat.title': 'Chiacchiera con Te Stesso AI',
-    'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello digitale',
+    'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello AI.\nLui imparerà da te e tu imparerai da lui.\nInsieme crescerete verso la conoscenza totale.',
     'chat.empty': 'Inizia una conversazione con te stesso.',
     'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
     'chat.placeholder': 'Dimmi quello che devo fare e io lo faccio...',
