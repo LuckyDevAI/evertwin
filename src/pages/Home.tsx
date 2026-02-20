@@ -192,38 +192,38 @@ const Home = () => {
   };
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
-    const pinned = [
+    const rest = [
       { id: "localai" as TabId, icon: Cpu, label: "A.I. Locale" },
       { id: "twin" as TabId, icon: Phone, label: "🪞 Gemello" },
-      { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
-    ];
-    const rest = [
-      { id: "photo" as TabId, icon: Camera, label: t('tab.photo') },
-      { id: "video" as TabId, icon: Video, label: t('tab.video') },
+      { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
+      { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
+      { id: "social" as TabId, icon: Globe, label: t('tab.social-manager') },
       { id: "cuckoo" as TabId, icon: Bird, label: "Cucù" },
       { id: "heirs" as TabId, icon: Shield, label: t('tab.heirs') },
-      { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
       { id: "faq" as TabId, icon: HelpCircle, label: "F.A.Q." },
-      { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
+      { id: "photo" as TabId, icon: Camera, label: t('tab.photo') },
+      { id: "grocery" as TabId, icon: ShoppingCart, label: t('tab.grocery') },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
       { id: "music" as TabId, icon: Music, label: "Musica" },
+      { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
       { id: "reminders" as TabId, icon: Bell, label: t('tab.reminders') },
       { id: "settings" as TabId, icon: Calendar, label: t('tab.release') },
       { id: "routines" as TabId, icon: RotateCcw, label: t('tab.routines') },
-      { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
-      { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
-      { id: "theme" as TabId, icon: Palette, label: t('tab.theme') || "Tema" },
       { id: "storage" as TabId, icon: HardDrive, label: t('tab.storage') },
-      { id: "grocery" as TabId, icon: ShoppingCart, label: t('tab.grocery') },
-      { id: "weather" as TabId, icon: CloudSun, label: t('tab.weather') },
-      { id: "social" as TabId, icon: Globe, label: t('tab.social-manager') },
-      { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
+      { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
+      { id: "theme" as TabId, icon: Palette, label: t('tab.theme') || "Tema" },
       { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
-      { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
+      { id: "video" as TabId, icon: Video, label: t('tab.video') },
       { id: "voicesuite" as TabId, icon: Mic, label: "VoiceSuite" },
-    ].sort((a, b) => a.label.localeCompare(b.label));
-    return [...pinned, ...rest];
+      { id: "weather" as TabId, icon: CloudSun, label: t('tab.weather') },
+      { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
+      { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
+    ].sort((a, b) => a.label.localeCompare(b.label, 'it'));
+    return [
+      { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
+      ...rest,
+    ];
   })();
 
   if (loading) {
