@@ -221,18 +221,18 @@ function ProgressRing({ pct, size = 64, stroke = 5, color = "#22d3ee" }: {
 // ─── Reading Texts ────────────────────────────────────────────────────────────
 const READING_TEXTS = [
   {
-    title: "Testo 1 — Classico (I Promessi Sposi, Manzoni)",
-    body: `Quel ramo del lago di Como, che volge a mezzogiorno, tra due catene non interrotte di monti, tutto a seni e a golfi, a seconda dello sporgere e del rientrare di quelli, vien, quasi a un tratto, a ristringersi, e a prender corso e figura di fiume, tra un promontorio a destra, e un'ampia costiera dall'altra parte.
+    title: "Testo 1 — La casa della nonna (testo personale)",
+    body: `Quando chiudo gli occhi e penso alla casa della nonna, la prima cosa che sento non è un'immagine. È un odore. Il profumo del sugo che cuoceva lento sul fuoco, con il basilico fresco aggiunto all'ultimo momento, e il pane che mia madre aveva comprato la mattina presto, ancora caldo sotto la carta del fornaio.
 
-Il ponte, che ivi congiunge le due rive, par che renda ancora più sensibile all'occhio questa trasformazione, e segni il punto in cui il lago cessa, e l'Adda rincomincia, per ripigliar poi nome di lago dove le rive, allontanandosi di nuovo, lascian l'acqua distendersi e rallentarsi in nuovi golfi e in nuovi seni.
+La domenica aveva un ritmo tutto suo, in quella casa. Cominciava con i rumori: il tintinnio delle pentole in cucina, la voce di mia madre che canticchiava qualcosa sottovoce mentre girava il cucchiaio di legno nel tegame grande, quello con il manico un po' storto che non si era mai deciso a buttare nessuno. Mio padre leggeva il giornale in salotto, con quella concentrazione seria che aveva solo la domenica mattina, come se le notizie del giorno di festa meritassero più attenzione delle altre.
 
-La costiera, formata dal deposito di tre grossi torrenti, scende appoggiata a due monti contigui, l'uno detto di san Martino, l'altro, con voce lombarda, il Resegone, dai molti suoi cocuzzoli in fila, che in vero lo fanno somigliare a una sega: talché non è chi, al primo vederlo, purché sia di fronte, come per esempio di su le mura di Milano che guardano a settentrione, non lo discerna tosto, a un tal contrassegno, in quella lunga e vasta giogaia, dagli altri monti di nome più oscuro e di forma più comune.
+E poi c'era lui. Rufus. Un cocker tutto orecchie e scodinzolii, con quel pelo rossiccio che sembrava prendere fuoco quando il sole del pomeriggio entrava dalla finestra del corridoio. Le sue orecchie erano così lunghe che spesso ci finivano dentro la ciotola quando beveva, e lui alzava la testa tutto bagnato e si scuoteva con quella dignità buffa che solo i cani sanno avere. Si metteva sempre ai piedi della nonna quando lei era seduta in poltrona, come se quella fosse la sua postazione ufficiale nel mondo.
 
-Per un buon pezzo, la costa sale con un pendìo lento e continuo; poi si rompe in poggi e in valloncelli, in erte e in ispianate, secondo la varia natura del terreno e il lavoro secolare delle acque. Il lembo estremo, tagliato dalle foci de' torrenti, è quasi tutto ghiaia e ciottoloni; il resto, campi e vigne, sparse di terre, di ville, di casali; in qualche parte boschi, che si prolungano su per la montagna.
+La casa della nonna aveva certi angoli che sembravano fuori dal tempo. Il mobile del corridoio con lo specchio leggermente appannato. La credenza in cucina con i bicchieri di cristallo che nessuno usava mai ma che brillavano come se aspettassero un'occasione speciale. Il divano in salotto dove si stava stretti ma dove stare stretti sembrava giusto, naturale, il modo in cui dovevano stare le cose.
 
-Lucia non aveva ancor finito di dire, che un rumore, un gridìo, un calpestìo di cavalli che s'avvicinava rapidamente, interruppe il dialogo. Tutti si voltano: era una frotta di soldati e di birri, ai quali teneva dietro il capitano di giustizia a cavallo. Alla vista della forza, il frate si scostò da Agnese, e fermò il passo; le donne si strinsero l'una all'altra.
+A tavola, la domenica, si mangiava e si parlava insieme, e le due cose erano inseparabili. Mia madre portava i piatti con quella cura precisa che aveva per le cose importanti. La nonna diceva sempre che mangiare bene era un modo di volersi bene, e lo diceva mentre si alzava per aggiungere ancora un po' di sugo nel piatto di qualcuno che non aveva chiesto.
 
-L'uomo che aveva in sé qualcosa di grande e di meschino, di generoso e di vile, di perspicace e di cieco; un miscuglio di bene e di male come quasi tutti gli uomini, eccetto che in lui il contrasto era più forte, la lotta più aperta e più avvertita da lui stesso.`,
+Quei pranzi non finivano mai davvero. Finiva il cibo, finiva il vino, finiva il pomeriggio. Ma qualcosa di quel calore restava addosso per tutta la settimana, come il profumo del basilico che si attaccava ai vestiti e che ritrovavi la sera, quando ormai eri a casa tua e la domenica era già diventata un ricordo.`,
   },
   {
     title: "Testo 2 — Moderno (La voce digitale del sé)",
