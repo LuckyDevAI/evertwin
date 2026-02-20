@@ -20,9 +20,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
       manifest: {
-        name: "Gemello A.I. – Preserva la Tua Identità per Sempre",
-        short_name: "Gemello A.I.",
-        description: "Il tuo gemello A.I. personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
+        name: "Gemello AI – Preserva la Tua Identità per Sempre",
+        short_name: "Gemello AI",
+        description: "Il tuo gemello AI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
         theme_color: "#0f172a",
         background_color: "#0f172a",
         display: "standalone",
