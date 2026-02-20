@@ -744,7 +744,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             ) : (
               <>
                 <RefreshCw className="h-4 w-4" />
-                🧠 Rileggi tutti i miei dati
+                Forza la rilettura di tutti i dati <span className="text-muted-foreground text-[10px]">(preferibilmente di notte)</span>
               </>
             )}
           </Button>
