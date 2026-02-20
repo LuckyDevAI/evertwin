@@ -31,19 +31,23 @@ import {
 const READING_SCRIPTS = [
   {
     id: "personal",
-    title: "Personale — Casa della nonna",
-    description: "Testo evocativo personale, caldo e naturale",
-    content: `Quando chiudo gli occhi e penso alla casa della nonna, la prima cosa che sento non è un'immagine. È un odore. Il profumo del sugo che cuoceva lento sul fuoco, con il basilico fresco aggiunto all'ultimo momento, e il pane che mia madre aveva comprato la mattina presto, ancora caldo sotto la carta del fornaio.
+    title: "Le mie estati",
+    description: "Testo personale di Luca, narrativo e caldo",
+    content: `Ciao, mi chiamo Luca e questa è la mia voce. Oggi voglio raccontarvi qualcosa di speciale.
 
-La domenica aveva un ritmo tutto suo, in quella casa. Cominciava con i rumori: il tintinnio delle pentole in cucina, la voce di mia madre che canticchiava qualcosa sottovoce mentre girava il cucchiaio di legno nel tegame grande, quello con il manico un po' storto che non si era mai deciso a buttare nessuno. Mio padre leggeva il giornale in salotto, con quella concentrazione seria che aveva solo la domenica mattina, come se le notizie del giorno di festa meritassero più attenzione delle altre.
+Quando ero bambino, passavo le estati nella campagna di casa nostra. Ricordo il profumo del pane appena sfornato che si diffondeva per tutta la casa già dalle prime ore del mattino. Mia madre si alzava sempre all'alba per prepararlo, e io la guardavo affascinato impastare la farina con le sue mani esperte.
 
-E poi c'era lui. Rufus. Un cocker tutto orecchie e scodinzolii, con quel pelo rossiccio che sembrava prendere fuoco quando il sole del pomeriggio entrava dalla finestra del corridoio. Le sue orecchie erano così lunghe che spesso ci finivano dentro la ciotola quando beveva, e lui alzava la testa tutto bagnato e si scuoteva con quella dignità buffa che solo i cani sanno avere. Si metteva sempre ai piedi della nonna quando lei era seduta in poltrona, come se quella fosse la sua postazione ufficiale nel mondo.
+Il giardino era il mio regno. C'erano alberi di mele, ciliegie e un grande noce sotto il quale mi rifugiavo nelle giornate più calde. Leggevo libri di avventura e sognavo di esplorare terre lontane. A volte mi addormentavo con il libro aperto sul petto, cullato dal canto delle cicale.
 
-La casa della nonna aveva certi angoli che sembravano fuori dal tempo. Il mobile del corridoio con lo specchio leggermente appannato. La credenza in cucina con i bicchieri di cristallo che nessuno usava mai ma che brillavano come se aspettassero un'occasione speciale. Il divano in salotto dove si stava stretti ma dove stare stretti sembrava giusto, naturale, il modo in cui dovevano stare le cose.
+La sera, tutta la famiglia si riuniva intorno al grande tavolo di legno. Si parlava del più e del meno, si rideva, ci si raccontava storie. Mio nonno aveva sempre qualche aneddoto da condividere, episodi della sua gioventù che sembravano usciti da un film d'altri tempi.
 
-A tavola, la domenica, si mangiava e si parlava insieme, e le due cose erano inseparabili. Mia madre portava i piatti con quella cura precisa che aveva per le cose importanti. La nonna diceva sempre che mangiare bene era un modo di volersi bene, e lo diceva mentre si alzava per aggiungere ancora un po' di sugo nel piatto di qualcuno che non aveva chiesto.
+Ho imparato tanto in quelle estati. Ho imparato che la felicità sta nelle piccole cose: una passeggiata al tramonto, il sapore di un pomodoro appena colto dall'orto, il suono delle risate condivise. Ho imparato che il tempo passato con le persone che amiamo è il tesoro più prezioso che abbiamo.
 
-Quei pranzi non finivano mai davvero. Finiva il cibo, finiva il vino, finiva il pomeriggio. Ma qualcosa di quel calore restava addosso per tutta la settimana, come il profumo del basilico che si attaccava ai vestiti e che ritrovavi la sera, quando ormai eri a casa tua e la domenica era già diventata un ricordo.`
+Ora che sono adulto, cerco di portare con me questi insegnamenti. Ogni volta che sento il profumo del pane, ogni volta che vedo un vecchio noce, i ricordi tornano vividi. E mi ricordano chi sono e da dove vengo.
+
+La memoria è un dono straordinario. Ci permette di rivivere momenti speciali, di tenere vicine le persone che non ci sono più, di tramandare storie e tradizioni. Per questo ho deciso di preservare la mia voce, i miei ricordi, le mie emozioni. Perché un giorno, qualcuno potrà ascoltare queste parole e sentirsi vicino a me.
+
+Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi preziosi da custodire e condividere.`
   },
   {
     id: "modern",
