@@ -612,7 +612,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             </div>
             <div>
               <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
-              <p className="text-xs text-muted-foreground whitespace-pre-line">{t('chat.description')}</p>
+              <p className="text-xs whitespace-pre-line" style={{color: '#FFD700'}}>{t('chat.description')}</p>
             </div>
           </div>
           <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => { loadConversations(); setShowHistory(true); }}>
