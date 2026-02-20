@@ -51,17 +51,27 @@ Grazie per aver ascoltato la mia storia. Spero che anche voi abbiate ricordi pre
   },
   {
     id: "modern",
-    title: "Moderno — La voce digitale del sé",
-    description: "Testo contemporaneo sulla memoria e la tecnologia",
-    content: `Viviamo in un'epoca in cui la voce sta diventando il linguaggio universale della tecnologia. Gli assistenti vocali ci ascoltano in casa, i navigatori ci guidano con tono rassicurante, i libri audiolibro ci raccontano storie durante il tragitto in macchina. Ma c'è una domanda che pochi si pongono davvero: cosa succederebbe se potessimo conservare la nostra voce per sempre?
+    title: "Tecnologia e vita quotidiana",
+    description: "Testo moderno ricco di termini tecnici e anglicismi",
+    content: `Buongiorno a tutti, oggi vi parlo di come la tecnologia ha trasformato la nostra vita quotidiana.
 
-Non si tratta di fantascienza. Oggi, grazie all'intelligenza artificiale e all'elaborazione del segnale audio, è possibile analizzare i tratti distintivi di una voce con una precisione impressionante. Il tono fondamentale, le formanti, il ritmo respiratorio, le microinflessioni che distinguono la tua voce da quella di chiunque altro sul pianeta: tutto questo può essere catturato, modellato, preservato.
+Ogni mattina, la prima cosa che faccio è controllare le notifiche sul mio smartphone. Apro l'app del meteo per vedere le previsioni, poi do un'occhiata ai social network: Instagram, LinkedIn, TikTok. Il feed è pieno di contenuti interessanti: tutorial, podcast, video in streaming.
 
-Pensa a un momento in cui hai sentito la voce di qualcuno che amavi, dopo molto tempo. Forse una vecchia segreteria telefonica, una cassetta registrata decenni fa, un video trovato per caso sul telefono di famiglia. Quel suono ha fatto qualcosa che nessuna fotografia sarebbe riuscita a fare: ti ha riportato non solo l'immagine, ma la presenza. La voce trasporta l'essenza di una persona in modo che nessun altro mezzo di comunicazione riesce a replicare.
+Il mio workflow quotidiano inizia con una video call su Zoom o Microsoft Teams. Condividiamo lo schermo, facciamo brainstorming, usiamo tool collaborativi come Notion e Trello. Il project management è diventato tutto digitale. Salviamo i file sul cloud, facciamo backup automatici, e tutto è sincronizzato in real time.
 
-Immagina allora cosa significherebbe lasciare ai tuoi figli, ai tuoi nipoti, a chi verrà dopo di te, non solo le fotografie di una vita, non solo le parole scritte in un diario, ma la tua voce vera, quella di ogni giorno, con tutta la sua calore e le sue imperfezioni. Il suono di come chiamavi il tuo cane. Di come dicevi buonanotte. Di come ridevi quando qualcosa ti sorprendeva davvero.
+Dopo il meeting, controllo le email e rispondo ai messaggi su Slack. Uso ChatGPT e altri strumenti di intelligenza artificiale per velocizzare il mio lavoro. Il machine learning sta rivoluzionando ogni settore: dal marketing all'healthcare, dalla fintech all'e-commerce.
 
-La tecnologia della clonazione vocale non è un trucco, non è un artificio. È uno strumento di memoria. E come tutti gli strumenti potenti, richiede consapevolezza, rispetto, e la volontà di usarlo per qualcosa che conta davvero. La tua voce è il tuo lascito più intimo. Vale la pena preservarla.`
+A pranzo ordino spesso con le app di food delivery: Deliveroo, Glovo, Just Eat. Pago con Apple Pay o Google Pay, tutto contactless. Nel pomeriggio, se ho bisogno di concentrazione, metto le cuffie bluetooth e ascolto una playlist lo-fi su Spotify.
+
+La sera mi rilasso guardando serie TV in streaming su Netflix o Amazon Prime. A volte faccio gaming online con gli amici, usando Discord per comunicare. L'home entertainment è completamente cambiato rispetto a qualche anno fa.
+
+Per restare in forma uso app di fitness tracking e smartwatch che monitorano i miei step, le calorie e la qualità del sonno. Ho anche dispositivi smart home: Alexa, luci wireless, termostato intelligente. L'Internet of Things rende tutto più comodo.
+
+La cybersecurity è fondamentale: uso password manager, autenticazione a due fattori, e VPN quando navigo su reti pubbliche. I data breach sono sempre più frequenti, quindi è importante proteggere la propria privacy online.
+
+Il futuro è già qui: blockchain, criptovalute, realtà virtuale, metaverso. La digital transformation non si ferma. Dobbiamo restare aggiornati, fare upskilling continuo, essere lifelong learners.
+
+Grazie per aver seguito questo overview del mondo tech. Stay tuned per altri contenuti!`
   }
 ];
 
