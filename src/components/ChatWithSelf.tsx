@@ -706,8 +706,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
               : `Ogni ${reinstructFrequency} giorni il tuo Gemello AI si aggiorna con gli ultimi dati non ancora introiettati.`}
           </p>
 
-          {/* Frequency swipe toggle */}
-          <div className="flex items-center gap-2">
+          {/* Frequency swipe toggle + button inline */}
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs text-muted-foreground">Ogni:</span>
             <div className="flex rounded-full bg-secondary p-0.5 gap-0.5">
               {([7, 30] as const).map((days) => (
@@ -727,27 +727,26 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
                 </button>
               ))}
             </div>
+            <Button
+              onClick={handleReinstruct}
+              disabled={isReinstructing}
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-xs"
+            >
+              {isReinstructing ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Rilettura...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  🧠 Rileggi <span className="text-muted-foreground text-[10px]">(di notte)</span>
+                </>
+              )}
+            </Button>
           </div>
-
-          <Button
-            onClick={handleReinstruct}
-            disabled={isReinstructing}
-            variant="outline"
-            size="sm"
-            className="w-full gap-2"
-          >
-            {isReinstructing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Rilettura in corso...
-              </>
-            ) : (
-              <>
-                <RefreshCw className="h-4 w-4" />
-                🧠 Forza la rilettura di tutti i dati <span className="text-muted-foreground text-[10px]">(preferibilmente di notte)</span>
-              </>
-            )}
-          </Button>
         </div>
 
         <SavedChatsRegistry />
