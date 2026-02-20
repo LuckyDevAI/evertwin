@@ -182,7 +182,7 @@ export const translations: Record<string, Record<string, string>> = {
     'dashboard.user': 'Utente',
     
     // Dashboard Tabs
-    'tab.chat': 'Chiacchiera con me',
+    'tab.chat': 'Chiacchiera con me AI',
     'tab.photo': 'Foto',
     'tab.video': 'Video',
     'tab.voice': 'Voce',
@@ -298,7 +298,7 @@ export const translations: Record<string, Record<string, string>> = {
     'voice.status.pending': 'In attesa',
     
     // Chat
-    'chat.title': 'Chiacchiera con Te Stesso',
+    'chat.title': 'Chiacchiera con Te Stesso AI',
     'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello digitale',
     'chat.empty': 'Inizia una conversazione con te stesso.',
     'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
