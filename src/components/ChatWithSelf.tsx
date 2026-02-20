@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, UserCircle, RefreshCw, BookOpen } from "lucide-react";
+import { Send, Bot, Sparkles, Mic, MicOff, PhoneOff, Volume2, VolumeX, Smile, Briefcase, Flame, GraduationCap, Pause, Square, Loader2, UserCircle, RefreshCw, BookOpen, MessageCircle, Trash2, Plus } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -18,6 +19,48 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   images?: string[];
+}
+
+// ── OrbVisual ─────────────────────────────────────────────────────────────────
+type AgentState = "idle" | "listening" | "thinking" | "speaking";
+
+function OrbVisual({ state }: { state: AgentState }) {
+  const stateColors: Record<AgentState, string> = {
+    idle: "bg-muted",
+    listening: "bg-primary",
+    thinking: "bg-accent",
+    speaking: "bg-chart-4",
+  };
+  return (
+    <div className="relative flex items-center justify-center w-28 h-28 mx-auto select-none">
+      {state !== "idle" && (
+        <>
+          <div className={`absolute w-full h-full rounded-full opacity-20 animate-ping ${stateColors[state]}`} />
+          <div className={`absolute w-3/4 h-3/4 rounded-full opacity-30 animate-ping [animation-delay:200ms] ${stateColors[state]}`} />
+        </>
+      )}
+      <div className={`relative z-10 w-16 h-16 rounded-full shadow-2xl transition-all duration-700 flex items-center justify-center ${stateColors[state]}`}>
+        {state === "idle" && <Mic className="w-6 h-6 text-muted-foreground" />}
+        {state === "listening" && (
+          <div className="flex gap-1 items-end h-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="w-1 rounded-full bg-primary-foreground animate-bounce" style={{ height: `${8 + i * 4}px`, animationDelay: `${i * 100}ms` }} />
+            ))}
+          </div>
+        )}
+        {state === "thinking" && <Loader2 className="w-6 h-6 text-accent-foreground animate-spin" />}
+        {state === "speaking" && <Volume2 className="w-6 h-6 text-chart-4 animate-pulse" />}
+      </div>
+    </div>
+  );
+}
+
+// ── Conversation type for history ─────────────────────────────────────────────
+interface StoredConversation {
+  id: string;
+  title: string | null;
+  created_at: string;
+  message_count: number;
 }
 
 const CLOSE_PHRASES = [
@@ -63,6 +106,11 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [isReinstructing, setIsReinstructing] = useState(false);
   const [unreadInfo, setUnreadInfo] = useState<{ hasUnread: boolean; totalNew: number; categories: { category: string; newItems: number }[] } | null>(null);
   const [autoReinstructDone, setAutoReinstructDone] = useState(false);
+  // New: voice/text mode + orb + conversation history
+  const [mode, setMode] = useState<"voice" | "text">("text");
+  const [agentState, setAgentState] = useState<AgentState>("idle");
+  const [conversations, setConversations] = useState<StoredConversation[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastProcessedRef = useRef("");
@@ -83,9 +131,10 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
   const isVoiceActive = stt.state.status === "listening";
 
-  // Check for unread data on mount
+  // Check for unread data on mount + load saved conversations
   useEffect(() => {
     checkUnreadData();
+    loadConversations();
     return () => {
       stt.abort();
       if (audioRef.current) {
@@ -118,6 +167,48 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       console.warn("Check unread error:", e);
     }
   }, []);
+
+  // Load saved conversations list (from twin-chat)
+  const loadConversations = useCallback(async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("twin-chat", {
+        body: { action: "list" },
+      });
+      if (!error && data?.conversations) {
+        setConversations(data.conversations);
+      }
+    } catch (e) { console.warn("Load conversations error:", e); }
+  }, []);
+
+  const loadConversation = useCallback(async (convId: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("twin-chat", {
+        body: { action: "load", conversationId: convId },
+      });
+      if (!error && data?.messages) {
+        setMessages(data.messages.map((m: any) => ({
+          role: m.role,
+          content: m.content,
+        })));
+        setChatActive(true);
+        setShowHistory(false);
+      }
+    } catch (e) {
+      toast({ title: "Errore", description: "Impossibile caricare la conversazione.", variant: "destructive" });
+    }
+  }, [toast]);
+
+  const deleteConversation = useCallback(async (convId: string) => {
+    try {
+      await supabase.functions.invoke("twin-chat", {
+        body: { action: "delete", conversationId: convId },
+      });
+      setConversations(prev => prev.filter(c => c.id !== convId));
+      toast({ title: "Conversazione eliminata" });
+    } catch (e) {
+      toast({ title: "Errore", variant: "destructive" });
+    }
+  }, [toast]);
 
   // Auto-select first clone profile if available
   useEffect(() => {
@@ -470,16 +561,59 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     );
   }
 
+  // History panel
+  if (showHistory) {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Button variant="ghost" size="sm" onClick={() => setShowHistory(false)}>← Indietro</Button>
+          <h3 className="font-display text-base font-semibold">Conversazioni salvate</h3>
+          <Button variant="outline" size="sm" className="ml-auto gap-1" onClick={() => { setShowHistory(false); setMessages([]); setChatActive(false); }}>
+            <Plus className="h-3 w-3" /> Nuova
+          </Button>
+        </div>
+        <ScrollArea className="max-h-[400px]">
+          {conversations.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-8">Nessuna conversazione salvata</p>
+          ) : (
+            <div className="space-y-2">
+              {conversations.map(c => (
+                <div key={c.id} className="flex items-center gap-2 p-3 rounded-xl border border-border bg-card hover:bg-secondary/50 transition-colors">
+                  <button className="flex-1 text-left" onClick={() => loadConversation(c.id)}>
+                    <p className="text-sm font-medium truncate">{c.title || "Conversazione"}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(c.created_at).toLocaleDateString("it-IT")} · {c.message_count} msg
+                    </p>
+                  </button>
+                  <Button variant="ghost" size="sm" onClick={() => deleteConversation(c.id)} className="text-destructive">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+    );
+  }
+
   // Inactive state
   if (!chatActive) {
     return (
       <div className="space-y-4">
-        <div className="text-center mb-2">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-primary mb-1.5">
-            <Sparkles className="h-5 w-5 text-primary-foreground" />
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-primary">
+              <Sparkles className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <div>
+              <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
+              <p className="text-xs text-muted-foreground">{t('chat.description')}</p>
+            </div>
           </div>
-          <h3 className="font-display text-lg font-semibold">{t('chat.title')}</h3>
-          <p className="text-sm text-muted-foreground">{t('chat.description')}</p>
+          <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => { loadConversations(); setShowHistory(true); }}>
+            <MessageCircle className="h-3.5 w-3.5" /> Cronologia
+          </Button>
         </div>
 
         {/* Personality selector */}
@@ -602,12 +736,30 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           <Sparkles className="h-4 w-4 text-primary-foreground" />
         </div>
         <h3 className="font-display text-base font-semibold">{t('chat.title')}</h3>
-        {isSpeaking && (
-          <div className="flex items-center gap-1 text-xs text-primary ml-auto">
-            <Volume2 className="h-3 w-3 animate-pulse" /> Legge...
+        <div className="ml-auto flex items-center gap-1">
+          {isSpeaking && (
+            <span className="text-xs text-primary flex items-center gap-1">
+              <Volume2 className="h-3 w-3 animate-pulse" /> Legge...
+            </span>
+          )}
+          {/* Voice / Text mode toggle */}
+          <div className="flex rounded-full bg-secondary p-0.5 gap-0.5">
+            {(["text", "voice"] as const).map(m => (
+              <button key={m} onClick={() => setMode(m)} className={`px-3 py-0.5 rounded-full text-[10px] font-medium transition-all ${mode === m ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
+                {m === "voice" ? "🎙 Voce" : "⌨️ Testo"}
+              </button>
+            ))}
           </div>
-        )}
+          <Button variant="ghost" size="sm" onClick={() => { loadConversations(); setShowHistory(true); }} className="text-xs px-2">
+            <MessageCircle className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
+
+      {/* Orb visual (voice mode) */}
+      {mode === "voice" && (
+        <OrbVisual state={isVoiceActive ? "listening" : isSpeaking ? "speaking" : isLoading ? "thinking" : "idle"} />
+      )}
 
       {/* Personality quick selector */}
       <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-secondary/50 text-xs overflow-x-auto">
