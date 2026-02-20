@@ -264,13 +264,19 @@ export function useVoiceClone() {
   }, []);
 
   // ─── TTS + Voice Clone synthesis ─────────────────────────────────────────────
-  // Uses Kokoro TTS to generate audio, then applies the voice clone profile
-  // to transform the audio to match the user's cloned voice.
+  // Pipeline:
+  //   1. Call ElevenLabs via edge function (eleven_multilingual_v2 speaks Italian natively)
+  //   2. Decode MP3 → AudioBuffer
+  //   3. Apply voice clone profile (pitch shift + formant EQ) from the user's recording
+  //   4. Encode → WAV → play
+  //
+  // This avoids Kokoro's English-only voices (am_michael, af_heart) which caused
+  // the American accent issue even after transformation.
 
   const speakWithClone = useCallback(async (text: string) => {
     const profile = currentProfileRef.current;
     if (!profile) { setErr("Nessun profilo vocale selezionato."); return; }
-    if (!text.trim()) { setErr("Inserisci del testo."); return; }
+    if (!text.trim()) return;
 
     if (outputUrlRef.current) {
       URL.revokeObjectURL(outputUrlRef.current);
@@ -280,28 +286,42 @@ export function useVoiceClone() {
     setState(s => ({ ...s, playbackStatus: "generating", error: null }));
 
     try {
-      // Step 1: Pick Kokoro voice based on the user's vocal profile (pitch-detected gender)
-      // pitchMean < 165 Hz = male voice range; >= 165 Hz = female voice range
-      const { synthesizeSpeech } = await import("@/lib/kokoro");
-      const isMale = profile.pitchMean < 165;
-      // Use male/female Kokoro voice as base - this matches the user's natural range
-      // before applying the clone profile transform on top
-      const baseVoice = isMale ? "am_michael" : "af_heart";
-      const audioData = await synthesizeSpeech(text.substring(0, 500), baseVoice);
+      // Step 1: Get Italian audio from ElevenLabs via secure edge function.
+      // eleven_multilingual_v2 automatically speaks Italian when input is Italian text.
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+      const ttsResponse = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": supabaseKey,
+          "Authorization": `Bearer ${supabaseKey}`,
+        },
+        body: JSON.stringify({ text: text.substring(0, 500) }),
+      });
+
+      if (!ttsResponse.ok) {
+        throw new Error(`Edge function TTS failed: ${ttsResponse.status}`);
+      }
 
       setState(s => ({ ...s, playbackStatus: "transforming" }));
 
-      // Step 2: Wrap raw float samples into an AudioBuffer
-      const ttsCtx = new AudioContext({ sampleRate: 24000 });
-      const ttsBuffer = ttsCtx.createBuffer(1, audioData.length, 24000);
-      ttsBuffer.copyToChannel(Float32Array.from(audioData), 0);
-      ttsCtx.close();
+      // Step 2: Decode MP3 → AudioBuffer
+      const mp3Buffer = await ttsResponse.arrayBuffer();
+      const decodeCtx = new AudioContext({ sampleRate: 44100 });
+      let ttsBuffer: AudioBuffer;
+      try {
+        ttsBuffer = await decodeCtx.decodeAudioData(mp3Buffer);
+      } finally {
+        decodeCtx.close();
+      }
 
-      // Step 3: Apply voice clone profile (pitch, formants, EQ)
+      // Step 3: Apply the user's voice clone profile (pitch, formant, EQ transform)
       const transformed = await applyVoiceProfileToBuffer(ttsBuffer, profile);
 
-      // Step 4: Encode to WAV and play
-      const wav      = audioBufferToWav(transformed);
+      // Step 4: Encode transformed buffer → WAV blob → play
+      const wav = audioBufferToWav(transformed);
       const outputUrl = URL.createObjectURL(wav);
       outputUrlRef.current = outputUrl;
 
@@ -313,14 +333,17 @@ export function useVoiceClone() {
         URL.revokeObjectURL(outputUrl);
         outputUrlRef.current = null;
       };
-      audio.onerror = () => {
-        setState(s => ({ ...s, playbackStatus: "idle" }));
-      };
+      audio.onerror = () => setState(s => ({ ...s, playbackStatus: "idle" }));
       await audio.play();
+
     } catch (err) {
       console.error("speakWithClone error:", err);
-      setState(s => ({ ...s, playbackStatus: "error", error: `Sintesi fallita: ${(err as Error).message}` }));
-      throw err; // Let ChatWithSelf fallback to Kokoro
+      setState(s => ({
+        ...s,
+        playbackStatus: "error",
+        error: `Sintesi fallita: ${(err as Error).message}`,
+      }));
+      throw err; // propagate so ChatWithSelf can fallback to Kokoro
     }
   }, []);
 

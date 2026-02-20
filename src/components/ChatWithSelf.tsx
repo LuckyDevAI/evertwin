@@ -305,18 +305,50 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         await voiceClone.speakWithClone(text.substring(0, 500));
         onDone();
       } catch {
-        console.warn("VoiceClone fallback to Kokoro");
+        console.warn("VoiceClone fallback to ElevenLabs direct");
+        // Fallback: ElevenLabs without voice transform (still Italian, no American accent)
         try {
-          kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
-        } catch {
-          onDone();
-        }
+          const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+          const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+          const resp = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` },
+            body: JSON.stringify({ text: text.substring(0, 500) }),
+          });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.onended = () => { URL.revokeObjectURL(url); onDone(); };
+            audio.onerror = onDone;
+            audioRef.current = audio;
+            await audio.play();
+          } else { onDone(); }
+        } catch { onDone(); }
       }
       return;
     }
 
+    // No clone profile: use ElevenLabs Italian voice directly
     try {
-      kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const resp = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` },
+        body: JSON.stringify({ text: text.substring(0, 500) }),
+      });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => { URL.revokeObjectURL(url); onDone(); };
+        audio.onerror = onDone;
+        audioRef.current = audio;
+        await audio.play();
+      } else {
+        kokoroTTS.speak(text.substring(0, 500)).then(onDone).catch(onDone);
+      }
     } catch {
       onDone();
     }
