@@ -59,7 +59,10 @@ const ContentPrivacyMenu = ({
     onStateChange?.(contentId, newState);
   };
 
-  const handleDownload = async () => {
+  const handleDownload = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     if (onDownload) {
       onDownload();
       return;
@@ -72,7 +75,6 @@ const ContentPrivacyMenu = ({
         return;
       }
 
-      // Map contentId prefixes to tables
       const tableMap: Record<string, string> = {
         "memories": "memories",
         "stories": "stories",
@@ -89,7 +91,6 @@ const ContentPrivacyMenu = ({
         "videos": "videos",
       };
 
-      // Find matching table from contentId
       const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
       const tableName = sectionKey ? tableMap[sectionKey] : null;
 
@@ -107,15 +108,45 @@ const ContentPrivacyMenu = ({
         toast.info("Nessun dato specifico trovato per questa sezione.");
       }
 
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const jsonStr = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const fileName = `${contentId}-${new Date().toISOString().split("T")[0]}.json`;
+
+      // Use showSaveFilePicker if available (Chrome/Edge) for native "Save As" dialog
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await (window as any).showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: "File JSON",
+              accept: { "application/json": [".json"] },
+            }],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          toast.success("File salvato!");
+          return;
+        } catch (pickerErr: any) {
+          if (pickerErr.name === "AbortError") return; // User cancelled
+          // Fall through to legacy download
+        }
+      }
+
+      // Fallback: classic download
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${contentId}-${new Date().toISOString().split("T")[0]}.json`;
+      a.download = fileName;
+      a.style.display = "none";
       document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+      }, 0);
       toast.success("Download avviato!");
     } catch (err: any) {
       console.error("Download error:", err);
