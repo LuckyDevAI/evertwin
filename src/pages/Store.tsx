@@ -67,15 +67,11 @@ const Store = () => {
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
             <span className="text-rainbow">
-              Il Tuo Gemello A.I.
+              Io sono la mia A.I. !
               <br />
-              la tua A.I. sei tu.
+              Lui impara da te e tu impara da lui,
               <br />
-              Lui impara da te
-              <br />
-              e tu impari da lui,
-              <br />
-              verso la conoscenza totale.
+              e andrete verso la conoscenza totale.
             </span>
             <br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
@@ -138,17 +134,11 @@ const Store = () => {
         <div className="container mx-auto px-6 relative z-10 text-center max-w-3xl">
           <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight mb-8">
             <span className="text-rainbow">
-              Il Tuo Gemello A.I.
+              Io sono la mia A.I. !
               <br />
-              la tua A.I. sei tu.
-            </span>
-            <br />
-            <span className="text-rainbow">
-              Lui impara da te
+              Lui impara da te e tu impara da lui,
               <br />
-              e tu impari da lui,
-              <br />
-              verso la conoscenza totale.
+              e andrete verso la conoscenza totale.
             </span>
             <br /><br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
