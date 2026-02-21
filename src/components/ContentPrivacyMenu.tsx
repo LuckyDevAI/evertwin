@@ -236,7 +236,7 @@ const ContentPrivacyMenu = ({
         {/* Edit Actions */}
         <DropdownMenuSeparator />
         <div className="grid grid-cols-3 gap-1 py-1">
-          <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1.5 h-9 w-full justify-center">
+          <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); onEdit?.(); }} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Pencil className="h-3.5 w-3.5 shrink-0" />
             {t('privacy.edit')}
           </Button>
