@@ -18,8 +18,8 @@ const ALL_PLANS = [
   { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null },
   { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null },
   { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null },
-  { plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null },
-  { plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null },
+  { plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null },
+  { plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null },
   { plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 0, isLifetime: true, lifetimePrice: 991 },
   { plan: "americio", label: "AMERICIO", storageGb: 1000, priceYearly: 0, isLifetime: true, lifetimePrice: 1999, lifetimePriceDisplay: "1.999" },
 ];
