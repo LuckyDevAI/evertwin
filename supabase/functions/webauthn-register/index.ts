@@ -94,7 +94,15 @@ serve(async (req) => {
 
     throw new Error("Invalid action");
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("WebAuthn register error:", error instanceof Error ? error.message : error);
+    const safeMessages: Record<string, string> = {
+      "Missing authorization": "Autorizzazione mancante",
+      "Not authenticated": "Non autenticato",
+      "Challenge expired or not found": "Challenge scaduto o non trovato",
+      "Invalid action": "Azione non valida",
+    };
+    const msg = error instanceof Error ? (safeMessages[error.message] || "Errore nella registrazione") : "Errore nella registrazione";
+    return new Response(JSON.stringify({ error: msg }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
