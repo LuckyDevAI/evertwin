@@ -162,8 +162,8 @@ const Store = () => {
           <blockquote className="max-w-3xl mx-auto text-center">
             <p className="font-display text-2xl md:text-4xl font-bold italic leading-relaxed mb-6" style={{ color: "#FFD700" }}>
               "La vera immortalità non è vivere per sempre,
-              <br className="hidden md:block" />
-              è essere ricordati per sempre."
+              <br />
+              ma è essere ricordati per sempre."
             </p>
             <cite className="text-muted-foreground text-sm not-italic">— La filosofia di Gemello A.I.</cite>
           </blockquote>
