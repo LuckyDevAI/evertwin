@@ -1,15 +1,12 @@
-import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
   WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-const ClawbotChat = lazy(() => import("@/components/ClawbotChat"));
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -303,18 +300,6 @@ const LocalAIManager = () => {
 
   return (
     <div className="space-y-4">
-      <Tabs defaultValue="localai" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="localai" className="gap-1 text-xs">
-            <Cpu className="h-3 w-3" />
-            A.I. Locale
-          </TabsTrigger>
-          <TabsTrigger value="clawbot" className="gap-1 text-xs">
-            🦞 Clawbot
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="localai" className="mt-4 space-y-4">
       {/* Header */}
       <div className="text-center mb-4">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
@@ -604,14 +589,6 @@ const LocalAIManager = () => {
           )}
         </div>
       )}
-        </TabsContent>
-
-        <TabsContent value="clawbot" className="mt-4">
-          <Suspense fallback={<div className="flex items-center justify-center py-8"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
-            <ClawbotChat title="🦞 Clawbot" />
-          </Suspense>
-        </TabsContent>
-      </Tabs>
     </div>
   );
 };

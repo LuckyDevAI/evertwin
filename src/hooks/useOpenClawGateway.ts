@@ -20,7 +20,6 @@ export interface OpenClawConfig {
   authToken?: string;
   authPassword?: string;
   clientId?: string;
-  enabled?: boolean;
 }
 
 interface WsFrame {
@@ -41,7 +40,6 @@ export function useOpenClawGateway(config: OpenClawConfig = {}) {
     authToken,
     authPassword,
     clientId: configClientId,
-    enabled = true,
   } = config;
 
   const [status, setStatus] = useState<GatewayStatus>("disconnected");
@@ -258,20 +256,13 @@ export function useOpenClawGateway(config: OpenClawConfig = {}) {
   }, [gatewayUrl, doHandshake, handleMessage, status]);
 
   useEffect(() => {
-    if (!enabled) {
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      wsRef.current?.close();
-      setStatus("disconnected");
-      setError(null);
-      return;
-    }
     connect();
     return () => {
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       wsRef.current?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gatewayUrl, enabled]);
+  }, [gatewayUrl]);
 
   const sendMessage = useCallback(
     async (text: string) => {

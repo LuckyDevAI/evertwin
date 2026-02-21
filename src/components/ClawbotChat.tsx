@@ -2,7 +2,6 @@ import { useState, useRef, useEffect, type KeyboardEvent } from "react";
 import { useOpenClawGateway, type OpenClawConfig } from "@/hooks/useOpenClawGateway";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { Send, RotateCcw, WifiOff, Loader2 } from "lucide-react";
 
 // 🦞 Lobster SVG icon
@@ -20,8 +19,7 @@ interface ClawbotChatProps extends OpenClawConfig {
 }
 
 export default function ClawbotChat({ title = "🦞 Clawbot", ...gatewayConfig }: ClawbotChatProps) {
-  const [enabled, setEnabled] = useState(false);
-  const { status, messages, error, sendMessage, resetSession } = useOpenClawGateway({ ...gatewayConfig, enabled });
+  const { status, messages, error, sendMessage, resetSession } = useOpenClawGateway(gatewayConfig);
 
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -62,35 +60,27 @@ export default function ClawbotChat({ title = "🦞 Clawbot", ...gatewayConfig }
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-secondary/30">
         <LobsterIcon className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium flex-1">{title}</span>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground">{enabled ? "Attiva" : "Ferma"}</span>
-          <Switch checked={enabled} onCheckedChange={setEnabled} className="scale-75" />
-        </div>
-        {enabled && (
-          <>
-            <span className="text-[10px] uppercase tracking-wider">
-              {status === "error" ? (
-                <span className="text-destructive">errore</span>
-              ) : isConnecting ? (
-                <span className="text-accent-foreground">connessione…</span>
-              ) : isConnected ? (
-                <span className="text-primary">online</span>
-              ) : (
-                <span className="text-muted-foreground">offline</span>
-              )}
-            </span>
-            <div className={`w-2 h-2 rounded-full ${
-              status === "error" ? "bg-destructive" :
-              isConnecting ? "bg-accent animate-pulse" :
-              isConnected ? "bg-primary shadow-[0_0_6px_hsl(var(--primary))]" :
-              "bg-muted-foreground"
-            }`} />
-            {isConnected && (
-              <Button variant="ghost" size="sm" onClick={resetSession} className="h-6 w-6 p-0">
-                <RotateCcw className="h-3 w-3" />
-              </Button>
-            )}
-          </>
+        <span className="text-[10px] uppercase tracking-wider">
+          {status === "error" ? (
+            <span className="text-destructive">errore</span>
+          ) : isConnecting ? (
+            <span className="text-accent-foreground">connessione…</span>
+          ) : isConnected ? (
+            <span className="text-primary">online</span>
+          ) : (
+            <span className="text-muted-foreground">offline</span>
+          )}
+        </span>
+        <div className={`w-2 h-2 rounded-full ${
+          status === "error" ? "bg-destructive" :
+          isConnecting ? "bg-accent animate-pulse" :
+          isConnected ? "bg-primary shadow-[0_0_6px_hsl(var(--primary))]" :
+          "bg-muted-foreground"
+        }`} />
+        {isConnected && (
+          <Button variant="ghost" size="sm" onClick={resetSession} className="h-6 w-6 p-0">
+            <RotateCcw className="h-3 w-3" />
+          </Button>
         )}
       </div>
 
