@@ -276,7 +276,7 @@ function ReadingTexts() {
             className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-zinc-900/60 transition-all"
           >
             <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">{t.title}</span>
-            <span className="text-zinc-600 text-xs">{open === i ? "▲" : "▼"}</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" className={`w-4 h-4 text-zinc-600 transition-transform duration-300 ${open === i ? "rotate-180" : ""}`}><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
           </button>
           {open === i && (
             <div className="px-3 pb-3">
