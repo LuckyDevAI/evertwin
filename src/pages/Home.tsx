@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronsDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -545,7 +545,7 @@ const Home = () => {
         <details className="border-t border-border/50 pt-3">
           <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans" style={{color: '#FFD700', fontSize: '1.5rem'}}>
             Funzioni in arrivo
-            <ChevronsDown className="h-8 w-8 transition-transform duration-200 [details[open]>&]:rotate-180" style={{color: '#FFD700'}} />
+            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180" style={{color: '#FFD700'}} />
           </summary>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
             {[
