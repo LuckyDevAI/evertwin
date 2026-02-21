@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, Check, Smartphone, Monitor, Share } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import AppFooter from "@/components/AppFooter";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -115,6 +116,7 @@ const Install = () => {
           Torna alla dashboard
         </Button>
       </div>
+      <AppFooter />
     </div>
   );
 };

@@ -17,6 +17,7 @@ import { useWelcomeGreeting } from "@/hooks/useWelcomeGreeting";
 import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
+import AppFooter from "@/components/AppFooter";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -621,6 +622,7 @@ const Home = () => {
           )}
         </details>
       </div>
+      <AppFooter />
     </div>
   );
 };
