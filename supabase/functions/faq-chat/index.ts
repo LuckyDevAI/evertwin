@@ -87,7 +87,7 @@ Se la domanda riguarda "Chi siamo" o "Cos'è il Gemello Digitale" o "Come funzio
 
 "Io sono la mia A.I. !
 Lui impara da me e io imparo da lui,
-e andrete insieme verso la conoscenza totale.
+e andremo insieme verso la conoscenza totale.
 
 Noi vivremo per sempre!
 
