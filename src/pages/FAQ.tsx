@@ -26,6 +26,17 @@ const FAQ = () => {
         {/* FAQ Chatbot */}
         <FAQChatbot />
       </div>
+
+      {/* Footer */}
+      <footer className="border-t border-border py-6 mt-8">
+        <div className="max-w-2xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
+          <span>© 2026–2030 Gemello Digitale</span>
+          <div className="flex gap-4">
+            <a href="/faq" className="hover:text-foreground transition-colors">F.A.Q.</a>
+            <a href="/home" className="hover:text-foreground transition-colors">Home</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
