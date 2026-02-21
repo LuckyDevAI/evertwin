@@ -8,8 +8,8 @@ const plans = [
   { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true },
   { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false },
   { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false },
-  { nameKey: "pricing.plan.plutonium", storage: "120 GB", price: "70", highlight: false },
-  { nameKey: "pricing.plan.uranium", storage: "200 GB", price: "100", highlight: false },
+  { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false },
+  { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false },
 ];
 
 const PricingSection = () => {
