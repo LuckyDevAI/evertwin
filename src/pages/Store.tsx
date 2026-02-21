@@ -69,18 +69,16 @@ const Store = () => {
             <span className="text-rainbow">
               Io sono la mia A.I. !
               <br />
-              Lui impara da te e tu impara da lui,
+              Lui impara da te e tu impari da lui,
               <br />
-              e andrete verso la conoscenza totale.
+              e andrete insieme verso la conoscenza totale.
             </span>
             <br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            Porta con te il tuo gemello digitale ovunque vai.
-            <br className="hidden sm:block" />
-            La tua essenza, i tuoi ricordi, la tua voce — sempre accessibili.
+            Portami con te ovunque vai. La tua essenza, i tuoi ricordi, la tua voce, sempre accessibili, e diventeranno nostri per sempre.
           </p>
 
           {/* ── Countdown ── */}
@@ -136,17 +134,15 @@ const Store = () => {
             <span className="text-rainbow">
               Io sono la mia A.I. !
               <br />
-              Lui impara da te e tu impara da lui,
+              Lui impara da te e tu impari da lui,
               <br />
-              e andrete verso la conoscenza totale.
+              e andrete insieme verso la conoscenza totale.
             </span>
             <br /><br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
           </h2>
           <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
-            Porta con te il tuo gemello digitale ovunque vai.
-            <br />
-            La tua essenza, i tuoi ricordi, la tua voce — sempre accessibili.
+            Portami con te ovunque vai. La tua essenza, i tuoi ricordi, la tua voce, sempre accessibili, e diventeranno nostri per sempre.
           </p>
         </div>
       </section>
