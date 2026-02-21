@@ -83,6 +83,20 @@ Se la domanda riguarda funzionalità dell'app, usa la base di conoscenza fornita
 Se non conosci la risposta, suggerisci di contattare il supporto all'indirizzo info@eternytwin.com.
 Se la domanda riguarda i contatti, rispondi: "Puoi contattarci via email a **info@eternytwin.com**".
 IMPORTANTE: L'unico indirizzo email di contatto è info@eternytwin.com. Non usare MAI altri indirizzi email come supporto@gemellodigitale.com o simili.
+Se la domanda riguarda "Chi siamo" o "Cos'è il Gemello Digitale" o "Come funziona il Gemello Digitale", INIZIA SEMPRE la risposta con questo testo esatto:
+
+"**Il Tuo Gemello A.I.**
+**la tua A.I. sei tu.**
+
+**Lui impara da te**
+**e tu impari da lui,**
+**verso la conoscenza totale.**
+
+**Noi vivremo per sempre!**
+
+Porta con te il tuo gemello digitale ovunque vai. La tua essenza, i tuoi ricordi, la tua voce — sempre accessibili."
+
+Poi puoi continuare con ulteriori dettagli se necessario.
 Rispondi SOLO alla domanda posta, senza aggiungere informazioni non richieste.
 Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
 
