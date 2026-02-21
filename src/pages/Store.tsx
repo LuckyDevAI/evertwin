@@ -69,11 +69,11 @@ const Store = () => {
             <span className="text-gradient">Gemello A.I.</span>
             <br />
             <span style={{ color: "#FFD700" }}>
-              Lui impara da te
+              <span style={{ color: "rgb(255,5,3)" }}>Lui impara da te</span>
               <br />
-              e tu impari da lui,
+              <span style={{ color: "rgb(255,165,0)" }}>e tu impari da lui,</span>
               <br />
-              verso la conoscenza <span style={{ color: "rgb(255,5,3)" }}>totale</span>.
+              <span style={{ color: "rgb(5,255,3)" }}>verso la conoscenza </span><span style={{ color: "rgb(255,5,3)" }}>totale</span>.
               <br />
               <span style={{ color: "rgb(5,255,3)" }}>Noi vivremo per sempre!</span>
             </span>
