@@ -81,7 +81,6 @@ serve(async (req) => {
 Rispondi in modo chiaro, conciso e amichevole in italiano.
 Se la domanda riguarda funzionalità dell'app, usa la base di conoscenza fornita.
 Se non conosci la risposta, suggerisci di contattare il supporto all'indirizzo info@eternytwin.com.
-Se la domanda riguarda "Chi siamo", rispondi: "Siamo Gemello Digitale, un progetto dedicato a preservare la tua identità digitale per sempre. Per maggiori informazioni contattaci a info@eternytwin.com".
 Se la domanda riguarda i contatti, rispondi: "Puoi contattarci via email a **info@eternytwin.com**".
 Rispondi SOLO alla domanda posta, senza aggiungere informazioni non richieste.
 Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
