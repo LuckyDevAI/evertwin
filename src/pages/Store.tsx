@@ -75,9 +75,9 @@ const Store = () => {
               e tu impari da lui,
               <br />
               verso la conoscenza totale.
-              <br />
-              Noi vivremo per sempre!
             </span>
+            <br />
+            <span className="text-foreground">Noi vivremo per sempre!</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
