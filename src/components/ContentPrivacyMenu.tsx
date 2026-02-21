@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Menu, Pencil, Trash2, Download } from "lucide-react";
+import { Menu, Trash2, Download } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
@@ -32,7 +32,6 @@ interface ContentPrivacyMenuProps {
   contentId: string;
   initialState?: Partial<ContentPrivacyState>;
   onStateChange?: (contentId: string, state: ContentPrivacyState) => void;
-  onEdit?: () => void;
   onDelete?: () => void;
   onDownload?: () => void;
 }
@@ -41,7 +40,6 @@ const ContentPrivacyMenu = ({
   contentId,
   initialState,
   onStateChange,
-  onEdit,
   onDelete,
   onDownload,
 }: ContentPrivacyMenuProps) => {
@@ -235,11 +233,7 @@ const ContentPrivacyMenu = ({
 
         {/* Edit Actions */}
         <DropdownMenuSeparator />
-        <div className="grid grid-cols-3 gap-1 py-1">
-          <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); onEdit?.(); }} className="text-xs gap-1.5 h-9 w-full justify-center">
-            <Pencil className="h-3.5 w-3.5 shrink-0" />
-            {t('privacy.edit')}
-          </Button>
+        <div className="grid grid-cols-2 gap-1 py-1">
           <Button variant="ghost" size="sm" onClick={handleDownload} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Download className="h-3.5 w-3.5 shrink-0" />
             Scarica
