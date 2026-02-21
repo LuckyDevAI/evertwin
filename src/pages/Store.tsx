@@ -65,21 +65,18 @@ const Store = () => {
           </div>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
-            Il Tuo{" "}
-            <span className="text-gradient">Gemello A.I.</span>
-            <br />
-            <span className="text-muted-foreground text-2xl sm:text-3xl md:text-4xl">la tua A.I. sei tu.</span>
-            <br />
-            <span style={{ color: "#FFD700" }}>
-              <span className="text-gradient">
-                Lui impara da te
-                <br />
-                e tu impari da lui,
-                <br />
-                verso la conoscenza totale.
-                <br />
-                Noi vivremo per sempre!
-              </span>
+            <span className="text-rainbow">
+              Il Tuo Gemello A.I.
+              <br />
+              la tua A.I. sei tu.
+              <br />
+              Lui impara da te
+              <br />
+              e tu impari da lui,
+              <br />
+              verso la conoscenza totale.
+              <br />
+              Noi vivremo per sempre!
             </span>
           </h1>
 
