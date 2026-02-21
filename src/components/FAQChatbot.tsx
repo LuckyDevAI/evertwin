@@ -136,7 +136,7 @@ const FAQChatbot = () => {
         </div>
         <h3 className="font-display text-xl font-semibold mb-1">F.A.Q. Intelligente</h3>
         <p className="text-sm text-muted-foreground">
-          Chiedi qualsiasi cosa — imparo dalle tue domande!
+          Dimmi cosa devo fare e io lo faccio...
         </p>
       </div>
 
