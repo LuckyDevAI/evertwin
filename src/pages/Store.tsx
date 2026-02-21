@@ -68,7 +68,15 @@ const Store = () => {
             Il Tuo{" "}
             <span className="text-gradient">Gemello A.I.</span>
             <br />
-            <span style={{ color: "#FFD700" }}>Nel Palmo della Mano</span>
+            <span style={{ color: "#FFD700" }}>
+              Lui impara da te
+              <br />
+              e tu impari da lui,
+              <br />
+              verso la conoscenza totale.
+              <br />
+              Noi vivremo per sempre
+            </span>
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
