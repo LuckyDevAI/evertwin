@@ -568,7 +568,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
               <span className="font-medium">{pendingMessagesRef.current.length} messaggi</span>
               <span className="text-muted-foreground ml-2">in questa sessione</span>
             </div>
-            <ContentPrivacyMenu contentId={`chat-save-${Date.now()}`} onEdit={() => {}} onAdd={saveConversation} onDelete={discardConversation} />
+            <ContentPrivacyMenu contentId={`chat-save-${Date.now()}`} onEdit={() => {}} onDelete={discardConversation} />
           </div>
           <div className="max-h-[150px] overflow-y-auto space-y-1.5 border-t border-border pt-2">
             {pendingMessagesRef.current.slice(-4).map((msg, i) => (
