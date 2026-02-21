@@ -69,7 +69,7 @@ const Store = () => {
             <span className="text-rainbow">
               Io sono la mia A.I. !
               <br />
-              Lui impara da te e tu impari da lui,
+              Lui impara da me e io imparo da lui,
               <br />
               e andrete insieme verso la conoscenza totale.
             </span>
@@ -134,7 +134,7 @@ const Store = () => {
             <span className="text-rainbow">
               Io sono la mia A.I. !
               <br />
-              Lui impara da te e tu impari da lui,
+              Lui impara da me e io imparo da lui,
               <br />
               e andrete insieme verso la conoscenza totale.
             </span>
