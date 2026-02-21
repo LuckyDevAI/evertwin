@@ -15,9 +15,6 @@ import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { lazy, Suspense } from "react";
-
-const ClawbotChat = lazy(() => import("@/components/ClawbotChat"));
 
 interface Message {
   role: "user" | "assistant";
@@ -716,13 +713,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           )}
         </div>
 
-        {/* 🦞 Clawbot */}
-        <div className="p-3 rounded-lg border border-border bg-card space-y-2">
-          <Suspense fallback={<div className="flex items-center justify-center py-8"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
-            <ClawbotChat />
-          </Suspense>
-        </div>
-
+        {/* Ri-istruisci il Gemello Periodicamente */}
         <div className={`p-3 rounded-lg border space-y-3 ${unreadInfo?.hasUnread ? 'border-primary bg-primary/10 animate-pulse' : 'border-primary/20 bg-primary/5'}`}>
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" />
