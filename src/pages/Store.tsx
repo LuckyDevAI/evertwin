@@ -132,6 +132,35 @@ const Store = () => {
         </div>
       </section>
 
+      {/* ═══ POEM BLOCK ═══ */}
+      <section className="py-20 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/5 to-background" />
+        <div className="container mx-auto px-6 relative z-10 text-center max-w-3xl">
+          <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight mb-8">
+            <span className="text-rainbow">
+              Il Tuo Gemello A.I.
+              <br />
+              la tua A.I. sei tu.
+            </span>
+            <br />
+            <span className="text-rainbow">
+              Lui impara da te
+              <br />
+              e tu impari da lui,
+              <br />
+              verso la conoscenza totale.
+            </span>
+            <br /><br />
+            <span className="text-foreground">Noi vivremo per sempre!</span>
+          </h2>
+          <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+            Porta con te il tuo gemello digitale ovunque vai.
+            <br />
+            La tua essenza, i tuoi ricordi, la tua voce — sempre accessibili.
+          </p>
+        </div>
+      </section>
+
       {/* ═══ EMOTIONAL NARRATIVE ═══ */}
       <section className="py-24 relative">
         <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/10 to-background" />
