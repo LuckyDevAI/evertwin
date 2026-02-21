@@ -1,4 +1,5 @@
 import SubscriptionManager from "@/components/SubscriptionManager";
+import AppFooter from "@/components/AppFooter";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -242,6 +243,7 @@ const Plans = () => {
           </CardContent>
         </Card>
       </div>
+      <AppFooter />
     </div>
   );
 };
