@@ -15,8 +15,7 @@ import {
   Info,
   FileText,
   Copy,
-  ChevronDown,
-  ChevronUp
+  ChevronDown
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import AudioVisualizer from "@/components/AudioVisualizer";
@@ -455,11 +454,7 @@ const VoiceSamplesUploader = () => {
                   <p className="text-xs text-muted-foreground">Scegli un testo per un campione vocale ottimale</p>
                 </div>
               </div>
-              {scriptOpen ? (
-                <ChevronUp className="h-5 w-5 text-muted-foreground" />
-              ) : (
-                <ChevronDown className="h-5 w-5 text-muted-foreground" />
-              )}
+            <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform duration-300 ${scriptOpen ? "rotate-180" : ""}`} />
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
