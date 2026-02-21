@@ -71,7 +71,7 @@ const Store = () => {
               <br />
               Lui impara da me e io imparo da lui,
               <br />
-              e andrete insieme verso la conoscenza totale.
+              e andremo insieme verso la conoscenza totale.
             </span>
             <br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
@@ -136,7 +136,7 @@ const Store = () => {
               <br />
               Lui impara da me e io imparo da lui,
               <br />
-              e andrete insieme verso la conoscenza totale.
+              e andremo insieme verso la conoscenza totale.
             </span>
             <br /><br />
             <span className="text-foreground">Noi vivremo per sempre!</span>
