@@ -6,7 +6,7 @@ const AppFooter = () => (
         <a href="/home" className="px-4 py-1.5 rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Home</a>
       </div>
       <span>Chi siamo: Gemello Digitale — Contatti: <a href="mailto:info@eternytwin.com" className="text-primary hover:text-foreground transition-colors">info@eternytwin.com</a></span>
-      <span>© 2026–2030 Gemello Digitale</span>
+      <span>© 2025–2030 Gemello Digitale</span>
     </div>
   </footer>
 );
