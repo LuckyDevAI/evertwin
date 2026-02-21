@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, Pencil, Plus, Trash2, Download } from "lucide-react";
+import { Menu, Pencil, Trash2, Download } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
@@ -21,7 +21,6 @@ interface ContentPrivacyMenuProps {
   initialState?: Partial<ContentPrivacyState>;
   onStateChange?: (contentId: string, state: ContentPrivacyState) => void;
   onEdit?: () => void;
-  onAdd?: () => void;
   onDelete?: () => void;
   onDownload?: () => void;
 }
@@ -31,7 +30,6 @@ const ContentPrivacyMenu = ({
   initialState,
   onStateChange,
   onEdit,
-  onAdd,
   onDelete,
   onDownload,
 }: ContentPrivacyMenuProps) => {
@@ -128,14 +126,10 @@ const ContentPrivacyMenu = ({
 
         {/* Edit Actions */}
         <DropdownMenuSeparator />
-        <div className="grid grid-cols-4 gap-1 py-1">
+        <div className="grid grid-cols-3 gap-1 py-1">
           <Button variant="ghost" size="sm" onClick={onEdit} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Pencil className="h-3.5 w-3.5 shrink-0" />
             {t('privacy.edit')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onAdd} className="text-xs gap-1.5 h-9 w-full justify-center">
-            <Plus className="h-3.5 w-3.5 shrink-0" />
-            {t('privacy.add')}
           </Button>
           <Button variant="ghost" size="sm" onClick={onDownload} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Download className="h-3.5 w-3.5 shrink-0" />
