@@ -119,6 +119,8 @@ const FAQChatbot = () => {
     "Quali piani di abbonamento ci sono?",
     "Come funziona la clonazione vocale?",
     "Come proteggo i miei dati sanitari?",
+    "Chi siamo?",
+    "Come posso contattarvi?",
   ];
 
   const suggestions = faqEntries.length > 0
