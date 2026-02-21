@@ -631,7 +631,6 @@ const VoiceSamplesUploader = () => {
                   </Button>
                   <ContentPrivacyMenu
                     contentId={sample.id}
-                    onEdit={() => handlePlay(sample)}
                     onDelete={() => handleDelete(sample)}
                   />
                 </div>
