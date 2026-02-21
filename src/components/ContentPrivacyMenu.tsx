@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface ContentPrivacyState {
   isOnline: boolean;
@@ -55,6 +57,70 @@ const ContentPrivacyMenu = ({
     const newState = { ...state, [key]: value };
     setState(newState);
     onStateChange?.(contentId, newState);
+  };
+
+  const handleDownload = async () => {
+    if (onDownload) {
+      onDownload();
+      return;
+    }
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast.error("Devi essere autenticato per scaricare.");
+        return;
+      }
+
+      // Map contentId prefixes to tables
+      const tableMap: Record<string, string> = {
+        "memories": "memories",
+        "stories": "stories",
+        "music": "music_preferences",
+        "work": "work_experiences",
+        "sport": "sport_activities",
+        "social": "social_content",
+        "chat": "saved_chats",
+        "health": "health_documents",
+        "tips": "tips",
+        "reminders": "reminders",
+        "routines": "routines",
+        "grocery": "grocery_items",
+        "videos": "videos",
+      };
+
+      // Find matching table from contentId
+      const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
+      const tableName = sectionKey ? tableMap[sectionKey] : null;
+
+      let exportData: any;
+
+      if (tableName) {
+        const { data, error } = await supabase
+          .from(tableName as any)
+          .select("*")
+          .eq("user_id", user.id);
+        if (error) throw error;
+        exportData = { section: sectionKey, exportDate: new Date().toISOString(), items: data || [] };
+      } else {
+        exportData = { section: contentId, exportDate: new Date().toISOString(), items: [] };
+        toast.info("Nessun dato specifico trovato per questa sezione.");
+      }
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${contentId}-${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("Download avviato!");
+    } catch (err: any) {
+      console.error("Download error:", err);
+      toast.error("Errore durante il download: " + err.message);
+    }
   };
 
   const renderMultiline = (text: string) => {
@@ -143,7 +209,7 @@ const ContentPrivacyMenu = ({
             <Pencil className="h-3.5 w-3.5 shrink-0" />
             {t('privacy.edit')}
           </Button>
-          <Button variant="ghost" size="sm" onClick={onDownload} className="text-xs gap-1.5 h-9 w-full justify-center">
+          <Button variant="ghost" size="sm" onClick={handleDownload} className="text-xs gap-1.5 h-9 w-full justify-center">
             <Download className="h-3.5 w-3.5 shrink-0" />
             Scarica
           </Button>
