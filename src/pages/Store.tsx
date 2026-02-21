@@ -73,7 +73,7 @@ const Store = () => {
               <br />
               e tu impari da lui,
               <br />
-              verso la conoscenza totale.
+              verso la conoscenza <span style={{ color: "rgb(255,5,3)" }}>totale</span>.
               <br />
               Noi vivremo per sempre
             </span>
