@@ -75,7 +75,7 @@ const Store = () => {
               <br />
               verso la conoscenza <span style={{ color: "rgb(255,5,3)" }}>totale</span>.
               <br />
-              Noi vivremo per sempre
+              <span style={{ color: "rgb(5,255,3)" }}>Noi vivremo per sempre!</span>
             </span>
           </h1>
 
