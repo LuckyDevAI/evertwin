@@ -5,7 +5,7 @@ const AppFooter = () => (
         <a href="/faq" className="px-4 py-1.5 rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">F.A.Q.</a>
         <a href="/home" className="px-4 py-1.5 rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Home</a>
       </div>
-      <span>© 2025–2030 Gemello Digitale</span>
+      <span>© 2025–2030 E.T. (Eterny Twin)</span>
     </div>
   </footer>
 );
