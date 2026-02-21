@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageCircle, ChevronDown, ChevronUp, Clock, AlignJustify, Trash2, Eye } from "lucide-react";
+import { MessageCircle, ChevronDown, Clock, AlignJustify, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -81,11 +81,7 @@ const SavedChatsRegistry = () => {
       >
         <MessageCircle className="h-8 w-8" />
         Chiacchierate salvate ({chats.length})
-        {listOpen ? (
-          <span className="ml-auto flex flex-col -space-y-3"><ChevronUp className="h-6 w-6" /><ChevronUp className="h-6 w-6" /></span>
-        ) : (
-          <span className="ml-auto flex flex-col -space-y-3"><ChevronDown className="h-6 w-6" /><ChevronDown className="h-6 w-6" /></span>
-        )}
+        <ChevronDown className={`ml-auto h-6 w-6 transition-transform duration-300 ${listOpen ? "rotate-180" : ""}`} />
       </button>
 
       {listOpen && <div className="space-y-2 max-h-[300px] overflow-y-auto">
@@ -100,11 +96,7 @@ const SavedChatsRegistry = () => {
                   <div className="flex items-center gap-2">
                     <MessageCircle className="h-3.5 w-3.5 text-primary flex-shrink-0" />
                     <span className="text-sm font-medium truncate">{chat.title}</span>
-                    {expandedId === chat.id ? (
-                      <span className="flex flex-col flex-shrink-0 -space-y-3"><ChevronUp className="h-6 w-6 text-muted-foreground" /><ChevronUp className="h-6 w-6 text-muted-foreground" /></span>
-                    ) : (
-                      <span className="flex flex-col flex-shrink-0 -space-y-3"><ChevronDown className="h-6 w-6 text-muted-foreground" /><ChevronDown className="h-6 w-6 text-muted-foreground" /></span>
-                    )}
+                    <ChevronDown className={`flex-shrink-0 h-6 w-6 text-muted-foreground transition-transform duration-300 ${expandedId === chat.id ? "rotate-180" : ""}`} />
                   </div>
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
