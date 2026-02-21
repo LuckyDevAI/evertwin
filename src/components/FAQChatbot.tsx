@@ -124,7 +124,7 @@ const FAQChatbot = () => {
   ];
 
   const suggestions = faqEntries.length > 0
-    ? faqEntries.slice(0, 6).map((e) => e.question)
+    ? [...faqEntries.slice(0, 6).map((e) => e.question), "Chi siamo?", "Come posso contattarvi?"]
     : defaultSuggestions;
 
   return (
