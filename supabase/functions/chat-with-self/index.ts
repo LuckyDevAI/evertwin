@@ -458,7 +458,7 @@ Rispondi sempre in italiano con il tono specificato. Usa i dettagli specifici da
     const errorMessage = error instanceof Error ? error.message : "Errore sconosciuto";
     console.error("Error in chat-with-self:", errorMessage);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: "Si è verificato un errore. Riprova più tardi." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

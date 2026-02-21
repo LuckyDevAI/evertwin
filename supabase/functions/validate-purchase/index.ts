@@ -157,7 +157,7 @@ serve(async (req) => {
   } catch (err: any) {
     console.error("Validate purchase error:", err);
     return new Response(
-      JSON.stringify({ error: err.message || "Internal error" }),
+      JSON.stringify({ error: "Errore nella validazione dell'acquisto. Riprova." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

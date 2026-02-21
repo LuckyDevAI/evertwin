@@ -117,7 +117,18 @@ serve(async (req) => {
 
     throw new Error("Invalid action");
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("WebAuthn authenticate error:", error instanceof Error ? error.message : error);
+    const safeMessages: Record<string, string> = {
+      "Email is required": "Email obbligatoria",
+      "User not found": "Utente non trovato",
+      "No biometric credentials registered": "Nessuna credenziale biometrica registrata",
+      "Challenge expired": "Challenge scaduto",
+      "Credential not found": "Credenziale non trovata",
+      "Missing fields": "Campi mancanti",
+      "Invalid action": "Azione non valida",
+    };
+    const msg = error instanceof Error ? (safeMessages[error.message] || "Errore di autenticazione") : "Errore di autenticazione";
+    return new Response(JSON.stringify({ error: msg }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

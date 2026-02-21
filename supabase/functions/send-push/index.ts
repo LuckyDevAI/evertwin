@@ -352,9 +352,8 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error in send-push:", msg);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error("Error in send-push:", error instanceof Error ? error.message : error);
+    return new Response(JSON.stringify({ error: "Errore nell'invio della notifica. Riprova." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
