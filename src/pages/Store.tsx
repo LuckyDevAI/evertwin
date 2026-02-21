@@ -68,6 +68,8 @@ const Store = () => {
             Il Tuo{" "}
             <span className="text-gradient">Gemello A.I.</span>
             <br />
+            <span className="text-muted-foreground text-2xl sm:text-3xl md:text-4xl">la tua A.I. sei tu.</span>
+            <br />
             <span style={{ color: "#FFD700" }}>
               <span className="text-gradient">
                 Lui impara da te
