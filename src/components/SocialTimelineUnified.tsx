@@ -1,6 +1,5 @@
 import { Clock } from "lucide-react";
 import SocialLinksManager from "./SocialLinksManager";
-import SocialTimeline from "./SocialTimeline";
 import ContentPrivacyMenu from "./ContentPrivacyMenu";
 
 const SocialTimelineUnified = () => {
@@ -19,11 +18,7 @@ const SocialTimelineUnified = () => {
         <ContentPrivacyMenu contentId="social-timeline" />
       </div>
 
-      {/* Gestione account social */}
       <SocialLinksManager />
-
-      {/* Timeline dei contenuti */}
-      <SocialTimeline />
     </div>
   );
 };
