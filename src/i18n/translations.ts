@@ -182,7 +182,7 @@ export const translations: Record<string, Record<string, string>> = {
     'dashboard.user': 'Utente',
     
     // Dashboard Tabs
-    'tab.chat': 'Chiacchiera con me AI',
+    'tab.chat': 'Parla con me AI',
     'tab.photo': 'Foto',
     'tab.video': 'Video',
     'tab.voice': 'Voce',
