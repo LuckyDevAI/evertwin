@@ -388,9 +388,15 @@ const SocialLinksManager = () => {
                     </div>
                     <div>
                       <div className="font-medium capitalize">{link.platform}</div>
-                      <div className="text-sm text-muted-foreground truncate max-w-[200px] md:max-w-[400px]">
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-muted-foreground truncate max-w-[200px] md:max-w-[400px] hover:text-primary hover:underline block"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {link.url}
-                      </div>
+                      </a>
                       {link.last_scan_at && (
                         <div className="text-xs text-primary mt-1">
                           Ultima: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
