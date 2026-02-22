@@ -377,10 +377,7 @@ const SocialLinksManager = () => {
             return (
               <div key={link.id}>
                 <div
-                  className={`flex items-center justify-between p-4 rounded-xl bg-card border transition-colors cursor-pointer ${
-                    isSelected ? "border-primary" : "border-border hover:border-primary/30"
-                  }`}
-                  onClick={() => setSelectedLink(isSelected ? null : link.id)}
+                  className="flex items-center justify-between p-4 rounded-xl bg-card border border-border hover:border-primary/30 transition-colors"
                 >
                   <div className="flex items-center gap-4">
                     <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -397,101 +394,13 @@ const SocialLinksManager = () => {
                       >
                         {link.url}
                       </a>
-                      {link.last_scan_at && (
-                        <div className="text-xs text-primary mt-1">
-                          Ultima: {new Date(link.last_scan_at).toLocaleDateString("it-IT")}
-                        </div>
-                      )}
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <ContentPrivacyMenu contentId={`social-link-${link.id}`} onDelete={() => removeLink(link.id)} />
-                    </div>
+                    <ContentPrivacyMenu contentId={`social-link-${link.id}`} onDelete={() => removeLink(link.id)} />
                   </div>
                 </div>
-
-                {/* Contents for selected link */}
-                {isSelected && (
-                  <div className="mt-2 ml-4 space-y-2">
-                    {contents.length === 0 ? (
-                      <p className="text-sm text-muted-foreground p-4">
-                        Nessun contenuto. Avvia una scansione per importare.
-                      </p>
-                    ) : (
-                      contents.map((content) => (
-                        <div
-                          key={content.id}
-                          className={`p-3 rounded-lg border ${
-                            content.is_visible
-                              ? "bg-card border-border"
-                              : "bg-muted/50 border-muted opacity-60"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex-1 min-w-0">
-                              {/* Subtitle with platform and date */}
-                              <div className="text-xs text-muted-foreground mb-2 italic">
-                                Da {getPlatformLabel(link.platform)} del {formatPublishDate(content.original_date)}
-                              </div>
-                              <div className="text-xs text-primary uppercase mb-1">
-                                {content.content_type}
-                              </div>
-                              {content.content_text && (
-                                <p className="text-sm line-clamp-3">
-                                  {content.content_text}
-                                </p>
-                              )}
-                              {content.media_urls && content.media_urls.length > 0 && (
-                                <div className="flex gap-1 mt-2 overflow-x-auto">
-                                  {content.media_urls.slice(0, 4).map((url, i) => (
-                                    <img
-                                      key={i}
-                                      src={url}
-                                      alt=""
-                                      className="h-16 w-16 object-cover rounded"
-                                    />
-                                  ))}
-                                  {content.media_urls.length > 4 && (
-                                    <div className="h-16 w-16 bg-muted rounded flex items-center justify-center text-sm">
-                                      +{content.media_urls.length - 4}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                              <div className="text-xs text-muted-foreground mt-2">
-                                Importato: {new Date(content.scraped_at).toLocaleString("it-IT")}
-                              </div>
-                            </div>
-                            <div className="flex gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => toggleContentVisibility(content.id, !content.is_visible)}
-                                title={content.is_visible ? "Nascondi" : "Mostra"}
-                              >
-                                {content.is_visible ? (
-                                  <Eye className="h-4 w-4" />
-                                ) : (
-                                  <EyeOff className="h-4 w-4" />
-                                )}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => deleteContent(content.id)}
-                                className="text-muted-foreground hover:text-destructive"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}
