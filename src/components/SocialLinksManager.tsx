@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { 
-  Link, Plus, Trash2, RefreshCw, Instagram, Facebook, 
+  Link, Plus, Trash2, Instagram, Facebook, 
   Twitter, Youtube, Linkedin, Globe, Loader2, Eye, EyeOff,
   CalendarClock
 } from "lucide-react";
+import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 
 interface SocialLink {
   id: string;
@@ -421,33 +422,9 @@ const SocialLinksManager = () => {
                         30gg
                       </button>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        scanLink(link.id);
-                      }}
-                      disabled={isScanning}
-                      title="Avvia / aggiorna scansione manualmente"
-                    >
-                      {isScanning ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="h-4 w-4" />
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeLink(link.id);
-                      }}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <ContentPrivacyMenu contentId={`social-link-${link.id}`} onDelete={() => removeLink(link.id)} />
+                    </div>
                   </div>
                 </div>
 
