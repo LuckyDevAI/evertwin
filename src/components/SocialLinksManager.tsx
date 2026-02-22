@@ -400,28 +400,6 @@ const SocialLinksManager = () => {
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-full border border-border overflow-hidden text-xs" onClick={(e) => e.stopPropagation()} title="Scansione automatica">
-                      <button
-                        onClick={() => updateFrequency(link.id, 7)}
-                        className={`px-2 py-1 transition-colors ${
-                          link.scan_frequency_days === 7
-                            ? "bg-primary text-primary-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        7gg
-                      </button>
-                      <button
-                        onClick={() => updateFrequency(link.id, 30)}
-                        className={`px-2 py-1 transition-colors ${
-                          link.scan_frequency_days === 30 || !link.scan_frequency_days
-                            ? "bg-primary text-primary-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        30gg
-                      </button>
-                    </div>
                     <div onClick={(e) => e.stopPropagation()}>
                       <ContentPrivacyMenu contentId={`social-link-${link.id}`} onDelete={() => removeLink(link.id)} />
                     </div>
