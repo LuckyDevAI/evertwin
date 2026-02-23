@@ -553,6 +553,7 @@ const Home = () => {
               { icon: "🌳", label: "Albero genealogico" },
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
+              { icon: "🎧", label: "Audiolibri" },
               { icon: "🖨️", label: "3D Print" },
               { icon: "🏠", label: "Casa smart" },
               { icon: "🍕", label: "Cibi preferiti" },
