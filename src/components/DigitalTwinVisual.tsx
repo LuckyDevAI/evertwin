@@ -137,7 +137,7 @@ const DigitalTwinVisual = () => {
           />
         ) : (
           <div className="text-primary-foreground font-display text-xl font-bold">
-            Gemello
+            AI
           </div>
         )}
 
