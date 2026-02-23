@@ -2,10 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Key, Eye, EyeOff, Cloud
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { toast as sonnerToast } from "sonner";
@@ -38,7 +37,7 @@ const AVAILABLE_MODELS: ModelInfo[] = [
   },
 ];
 
-type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting" | "zai-ready";
+type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
 
 const LocalAIManager = () => {
   const [status, setStatus] = useState<EngineStatus>("idle");
@@ -52,8 +51,6 @@ const LocalAIManager = () => {
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
-  const [zaiApiKey, setZaiApiKey] = useState(() => localStorage.getItem("zai_api_key") || "");
-  const [showZaiKey, setShowZaiKey] = useState(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -210,97 +207,10 @@ const LocalAIManager = () => {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (status === "zai-ready") {
-        sendZaiMessage();
-      } else {
-        sendMessage();
-      }
+      sendMessage();
     }
   };
 
-  const startZaiChat = useCallback(() => {
-    if (!zaiApiKey) {
-      sonnerToast.error("Inserisci la Z.AI API Key prima di avviare la chat");
-      return;
-    }
-    setStatus("zai-ready");
-    setMessages([]);
-    setErrorMsg(null);
-    toast({ title: "Z.AI Cloud pronta!", description: "Chat con GLM via Z.AI" });
-  }, [zaiApiKey, toast]);
-
-  const sendZaiMessage = useCallback(async () => {
-    if (!inputText.trim() || isGenerating || !zaiApiKey) return;
-
-    const userMsg: ChatMessage = { role: "user", content: inputText.trim() };
-    const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
-    setInputText("");
-    setIsGenerating(true);
-
-    try {
-      const ZAI_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/zai-chat`;
-      const resp = await fetch(ZAI_CHAT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({
-          messages: newMessages,
-          apiKey: zaiApiKey,
-          model: "glm-4-flash-250414",
-        }),
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({ error: "Errore Z.AI" }));
-        sonnerToast.error(err.error || "Errore Z.AI");
-        setIsGenerating(false);
-        return;
-      }
-
-      const reader = resp.body!.getReader();
-      const decoder = new TextDecoder();
-      let assistantContent = "";
-      let textBuffer = "";
-      setMessages(prev => [...prev, { role: "assistant", content: "" }]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        textBuffer += decoder.decode(value, { stream: true });
-
-        let newlineIndex: number;
-        while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-          let line = textBuffer.slice(0, newlineIndex);
-          textBuffer = textBuffer.slice(newlineIndex + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) {
-              assistantContent += content;
-              setMessages(prev => {
-                const updated = [...prev];
-                updated[updated.length - 1] = { role: "assistant", content: assistantContent };
-                return updated;
-              });
-            }
-          } catch { /* partial */ }
-        }
-      }
-    } catch (err: any) {
-      console.error("Z.AI chat error:", err);
-      sonnerToast.error("Errore nella connessione a Z.AI");
-    } finally {
-      setIsGenerating(false);
-    }
-  }, [inputText, messages, isGenerating, zaiApiKey]);
 
   const toggleRecording = useCallback(() => {
     if (isRecording) {
@@ -408,61 +318,6 @@ const LocalAIManager = () => {
         </div>
       </div>
 
-      {/* Z.AI API Key */}
-      <div className="p-3 rounded-lg border border-border bg-secondary/20 space-y-2">
-        <div className="flex items-center gap-2">
-          <Key className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Z.AI API Key</span>
-        </div>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Input
-              type={showZaiKey ? "text" : "password"}
-              value={zaiApiKey}
-              onChange={(e) => setZaiApiKey(e.target.value)}
-              placeholder="Inserisci la tua Z.AI API Key..."
-              className="pr-9 text-sm"
-            />
-            <button
-              type="button"
-              onClick={() => setShowZaiKey(!showZaiKey)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              {showZaiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          <Button
-            onClick={() => {
-              if (zaiApiKey.trim()) {
-                localStorage.setItem("zai_api_key", zaiApiKey.trim());
-                sonnerToast.success("API Key Z.AI salvata!");
-              } else {
-                localStorage.removeItem("zai_api_key");
-                sonnerToast.info("API Key Z.AI rimossa");
-              }
-            }}
-            variant="outline"
-            size="sm"
-            className="shrink-0 gap-1.5"
-          >
-            <CheckCircle className="h-3.5 w-3.5" />
-            Salva
-          </Button>
-        </div>
-        {zaiApiKey && (
-          <div className="space-y-2">
-            <p className="text-xs text-primary flex items-center gap-1">
-              <CheckCircle className="h-3 w-3" /> Key salvata localmente
-            </p>
-            {(status === "idle" || status === "error") && (
-              <Button onClick={startZaiChat} variant="outline" className="w-full gap-2" size="sm">
-                <Cloud className="h-4 w-4" />
-                Avvia Chat Z.AI Cloud (GLM-4 Flash)
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
 
       {/* Status + Model Select (when idle or error) */}
       {(status === "idle" || status === "error") && (
@@ -601,21 +456,17 @@ const LocalAIManager = () => {
         </div>
       )}
 
-      {/* Ready - Chat Interface (Local or Z.AI) */}
-      {(status === "ready" || status === "zai-ready") && (
+      {/* Ready - Chat Interface */}
+      {status === "ready" && (
         <div className="space-y-3">
           {/* Model info bar */}
           <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/20">
             <div className="flex items-center gap-2">
-              {status === "zai-ready" ? <Cloud className="h-4 w-4 text-primary" /> : <CheckCircle className="h-4 w-4 text-primary" />}
+              <CheckCircle className="h-4 w-4 text-primary" />
               <div>
-                <p className="text-sm font-medium">{status === "zai-ready" ? "Z.AI GLM-4 Flash" : selectedModel.name}</p>
+                <p className="text-sm font-medium">{selectedModel.name}</p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  {status === "zai-ready" ? (
-                    <><Cloud className="h-3 w-3" /> Cloud • Pronto</>
-                  ) : (
-                    <><WifiOff className="h-3 w-3" /> Offline • Pronto</>
-                  )}
+                  <WifiOff className="h-3 w-3" /> Offline • Pronto
                 </p>
               </div>
             </div>
@@ -623,7 +474,7 @@ const LocalAIManager = () => {
               <Button variant="ghost" size="sm" onClick={() => { setMessages([]); }} title="Nuova chat">
                 <RefreshCw className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => { if (status === "zai-ready") { setStatus("idle"); setMessages([]); } else { unloadModel(); } }} title={status === "zai-ready" ? "Chiudi Z.AI" : "Scarica modello"}>
+              <Button variant="ghost" size="sm" onClick={unloadModel} title="Scarica modello">
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
@@ -636,9 +487,9 @@ const LocalAIManager = () => {
           >
             {messages.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
-                {status === "zai-ready" ? <Cloud className="h-10 w-10 mx-auto mb-3 opacity-50" /> : <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />}
+                <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
                 <p className="text-sm">Scrivi un messaggio per iniziare!</p>
-                <p className="text-xs mt-1">{status === "zai-ready" ? "Chat con Z.AI GLM-4 Flash via cloud" : "L'A.I. risponde interamente sul tuo dispositivo"}</p>
+                <p className="text-xs mt-1">L'A.I. risponde interamente sul tuo dispositivo</p>
               </div>
             ) : (
               messages.map((msg, i) => (
@@ -692,7 +543,7 @@ const LocalAIManager = () => {
               disabled={isGenerating}
             />
             <Button 
-              onClick={status === "zai-ready" ? sendZaiMessage : sendMessage} 
+              onClick={sendMessage} 
               disabled={!inputText.trim() || isGenerating}
               size="icon"
               className="shrink-0 h-[44px] w-[44px]"
