@@ -1740,6 +1740,10 @@ export type Database = {
         Returns: boolean
       }
       hash_otp_code: { Args: { otp: string }; Returns: string }
+      increment_faq_counter: {
+        Args: { _counter: string; _entry_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "manager"
