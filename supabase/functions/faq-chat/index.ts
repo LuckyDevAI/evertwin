@@ -48,7 +48,7 @@ serve(async (req) => {
       // Fetch existing FAQ entries for context
       const { data: faqEntries } = await supabase
         .from("faq_entries")
-        .select("question, answer, category")
+        .select("id, question, answer, category")
         .eq("is_active", true)
         .order("usage_count", { ascending: false })
         .limit(50);
@@ -152,9 +152,10 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
           f.question.toLowerCase().includes(lowerQ.slice(0, 20))
         );
         if (match) {
-          await supabase.from("faq_entries")
-            .update({ usage_count: (match as any).usage_count + 1 })
-            .eq("question", match.question);
+          await supabase.rpc("increment_faq_counter", {
+            _entry_id: (match as any).id,
+            _counter: "usage_count",
+          });
         }
       }
 
