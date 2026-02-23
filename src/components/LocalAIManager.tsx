@@ -1,15 +1,12 @@
-import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Server
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { toast as sonnerToast } from "sonner";
-
-const Gemma3Chat = lazy(() => import("@/components/Gemma3Chat"));
 
 
 interface ChatMessage {
@@ -49,7 +46,6 @@ const AVAILABLE_MODELS: ModelInfo[] = [
 type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
 
 const LocalAIManager = () => {
-  const [activeTab, setActiveTab] = useState<"webllm" | "gemma3">("webllm");
   const [status, setStatus] = useState<EngineStatus>("idle");
   const [selectedModelId, setSelectedModelId] = useState(AVAILABLE_MODELS[0].id);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -342,31 +338,9 @@ const LocalAIManager = () => {
         </div>
       </div>
 
-      {/* Tab selector */}
-      <div className="flex gap-2 border-b border-border pb-2">
-        <button
-          onClick={() => setActiveTab("webllm")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-t-lg text-sm font-medium transition-colors ${activeTab === "webllm" ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          <Cpu className="h-4 w-4" /> WebLLM (Browser)
-        </button>
-        <button
-          onClick={() => setActiveTab("gemma3")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-t-lg text-sm font-medium transition-colors ${activeTab === "gemma3" ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          <Server className="h-4 w-4" /> Gemma 3 (Ollama)
-        </button>
-      </div>
 
-      {/* Gemma 3 Tab */}
-      {activeTab === "gemma3" && (
-        <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
-          <Gemma3Chat />
-        </Suspense>
-      )}
-
-      {/* WebLLM Tab */}
-      {activeTab === "webllm" && (<>
+      {/* WebLLM Content */}
+      {(<>
 
 
 
