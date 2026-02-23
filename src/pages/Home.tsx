@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -51,6 +51,7 @@ const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListene
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const TipsManager = lazy(() => import("@/components/TipsManager"));
+const CareersManager = lazy(() => import("@/components/CareersManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -79,7 +80,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers";
 
 interface ProfileData {
   first_name: string | null;
@@ -205,6 +206,7 @@ const Home = () => {
       { id: "faq" as TabId, icon: HelpCircle, label: "F.A.Q." },
       { id: "photo" as TabId, icon: Camera, label: t('tab.photo') },
       { id: "grocery" as TabId, icon: ShoppingCart, label: t('tab.grocery') },
+      { id: "careers" as TabId, icon: Handshake, label: "Lavora con noi" },
       { id: "language" as TabId, icon: Globe, label: t('tab.language') || "Lingua" },
       { id: "music" as TabId, icon: Music, label: "Musica" },
       { id: "profile" as TabId, icon: UserPen, label: "Profilo" },
@@ -537,6 +539,7 @@ const Home = () => {
             )
             : activeTab === "faq" ? <FAQChatbot />
             : activeTab === "tips" ? <TipsManager />
+            : activeTab === "careers" ? <CareersManager />
             : null
           }
         </div>
@@ -562,7 +565,6 @@ const Home = () => {
               { icon: "🎬", label: "Film preferiti" },
               { icon: "🎓", label: "Formazione" },
               { icon: "💼", label: "Lavoro" },
-              { icon: "🤝", label: "Lavora con noi" },
               { icon: "📧", label: "Lettere future" },
               { icon: "📚", label: "Libri" },
               { icon: "📍", label: "Luoghi del cuore" },
@@ -601,7 +603,7 @@ const Home = () => {
                   { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
                   { icon: "🖨️", label: "3D Print" }, { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
                   { icon: "📖", label: "Diario pubblico" }, { icon: "💊", label: "Farmaci smart" }, { icon: "🎬", label: "Film preferiti" },
-                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "Lavoro" }, { icon: "🤝", label: "Lavora con noi" }, { icon: "📧", label: "Lettere future" },
+                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "Lavoro" }, { icon: "📧", label: "Lettere future" },
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
                   { icon: "📺", label: "Mia Serie" }, { icon: "📰", label: "Notizie" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
                   { icon: "❤️", label: "Salute" }, { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
