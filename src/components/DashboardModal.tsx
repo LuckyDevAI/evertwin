@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Palette, Globe, HelpCircle } from "lucide-react";
+import { LogOut, Settings, Shield, X, Calendar, Clock, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, Dumbbell, Heart, Briefcase, UserPen, Music, Bird, Palette, Globe, HelpCircle, Languages } from "lucide-react";
 import AuthForm from "./AuthForm";
 import HeirsManager from "./HeirsManager";
 import FamilyTreeVisualization from "./FamilyTreeVisualization";
@@ -28,6 +28,7 @@ import MusicManager from "./MusicManager";
 import CuckooClock from "./CuckooClock";
 import ThemeSelector from "./ThemeSelector";
 import LanguageSelector from "./LanguageSelector";
+import TranslatorManager from "./TranslatorManager";
 import PushNotificationToggle from "./PushNotificationToggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,7 @@ interface ProfileData {
 const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: DashboardModalProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "theme" | "language" | "faq">("chat");
+  const [activeTab, setActiveTab] = useState<"photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "theme" | "language" | "faq" | "translator">("chat");
   const [profileData, setProfileData] = useState<ProfileData>({ first_name: null, last_name: null, relationship: null });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { t, currentLanguage } = useLanguage();
@@ -281,6 +282,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     { id: "stories" as const, icon: BookOpen, label: t('tab.stories') },
                     { id: "theme" as const, icon: Palette, label: t('tab.theme') || "Tema" },
                     { id: "timeline" as const, icon: Clock, label: "Cronistoria Social" },
+                    { id: "translator" as const, icon: Languages, label: "Traduttore" },
                     { id: "video" as const, icon: Video, label: t('tab.video') },
                     { id: "voice" as const, icon: Mic, label: t('tab.voice') },
                     { id: "work" as const, icon: Briefcase, label: t('tab.work') },
@@ -421,6 +423,8 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 </div>
               ) : activeTab === "faq" ? (
                 <FAQChatbot />
+              ) : activeTab === "translator" ? (
+                <TranslatorManager />
               ) : null}
             </div>
           )}

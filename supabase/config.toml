@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.qwen3]
 verify_jwt = false
+
+[functions.translate]
+verify_jwt = false
