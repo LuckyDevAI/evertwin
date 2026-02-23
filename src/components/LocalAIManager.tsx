@@ -15,6 +15,7 @@ const Gemma3Chat = lazy(() => import("@/components/Gemma3Chat"));
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  thinking?: string;
 }
 
 interface ModelInfo {
@@ -25,6 +26,12 @@ interface ModelInfo {
 }
 
 const AVAILABLE_MODELS: ModelInfo[] = [
+  {
+    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+    name: "DeepSeek R1 1.5B",
+    size: "~1.1 GB",
+    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
+  },
   {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
@@ -187,17 +194,31 @@ const LocalAIManager = () => {
         stream: true,
       });
 
-      let assistantContent = "";
-      setMessages(prev => [...prev, { role: "assistant", content: "" }]);
+      let fullContent = "";
+      setMessages(prev => [...prev, { role: "assistant", content: "", thinking: "" }]);
 
       for await (const chunk of response) {
         const delta = chunk.choices[0]?.delta?.content || "";
-        assistantContent += delta;
-        setMessages(prev => {
-          const updated = [...prev];
-          updated[updated.length - 1] = { role: "assistant", content: assistantContent };
-          return updated;
-        });
+        fullContent += delta;
+
+        // Parse <think> tags for chain-of-thought
+        const thinkMatch = fullContent.match(/^<think>([\s\S]*?)(<\/think>)?([\s\S]*)$/);
+        if (thinkMatch) {
+          const thinkContent = thinkMatch[1] || "";
+          const thinkClosed = !!thinkMatch[2];
+          const afterThink = thinkClosed ? (thinkMatch[3] || "").trim() : "";
+          setMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: "assistant", content: afterThink, thinking: thinkContent.trim() };
+            return updated;
+          });
+        } else {
+          setMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: "assistant", content: fullContent };
+            return updated;
+          });
+        }
       }
     } catch (err: any) {
       console.error("Generation error:", err);
@@ -524,16 +545,40 @@ const LocalAIManager = () => {
             ) : (
               messages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] px-3 py-2 rounded-xl text-sm ${
-                    msg.role === "user" 
-                      ? "bg-primary text-primary-foreground" 
-                      : "bg-secondary text-secondary-foreground"
-                  }`}>
-                    {msg.content || (
-                      <span className="inline-flex items-center gap-1 text-muted-foreground">
-                        <Loader2 className="h-3 w-3 animate-spin" /> Penso...
-                      </span>
+                  <div className={`max-w-[85%] space-y-1.5`}>
+                    {/* Thinking block (chain-of-thought) */}
+                    {msg.thinking && (
+                      <details className="group" open={!msg.content && isGenerating}>
+                        <summary className="cursor-pointer flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                          <span className="text-amber-500">💭</span>
+                          <span>Ragionamento</span>
+                          {!msg.content && isGenerating && (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          )}
+                        </summary>
+                        <div className="mt-1 px-3 py-2 rounded-lg bg-amber-500/5 border border-amber-500/20 text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                          {msg.thinking}
+                        </div>
+                      </details>
                     )}
+                    {/* Message content */}
+                    <div className={`px-3 py-2 rounded-xl text-sm ${
+                      msg.role === "user" 
+                        ? "bg-primary text-primary-foreground" 
+                        : "bg-secondary text-secondary-foreground"
+                    }`}>
+                      {msg.content || (
+                        msg.thinking ? (
+                          <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">
+                            <Loader2 className="h-3 w-3 animate-spin" /> Sto ragionando...
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-muted-foreground">
+                            <Loader2 className="h-3 w-3 animate-spin" /> Penso...
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
                 </div>
               ))
