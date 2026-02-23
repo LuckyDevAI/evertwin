@@ -69,6 +69,10 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
     { id: "lmstudio-community/gemma-2-9b-it-GGUF", object: "model" },
     { id: "lmstudio-community/Mistral-7B-Instruct-v0.3-GGUF", object: "model" },
     { id: "lmstudio-community/Qwen2.5-7B-Instruct-GGUF", object: "model" },
+    { id: "gpt-oss", object: "model" },
+    { id: "Qwen3", object: "model" },
+    { id: "Gemma3", object: "model" },
+    { id: "DeepSeek", object: "model" },
   ];
 
   const loadModels = useCallback(async () => {
