@@ -418,10 +418,7 @@ const LocalAIManager = () => {
             <Input
               type={showZaiKey ? "text" : "password"}
               value={zaiApiKey}
-              onChange={(e) => {
-                setZaiApiKey(e.target.value);
-                localStorage.setItem("zai_api_key", e.target.value);
-              }}
+              onChange={(e) => setZaiApiKey(e.target.value)}
               placeholder="Inserisci la tua Z.AI API Key..."
               className="pr-9 text-sm"
             />
@@ -433,6 +430,23 @@ const LocalAIManager = () => {
               {showZaiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          <Button
+            onClick={() => {
+              if (zaiApiKey.trim()) {
+                localStorage.setItem("zai_api_key", zaiApiKey.trim());
+                sonnerToast.success("API Key Z.AI salvata!");
+              } else {
+                localStorage.removeItem("zai_api_key");
+                sonnerToast.info("API Key Z.AI rimossa");
+              }
+            }}
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-1.5"
+          >
+            <CheckCircle className="h-3.5 w-3.5" />
+            Salva
+          </Button>
         </div>
         {zaiApiKey && (
           <div className="space-y-2">
