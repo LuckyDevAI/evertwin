@@ -7,7 +7,7 @@ const ITEMS: { type: StorageType; label: string; icon: typeof Image; colorClass:
   { type: "photos", label: "Foto", icon: Image, colorClass: "text-blue-500" },
   { type: "videos", label: "Video", icon: Video, colorClass: "text-purple-500" },
   { type: "audio", label: "Audio", icon: Mic, colorClass: "text-emerald-500" },
-  { type: "chats", label: "Chiaccherate", icon: MessageCircle, colorClass: "text-amber-500" },
+  { type: "chats", label: "Chat", icon: MessageCircle, colorClass: "text-amber-500" },
 ];
 
 const StorageQuotaDisplay = () => {

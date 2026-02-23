@@ -158,7 +158,7 @@ export const useStorageQuota = (): UseStorageQuotaReturn => {
 
       if (newTotal > limit) {
         const remaining = limit - currentUsage;
-        const labels: Record<StorageType, string> = { photos: "le foto", videos: "i video", audio: "l'audio", chats: "le chiaccherate" };
+        const labels: Record<StorageType, string> = { photos: "le foto", videos: "i video", audio: "l'audio", chats: "le chat" };
         return {
           allowed: false,
           message: `Spazio insufficiente. Hai ${formatBytes(remaining)} disponibili per ${labels[type]}. Il file è ${formatBytes(fileSize)}.`,
