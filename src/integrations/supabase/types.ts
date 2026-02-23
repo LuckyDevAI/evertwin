@@ -547,6 +547,110 @@ export type Database = {
         }
         Relationships: []
       }
+      lm_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          max_tokens: number | null
+          model_id: string
+          system_prompt: string | null
+          temperature: number | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          max_tokens?: number | null
+          model_id: string
+          system_prompt?: string | null
+          temperature?: number | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_tokens?: number | null
+          model_id?: string
+          system_prompt?: string | null
+          temperature?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lm_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          duration_ms: number | null
+          id: string
+          role: string
+          tokens_used: number | null
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          role: string
+          tokens_used?: number | null
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          role?: string
+          tokens_used?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lm_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "lm_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lm_settings: {
+        Row: {
+          created_at: string
+          default_model: string | null
+          id: string
+          lmstudio_url: string | null
+          stream_enabled: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          lmstudio_url?: string | null
+          stream_enabled?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          lmstudio_url?: string | null
+          stream_enabled?: boolean | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           created_at: string
