@@ -248,7 +248,7 @@ const LocalAIManager = () => {
         body: JSON.stringify({
           messages: newMessages,
           apiKey: zaiApiKey,
-          model: "glm-4-flash",
+          model: "glm-4-flash-250414",
         }),
       });
 
