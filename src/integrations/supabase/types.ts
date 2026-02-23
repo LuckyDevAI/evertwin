@@ -813,6 +813,170 @@ export type Database = {
         }
         Relationships: []
       }
+      qwen3_messages: {
+        Row: {
+          content: string
+          created_at: string | null
+          duration_ms: number | null
+          id: string
+          model: string | null
+          role: string
+          session_id: string
+          thinking: string | null
+          tokens_eval: number | null
+          tokens_prompt: number | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          model?: string | null
+          role: string
+          session_id: string
+          thinking?: string | null
+          tokens_eval?: number | null
+          tokens_prompt?: number | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          model?: string | null
+          role?: string
+          session_id?: string
+          thinking?: string | null
+          tokens_eval?: number | null
+          tokens_prompt?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qwen3_messages_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "qwen3_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      qwen3_models: {
+        Row: {
+          context_len: number | null
+          created_at: string | null
+          display_name: string
+          id: string
+          is_default: boolean | null
+          name: string
+          size_gb: number | null
+        }
+        Insert: {
+          context_len?: number | null
+          created_at?: string | null
+          display_name: string
+          id?: string
+          is_default?: boolean | null
+          name: string
+          size_gb?: number | null
+        }
+        Update: {
+          context_len?: number | null
+          created_at?: string | null
+          display_name?: string
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          size_gb?: number | null
+        }
+        Relationships: []
+      }
+      qwen3_sessions: {
+        Row: {
+          archived: boolean | null
+          created_at: string | null
+          id: string
+          model: string
+          pinned: boolean | null
+          temperature: number | null
+          thinking_mode: boolean | null
+          title: string
+          total_tokens: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean | null
+          created_at?: string | null
+          id?: string
+          model?: string
+          pinned?: boolean | null
+          temperature?: number | null
+          thinking_mode?: boolean | null
+          title?: string
+          total_tokens?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          archived?: boolean | null
+          created_at?: string | null
+          id?: string
+          model?: string
+          pinned?: boolean | null
+          temperature?: number | null
+          thinking_mode?: boolean | null
+          title?: string
+          total_tokens?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      qwen3_settings: {
+        Row: {
+          created_at: string | null
+          default_model: string
+          id: string
+          max_tokens: number | null
+          ollama_url: string
+          system_prompt: string | null
+          temperature: number | null
+          thinking_enabled: boolean | null
+          top_k: number | null
+          top_p: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          default_model?: string
+          id?: string
+          max_tokens?: number | null
+          ollama_url?: string
+          system_prompt?: string | null
+          temperature?: number | null
+          thinking_enabled?: boolean | null
+          top_k?: number | null
+          top_p?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          default_model?: string
+          id?: string
+          max_tokens?: number | null
+          ollama_url?: string
+          system_prompt?: string | null
+          temperature?: number | null
+          thinking_enabled?: boolean | null
+          top_k?: number | null
+          top_p?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       reminders: {
         Row: {
           created_at: string

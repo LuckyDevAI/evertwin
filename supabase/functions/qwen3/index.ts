@@ -1,0 +1,211 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+type Action =
+  | "get_settings"
+  | "upsert_settings"
+  | "new_session"
+  | "list_sessions"
+  | "get_session"
+  | "update_session"
+  | "delete_session"
+  | "save_message"
+  | "list_messages"
+  | "get_models";
+
+interface RequestBody {
+  action: Action;
+  [key: string]: unknown;
+}
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return json({ error: "Non autorizzato" }, 401);
+  }
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } }
+  );
+
+  const token = authHeader.replace("Bearer ", "");
+  const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims(token);
+  if (claimsErr || !claimsData?.claims) {
+    return json({ error: "Non autorizzato" }, 401);
+  }
+  const userId = claimsData.claims.sub as string;
+
+  const body: RequestBody = await req.json().catch(() => ({} as RequestBody));
+
+  switch (body.action) {
+    case "get_models": {
+      const { data, error } = await supabase
+        .from("qwen3_models")
+        .select("name, display_name, size_gb, context_len, is_default")
+        .order("size_gb");
+      if (error) return json({ error: error.message }, 500);
+      return json({ models: data });
+    }
+
+    case "get_settings": {
+      const { data } = await supabase
+        .from("qwen3_settings")
+        .select("*")
+        .eq("user_id", userId)
+        .single();
+      return json({ settings: data ?? null });
+    }
+
+    case "upsert_settings": {
+      const { settings } = body as { settings: Record<string, unknown> };
+      const { data, error } = await supabase
+        .from("qwen3_settings")
+        .upsert({ ...settings, user_id: userId }, { onConflict: "user_id" })
+        .select()
+        .single();
+      if (error) return json({ error: error.message }, 500);
+      return json({ settings: data });
+    }
+
+    case "new_session": {
+      const { model, thinking_mode, temperature, title } = body as Record<string, unknown>;
+      const { data, error } = await supabase
+        .from("qwen3_sessions")
+        .insert({
+          user_id: userId,
+          title: title ?? "Nuova Chat",
+          model: model ?? "qwen3:8b",
+          thinking_mode: thinking_mode ?? true,
+          temperature: temperature ?? 0.7,
+        })
+        .select()
+        .single();
+      if (error) return json({ error: error.message }, 500);
+      return json({ session: data });
+    }
+
+    case "list_sessions": {
+      const { archived = false, limit = 40 } = body as Record<string, unknown>;
+      const { data, error } = await supabase
+        .from("qwen3_sessions")
+        .select("id, title, model, thinking_mode, total_tokens, pinned, created_at, updated_at")
+        .eq("user_id", userId)
+        .eq("archived", archived)
+        .order("pinned", { ascending: false })
+        .order("updated_at", { ascending: false })
+        .limit(Number(limit));
+      if (error) return json({ error: error.message }, 500);
+      return json({ sessions: data });
+    }
+
+    case "get_session": {
+      const { session_id } = body as { session_id: string };
+      const [sessRes, msgRes] = await Promise.all([
+        supabase.from("qwen3_sessions").select("*").eq("id", session_id).eq("user_id", userId).single(),
+        supabase.from("qwen3_messages").select("*").eq("session_id", session_id).order("created_at"),
+      ]);
+      if (sessRes.error) return json({ error: sessRes.error.message }, 404);
+      return json({ session: sessRes.data, messages: msgRes.data ?? [] });
+    }
+
+    case "update_session": {
+      const { session_id, ...updates } = body as Record<string, unknown>;
+      const allowed = ["title", "pinned", "archived", "model", "thinking_mode", "temperature"];
+      const patch = Object.fromEntries(
+        Object.entries(updates).filter(([k]) => allowed.includes(k))
+      );
+      const { data, error } = await supabase
+        .from("qwen3_sessions")
+        .update(patch)
+        .eq("id", session_id)
+        .eq("user_id", userId)
+        .select()
+        .single();
+      if (error) return json({ error: error.message }, 500);
+      return json({ session: data });
+    }
+
+    case "delete_session": {
+      const { session_id } = body as { session_id: string };
+      const { error } = await supabase
+        .from("qwen3_sessions")
+        .delete()
+        .eq("id", session_id)
+        .eq("user_id", userId);
+      if (error) return json({ error: error.message }, 500);
+      return json({ ok: true });
+    }
+
+    case "save_message": {
+      const { session_id, role, content, thinking, tokens_prompt, tokens_eval, duration_ms, model } =
+        body as Record<string, unknown>;
+
+      const { data: sess } = await supabase
+        .from("qwen3_sessions")
+        .select("id, title, total_tokens")
+        .eq("id", session_id)
+        .eq("user_id", userId)
+        .single();
+      if (!sess) return json({ error: "Sessione non trovata" }, 404);
+
+      const { data: msg, error: msgErr } = await supabase
+        .from("qwen3_messages")
+        .insert({ session_id, role, content, thinking, tokens_prompt, tokens_eval, duration_ms, model })
+        .select()
+        .single();
+      if (msgErr) return json({ error: msgErr.message }, 500);
+
+      const newTokens = (sess.total_tokens ?? 0) + ((tokens_prompt as number ?? 0) + (tokens_eval as number ?? 0));
+      const sessionUpdates: Record<string, unknown> = { total_tokens: newTokens };
+
+      if (role === "user" && sess.title === "Nuova Chat") {
+        sessionUpdates.title = String(content).slice(0, 70);
+      }
+
+      await supabase
+        .from("qwen3_sessions")
+        .update(sessionUpdates)
+        .eq("id", session_id);
+
+      return json({ message: msg });
+    }
+
+    case "list_messages": {
+      const { session_id } = body as { session_id: string };
+      const { data: sess } = await supabase
+        .from("qwen3_sessions")
+        .select("id")
+        .eq("id", session_id)
+        .eq("user_id", userId)
+        .single();
+      if (!sess) return json({ error: "Sessione non trovata" }, 404);
+
+      const { data, error } = await supabase
+        .from("qwen3_messages")
+        .select("*")
+        .eq("session_id", session_id)
+        .order("created_at");
+      if (error) return json({ error: error.message }, 500);
+      return json({ messages: data });
+    }
+
+    default:
+      return json({ error: `Action sconosciuta: ${body.action}` }, 400);
+  }
+});
