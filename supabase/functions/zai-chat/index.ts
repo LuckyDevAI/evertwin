@@ -6,7 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const ZAI_API_URL = "https://api.z.ai/api/coding/paas/v4/chat/completions";
+const ZAI_API_URL = "https://open.z.ai/api/paas/v4/chat/completions";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -30,7 +30,7 @@ serve(async (req) => {
       );
     }
 
-    const selectedModel = model || "glm-4-flash";
+    const selectedModel = model || "glm-4-flash-250414";
 
     const aiResponse = await fetch(ZAI_API_URL, {
       method: "POST",
@@ -68,8 +68,14 @@ serve(async (req) => {
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
+      // Try to parse error message
+      let errorDetail = `Errore Z.AI: ${aiResponse.status}`;
+      try {
+        const errJson = JSON.parse(errText);
+        if (errJson?.error?.message) errorDetail = errJson.error.message;
+      } catch { /* use default */ }
       return new Response(
-        JSON.stringify({ error: `Errore Z.AI: ${aiResponse.status}` }),
+        JSON.stringify({ error: errorDetail }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
