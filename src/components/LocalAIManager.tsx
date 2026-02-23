@@ -2,9 +2,10 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Key, Eye, EyeOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -49,6 +50,8 @@ const LocalAIManager = () => {
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
+  const [zaiApiKey, setZaiApiKey] = useState(() => localStorage.getItem("zai_api_key") || "");
+  const [showZaiKey, setShowZaiKey] = useState(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -313,6 +316,40 @@ const LocalAIManager = () => {
           <WifiOff className="h-3 w-3" />
           <span>Nessun dato inviato al cloud • Modificabile e aggiornabile</span>
         </div>
+      </div>
+
+      {/* Z.AI API Key */}
+      <div className="p-3 rounded-lg border border-border bg-secondary/20 space-y-2">
+        <div className="flex items-center gap-2">
+          <Key className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">Z.AI API Key</span>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Input
+              type={showZaiKey ? "text" : "password"}
+              value={zaiApiKey}
+              onChange={(e) => {
+                setZaiApiKey(e.target.value);
+                localStorage.setItem("zai_api_key", e.target.value);
+              }}
+              placeholder="Inserisci la tua Z.AI API Key..."
+              className="pr-9 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => setShowZaiKey(!showZaiKey)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showZaiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+        {zaiApiKey && (
+          <p className="text-xs text-primary flex items-center gap-1">
+            <CheckCircle className="h-3 w-3" /> Key salvata localmente
+          </p>
+        )}
       </div>
 
       {/* Status + Model Select (when idle or error) */}
