@@ -554,7 +554,6 @@ const Home = () => {
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
               { icon: "🎧", label: "Audiolibri" },
-              { icon: "🖨️", label: "3D Print" },
               { icon: "🏠", label: "Casa smart" },
               { icon: "🍕", label: "Cibi preferiti" },
               { icon: "🧠", label: "Diario privato" },
@@ -578,6 +577,7 @@ const Home = () => {
               { icon: "📜", label: "Testamento digitale" },
               { icon: "🎟️", label: "Tickets" },
               { icon: "✈️", label: "Viaggi" },
+              { icon: "🖨️", label: "3D Print" },
             ].map(({ icon, label }) => (
               <button
                 key={label}
