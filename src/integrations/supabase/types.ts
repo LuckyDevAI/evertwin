@@ -176,6 +176,119 @@ export type Database = {
         }
         Relationships: []
       }
+      gemma3_messages: {
+        Row: {
+          content: string
+          created_at: string | null
+          duration_ms: number | null
+          id: string
+          model: string | null
+          role: string
+          session_id: string
+          tokens_eval: number | null
+          tokens_prompt: number | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          model?: string | null
+          role: string
+          session_id: string
+          tokens_eval?: number | null
+          tokens_prompt?: number | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          model?: string | null
+          role?: string
+          session_id?: string
+          tokens_eval?: number | null
+          tokens_prompt?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gemma3_messages_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "gemma3_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gemma3_models: {
+        Row: {
+          display_name: string
+          is_default: boolean | null
+          min_ram_gb: number | null
+          name: string
+          size_gb: number | null
+          vision: boolean | null
+        }
+        Insert: {
+          display_name: string
+          is_default?: boolean | null
+          min_ram_gb?: number | null
+          name: string
+          size_gb?: number | null
+          vision?: boolean | null
+        }
+        Update: {
+          display_name?: string
+          is_default?: boolean | null
+          min_ram_gb?: number | null
+          name?: string
+          size_gb?: number | null
+          vision?: boolean | null
+        }
+        Relationships: []
+      }
+      gemma3_sessions: {
+        Row: {
+          archived: boolean | null
+          created_at: string | null
+          id: string
+          max_tokens: number
+          model: string
+          system_prompt: string | null
+          temperature: number
+          title: string
+          total_tokens: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean | null
+          created_at?: string | null
+          id?: string
+          max_tokens?: number
+          model?: string
+          system_prompt?: string | null
+          temperature?: number
+          title?: string
+          total_tokens?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          archived?: boolean | null
+          created_at?: string | null
+          id?: string
+          max_tokens?: number
+          model?: string
+          system_prompt?: string | null
+          temperature?: number
+          title?: string
+          total_tokens?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       grocery_items: {
         Row: {
           created_at: string
