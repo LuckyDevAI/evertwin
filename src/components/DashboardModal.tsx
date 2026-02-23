@@ -148,7 +148,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
 
   const getDisplayName = () => {
     if (profileData.first_name || profileData.last_name) {
-      return `${profileData.first_name || ''} ${profileData.last_name || ''}`.trim();
+      return `${profileData.first_name || ''} A.I. ${profileData.last_name || ''}`.trim();
     }
     return user?.email || t('dashboard.user');
   };
@@ -190,13 +190,14 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                   <div className="flex-1">
                     {isEditingProfile ? (
                       <div className="space-y-2">
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 items-center">
                           <Input
                             placeholder={t('profile.firstName')}
                             value={profileData.first_name || ''}
                             onChange={(e) => handleProfileUpdate('first_name', e.target.value)}
                             className="h-8 text-sm"
                           />
+                          <span className="text-xs font-bold text-primary whitespace-nowrap">A.I.</span>
                           <Input
                             placeholder={t('profile.lastName')}
                             value={profileData.last_name || ''}
@@ -385,6 +386,9 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                         value={profileData.first_name || ''}
                         onChange={(e) => handleProfileUpdate('first_name', e.target.value)}
                       />
+                    </div>
+                    <div className="flex items-center justify-center">
+                      <span className="text-sm font-bold text-primary">A.I.</span>
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-muted-foreground">Cognome <span className="text-xs font-normal opacity-70">(ma basta il Nome)</span></label>
