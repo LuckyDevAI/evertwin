@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { toast as sonnerToast } from "sonner";
 
 const LmStudioChat = lazy(() => import("./LmStudioChat"));
+const Qwen3Chat = lazy(() => import("./Qwen3Chat"));
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -56,6 +57,7 @@ const LocalAIManager = () => {
   const [zaiApiKey, setZaiApiKey] = useState(() => localStorage.getItem("zai_api_key") || "");
   const [showLmStudioChat, setShowLmStudioChat] = useState(false);
   const [showZaiKey, setShowZaiKey] = useState(false);
+  const [showQwen3Chat, setShowQwen3Chat] = useState(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -443,6 +445,44 @@ const LocalAIManager = () => {
           <div className="mt-2">
             <Suspense fallback={<div className="flex justify-center py-4"><div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
               <LmStudioChat />
+            </Suspense>
+          </div>
+        )}
+      </div>
+
+      {/* Qwen3 / Ollama */}
+      <div className="p-3 rounded-lg border border-border bg-secondary/20 space-y-2">
+        <div className="flex items-center gap-2">
+          <Bot className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">Qwen3 · Ollama</span>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Esegui Qwen3 in locale via Ollama con "thinking mode" avanzato. Richiede Ollama installato sul PC.
+        </p>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => window.open("https://ollama.com/", "_blank")}
+            variant="outline"
+            className="flex-1 gap-2"
+            size="sm"
+          >
+            <Download className="h-4 w-4" />
+            Scarica Ollama
+          </Button>
+          <Button
+            onClick={() => setShowQwen3Chat(prev => !prev)}
+            variant={showQwen3Chat ? "default" : "outline"}
+            className="flex-1 gap-2"
+            size="sm"
+          >
+            <MessageSquare className="h-4 w-4" />
+            {showQwen3Chat ? "Chiudi Chat" : "Apri Chat"}
+          </Button>
+        </div>
+        {showQwen3Chat && (
+          <div className="mt-2">
+            <Suspense fallback={<div className="flex justify-center py-4"><div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+              <Qwen3Chat />
             </Suspense>
           </div>
         )}
