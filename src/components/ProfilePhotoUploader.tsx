@@ -205,17 +205,17 @@ const ProfilePhotoUploader = () => {
       {/* Avatar Preview */}
       <div className="flex flex-col items-center gap-4">
         <div className="relative">
-          <Avatar className="h-40 w-40 border-4 border-primary/30">
+          <Avatar className="h-40 w-40 border-4 border-primary/30 rounded-2xl">
             {avatarUrl ? (
               <AvatarImage src={avatarUrl} alt="Foto profilo" className="object-cover" />
             ) : null}
-            <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-4xl font-display">
+            <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-4xl font-display rounded-2xl">
               {getInitials()}
             </AvatarFallback>
           </Avatar>
           
           {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
+            <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-2xl">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           )}
