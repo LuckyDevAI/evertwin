@@ -110,16 +110,16 @@ const DigitalTwinVisual = () => {
   return (
     <div className="relative w-full aspect-square max-w-lg mx-auto">
       {/* Outer Ring */}
-      <div className="absolute inset-0 rounded-3xl border border-border/50 animate-spin-slow" />
+      <div className="absolute inset-0 rounded-3xl border border-border/50 animate-pulse" />
       
       {/* Middle Ring */}
-      <div className="absolute inset-8 rounded-2xl border border-primary/30" style={{ animationDirection: 'reverse' }}>
-        <div className="absolute -top-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-primary glow-primary" />
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-accent glow-accent" />
+      <div className="absolute inset-8 rounded-2xl border border-primary/30">
+        <div className="absolute -top-2 left-1/4 h-4 w-4 rounded-full bg-primary glow-primary" />
+        <div className="absolute -bottom-2 right-1/4 h-4 w-4 rounded-full bg-accent glow-accent" />
       </div>
 
       {/* Inner Ring */}
-      <div className="absolute inset-16 rounded-xl border border-accent/30 animate-spin-slow" />
+      <div className="absolute inset-16 rounded-xl border border-accent/30 animate-pulse" style={{ animationDelay: '1s' }} />
 
       {/* Center Core - clickable for upload */}
       <div
