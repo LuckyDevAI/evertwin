@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Shield, Cookie } from "lucide-react";
+import { Loader2, Shield, Cookie, FileText } from "lucide-react";
 
 interface TermsAcceptanceDialogProps {
   open: boolean;
@@ -16,10 +16,11 @@ interface TermsAcceptanceDialogProps {
 const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcceptanceDialogProps) => {
   const [termsChecked, setTermsChecked] = useState(true);
   const [privacyChecked, setPrivacyChecked] = useState(true);
+  const [eulaChecked, setEulaChecked] = useState(true);
   const [cookieChecked, setCookieChecked] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const allChecked = termsChecked && privacyChecked && cookieChecked;
+  const allChecked = termsChecked && privacyChecked && eulaChecked && cookieChecked;
 
   const handleAccept = async () => {
     if (!allChecked) {
@@ -111,7 +112,30 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
             </div>
           </label>
 
-          {/* 3. Solo Cookie Necessari */}
+          {/* 3. EULA */}
+          <label className="flex items-start gap-3 cursor-pointer">
+            <Checkbox
+              checked={eulaChecked}
+              onCheckedChange={(v) => setEulaChecked(!!v)}
+              className="mt-0.5"
+            />
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary shrink-0" />
+                <span className="font-medium">EULA – Licenza d'Uso</span>
+              </div>
+              <a
+                href="https://eternytwin.lovable.app/eula"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-primary hover:underline"
+              >
+                Contratto di Licenza →
+              </a>
+            </div>
+          </label>
+
+          {/* 4. Solo Cookie Necessari */}
           <label className="flex items-start gap-3 cursor-pointer">
             <Checkbox
               checked={cookieChecked}
