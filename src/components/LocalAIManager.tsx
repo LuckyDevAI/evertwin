@@ -407,6 +407,26 @@ const LocalAIManager = () => {
         </div>
       </div>
 
+      {/* LM Studio */}
+      <div className="p-3 rounded-lg border border-border bg-secondary/20 space-y-2">
+        <div className="flex items-center gap-2">
+          <Bot className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">LM Studio</span>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Esegui modelli A.I. avanzati sul tuo PC con un'interfaccia grafica semplice. Supporta centinaia di modelli open-source.
+        </p>
+        <Button
+          onClick={() => window.open("https://lmstudio.ai/", "_blank")}
+          variant="outline"
+          className="w-full gap-2"
+          size="sm"
+        >
+          <Download className="h-4 w-4" />
+          Scarica LM Studio
+        </Button>
+      </div>
+
       {/* Z.AI API Key */}
       <div className="p-3 rounded-lg border border-border bg-secondary/20 space-y-2">
         <div className="flex items-center gap-2">
