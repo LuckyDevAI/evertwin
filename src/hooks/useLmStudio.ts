@@ -63,17 +63,27 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
     return res;
   }, []);
 
+  const DEFAULT_MODELS: LmModel[] = [
+    { id: "lmstudio-community/Meta-Llama-3.1-8B-Instruct-GGUF", object: "model" },
+    { id: "lmstudio-community/Phi-3.5-mini-instruct-GGUF", object: "model" },
+    { id: "lmstudio-community/gemma-2-9b-it-GGUF", object: "model" },
+    { id: "lmstudio-community/Mistral-7B-Instruct-v0.3-GGUF", object: "model" },
+    { id: "lmstudio-community/Qwen2.5-7B-Instruct-GGUF", object: "model" },
+  ];
+
   const loadModels = useCallback(async () => {
     setError(null);
     try {
       const res = await callEdge({ action: "models", lmstudio_url: options.lmstudioUrl });
       const { models: data } = await res.json();
-      setModels(data);
-      setIsOnline(true);
-      if (!selectedModel && data.length > 0) setSelectedModel(data[0].id);
+      setModels(data && data.length > 0 ? data : DEFAULT_MODELS);
+      setIsOnline(data && data.length > 0);
+      if (!selectedModel && data && data.length > 0) setSelectedModel(data[0].id);
+      else if (!selectedModel) setSelectedModel(DEFAULT_MODELS[0].id);
     } catch (e: any) {
       setIsOnline(false);
-      setError(e.message);
+      setModels(DEFAULT_MODELS);
+      if (!selectedModel) setSelectedModel(DEFAULT_MODELS[0].id);
     }
   }, [callEdge, options.lmstudioUrl, selectedModel]);
 
