@@ -61,7 +61,7 @@ const CareersManager = () => {
           { title: "Sviluppatore AI", desc: "Machine Learning, NLP, voice cloning" },
           { title: "UI/UX Designer", desc: "Design system, accessibilità, mobile-first" },
           { title: "Marketing Digitale", desc: "Growth hacking, social media, SEO" },
-          { title: "Community Manager", desc: "Supporto utenti, moderazione, feedback" },
+          { title: "App Specialist", desc: "Supporto utenti, moderazione, feedback" },
         ].map((role) => (
           <div key={role.title} className="p-4 rounded-xl border border-border bg-secondary/20">
             <h4 className="font-semibold text-foreground">{role.title}</h4>
