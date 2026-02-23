@@ -16,6 +16,8 @@ interface ChatRequest {
   system_prompt?: string;
   stream?: boolean;
   lmstudio_url?: string;
+  role?: string;
+  content?: string;
 }
 
 const corsHeaders = {
@@ -72,6 +74,37 @@ serve(async (req: Request) => {
     }
   }
 
+  // Save single message (fire-and-forget from browser)
+  if (body.action === "save_message") {
+    const { conversation_id, role, content: msgContent } = body as any;
+    if (!conversation_id || !role || !msgContent) {
+      return Response.json({ error: "conversation_id, role, content required" }, { status: 400, headers: corsHeaders });
+    }
+    const { data: conv } = await supabase
+      .from("lm_conversations")
+      .select("id")
+      .eq("id", conversation_id)
+      .eq("user_id", user.id)
+      .single();
+    if (!conv) return Response.json({ error: "Conversation not found" }, { status: 404, headers: corsHeaders });
+
+    await supabase.from("lm_messages").insert({ conversation_id, role, content: msgContent });
+
+    if (role === "user") {
+      const { count } = await supabase
+        .from("lm_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("conversation_id", conversation_id);
+      if ((count ?? 0) <= 1) {
+        await supabase
+          .from("lm_conversations")
+          .update({ title: String(msgContent).slice(0, 60) })
+          .eq("id", conversation_id);
+      }
+    }
+    return Response.json({ ok: true }, { headers: corsHeaders });
+  }
+
   // New conversation
   if (body.action === "new_conversation") {
     const { data, error } = await supabase
@@ -113,7 +146,7 @@ serve(async (req: Request) => {
     return Response.json({ conversation: convRes.data, messages: msgRes.data }, { headers: corsHeaders });
   }
 
-  // Chat (main LLM call)
+  // Chat (main LLM call) - kept as fallback
   if (body.action === "chat") {
     if (!body.messages?.length) {
       return Response.json({ error: "messages required" }, { status: 400, headers: corsHeaders });

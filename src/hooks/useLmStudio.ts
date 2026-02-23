@@ -63,33 +63,29 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
     return res;
   }, []);
 
-  const DEFAULT_MODELS: LmModel[] = [
-    { id: "lmstudio-community/Meta-Llama-3.1-8B-Instruct-GGUF", object: "model" },
-    { id: "lmstudio-community/Phi-3.5-mini-instruct-GGUF", object: "model" },
-    { id: "lmstudio-community/gemma-2-9b-it-GGUF", object: "model" },
-    { id: "lmstudio-community/Mistral-7B-Instruct-v0.3-GGUF", object: "model" },
-    { id: "lmstudio-community/Qwen2.5-7B-Instruct-GGUF", object: "model" },
-    { id: "gpt-oss", object: "model" },
-    { id: "Qwen3", object: "model" },
-    { id: "Gemma3", object: "model" },
-    { id: "DeepSeek", object: "model" },
-  ];
-
+  // Load models DIRECTLY from browser → LM Studio (localhost)
   const loadModels = useCallback(async () => {
     setError(null);
+    setIsOnline(null);
     try {
-      const res = await callEdge({ action: "models", lmstudio_url: options.lmstudioUrl });
-      const { models: data } = await res.json();
-      setModels(data && data.length > 0 ? data : DEFAULT_MODELS);
-      setIsOnline(data && data.length > 0);
-      if (!selectedModel && data && data.length > 0) setSelectedModel(data[0].id);
-      else if (!selectedModel) setSelectedModel(DEFAULT_MODELS[0].id);
-    } catch (e: any) {
+      const res = await fetch(`${options.lmstudioUrl ?? "http://localhost:1234"}/v1/models`, {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const list: LmModel[] = data.data ?? [];
+      setModels(list);
+      setIsOnline(true);
+      if (!selectedModel && list.length > 0) setSelectedModel(list[0].id);
+    } catch {
       setIsOnline(false);
-      setModels(DEFAULT_MODELS);
-      if (!selectedModel) setSelectedModel(DEFAULT_MODELS[0].id);
+      setError(
+        "LM Studio non raggiungibile su " +
+        (options.lmstudioUrl ?? "http://localhost:1234") +
+        ". Assicurati che sia avviato e che il server API locale sia attivo."
+      );
     }
-  }, [callEdge, options.lmstudioUrl, selectedModel]);
+  }, [options.lmstudioUrl, selectedModel]);
 
   const loadConversations = useCallback(async () => {
     try {
@@ -126,6 +122,7 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
     return conversation as LmConversation;
   }, [callEdge]);
 
+  // Send message: calls LM Studio DIRECTLY from browser, saves to DB via edge function
   const sendMessage = useCallback(async (
     content: string,
     opts?: { temperature?: number; max_tokens?: number }
@@ -145,38 +142,39 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
     setIsStreaming(true);
     setIsLoading(true);
 
+    const baseUrl = options.lmstudioUrl ?? "http://localhost:1234";
+    const systemMsgs = options.defaultSystemPrompt
+      ? [{ role: "system" as const, content: options.defaultSystemPrompt }]
+      : [];
     const historyMessages = [...messages, userMsg].map(({ role, content }) => ({ role, content }));
+    const allMessages = [...systemMsgs, ...historyMessages];
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       abortRef.current = new AbortController();
 
-      const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/lmstudio`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.access_token}`,
-          },
-          body: JSON.stringify({
-            action: "chat",
-            conversation_id: convId,
-            messages: historyMessages,
-            model: selectedModel,
-            temperature: opts?.temperature ?? activeConversation?.temperature ?? 0.7,
-            max_tokens: opts?.max_tokens ?? activeConversation?.max_tokens ?? 2048,
-            system_prompt: options.defaultSystemPrompt,
-            stream: true,
-            lmstudio_url: options.lmstudioUrl,
-          }),
-          signal: abortRef.current.signal,
-        }
-      );
+      // Save user message to DB (fire-and-forget)
+      if (convId) {
+        callEdge({ action: "save_message", conversation_id: convId, role: "user", content }).catch(() => {});
+      }
+
+      // Call LM Studio DIRECTLY from browser
+      const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: selectedModel || "local-model",
+          messages: allMessages,
+          temperature: opts?.temperature ?? activeConversation?.temperature ?? 0.7,
+          max_tokens: opts?.max_tokens ?? activeConversation?.max_tokens ?? 2048,
+          stream: true,
+        }),
+        signal: abortRef.current.signal,
+      });
 
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error);
+        throw new Error(
+          `LM Studio ha risposto con errore ${res.status}. Verifica che un modello sia caricato.`
+        );
       }
 
       const reader = res.body!.getReader();
@@ -190,10 +188,10 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
         const chunk = decoder.decode(value);
         for (const line of chunk.split("\n")) {
           if (!line.startsWith("data: ")) continue;
-          const data = line.slice(6).trim();
-          if (data === "[DONE]") break;
+          const raw = line.slice(6).trim();
+          if (raw === "[DONE]") break;
           try {
-            const parsed = JSON.parse(data);
+            const parsed = JSON.parse(raw);
             const delta = parsed.choices?.[0]?.delta?.content ?? "";
             accumulated += delta;
             setMessages(prev => {
@@ -204,6 +202,17 @@ export function useLmStudio(options: UseLmStudioOptions = {}) {
           } catch { /* skip malformed */ }
         }
       }
+
+      // Persist assistant reply to DB (fire-and-forget)
+      if (convId && accumulated) {
+        callEdge({
+          action: "save_message",
+          conversation_id: convId,
+          role: "assistant",
+          content: accumulated,
+        }).catch(() => {});
+      }
+
     } catch (e: any) {
       if (e.name !== "AbortError") {
         setError(e.message);
