@@ -553,6 +553,7 @@ const Home = () => {
               { icon: "🌳", label: "Albero genealogico" },
               { icon: "📸", label: "Album condiviso" },
               { icon: "🐾", label: "Animali domestici" },
+              { icon: "🖨️", label: "3D Print" },
               { icon: "🏠", label: "Casa smart" },
               { icon: "🍕", label: "Cibi preferiti" },
               { icon: "🧠", label: "Diario privato" },
@@ -595,7 +596,7 @@ const Home = () => {
               <p className="text-lg font-semibold text-foreground">
                 {(() => { const item = [
                   { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
-                  { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
+                  { icon: "🖨️", label: "3D Print" }, { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧠", label: "Diario privato" },
                   { icon: "📖", label: "Diario pubblico" }, { icon: "💊", label: "Farmaci smart" }, { icon: "🎬", label: "Film preferiti" },
                   { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "Lavoro" }, { icon: "📧", label: "Lettere future" },
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
