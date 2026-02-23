@@ -110,20 +110,20 @@ const DigitalTwinVisual = () => {
   return (
     <div className="relative w-full aspect-square max-w-lg mx-auto">
       {/* Outer Ring */}
-      <div className="absolute inset-0 rounded-full border border-border/50 animate-spin-slow" />
+      <div className="absolute inset-0 rounded-3xl border border-border/50 animate-spin-slow" />
       
       {/* Middle Ring */}
-      <div className="absolute inset-8 rounded-full border border-primary/30" style={{ animationDirection: 'reverse' }}>
+      <div className="absolute inset-8 rounded-2xl border border-primary/30" style={{ animationDirection: 'reverse' }}>
         <div className="absolute -top-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-primary glow-primary" />
         <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-accent glow-accent" />
       </div>
 
       {/* Inner Ring */}
-      <div className="absolute inset-16 rounded-full border border-accent/30 animate-spin-slow" />
+      <div className="absolute inset-16 rounded-xl border border-accent/30 animate-spin-slow" />
 
       {/* Center Core - clickable for upload */}
       <div
-        className={`absolute inset-24 rounded-full overflow-hidden flex items-center justify-center ${
+        className={`absolute inset-24 rounded-lg overflow-hidden flex items-center justify-center ${
           isAuthenticated ? "cursor-pointer group" : ""
         } ${avatarUrl ? "" : "bg-gradient-primary glow-primary"}`}
         onClick={() => isAuthenticated && fileInputRef.current?.click()}
@@ -143,7 +143,7 @@ const DigitalTwinVisual = () => {
 
         {/* Upload overlay on hover */}
         {isAuthenticated && !uploading && (
-          <div className="absolute inset-0 rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
+          <div className="absolute inset-0 rounded-lg bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
             <Camera className="h-6 w-6 text-primary" />
             <span className="text-xs text-foreground font-medium">
               {avatarUrl ? "Cambia" : "Carica"}
@@ -156,7 +156,7 @@ const DigitalTwinVisual = () => {
 
         {/* Uploading spinner */}
         {uploading && (
-          <div className="absolute inset-0 rounded-full bg-background/80 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-lg bg-background/80 flex items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
