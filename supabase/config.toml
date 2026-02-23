@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.twin-tts]
 verify_jwt = false
+
+[functions.zai-chat]
+verify_jwt = false
