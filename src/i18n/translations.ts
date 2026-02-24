@@ -298,9 +298,9 @@ export const translations: Record<string, Record<string, string>> = {
     'voice.status.pending': 'In attesa',
     
     // Chat
-    'chat.title': 'Chiacchiera con Te Stesso AI',
+    'chat.title': 'Gemello 3AI — Parla con me',
     'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello AI.\nLui imparerà da te e tu imparerai da lui.\nInsieme crescerete verso la conoscenza totale.',
-    'chat.empty': 'Inizia una conversazione con te stesso.',
+    'chat.empty': 'Inizia una conversazione con il tuo Gemello 3AI.',
     'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
     'chat.placeholder': 'Dimmi quello che devo fare e io lo faccio...',
     'chat.error': 'Non sono riuscito a rispondere. Riprova.',

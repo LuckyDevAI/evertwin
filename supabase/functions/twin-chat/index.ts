@@ -196,7 +196,7 @@ serve(async (req) => {
       coatto: "Tono da romano coatto: slang romano, diretto, schietto, un po' spaccone ma simpatico. Usa espressioni tipiche romane.",
     };
 
-    const systemPrompt = `Sei il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
+    const systemPrompt = `Sei Gemello 3AI v10.10.10 — il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
 ${fullContext}
 PERSONALITÀ: ${personalityHints[personality] || personalityHints.my_personality}
 
