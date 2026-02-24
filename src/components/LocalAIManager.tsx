@@ -148,7 +148,7 @@ const LocalAIManager = () => {
       engineRef.current = engine;
       setStatus("ready");
       setMessages([]);
-      toast({ title: "A.I. Locale pronta!", description: "Funziona anche senza Internet" });
+      toast({ title: "Gemello 3AI pronto! 🤖", description: "100% locale — funziona anche offline" });
     } catch (err: any) {
       console.error("Error loading model:", err);
       setErrorMsg(err.message || "Errore nel caricamento del modello");
@@ -183,7 +183,7 @@ const LocalAIManager = () => {
         messages: [
           { 
             role: "system", 
-            content: "Sei un assistente personale A.I. in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana." 
+            content: "Sei Gemello 3AI v10.10.10, un assistente AI personale in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana. Funzioni interamente sul dispositivo dell'utente, senza cloud." 
           },
           ...newMessages,
         ],
@@ -328,13 +328,14 @@ const LocalAIManager = () => {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
           <Cpu className="h-6 w-6 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-lg font-semibold">A.I. in Locale</h3>
-        <p className="text-sm text-muted-foreground">
-          Funziona anche senza connessione a Internet
+        <h3 className="font-display text-lg font-semibold">🤖 Gemello 3AI</h3>
+        <p className="text-[10px] text-muted-foreground font-mono tracking-wider">v10.10.10 — Locale</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          LLM · STT · TTS · Voice Clone — 100% sul tuo dispositivo
         </p>
         <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <WifiOff className="h-3 w-3" />
-          <span>Nessun dato inviato al cloud • Modificabile e aggiornabile</span>
+          <span>Nessun dato inviato al cloud • Privacy totale</span>
         </div>
       </div>
 
@@ -349,7 +350,7 @@ const LocalAIManager = () => {
         <div className="space-y-4">
           {/* Model selection */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Scegli modello A.I.</label>
+            <label className="text-sm font-medium">🧠 Scegli modello Gemello 3AI</label>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
@@ -514,7 +515,7 @@ const LocalAIManager = () => {
               <div className="text-center py-8 text-muted-foreground">
                 <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
                 <p className="text-sm">Scrivi un messaggio per iniziare!</p>
-                <p className="text-xs mt-1">L'A.I. risponde interamente sul tuo dispositivo</p>
+                <p className="text-xs mt-1">Gemello 3AI risponde interamente sul tuo dispositivo</p>
               </div>
             ) : (
               messages.map((msg, i) => (
@@ -608,7 +609,7 @@ const LocalAIManager = () => {
           {/* Other available models */}
           {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs text-muted-foreground font-medium">Cambia modello A.I.</p>
+              <p className="text-xs text-muted-foreground font-medium">Cambia modello Gemello 3AI</p>
               <div className="grid gap-1.5">
                 {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).map((model) => (
                   <button

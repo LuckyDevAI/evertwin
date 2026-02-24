@@ -196,7 +196,7 @@ const Home = () => {
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
     const rest = [
-      { id: "localai" as TabId, icon: Cpu, label: "A.I. Locale" },
+      { id: "localai" as TabId, icon: Cpu, label: "Gemello 3AI" },
       
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
@@ -226,7 +226,7 @@ const Home = () => {
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
     ].sort((a, b) => a.label.localeCompare(b.label, 'it'));
     return [
-      { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
+      { id: "chat" as TabId, icon: MessageCircle, label: "Parla con me" },
       ...rest,
     ];
   })();
