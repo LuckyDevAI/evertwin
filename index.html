@@ -88,13 +88,17 @@
         }
       </style>
       <script>
-        // Fade out splash once React mounts
-        var _origRender = window.__SPLASH_REMOVED;
+        // Fade out splash after minimum 2.5s and React mount
+        var __splashStart = Date.now();
         new MutationObserver(function(mutations, obs) {
           var splash = document.getElementById('splash');
           if (splash && document.getElementById('root').children.length > 2) {
-            splash.classList.add('fade-out');
-            setTimeout(function() { splash.remove(); }, 700);
+            var elapsed = Date.now() - __splashStart;
+            var delay = Math.max(0, 2500 - elapsed);
+            setTimeout(function() {
+              splash.classList.add('fade-out');
+              setTimeout(function() { splash.remove(); }, 700);
+            }, delay);
             obs.disconnect();
           }
         }).observe(document.getElementById('root'), { childList: true });
