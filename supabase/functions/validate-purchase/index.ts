@@ -34,24 +34,21 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabaseAnon = Deno.env.get("SUPABASE_ANON_KEY")!;
+    
 
-    // Verify user with anon client
-    const userClient = createClient(supabaseUrl, supabaseAnon, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    // Verify user with admin client (getUser validates the JWT server-side)
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(
-      authHeader.replace("Bearer ", "")
-    );
-    if (claimsError || !claimsData?.claims) {
+    const token = authHeader.replace("Bearer ", "");
+    const { data: userData, error: userError } = await adminClient.auth.getUser(token);
+    if (userError || !userData?.user) {
       return new Response(JSON.stringify({ error: "Invalid token" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const userId = claimsData.claims.sub as string;
+    const userId = userData.user.id;
 
     // Parse request body
     const { platform, productId, transactionId, receipt } = await req.json();
@@ -83,8 +80,7 @@ serve(async (req) => {
 
     console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}`);
 
-    // Use service role client to update subscription
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    // Reuse adminClient for subscription operations
 
     // Prevent transaction replay attacks - check if transactionId was already used
     if (transactionId) {
