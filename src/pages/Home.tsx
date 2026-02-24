@@ -196,7 +196,7 @@ const Home = () => {
 
   const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
     const rest = [
-      { id: "localai" as TabId, icon: Cpu, label: "Gemello 3AI" },
+      { id: "localai" as TabId, icon: Cpu, label: "3AI in Local" },
       
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
