@@ -1,11 +1,12 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { CalendarCheck2, Plus, Trash2, Check, Pencil, Tag, X } from 'lucide-react';
+import { CalendarCheck2, Plus, Trash2, Check, Pencil, Tag, X, Sparkles, Send, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Textarea } from '@/components/ui/textarea';
 
 // ---- Types ----
 interface Category {
@@ -100,6 +101,78 @@ const AgendaManager = () => {
   const [editingTodo, setEditingTodo] = useState<string | null>(null);
   const [editTodoTitle, setEditTodoTitle] = useState('');
   const [editTodoCats, setEditTodoCats] = useState<string[]>([]);
+
+  // AI state
+  const [showAI, setShowAI] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiResponse, setAiResponse] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const aiBoxRef = useRef<HTMLDivElement>(null);
+
+  // AI stream handler
+  const handleAI = async (prompt?: string) => {
+    const text = prompt || aiPrompt.trim();
+    if (!text && !prompt) return;
+    setAiLoading(true);
+    setAiResponse('');
+    setAiPrompt('');
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { toast.error('Devi essere autenticato'); setAiLoading(false); return; }
+
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agenda-ai`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ prompt: text }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: 'Errore AI' }));
+        toast.error(err.error || 'Errore AI');
+        setAiLoading(false);
+        return;
+      }
+
+      const reader = resp.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let full = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+          let line = buffer.slice(0, newlineIndex);
+          buffer = buffer.slice(newlineIndex + 1);
+          if (line.endsWith('\r')) line = line.slice(0, -1);
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === '[DONE]') break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) {
+              full += content;
+              setAiResponse(full);
+            }
+          } catch { /* partial */ }
+        }
+      }
+
+      if (aiBoxRef.current) aiBoxRef.current.scrollTop = aiBoxRef.current.scrollHeight;
+    } catch (e: any) {
+      toast.error(e.message || 'Errore AI');
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   // ---- Fetch categories ----
   const { data: categories = [] } = useQuery({
@@ -287,11 +360,83 @@ const AgendaManager = () => {
           <CalendarCheck2 className="h-5 w-5 text-primary" />
           <h3 className="font-semibold">Agenda AI</h3>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setShowCatForm(!showCatForm)}>
-          <Tag className="h-4 w-4 mr-1" />
-          Categorie
-        </Button>
+        <div className="flex gap-2">
+          <Button variant={showAI ? 'default' : 'outline'} size="sm" onClick={() => setShowAI(!showAI)}>
+            <Sparkles className="h-4 w-4 mr-1" />
+            AI
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setShowCatForm(!showCatForm)}>
+            <Tag className="h-4 w-4 mr-1" />
+            Categorie
+          </Button>
+        </div>
       </div>
+
+      {/* AI Panel */}
+      {showAI && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="pt-4 space-y-3">
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h4 className="text-sm font-semibold text-primary">Assistente AI</h4>
+            </div>
+
+            {/* Quick actions */}
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: '💡 Suggeriscimi task', prompt: 'Suggeriscimi 3-5 nuovi task utili basandoti sulla mia agenda attuale.' },
+                { label: '📊 Analizza agenda', prompt: 'Analizza la mia agenda e dammi consigli su priorità e organizzazione.' },
+                { label: '🧹 Cosa posso eliminare?', prompt: 'Quali task completati o obsoleti potrei eliminare dalla mia agenda?' },
+              ].map(q => (
+                <Button
+                  key={q.label}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  disabled={aiLoading}
+                  onClick={() => handleAI(q.prompt)}
+                >
+                  {q.label}
+                </Button>
+              ))}
+            </div>
+
+            {/* Custom prompt */}
+            <div className="flex gap-2">
+              <Textarea
+                placeholder="Chiedi qualcosa all'AI sulla tua agenda…"
+                value={aiPrompt}
+                onChange={e => setAiPrompt(e.target.value)}
+                rows={2}
+                className="flex-1 text-sm resize-none"
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAI(); } }}
+              />
+              <Button
+                size="icon"
+                disabled={(!aiPrompt.trim() && !aiLoading) || aiLoading}
+                onClick={() => handleAI()}
+                className="self-end"
+              >
+                {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              </Button>
+            </div>
+
+            {/* AI response */}
+            {(aiResponse || aiLoading) && (
+              <div
+                ref={aiBoxRef}
+                className="rounded-lg bg-background border border-border p-3 text-sm max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed"
+              >
+                {aiResponse || (
+                  <span className="text-muted-foreground flex items-center gap-2">
+                    <Loader2 className="h-3 w-3 animate-spin" /> Sto pensando…
+                  </span>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Category Manager */}
       {showCatForm && (
