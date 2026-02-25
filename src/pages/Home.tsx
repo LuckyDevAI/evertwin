@@ -54,6 +54,7 @@ const TipsManager = lazy(() => import("@/components/TipsManager"));
 const CareersManager = lazy(() => import("@/components/CareersManager"));
 const TranslatorManager = lazy(() => import("@/components/TranslatorManager"));
 const AgendaManager = lazy(() => import("@/components/AgendaManager"));
+const CalendarManager = lazy(() => import("@/components/CalendarManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -82,7 +83,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar";
 
 interface ProfileData {
   first_name: string | null;
@@ -200,6 +201,7 @@ const Home = () => {
       { id: "localai" as TabId, icon: Cpu, label: "3AI in Local" },
       
       { id: "agenda" as TabId, icon: CalendarCheck2, label: "Agenda AI" },
+      { id: "calendar" as TabId, icon: Calendar, label: "Mio Calendario" },
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
@@ -546,6 +548,7 @@ const Home = () => {
             : activeTab === "careers" ? <CareersManager />
             : activeTab === "translator" ? <TranslatorManager />
             : activeTab === "agenda" ? <AgendaManager />
+            : activeTab === "calendar" ? <CalendarManager />
             : null
           }
         </div>
