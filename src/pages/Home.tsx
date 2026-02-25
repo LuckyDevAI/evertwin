@@ -4,7 +4,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2 } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -53,6 +53,7 @@ const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const TipsManager = lazy(() => import("@/components/TipsManager"));
 const CareersManager = lazy(() => import("@/components/CareersManager"));
 const TranslatorManager = lazy(() => import("@/components/TranslatorManager"));
+const AgendaManager = lazy(() => import("@/components/AgendaManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -81,7 +82,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda";
 
 interface ProfileData {
   first_name: string | null;
@@ -198,6 +199,7 @@ const Home = () => {
     const rest = [
       { id: "localai" as TabId, icon: Cpu, label: "3AI in Local" },
       
+      { id: "agenda" as TabId, icon: CalendarCheck2, label: "Agenda AI" },
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
@@ -543,6 +545,7 @@ const Home = () => {
             : activeTab === "tips" ? <TipsManager />
             : activeTab === "careers" ? <CareersManager />
             : activeTab === "translator" ? <TranslatorManager />
+            : activeTab === "agenda" ? <AgendaManager />
             : null
           }
         </div>

@@ -1,0 +1,494 @@
+import { useState, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import { CalendarCheck2, Plus, Trash2, Check, Pencil, Tag, X } from 'lucide-react';
+import { toast } from 'sonner';
+
+// ---- Types ----
+interface Category {
+  id: string;
+  name: string;
+  color: string;
+  created_at: string;
+  todo_count?: number;
+}
+
+interface Todo {
+  id: string;
+  title: string;
+  done: boolean;
+  created_at: string;
+  categories: Category[];
+}
+
+const PRESET_COLORS = [
+  '#6366f1', '#ec4899', '#f59e0b',
+  '#10b981', '#3b82f6', '#ef4444',
+  '#8b5cf6', '#14b8a6', '#f97316',
+];
+
+// ---- Category Badge ----
+function CategoryBadge({ cat }: { cat: Category }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full"
+      style={{
+        background: cat.color + '22',
+        color: cat.color,
+        border: `1px solid ${cat.color}44`,
+      }}
+    >
+      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: cat.color }} />
+      {cat.name}
+    </span>
+  );
+}
+
+// ---- Tag Selector ----
+function TagSelector({ categories, selected, onChange }: {
+  categories: Category[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  if (categories.length === 0) return null;
+
+  const toggle = (id: string) => {
+    onChange(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]);
+  };
+
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-2">
+      {categories.map(cat => {
+        const active = selected.includes(cat.id);
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => toggle(cat.id)}
+            className={`transition-all rounded-full focus:outline-none ${
+              active ? 'opacity-100 ring-2 ring-offset-1' : 'opacity-50 hover:opacity-80'
+            }`}
+            style={{ '--tw-ring-color': cat.color } as React.CSSProperties}
+          >
+            <CategoryBadge cat={cat} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---- Main Component ----
+const AgendaManager = () => {
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState('');
+  const [selCats, setSelCats] = useState<string[]>([]);
+  const [filter, setFilter] = useState<string | null>(null);
+
+  // Category state
+  const [showCatForm, setShowCatForm] = useState(false);
+  const [catName, setCatName] = useState('');
+  const [catColor, setCatColor] = useState(PRESET_COLORS[0]);
+  const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [editCatName, setEditCatName] = useState('');
+  const [editCatColor, setEditCatColor] = useState('');
+
+  // Todo editing
+  const [editingTodo, setEditingTodo] = useState<string | null>(null);
+  const [editTodoTitle, setEditTodoTitle] = useState('');
+  const [editTodoCats, setEditTodoCats] = useState<string[]>([]);
+
+  // ---- Fetch categories ----
+  const { data: categories = [] } = useQuery({
+    queryKey: ['agenda-categories'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+      const { data, error } = await supabase.from('categories').select('*').eq('user_id', user.id).order('name');
+      if (error) throw error;
+
+      // Count todos per category
+      const { data: tags } = await supabase.from('todo_tags').select('category_id');
+      const counts: Record<string, number> = {};
+      (tags || []).forEach((t: any) => { counts[t.category_id] = (counts[t.category_id] || 0) + 1; });
+
+      return (data || []).map((c: any) => ({ ...c, todo_count: counts[c.id] || 0 })) as Category[];
+    },
+  });
+
+  // ---- Fetch todos ----
+  const { data: todos = [], isLoading } = useQuery({
+    queryKey: ['agenda-todos', filter],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+
+      // Get todos
+      let query = supabase.from('todos').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+      const { data: todosData, error } = await query;
+      if (error) throw error;
+
+      // Get all tags
+      const todoIds = (todosData || []).map((t: any) => t.id);
+      if (todoIds.length === 0) return [];
+
+      const { data: tagsData } = await supabase.from('todo_tags').select('todo_id, category_id').in('todo_id', todoIds);
+
+      // Map categories to todos
+      const catMap: Record<string, Category> = {};
+      categories.forEach(c => { catMap[c.id] = c; });
+
+      const todosWithCats = (todosData || []).map((todo: any) => {
+        const todoCats = (tagsData || [])
+          .filter((t: any) => t.todo_id === todo.id)
+          .map((t: any) => catMap[t.category_id])
+          .filter(Boolean);
+        return { ...todo, categories: todoCats } as Todo;
+      });
+
+      // Filter by category
+      if (filter) {
+        return todosWithCats.filter(t => t.categories.some(c => c.id === filter));
+      }
+      return todosWithCats;
+    },
+    enabled: categories !== undefined,
+  });
+
+  // ---- Create todo ----
+  const addTodoMutation = useMutation({
+    mutationFn: async ({ title, catIds }: { title: string; catIds: string[] }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Non autenticato');
+
+      const { data, error } = await supabase.from('todos').insert({ user_id: user.id, title }).select().single();
+      if (error) throw error;
+
+      if (catIds.length > 0) {
+        const tags = catIds.map(cid => ({ todo_id: data.id, category_id: cid }));
+        await supabase.from('todo_tags').insert(tags);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      setTitle('');
+      setSelCats([]);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  // ---- Toggle done ----
+  const toggleDoneMutation = useMutation({
+    mutationFn: async ({ id, done }: { id: string; done: boolean }) => {
+      const { error } = await supabase.from('todos').update({ done }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['agenda-todos'] }),
+  });
+
+  // ---- Delete todo ----
+  const deleteTodoMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('todos').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      toast.success('Todo eliminato');
+    },
+  });
+
+  // ---- Update todo ----
+  const updateTodoMutation = useMutation({
+    mutationFn: async ({ id, title, catIds }: { id: string; title: string; catIds: string[] }) => {
+      const { error } = await supabase.from('todos').update({ title }).eq('id', id);
+      if (error) throw error;
+
+      // Replace tags
+      await supabase.from('todo_tags').delete().eq('todo_id', id);
+      if (catIds.length > 0) {
+        const tags = catIds.map(cid => ({ todo_id: id, category_id: cid }));
+        await supabase.from('todo_tags').insert(tags);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      setEditingTodo(null);
+    },
+  });
+
+  // ---- Create category ----
+  const createCatMutation = useMutation({
+    mutationFn: async ({ name, color }: { name: string; color: string }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Non autenticato');
+      const { error } = await supabase.from('categories').insert({ user_id: user.id, name, color });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      setCatName('');
+      setCatColor(PRESET_COLORS[0]);
+      setShowCatForm(false);
+      toast.success('Categoria creata');
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  // ---- Update category ----
+  const updateCatMutation = useMutation({
+    mutationFn: async ({ id, name, color }: { id: string; name: string; color: string }) => {
+      const { error } = await supabase.from('categories').update({ name, color }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
+      setEditingCat(null);
+    },
+  });
+
+  // ---- Delete category ----
+  const deleteCatMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('categories').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
+      toast.success('Categoria eliminata');
+    },
+  });
+
+  const handleAddTodo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    addTodoMutation.mutate({ title: title.trim(), catIds: selCats });
+  };
+
+  const startEditTodo = (todo: Todo) => {
+    setEditingTodo(todo.id);
+    setEditTodoTitle(todo.title);
+    setEditTodoCats(todo.categories.map(c => c.id));
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <CalendarCheck2 className="h-5 w-5 text-primary" />
+          <h3 className="font-semibold">Agenda AI</h3>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setShowCatForm(!showCatForm)}>
+          <Tag className="h-4 w-4 mr-1" />
+          Categorie
+        </Button>
+      </div>
+
+      {/* Category Manager */}
+      {showCatForm && (
+        <Card className="border-primary/20">
+          <CardContent className="pt-4 space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Categorie</h4>
+
+            {/* New category form */}
+            <div className="flex gap-2">
+              <input
+                type="color"
+                value={catColor}
+                onChange={e => setCatColor(e.target.value)}
+                className="w-9 h-9 rounded-lg border border-border cursor-pointer p-0.5 bg-background"
+              />
+              <Input
+                placeholder="Nuova categoria…"
+                value={catName}
+                onChange={e => setCatName(e.target.value)}
+                maxLength={40}
+                className="flex-1"
+              />
+              <Button size="sm" disabled={!catName.trim()} onClick={() => createCatMutation.mutate({ name: catName.trim(), color: catColor })}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Preset colors */}
+            <div className="flex gap-1.5 flex-wrap">
+              {PRESET_COLORS.map(c => (
+                <button
+                  key={c}
+                  onClick={() => setCatColor(c)}
+                  style={{ background: c }}
+                  className={`w-5 h-5 rounded-full transition ring-offset-1 ${catColor === c ? 'ring-2 ring-muted-foreground' : ''}`}
+                />
+              ))}
+            </div>
+
+            {/* Category list */}
+            <ul className="space-y-1.5">
+              {categories.length === 0 && (
+                <li className="text-sm text-muted-foreground text-center py-3">Nessuna categoria</li>
+              )}
+              {categories.map(cat =>
+                editingCat === cat.id ? (
+                  <li key={cat.id} className="flex items-center gap-2">
+                    <input type="color" value={editCatColor} onChange={e => setEditCatColor(e.target.value)} className="w-7 h-7 rounded border border-border p-0.5 cursor-pointer" />
+                    <Input value={editCatName} onChange={e => setEditCatName(e.target.value)} maxLength={40} className="flex-1 h-8" />
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => updateCatMutation.mutate({ id: cat.id, name: editCatName, color: editCatColor })}>
+                      <Check className="h-3 w-3" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingCat(null)}>
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </li>
+                ) : (
+                  <li key={cat.id} className="flex items-center gap-2 group rounded-lg px-2 py-1.5 hover:bg-secondary/50">
+                    <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: cat.color }} />
+                    <span className="flex-1 text-sm truncate">{cat.name}</span>
+                    {typeof cat.todo_count === 'number' && (
+                      <span className="text-xs text-muted-foreground tabular-nums">{cat.todo_count}</span>
+                    )}
+                    <div className="hidden group-hover:flex gap-1">
+                      <button onClick={() => { setEditingCat(cat.id); setEditCatName(cat.name); setEditCatColor(cat.color); }} className="text-xs text-muted-foreground hover:text-primary px-1">
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                      <button onClick={() => deleteCatMutation.mutate(cat.id)} className="text-xs text-muted-foreground hover:text-destructive px-1">
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </li>
+                )
+              )}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Category filter */}
+      {categories.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setFilter(null)}
+            className={`text-xs px-3 py-1.5 rounded-full border transition ${
+              filter === null ? 'bg-foreground text-background border-foreground' : 'border-border text-muted-foreground hover:border-foreground/30'
+            }`}
+          >
+            Tutti
+          </button>
+          {categories.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => setFilter(cat.id === filter ? null : cat.id)}
+              className={`text-xs px-3 py-1.5 rounded-full border transition font-medium ${
+                filter === cat.id ? 'text-white border-transparent' : 'border-border text-muted-foreground hover:border-foreground/30'
+              }`}
+              style={filter === cat.id ? { background: cat.color, borderColor: cat.color } : {}}
+            >
+              {cat.name}
+              {typeof cat.todo_count === 'number' && (
+                <span className="ml-1 opacity-70">({cat.todo_count})</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Add todo form */}
+      <Card>
+        <CardContent className="pt-4">
+          <form onSubmit={handleAddTodo} className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Aggiungi un todo…"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                className="flex-1"
+              />
+              <Button type="submit" disabled={!title.trim() || addTodoMutation.isPending}>
+                <Plus className="h-4 w-4 mr-1" />
+                Aggiungi
+              </Button>
+            </div>
+            <TagSelector categories={categories} selected={selCats} onChange={setSelCats} />
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Todo list */}
+      {isLoading ? (
+        <div className="text-center text-muted-foreground py-8">Caricamento…</div>
+      ) : todos.length === 0 ? (
+        <div className="text-center text-muted-foreground py-8">
+          <CalendarCheck2 className="h-12 w-12 mx-auto mb-2 opacity-50" />
+          <p>{filter ? 'Nessun todo per questa categoria.' : 'Nessun todo ancora.'}</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {todos.map(todo =>
+            editingTodo === todo.id ? (
+              <Card key={todo.id} className="border-primary/20">
+                <CardContent className="py-3 px-4">
+                  <form onSubmit={e => { e.preventDefault(); updateTodoMutation.mutate({ id: todo.id, title: editTodoTitle, catIds: editTodoCats }); }} className="space-y-2">
+                    <Input value={editTodoTitle} onChange={e => setEditTodoTitle(e.target.value)} autoFocus />
+                    <TagSelector categories={categories} selected={editTodoCats} onChange={setEditTodoCats} />
+                    <div className="flex gap-2">
+                      <Button type="submit" size="sm">Salva</Button>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setEditingTodo(null)}>Annulla</Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card key={todo.id} className={`group hover:border-primary/20 transition ${todo.done ? 'opacity-50' : ''}`}>
+                <CardContent className="py-3 px-4">
+                  <div className="flex items-start gap-3">
+                    {/* Checkbox */}
+                    <button
+                      onClick={() => toggleDoneMutation.mutate({ id: todo.id, done: !todo.done })}
+                      className={`mt-0.5 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition ${
+                        todo.done ? 'bg-primary border-primary text-primary-foreground' : 'border-muted-foreground/40 hover:border-primary'
+                      }`}
+                    >
+                      {todo.done && <Check className="h-3 w-3" />}
+                    </button>
+
+                    {/* Content */}
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm leading-snug ${todo.done ? 'line-through text-muted-foreground' : ''}`}>
+                        {todo.title}
+                      </p>
+                      {todo.categories.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {todo.categories.map(cat => <CategoryBadge key={cat.id} cat={cat} />)}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Actions */}
+                    <div className="hidden group-hover:flex gap-1 flex-shrink-0">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => startEditTodo(todo)}>
+                        <Pencil className="h-3 w-3 text-muted-foreground" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => deleteTodoMutation.mutate(todo.id)}>
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AgendaManager;
