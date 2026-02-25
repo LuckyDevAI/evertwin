@@ -80,6 +80,45 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_connections: {
+        Row: {
+          calendar_url: string
+          created_at: string
+          id: string
+          is_active: boolean
+          label: string
+          last_synced_at: string | null
+          password: string | null
+          updated_at: string
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          calendar_url: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          last_synced_at?: string | null
+          password?: string | null
+          updated_at?: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          calendar_url?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          last_synced_at?: string | null
+          password?: string | null
+          updated_at?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           color: string

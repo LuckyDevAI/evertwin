@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.agenda-ai]
 verify_jwt = false
+
+[functions.calendar-fetch]
+verify_jwt = false
