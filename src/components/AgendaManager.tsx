@@ -107,7 +107,30 @@ const AgendaManager = () => {
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiResponse, setAiResponse] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [addedSuggestions, setAddedSuggestions] = useState<Set<number>>(new Set());
   const aiBoxRef = useRef<HTMLDivElement>(null);
+
+  // Extract task-like lines from AI response
+  const extractSuggestions = (text: string): { index: number; title: string }[] => {
+    const results: { index: number; title: string }[] = [];
+    text.split('\n').forEach((line, i) => {
+      // Match lines like: - Task, * Task, 1. Task, 1) Task, • Task, ✅ Task, ⬜ Task
+      const match = line.match(/^\s*(?:[-•*✅⬜➡️▶️🔹]|\d+[.)]\s*)\s*\*{0,2}(.+?)\*{0,2}\s*$/);
+      if (match) {
+        const title = match[1].replace(/\*{1,2}/g, '').replace(/^\s*[-:]\s*/, '').trim();
+        if (title.length >= 3 && title.length <= 200) {
+          results.push({ index: i, title });
+        }
+      }
+    });
+    return results;
+  };
+
+  const handleAddSuggestion = (suggestion: { index: number; title: string }) => {
+    addTodoMutation.mutate({ title: suggestion.title, catIds: [] });
+    setAddedSuggestions(prev => new Set(prev).add(suggestion.index));
+    toast.success(`"${suggestion.title.slice(0, 40)}…" aggiunto!`);
+  };
 
   // AI stream handler
   const handleAI = async (prompt?: string) => {
@@ -116,6 +139,7 @@ const AgendaManager = () => {
     setAiLoading(true);
     setAiResponse('');
     setAiPrompt('');
+    setAddedSuggestions(new Set());
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -425,9 +449,62 @@ const AgendaManager = () => {
             {(aiResponse || aiLoading) && (
               <div
                 ref={aiBoxRef}
-                className="rounded-lg bg-background border border-border p-3 text-sm max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed"
+                className="rounded-lg bg-background border border-border p-3 text-sm max-h-72 overflow-y-auto leading-relaxed"
               >
-                {aiResponse || (
+                {aiResponse ? (() => {
+                  const suggestions = extractSuggestions(aiResponse);
+                  const suggestionIndices = new Set(suggestions.map(s => s.index));
+                  const lines = aiResponse.split('\n');
+
+                  return (
+                    <div className="space-y-1">
+                      {lines.map((line, i) => {
+                        const suggestion = suggestions.find(s => s.index === i);
+                        if (suggestion) {
+                          const isAdded = addedSuggestions.has(suggestion.index);
+                          return (
+                            <div key={i} className="flex items-start gap-2 group/sug py-0.5">
+                              <button
+                                onClick={() => !isAdded && handleAddSuggestion(suggestion)}
+                                disabled={isAdded || addTodoMutation.isPending}
+                                className={`mt-0.5 flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all text-xs font-bold ${
+                                  isAdded
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground'
+                                }`}
+                                title={isAdded ? 'Aggiunto!' : 'Aggiungi come task'}
+                              >
+                                {isAdded ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                              </button>
+                              <span className={`flex-1 ${isAdded ? 'line-through text-muted-foreground' : ''}`}>
+                                {line}
+                              </span>
+                            </div>
+                          );
+                        }
+                        return <div key={i} className="whitespace-pre-wrap">{line || '\u00A0'}</div>;
+                      })}
+                      {suggestions.length > 0 && !aiLoading && (
+                        <div className="pt-2 border-t border-border mt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full text-xs"
+                            disabled={suggestions.every(s => addedSuggestions.has(s.index)) || addTodoMutation.isPending}
+                            onClick={() => {
+                              suggestions.forEach(s => {
+                                if (!addedSuggestions.has(s.index)) handleAddSuggestion(s);
+                              });
+                            }}
+                          >
+                            <Plus className="h-3 w-3 mr-1" />
+                            Aggiungi tutti ({suggestions.filter(s => !addedSuggestions.has(s.index)).length})
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })() : (
                   <span className="text-muted-foreground flex items-center gap-2">
                     <Loader2 className="h-3 w-3 animate-spin" /> Sto pensando…
                   </span>
