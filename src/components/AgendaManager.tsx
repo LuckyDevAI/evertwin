@@ -103,7 +103,7 @@ const AgendaManager = () => {
   const [editTodoCats, setEditTodoCats] = useState<string[]>([]);
 
   // AI state
-  const [showAI, setShowAI] = useState(false);
+  const [showAI, setShowAI] = useState(true);
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiResponse, setAiResponse] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
@@ -384,16 +384,10 @@ const AgendaManager = () => {
           <CalendarCheck2 className="h-5 w-5 text-primary" />
           <h3 className="font-semibold">Agenda AI</h3>
         </div>
-        <div className="flex gap-2">
-          <Button variant={showAI ? 'default' : 'outline'} size="sm" onClick={() => setShowAI(!showAI)}>
-            <Sparkles className="h-4 w-4 mr-1" />
-            AI
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setShowCatForm(!showCatForm)}>
-            <Tag className="h-4 w-4 mr-1" />
-            Categorie
-          </Button>
-        </div>
+        <Button variant={showAI ? 'default' : 'outline'} size="sm" onClick={() => setShowAI(!showAI)}>
+          <Sparkles className="h-4 w-4 mr-1" />
+          AI
+        </Button>
       </div>
 
       {/* AI Panel */}
