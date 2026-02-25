@@ -130,7 +130,7 @@ const Eula = () => {
           <h2 className="text-2xl font-semibold border-b border-border pb-2">12. Contatti</h2>
           <p className="text-muted-foreground leading-relaxed">Per qualsiasi domanda relativa al presente EULA:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li>Email: <a href="mailto:legal@gemellodigitale.io" className="text-primary hover:underline">legal@gemellodigitale.io</a></li>
+            <li>Email: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a></li>
             <li>Sito web: <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a></li>
           </ul>
         </section>
