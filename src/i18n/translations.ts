@@ -583,7 +583,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Dashboard
     'dashboard.logout': 'Logout',
-    'dashboard.done': 'Done',
+    'dashboard.done': 'Save',
     'dashboard.owner': 'of the Digital Twin',
     'dashboard.user': 'User',
     
@@ -877,7 +877,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Dashboard
     'dashboard.logout': 'Salir',
-    'dashboard.done': 'Listo',
+    'dashboard.done': 'Guardar',
     'dashboard.owner': 'del Gemelo Digital',
     'dashboard.user': 'Usuario',
     
@@ -1272,7 +1272,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Dashboard
     'dashboard.logout': 'Déconnexion',
-    'dashboard.done': 'Terminé',
+    'dashboard.done': 'Sauvegarder',
     'dashboard.owner': 'du Jumeau Numérique',
     'dashboard.user': 'Utilisateur',
     
@@ -1667,7 +1667,7 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Dashboard
     'dashboard.logout': 'Abmelden',
-    'dashboard.done': 'Fertig',
+    'dashboard.done': 'Speichern',
     'dashboard.owner': 'des Digitalen Zwillings',
     'dashboard.user': 'Benutzer',
     
