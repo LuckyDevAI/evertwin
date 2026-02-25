@@ -78,10 +78,10 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <Shield className="h-4 w-4 text-primary shrink-0" />
                 <span className="font-medium">Termini del Servizio</span>
               </div>
-              <a
-                href="https://eternytwin.lovable.app/privacy-terms"
-                target="_blank"
-                rel="noopener noreferrer"
+                <a
+                  href="/privacy-terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
               >
                 Privacy &amp; Termini →
@@ -101,10 +101,10 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <Shield className="h-4 w-4 text-primary shrink-0" />
                 <span className="font-medium">Privacy Europea (GDPR)</span>
               </div>
-              <a
-                href="https://eternytwin.lovable.app/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
+                <a
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
               >
                 Privacy Policy →
@@ -124,10 +124,10 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <FileText className="h-4 w-4 text-primary shrink-0" />
                 <span className="font-medium">EULA – Licenza d'Uso</span>
               </div>
-              <a
-                href="https://eternytwin.lovable.app/eula"
-                target="_blank"
-                rel="noopener noreferrer"
+                <a
+                  href="/eula"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
               >
                 Contratto di Licenza →

@@ -1,0 +1,159 @@
+import AppFooter from "@/components/AppFooter";
+
+const PrivacyPolicy = () => {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <a href="/home" className="text-primary hover:underline text-sm mb-8 inline-block">← Torna alla Home</a>
+
+        <h1 className="text-3xl font-bold mb-2">Informativa sulla Privacy (GDPR)</h1>
+        <p className="text-muted-foreground mb-10 text-sm">Ultimo aggiornamento: 25 febbraio 2026</p>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">1. Titolare del Trattamento</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            Il Titolare del trattamento dei dati personali è <strong>E.T. – Eterny Twin</strong>, con sede operativa in Italia, contattabile all'indirizzo email: <a href="mailto:privacy@gemellodigitale.io" className="text-primary hover:underline">privacy@gemellodigitale.io</a>.
+          </p>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">2. Categorie di Dati Personali</h2>
+          <p className="text-muted-foreground leading-relaxed">Il Titolare raccoglie e tratta le seguenti categorie di dati:</p>
+          <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
+            <li><strong>Dati identificativi:</strong> nome, cognome, indirizzo email, numero di telefono (opzionale), data di nascita</li>
+            <li><strong>Contenuti generati dall'utente:</strong> memorie testuali, fotografie, video, registrazioni audio, storie personali</li>
+            <li><strong>Dati biometrici vocali:</strong> campioni vocali forniti volontariamente per la funzionalità di clonazione vocale AI (trattati previo consenso esplicito ai sensi dell'Art. 9.2.a GDPR)</li>
+            <li><strong>Dati relativi alla salute:</strong> metriche sanitarie, prescrizioni mediche, promemoria farmaci – tutti crittografati end-to-end con chiave derivata dall'utente</li>
+            <li><strong>Dati tecnici:</strong> indirizzo IP, tipo e versione del browser, sistema operativo, dati di navigazione, log di accesso</li>
+            <li><strong>Dati relativi all'eredità digitale:</strong> informazioni sugli eredi designati (nome, email, relazione)</li>
+          </ul>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">3. Finalità e Basi Giuridiche</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-muted-foreground border border-border rounded-lg">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="text-left p-3 font-medium">Finalità</th>
+                  <th className="text-left p-3 font-medium">Base Giuridica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-border">
+                  <td className="p-3">Erogazione del Servizio, gestione account</td>
+                  <td className="p-3">Esecuzione del contratto (Art. 6.1.b)</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="p-3">Clonazione vocale, trattamento dati sanitari</td>
+                  <td className="p-3">Consenso esplicito (Art. 6.1.a / Art. 9.2.a)</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="p-3">Sicurezza, prevenzione frodi, analytics interni</td>
+                  <td className="p-3">Interesse legittimo (Art. 6.1.f)</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="p-3">Comunicazioni di marketing diretto</td>
+                  <td className="p-3">Consenso (Art. 6.1.a)</td>
+                </tr>
+                <tr>
+                  <td className="p-3">Adempimenti fiscali e normativi</td>
+                  <td className="p-3">Obbligo legale (Art. 6.1.c)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">4. Modalità di Trattamento</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            I dati personali sono trattati con strumenti automatizzati e manuali, nel rispetto dei principi di liceità, correttezza, trasparenza, limitazione delle finalità, minimizzazione dei dati, esattezza, limitazione della conservazione, integrità e riservatezza (Art. 5 GDPR).
+          </p>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">5. Periodo di Conservazione</h2>
+          <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
+            <li><strong>Dati dell'account:</strong> per tutta la durata del rapporto contrattuale e per 5 anni successivi alla cancellazione (obblighi legali)</li>
+            <li><strong>Contenuti utente:</strong> fino alla cancellazione dell'account o alla scadenza del piano di abbonamento</li>
+            <li><strong>Dati sanitari crittografati:</strong> eliminati entro 30 giorni dalla richiesta di cancellazione</li>
+            <li><strong>Campioni vocali:</strong> conservati fino alla revoca del consenso o cancellazione dell'account</li>
+            <li><strong>Log tecnici:</strong> conservati per un massimo di 12 mesi</li>
+          </ul>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">6. Destinatari dei Dati</h2>
+          <p className="text-muted-foreground leading-relaxed">I dati possono essere comunicati a:</p>
+          <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
+            <li><strong>Fornitori di servizi cloud:</strong> per hosting e infrastruttura (server UE)</li>
+            <li><strong>Fornitori di servizi AI:</strong> per le funzionalità di intelligenza artificiale (dati anonimizzati/pseudonimizzati)</li>
+            <li><strong>Autorità competenti:</strong> quando richiesto dalla legge</li>
+          </ul>
+          <p className="text-muted-foreground leading-relaxed font-medium">
+            🔒 NON vendiamo, cediamo o condividiamo i dati personali con terze parti per finalità di marketing.
+          </p>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">7. Trasferimento verso Paesi Terzi</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            I dati sono conservati su server situati nell'Unione Europea. Qualora fosse necessario il trasferimento verso paesi terzi, questo avverrà esclusivamente sulla base di una decisione di adeguatezza della Commissione Europea (Art. 45 GDPR) o di clausole contrattuali tipo approvate (Art. 46.2.c GDPR).
+          </p>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">8. Diritti dell'Interessato</h2>
+          <p className="text-muted-foreground leading-relaxed">Ai sensi degli Artt. 15-22 del GDPR, l'interessato ha diritto a:</p>
+          <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+            <li><strong>Accesso</strong> – ottenere conferma e copia dei dati trattati (Art. 15)</li>
+            <li><strong>Rettifica</strong> – correggere dati inesatti o incompleti (Art. 16)</li>
+            <li><strong>Cancellazione</strong> – richiedere la cancellazione dei dati ("diritto all'oblio", Art. 17)</li>
+            <li><strong>Limitazione</strong> – limitare il trattamento in determinati casi (Art. 18)</li>
+            <li><strong>Portabilità</strong> – ricevere i dati in formato strutturato e leggibile (Art. 20)</li>
+            <li><strong>Opposizione</strong> – opporsi al trattamento basato su interesse legittimo (Art. 21)</li>
+            <li><strong>Revoca del consenso</strong> – revocare il consenso in qualsiasi momento senza pregiudizio (Art. 7.3)</li>
+            <li><strong>Processo decisionale automatizzato</strong> – non essere soggetto a decisioni basate esclusivamente su trattamento automatizzato (Art. 22)</li>
+          </ul>
+          <p className="text-muted-foreground leading-relaxed">
+            Per esercitare i propri diritti: <a href="mailto:privacy@gemellodigitale.io" className="text-primary hover:underline">privacy@gemellodigitale.io</a>. Risposta entro 30 giorni.
+          </p>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">9. Misure di Sicurezza</h2>
+          <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+            <li>Crittografia end-to-end per i dati sanitari (AES-256-GCM)</li>
+            <li>Autenticazione multifattore (WebAuthn / biometrica)</li>
+            <li>Backup crittografati con chiave derivata dall'utente</li>
+            <li>Monitoraggio continuo degli accessi e audit log</li>
+            <li>Separazione dei dati per utente con Row Level Security</li>
+            <li>HTTPS/TLS per tutte le comunicazioni</li>
+          </ul>
+        </section>
+
+        <section className="mb-10 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">10. Autorità di Controllo</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            L'interessato ha il diritto di proporre reclamo all'autorità di controllo competente: <strong>Garante per la Protezione dei Dati Personali</strong>, Piazza Venezia 11, 00187 Roma – <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.garanteprivacy.it</a>.
+          </p>
+        </section>
+
+        <section className="mb-8 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">11. Modifiche alla Privacy Policy</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            Il Titolare si riserva il diritto di aggiornare la presente Informativa. Le modifiche sostanziali saranno comunicate via email e/o notifica in-app con almeno 15 giorni di preavviso. La versione aggiornata sarà sempre disponibile a questa pagina.
+          </p>
+        </section>
+
+        <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
+          © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati
+        </div>
+      </div>
+      <AppFooter />
+    </div>
+  );
+};
+
+export default PrivacyPolicy;
