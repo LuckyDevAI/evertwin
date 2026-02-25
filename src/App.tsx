@@ -19,6 +19,7 @@ const Install = lazy(() => import("./pages/Install"));
 const Store = lazy(() => import("./pages/Store"));
 const Plans = lazy(() => import("./pages/Plans"));
 const FAQ = lazy(() => import("./pages/FAQ"));
+const PrivacyTerms = lazy(() => import("./pages/PrivacyTerms"));
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/store" element={<Store />} />
             <Route path="/plans" element={<Plans />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy-terms" element={<PrivacyTerms />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
