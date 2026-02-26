@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.calendar-fetch]
 verify_jwt = false
+
+[functions.avvocato-ai]
+verify_jwt = false
