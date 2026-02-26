@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -587,11 +588,32 @@ const Home = () => {
                   <ProfilePhotoUploader />
                   <BiometricSettings />
                   <StorageQuotaDisplay />
-                  <div className="pt-4 border-t border-border">
+                  <div className="pt-4 border-t border-border space-y-3">
                     <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
                       <LogOut className="h-4 w-4 mr-2" />
                       Esci dall'account
                     </Button>
+                    <div className="text-center">
+                      <button
+                        onClick={async () => {
+                          if (!confirm("Sei sicuro di voler cancellare il tuo account?\n\nTutti i tuoi dati verranno eliminati in modo IRREVERSIBILE.")) return;
+                          if (!confirm("ULTIMA CONFERMA: questa azione non può essere annullata. Procedere?")) return;
+                          try {
+                            const res = await supabase.functions.invoke("admin-delete-user", {
+                              body: { user_id: user.id },
+                            });
+                            if (res.error || res.data?.error) throw new Error(res.data?.error || "Errore");
+                            await supabase.auth.signOut();
+                            window.location.href = "/landing";
+                          } catch {
+                            toast.error("Errore nella cancellazione. Contatta il supporto.");
+                          }
+                        }}
+                        className="text-[11px] text-destructive/60 hover:text-destructive underline underline-offset-2 transition-colors"
+                      >
+                        Cancella il mio account
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
