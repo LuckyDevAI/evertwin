@@ -624,9 +624,10 @@ const Home = () => {
                 onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
                 className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
                   selectedUpcoming === label 
-                    ? "bg-primary/20 text-primary ring-1 ring-primary/40 opacity-100" 
-                    : "bg-secondary/30 text-muted-foreground hover:bg-secondary/50 hover:opacity-80"
+                    ? "bg-primary/20 ring-1 ring-primary/40 opacity-100" 
+                    : "bg-secondary/30 hover:bg-secondary/50 hover:opacity-80"
                 }`}
+                style={{ color: selectedUpcoming === label ? 'rgb(255,255,6)' : 'rgb(255,255,6)' }}
               >
                 {icon} {label}
               </button>
