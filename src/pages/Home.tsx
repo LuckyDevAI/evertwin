@@ -303,6 +303,10 @@ const Home = () => {
             <FrozenPlans userId={user.id} />
           </Suspense>
 
+          <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" />
+            {t('nav.logout') || 'Esci'}
+          </Button>
           <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
         </div>
       </div>
