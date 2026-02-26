@@ -58,6 +58,7 @@ const AgendaManager = lazy(() => import("@/components/AgendaManager"));
 const CalendarManager = lazy(() => import("@/components/CalendarManager"));
 const AvvocatoAI = lazy(() => import("@/components/AvvocatoAI"));
 const HowToChat = lazy(() => import("@/components/HowToChat"));
+const FrozenPlans = lazy(() => import("@/components/FrozenPlans"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -296,7 +297,12 @@ const Home = () => {
             <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
             <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
           </div>
-          <SubscriptionManager userId={user.id} />
+
+          {/* Plans inline */}
+          <Suspense fallback={<div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+            <FrozenPlans userId={user.id} />
+          </Suspense>
+
           <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
         </div>
       </div>
