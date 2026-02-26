@@ -188,12 +188,12 @@ const Plans = () => {
                       </span>
                       {plan.isLifetime && (
                         <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
-                          Lifetime
+                          Forever
                         </Badge>
                       )}
                     </div>
                     <span className="text-sm font-semibold">
-                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
+                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/forever` : `€ ${plan.priceYearly}/anno`}
                     </span>
                   </div>
                 ))}
