@@ -11,10 +11,10 @@ import "./index.css";
 registerSW({
   onRegisteredSW(swUrl, registration) {
     if (registration) {
-      // Check for updates immediately
+      // Check for updates immediately on every app open
       registration.update();
-      // Then check every 60 seconds
-      setInterval(() => registration.update(), 24 * 60 * 60 * 1000);
+      // Then check every 50 minutes
+      setInterval(() => registration.update(), 50 * 60 * 1000);
     }
   },
   onNeedRefresh() {
