@@ -23,6 +23,7 @@ const PrivacyTerms = lazy(() => import("./pages/PrivacyTerms"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Eula = lazy(() => import("./pages/Eula"));
 const Sitemap = lazy(() => import("./pages/Sitemap"));
+const Login = lazy(() => import("./pages/Login"));
 
 const queryClient = new QueryClient();
 
@@ -50,6 +51,7 @@ const App = () => (
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/eula" element={<Eula />} />
             <Route path="/sitemap" element={<Sitemap />} />
+            <Route path="/login" element={<Login />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
