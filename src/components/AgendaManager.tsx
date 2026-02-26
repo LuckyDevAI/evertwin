@@ -509,84 +509,6 @@ const AgendaManager = () => {
         </Card>
       )}
 
-      {/* Category Manager */}
-      {showCatForm && (
-        <Card className="border-primary/20">
-          <CardContent className="pt-4 space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Categorie</h4>
-
-            {/* New category form */}
-            <div className="flex gap-2">
-              <input
-                type="color"
-                value={catColor}
-                onChange={e => setCatColor(e.target.value)}
-                className="w-9 h-9 rounded-lg border border-border cursor-pointer p-0.5 bg-background"
-              />
-              <Input
-                placeholder="Nuova categoria…"
-                value={catName}
-                onChange={e => setCatName(e.target.value)}
-                maxLength={40}
-                className="flex-1"
-              />
-              <Button size="sm" disabled={!catName.trim()} onClick={() => createCatMutation.mutate({ name: catName.trim(), color: catColor })}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-
-            {/* Preset colors */}
-            <div className="flex gap-1.5 flex-wrap">
-              {PRESET_COLORS.map(c => (
-                <button
-                  key={c}
-                  onClick={() => setCatColor(c)}
-                  style={{ background: c }}
-                  className={`w-5 h-5 rounded-full transition ring-offset-1 ${catColor === c ? 'ring-2 ring-muted-foreground' : ''}`}
-                />
-              ))}
-            </div>
-
-            {/* Category list */}
-            <ul className="space-y-1.5">
-              {categories.length === 0 && (
-                <li className="text-sm text-muted-foreground text-center py-3">Nessuna categoria</li>
-              )}
-              {categories.map(cat =>
-                editingCat === cat.id ? (
-                  <li key={cat.id} className="flex items-center gap-2">
-                    <input type="color" value={editCatColor} onChange={e => setEditCatColor(e.target.value)} className="w-7 h-7 rounded border border-border p-0.5 cursor-pointer" />
-                    <Input value={editCatName} onChange={e => setEditCatName(e.target.value)} maxLength={40} className="flex-1 h-8" />
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => updateCatMutation.mutate({ id: cat.id, name: editCatName, color: editCatColor })}>
-                      <Check className="h-3 w-3" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingCat(null)}>
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </li>
-                ) : (
-                  <li key={cat.id} className="flex items-center gap-2 group rounded-lg px-2 py-1.5 hover:bg-secondary/50">
-                    <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: cat.color }} />
-                    <span className="flex-1 text-sm truncate">{cat.name}</span>
-                    {typeof cat.todo_count === 'number' && (
-                      <span className="text-xs text-muted-foreground tabular-nums">{cat.todo_count}</span>
-                    )}
-                    <div className="hidden group-hover:flex gap-1">
-                      <button onClick={() => { setEditingCat(cat.id); setEditCatName(cat.name); setEditCatColor(cat.color); }} className="text-xs text-muted-foreground hover:text-primary px-1">
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                      <button onClick={() => deleteCatMutation.mutate(cat.id)} className="text-xs text-muted-foreground hover:text-destructive px-1">
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </li>
-                )
-              )}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Category filter */}
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -616,7 +538,7 @@ const AgendaManager = () => {
         </div>
       )}
 
-      {/* Add todo form */}
+      {/* Add todo form with inline category management */}
       <Card>
         <CardContent className="pt-4">
           <form onSubmit={handleAddTodo} className="space-y-2">
@@ -632,7 +554,84 @@ const AgendaManager = () => {
                 Aggiungi
               </Button>
             </div>
-            <TagSelector categories={categories} selected={selCats} onChange={setSelCats} />
+
+            {/* Tag selector + inline category management */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                {categories.map(cat => {
+                  const active = selCats.includes(cat.id);
+                  const isEditing = editingCat === cat.id;
+                  if (isEditing) {
+                    return (
+                      <div key={cat.id} className="flex items-center gap-1">
+                        <input type="color" value={editCatColor} onChange={e => setEditCatColor(e.target.value)} className="w-6 h-6 rounded border border-border p-0.5 cursor-pointer" />
+                        <Input value={editCatName} onChange={e => setEditCatName(e.target.value)} maxLength={40} className="h-7 w-24 text-xs" />
+                        <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateCatMutation.mutate({ id: cat.id, name: editCatName, color: editCatColor })}>
+                          <Check className="h-3 w-3" />
+                        </Button>
+                        <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setEditingCat(null)}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={cat.id} className="group/tag inline-flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = active ? selCats.filter(x => x !== cat.id) : [...selCats, cat.id];
+                          setSelCats(next);
+                        }}
+                        className={`transition-all rounded-full focus:outline-none ${
+                          active ? 'opacity-100 ring-2 ring-offset-1' : 'opacity-50 hover:opacity-80'
+                        }`}
+                        style={{ '--tw-ring-color': cat.color } as React.CSSProperties}
+                      >
+                        <CategoryBadge cat={cat} />
+                      </button>
+                      <div className="hidden group-hover/tag:inline-flex items-center gap-0.5 ml-0.5">
+                        <button type="button" onClick={() => { setEditingCat(cat.id); setEditCatName(cat.name); setEditCatColor(cat.color); }} className="text-muted-foreground hover:text-primary">
+                          <Pencil className="h-2.5 w-2.5" />
+                        </button>
+                        <button type="button" onClick={() => deleteCatMutation.mutate(cat.id)} className="text-muted-foreground hover:text-destructive">
+                          <Trash2 className="h-2.5 w-2.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Inline new category toggle */}
+                {showCatForm ? (
+                  <div className="flex items-center gap-1">
+                    <input type="color" value={catColor} onChange={e => setCatColor(e.target.value)} className="w-6 h-6 rounded border border-border p-0.5 cursor-pointer" />
+                    <Input
+                      placeholder="Nome…"
+                      value={catName}
+                      onChange={e => setCatName(e.target.value)}
+                      maxLength={40}
+                      className="h-7 w-24 text-xs"
+                    />
+                    <Button type="button" size="icon" variant="ghost" className="h-6 w-6" disabled={!catName.trim()} onClick={() => createCatMutation.mutate({ name: catName.trim(), color: catColor })}>
+                      <Check className="h-3 w-3" />
+                    </Button>
+                    <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setShowCatForm(false)}>
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCatForm(true)}
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition rounded-full border border-dashed border-border px-2 py-0.5"
+                  >
+                    <Tag className="h-3 w-3" />
+                    <Plus className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
           </form>
         </CardContent>
       </Card>
