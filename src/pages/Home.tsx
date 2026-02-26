@@ -437,11 +437,7 @@ const Home = () => {
             const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
             return tabs.map(({ id, icon: Icon, label }, index) => {
-              // Row-based coloring: use rowMap to get the row index for this tab
-              const rowIdx = tabRowMap[index] ?? 0;
-              const color = isRainbow
-                ? rainbowColors[rowIdx % rainbowColors.length]
-                : flagColors[rowIdx % flagColors.length];
+              const color = 'rgb(5, 255, 3)';
 
               const isDark = !color.startsWith('hsl') && (() => {
                 const c = color.replace('#', '');
