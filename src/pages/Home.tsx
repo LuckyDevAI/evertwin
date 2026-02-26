@@ -18,6 +18,7 @@ import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -116,6 +117,7 @@ const Home = () => {
   useDynamicFavicon();
   const gemello = useGemelloCompletion(user?.id);
   const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
+  const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
 
   // Deep link: /home?voice=true → auto-start voice chat
   useEffect(() => {
@@ -298,7 +300,20 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      {/* Pull-to-refresh indicator */}
+      {(pulling || refreshing) && (
+        <div
+          className="fixed top-0 left-0 right-0 z-[9999] flex items-center justify-center transition-transform duration-200"
+          style={{ transform: `translateY(${refreshing ? 40 : pullDistance - 40}px)` }}
+        >
+          <div className={`w-8 h-8 border-2 border-primary border-t-transparent rounded-full ${
+            refreshing || pullDistance >= threshold ? 'animate-spin' : ''
+          }`}
+            style={{ opacity: refreshing ? 1 : Math.min(pullDistance / threshold, 1) }}
+          />
+        </div>
+      )}
       <Suspense fallback={null}>
         <VoiceCommandListener
           onOpenDashboard={() => {}}
