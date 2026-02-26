@@ -443,9 +443,17 @@ const AdminDashboard = () => {
                                   {new Date(p.created_at).toLocaleDateString("it-IT")}
                                 </TableCell>
                                 <TableCell>
-                                  <Button variant="ghost" size="sm" onClick={() => isEditing ? cancelEditing() : startEditing(p)} className="gap-1">
-                                    {isEditing ? <><X className="h-3 w-3" /> Chiudi</> : <><Pencil className="h-3 w-3" /> Modifica</>}
-                                  </Button>
+                                  <div className="flex items-center gap-2">
+                                    <Button variant="ghost" size="sm" onClick={() => isEditing ? cancelEditing() : startEditing(p)} className="gap-1">
+                                      {isEditing ? <><X className="h-3 w-3" /> Chiudi</> : <><Pencil className="h-3 w-3" /> Modifica</>}
+                                    </Button>
+                                    <button
+                                      onClick={() => deleteUser(p.user_id, p.email)}
+                                      className="text-[11px] text-destructive/70 hover:text-destructive underline underline-offset-2 transition-colors"
+                                    >
+                                      Cancella account
+                                    </button>
+                                  </div>
                                 </TableCell>
                               </TableRow>
                               {isEditing && (
