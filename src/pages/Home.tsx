@@ -86,7 +86,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "howto";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato";
 
 interface ProfileData {
   first_name: string | null;
@@ -208,7 +208,7 @@ const Home = () => {
       { id: "agenda" as TabId, icon: CalendarCheck2, label: "Agenda AI" },
       { id: "avvocato" as TabId, icon: Scale, label: "Avvocato AI" },
       { id: "calendar" as TabId, icon: Calendar, label: "Mio Calendario" },
-      { id: "howto" as TabId, icon: BookOpenCheck, label: "Come fare per..." },
+      
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
       { id: "tips" as TabId, icon: Lightbulb, label: "Consigli" },
@@ -592,7 +592,7 @@ const Home = () => {
             : activeTab === "translator" ? <TranslatorManager />
             : activeTab === "agenda" ? <AgendaManager />
             : activeTab === "avvocato" ? <AvvocatoAI />
-            : activeTab === "howto" ? <HowToChat />
+            
             : activeTab === "calendar" ? <CalendarManager />
             : null
           }

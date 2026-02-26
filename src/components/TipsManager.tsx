@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Trash2, ExternalLink, Lightbulb, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
+
+const HowToChat = lazy(() => import("@/components/HowToChat"));
 
 interface Tip {
   id: string;
@@ -260,6 +262,13 @@ const TipsManager = () => {
           ))}
         </div>
       )}
+
+      {/* Chatbot Come fare per... */}
+      <div className="border-t border-border pt-4 mt-4">
+        <Suspense fallback={<div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+          <HowToChat />
+        </Suspense>
+      </div>
     </div>
   );
 };
