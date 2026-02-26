@@ -136,14 +136,36 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     }
   };
 
+  // Reset socialLoading when auth state changes (OAuth return)
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN') {
+        setSocialLoading(null);
+        onSuccess?.();
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [onSuccess]);
+
   const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     try {
-      const { error } = await lovable.auth.signInWithOAuth(provider, {
+      const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: window.location.origin,
       });
 
       if (error) throw error;
+
+      // If redirected, the page will navigate away. Set a timeout to reset
+      // loading in case the redirect fails or user comes back without auth.
+      if (redirected) {
+        setTimeout(() => {
+          setSocialLoading(null);
+        }, 15000);
+      } else {
+        // Non-redirect flow (popup): loading cleared by onAuthStateChange or here
+        setSocialLoading(null);
+      }
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
       toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
