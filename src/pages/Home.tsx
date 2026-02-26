@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, Component, ReactNode } from "react";
+import { useState, useEffect, useRef, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
@@ -106,7 +106,8 @@ const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoStartVoice, setAutoStartVoice] = useState(false);
   const [selectedUpcoming, setSelectedUpcoming] = useState<string | null>(null);
-
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const [tabRowMap, setTabRowMap] = useState<Record<number, number>>({});
   useReminderNotifications();
   useAlarmNotifications();
   useHealthReminderNotifications();
@@ -234,6 +235,30 @@ const Home = () => {
       ...rest,
     ];
   })();
+
+  // Detect which row each tab button is on (for row-based flag coloring)
+  useEffect(() => {
+    const container = tabsContainerRef.current;
+    if (!container) return;
+    const computeRows = () => {
+      const buttons = container.querySelectorAll<HTMLElement>('button[data-tab-index]');
+      const map: Record<number, number> = {};
+      let currentRow = 0;
+      let lastTop: number | null = null;
+      buttons.forEach((btn) => {
+        const idx = parseInt(btn.dataset.tabIndex || '0', 10);
+        const top = btn.offsetTop;
+        if (lastTop !== null && top > lastTop + 4) currentRow++;
+        map[idx] = currentRow;
+        lastTop = top;
+      });
+      setTabRowMap(map);
+    };
+    requestAnimationFrame(computeRows);
+    const ro = new ResizeObserver(computeRows);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [tabs.length, currentLanguage]);
 
   if (loading) {
     return (
@@ -367,7 +392,7 @@ const Home = () => {
         </p>
 
         {/* Tabs */}
-        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center">
+        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center" ref={tabsContainerRef}>
           {/* Mini avatar */}
           <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0 bg-gradient-primary flex items-center justify-center">
             {profileData.avatar_url ? (
@@ -395,9 +420,11 @@ const Home = () => {
             const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
             return tabs.map(({ id, icon: Icon, label }, index) => {
+              // Row-based coloring: use rowMap to get the row index for this tab
+              const rowIdx = tabRowMap[index] ?? 0;
               const color = isRainbow
-                ? rainbowColors[index % rainbowColors.length]
-                : flagColors[index % flagColors.length];
+                ? rainbowColors[rowIdx % rainbowColors.length]
+                : flagColors[rowIdx % flagColors.length];
 
               const isDark = !color.startsWith('hsl') && (() => {
                 const c = color.replace('#', '');
@@ -411,6 +438,7 @@ const Home = () => {
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
+                  data-tab-index={index}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
                     activeTab === id ? "" : "hover:bg-secondary"
                   }`}
