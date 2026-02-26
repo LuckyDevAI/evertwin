@@ -36,18 +36,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check admin role
+    // Check if caller is admin OR deleting their own account
     const { data: roleData } = await callerClient.rpc("has_role", {
       _user_id: caller.id,
       _role: "admin",
     });
-
-    if (!roleData) {
-      return new Response(JSON.stringify({ error: "Solo gli admin possono eliminare utenti" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
 
     const { user_id } = await req.json();
     if (!user_id) {
@@ -57,9 +50,18 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Prevent self-deletion
-    if (user_id === caller.id) {
-      return new Response(JSON.stringify({ error: "Non puoi eliminare il tuo account" }), {
+    const isSelfDelete = user_id === caller.id;
+
+    if (!roleData && !isSelfDelete) {
+      return new Response(JSON.stringify({ error: "Non autorizzato" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Prevent admin self-deletion (but allow regular users to delete themselves)
+    if (user_id === caller.id && roleData) {
+      return new Response(JSON.stringify({ error: "Gli admin non possono eliminare il proprio account" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
