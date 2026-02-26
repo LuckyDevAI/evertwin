@@ -191,13 +191,23 @@ const AdminDashboard = () => {
     setSavingUser(false);
   };
 
-  const deleteUser = async (userId: string) => {
-    if (!confirm("Sei sicuro di voler eliminare questo profilo? L'operazione è irreversibile.")) return;
-    const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
-    if (error) {
-      toast.error("Errore nell'eliminazione del profilo");
+  const deleteUser = async (userId: string, email: string | null) => {
+    if (!confirm(`Sei sicuro di voler eliminare COMPLETAMENTE l'account ${email || userId}?\n\nQuesta operazione è IRREVERSIBILE e cancellerà:\n- Account di autenticazione\n- Profilo\n- Tutti i dati associati`)) return;
+    
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast.error("Sessione scaduta");
+      return;
+    }
+
+    const res = await supabase.functions.invoke("admin-delete-user", {
+      body: { user_id: userId },
+    });
+
+    if (res.error || res.data?.error) {
+      toast.error(res.data?.error || "Errore nell'eliminazione dell'account");
     } else {
-      toast.success("Profilo eliminato");
+      toast.success("Account eliminato completamente");
       fetchData();
     }
   };
@@ -485,7 +495,7 @@ const AdminDashboard = () => {
                                         <Button variant="ghost" size="sm" onClick={cancelEditing} className="gap-1">
                                           <X className="h-3 w-3" /> Annulla
                                         </Button>
-                                        <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id)} className="gap-1 text-destructive hover:text-destructive ml-auto">
+                                        <Button variant="ghost" size="sm" onClick={() => deleteUser(p.user_id, p.email)} className="gap-1 text-destructive hover:text-destructive ml-auto">
                                           <Trash2 className="h-3 w-3" /> Cancella utente
                                         </Button>
                                       </div>
