@@ -193,7 +193,7 @@ const Plans = () => {
                       )}
                     </div>
                     <span className="text-sm font-semibold">
-                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/forever` : `€ ${plan.priceYearly}/anno`}
+                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
                     </span>
                   </div>
                 ))}
