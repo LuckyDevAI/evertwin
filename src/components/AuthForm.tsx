@@ -147,6 +147,26 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     return () => subscription.unsubscribe();
   }, [onSuccess]);
 
+  // iOS fix: when user returns from OAuth in another tab/Safari, check session
+  useEffect(() => {
+    const handleVisibility = async () => {
+      if (document.visibilityState === 'visible' && socialLoading) {
+        // Small delay to let Supabase process any tokens in URL
+        await new Promise(r => setTimeout(r, 1000));
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          setSocialLoading(null);
+          onSuccess?.();
+        } else {
+          // User came back without completing auth - reset spinner
+          setSocialLoading(null);
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [socialLoading, onSuccess]);
+
   const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     try {
@@ -156,15 +176,20 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
       if (error) throw error;
 
-      // If redirected, the page will navigate away. Set a timeout to reset
-      // loading in case the redirect fails or user comes back without auth.
+      // Safety timeout: reset spinner if redirect fails or popup hangs
       if (redirected) {
-        setTimeout(() => {
-          setSocialLoading(null);
-        }, 15000);
+        setTimeout(() => setSocialLoading(null), 15000);
       } else {
-        // Non-redirect flow (popup): loading cleared by onAuthStateChange or here
-        setSocialLoading(null);
+        // Popup flow: if no error and no redirect, onAuthStateChange will handle it
+        // but add a safety timeout for iOS where popup communication may fail
+        setTimeout(() => {
+          setSocialLoading((prev) => {
+            if (prev) {
+              toast.error("L'accesso non è andato a buon fine. Riprova.");
+            }
+            return null;
+          });
+        }, 30000);
       }
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
