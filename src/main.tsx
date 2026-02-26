@@ -14,7 +14,7 @@ registerSW({
       // Check for updates immediately
       registration.update();
       // Then check every 60 seconds
-      setInterval(() => registration.update(), 60 * 1000);
+      setInterval(() => registration.update(), 24 * 60 * 60 * 1000);
     }
   },
   onNeedRefresh() {
