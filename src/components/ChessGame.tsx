@@ -398,7 +398,7 @@ export default function ChessGame() {
                             ? "hsl(var(--primary) / 0.5)"
                             : last
                             ? "hsl(50 70% 55% / 0.4)"
-                            : light ? "#f0d9b5" : "#b58863",
+                            : light ? "#e8e8e8" : "#686868",
                           cursor: (board[r][c]?.color === "w" || leg) ? "pointer" : "default",
                         }}
                       >
