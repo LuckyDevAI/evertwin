@@ -32,7 +32,7 @@ const features = [
   { icon: Brain, label: "20+ Funzioni AI", desc: "Assistente vocale, clonazione voce, gemello digitale conversazionale" },
   { icon: Shield, label: "Privacy Assoluta", desc: "Crittografia AES-256 end-to-end per tutti i tuoi dati" },
   { icon: Infinity, label: "Eredità Eterna", desc: "I tuoi ricordi, la tua voce, preservati per le generazioni future" },
-  { icon: Heart, label: "Salute Protetta", desc: "Cartella clinica criptata sempre con te, ovunque" },
+  
 ];
 
 const Store = () => {
