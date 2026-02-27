@@ -411,7 +411,15 @@ export default function ChessGame() {
                           <div className="absolute inset-1 border-[3px] border-primary/60 rounded-full z-10" />
                         )}
                         {piece && (
-                          <span className="text-[clamp(20px,4vw,36px)] leading-none drop-shadow-md z-20">
+                          <span
+                            className="text-[clamp(20px,4vw,36px)] leading-none z-20"
+                            style={{
+                              color: piece.color === "b" ? "#000000" : "#ffffff",
+                              filter: piece.color === "b"
+                                ? "drop-shadow(0 1px 2px rgba(255,255,255,0.3))"
+                                : "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
+                            }}
+                          >
                             {SYM[`${piece.color}${piece.type}`]}
                           </span>
                         )}
