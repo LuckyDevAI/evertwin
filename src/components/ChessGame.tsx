@@ -412,7 +412,7 @@ export default function ChessGame() {
                         )}
                         {piece && (
                           <span
-                            className="text-[clamp(20px,4vw,36px)] leading-none z-20"
+                            className="text-[clamp(28px,5.5vw,46px)] leading-none z-20"
                             style={{
                               color: piece.color === "b" ? "#000000" : "#ffffff",
                               filter: piece.color === "b"
