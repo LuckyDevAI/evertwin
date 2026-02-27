@@ -514,17 +514,17 @@ export default function CrosswordGame() {
     const isSel = selCell && selCell[0] === r && selCell[1] === c;
     const isActive = activeCells.has(key);
 
-    if (cell.isBlack) return { background: "hsl(var(--background))", border: "1px solid hsl(var(--border))" };
+    if (cell.isBlack) return { background: "#0a0a0a", border: "1px solid #1a1a1a" };
 
-    let bg = "hsl(var(--card))";
-    let color = "hsl(var(--foreground))";
-    let border = "1px solid hsl(var(--border))";
+    let bg = "#e8e8e8";
+    let color = "#111";
+    let border = "1px solid #bbb";
 
-    if (user.state === "correct") { bg = "#1a5c2a"; color = "#d4edda"; }
-    else if (user.state === "wrong") { bg = "#721c24"; color = "#f8d7da"; }
-    else if (user.state === "revealed") { bg = "#5a4a10"; color = "#fff3cd"; }
-    else if (isSel) { bg = "hsl(var(--primary))"; color = "hsl(var(--primary-foreground))"; border = "2px solid hsl(var(--primary))"; }
-    else if (isActive) { bg = "hsl(var(--accent))"; border = "1px solid hsl(var(--primary) / 0.4)"; }
+    if (user.state === "correct") { bg = "#2ecc71"; color = "#fff"; }
+    else if (user.state === "wrong") { bg = "#e74c3c"; color = "#fff"; }
+    else if (user.state === "revealed") { bg = "#f39c12"; color = "#111"; }
+    else if (isSel) { bg = "#4a90d9"; color = "#fff"; border = "2px solid #2b6cb0"; }
+    else if (isActive) { bg = "#c8d8e8"; color = "#111"; border = "1px solid #8ab"; }
 
     return { background: bg, color, border, cursor: "text" };
   };
