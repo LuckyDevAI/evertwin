@@ -514,17 +514,17 @@ export default function CrosswordGame() {
     const isSel = selCell && selCell[0] === r && selCell[1] === c;
     const isActive = activeCells.has(key);
 
-    if (cell.isBlack) return { background: "#1a1a1a", border: "1px solid #000" };
+    if (cell.isBlack) return { background: "hsl(var(--background))", border: "1px solid hsl(var(--border))" };
 
-    let bg = "#fff";
-    let color = "#1a1a1a";
-    let border = "1px solid #c8c0a8";
+    let bg = "hsl(var(--card))";
+    let color = "hsl(var(--foreground))";
+    let border = "1px solid hsl(var(--border))";
 
-    if (user.state === "correct") { bg = "#d4edda"; color = "#1a5c2a"; }
-    else if (user.state === "wrong") { bg = "#f8d7da"; color = "#721c24"; }
-    else if (user.state === "revealed") { bg = "#fff3cd"; color = "#856404"; }
-    else if (isSel) { bg = "#2b2b2b"; color = "#f5f0e8"; border = "2px solid #2b2b2b"; }
-    else if (isActive) { bg = "#e8e0d0"; border = "1px solid #a09070"; }
+    if (user.state === "correct") { bg = "#1a5c2a"; color = "#d4edda"; }
+    else if (user.state === "wrong") { bg = "#721c24"; color = "#f8d7da"; }
+    else if (user.state === "revealed") { bg = "#5a4a10"; color = "#fff3cd"; }
+    else if (isSel) { bg = "hsl(var(--primary))"; color = "hsl(var(--primary-foreground))"; border = "2px solid hsl(var(--primary))"; }
+    else if (isActive) { bg = "hsl(var(--accent))"; border = "1px solid hsl(var(--primary) / 0.4)"; }
 
     return { background: bg, color, border, cursor: "text" };
   };
@@ -536,40 +536,34 @@ export default function CrosswordGame() {
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap');
-        *{box-sizing:border-box;margin:0;padding:0}
 
         .cw-root {
-          min-height: 100vh;
-          background: #f5f0e8;
-          background-image:
-            radial-gradient(ellipse at 20% 10%, rgba(210,195,165,0.4) 0%, transparent 60%),
-            radial-gradient(ellipse at 80% 90%, rgba(190,175,145,0.3) 0%, transparent 50%);
           font-family: 'Source Serif 4', Georgia, serif;
-          color: #1a1a1a;
-          padding: 24px 16px 40px;
+          color: hsl(var(--foreground));
+          padding: 8px 0 16px;
         }
 
         .cw-header {
           text-align: center;
-          margin-bottom: 28px;
-          border-bottom: 3px double #1a1a1a;
-          padding-bottom: 20px;
+          margin-bottom: 16px;
+          border-bottom: 3px double hsl(var(--border));
+          padding-bottom: 12px;
         }
         .cw-masthead {
           font-family: 'Playfair Display', Georgia, serif;
-          font-size: clamp(28px, 5vw, 52px);
+          font-size: clamp(22px, 4vw, 36px);
           font-weight: 900;
-          letter-spacing: 6px;
-          color: #1a1a1a;
+          letter-spacing: 4px;
+          color: hsl(var(--foreground));
           text-transform: uppercase;
           line-height: 1;
         }
         .cw-subhead {
           font-family: 'Playfair Display', serif;
-          font-size: 13px;
-          letter-spacing: 4px;
-          color: #555;
-          margin-top: 6px;
+          font-size: 12px;
+          letter-spacing: 3px;
+          color: hsl(var(--muted-foreground));
+          margin-top: 4px;
           text-transform: uppercase;
           font-style: italic;
         }
@@ -577,45 +571,46 @@ export default function CrosswordGame() {
         .cw-controls {
           display: flex;
           flex-wrap: wrap;
-          gap: 10px;
+          gap: 8px;
           justify-content: center;
-          margin-bottom: 24px;
+          margin-bottom: 16px;
           align-items: center;
         }
 
         .cw-select {
           font-family: 'Playfair Display', serif;
-          font-size: 13px;
-          padding: 8px 14px;
-          border: 2px solid #1a1a1a;
-          background: #fff;
-          color: #1a1a1a;
+          font-size: 12px;
+          padding: 6px 12px;
+          border: 1.5px solid hsl(var(--border));
+          background: hsl(var(--card));
+          color: hsl(var(--foreground));
           cursor: pointer;
           letter-spacing: 0.5px;
           appearance: none;
-          border-radius: 0;
-          min-width: 160px;
+          border-radius: 4px;
+          min-width: 140px;
         }
 
         .cw-btn {
           font-family: 'Playfair Display', serif;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 700;
-          letter-spacing: 1.5px;
+          letter-spacing: 1px;
           text-transform: uppercase;
-          padding: 8px 18px;
-          border: 2px solid #1a1a1a;
-          background: #1a1a1a;
-          color: #f5f0e8;
+          padding: 6px 14px;
+          border: 1.5px solid hsl(var(--primary));
+          background: hsl(var(--primary));
+          color: hsl(var(--primary-foreground));
           cursor: pointer;
           transition: all .15s;
           white-space: nowrap;
+          border-radius: 4px;
         }
-        .cw-btn:hover { background: #333; }
-        .cw-btn.outline { background: transparent; color: #1a1a1a; }
-        .cw-btn.outline:hover { background: #1a1a1a; color: #f5f0e8; }
-        .cw-btn.danger { border-color: #8b1c1c; background: transparent; color: #8b1c1c; }
-        .cw-btn.danger:hover { background: #8b1c1c; color: #fff; }
+        .cw-btn:hover { opacity: 0.85; }
+        .cw-btn.outline { background: transparent; color: hsl(var(--primary)); }
+        .cw-btn.outline:hover { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+        .cw-btn.danger { border-color: hsl(var(--destructive)); background: transparent; color: hsl(var(--destructive)); }
+        .cw-btn.danger:hover { background: hsl(var(--destructive)); color: #fff; }
         .cw-btn.gold { border-color: #7a6020; background: #7a6020; color: #fff8e0; }
         .cw-btn.gold:hover { background: #5a4010; }
 
@@ -638,8 +633,8 @@ export default function CrosswordGame() {
         }
 
         .cw-grid {
-          border: 3px solid #1a1a1a;
-          box-shadow: 6px 6px 0 rgba(0,0,0,0.25);
+          border: 2px solid hsl(var(--border));
+          box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
           display: inline-block;
           line-height: 0;
         }
@@ -683,86 +678,93 @@ export default function CrosswordGame() {
         }
 
         .cw-clue-section {
-          border: 2px solid #1a1a1a;
-          background: #fff;
+          border: 1.5px solid hsl(var(--border));
+          background: hsl(var(--card));
+          border-radius: 4px;
+          overflow: hidden;
         }
         .cw-clue-header {
-          background: #1a1a1a;
-          color: #f5f0e8;
+          background: hsl(var(--primary));
+          color: hsl(var(--primary-foreground));
           font-family: 'Playfair Display', serif;
-          font-size: 13px;
+          font-size: 12px;
           font-weight: 700;
           letter-spacing: 3px;
           text-transform: uppercase;
-          padding: 8px 14px;
+          padding: 6px 12px;
         }
-        .cw-clue-list { padding: 4px 0; max-height: 260px; overflow-y: auto; }
+        .cw-clue-list { padding: 4px 0; max-height: 220px; overflow-y: auto; }
         .cw-clue-item {
           display: flex;
           gap: 8px;
-          padding: 6px 12px;
+          padding: 5px 10px;
           cursor: pointer;
           transition: background 0.1s;
-          font-size: 13px;
+          font-size: 12px;
           line-height: 1.45;
-          border-bottom: 1px solid #f0ece0;
+          border-bottom: 1px solid hsl(var(--border));
+          color: hsl(var(--foreground));
         }
-        .cw-clue-item:hover { background: #f0ece0; }
-        .cw-clue-item.active { background: #e8e0d0; font-weight: 600; }
+        .cw-clue-item:hover { background: hsl(var(--secondary)); }
+        .cw-clue-item.active { background: hsl(var(--accent)); font-weight: 600; }
         .cw-clue-num {
           font-family: 'Playfair Display', serif;
           font-weight: 700;
           font-size: 11px;
-          color: #555;
+          color: hsl(var(--muted-foreground));
           min-width: 22px;
           padding-top: 1px;
         }
 
         .cw-timer {
           font-family: 'Playfair Display', serif;
-          font-size: 18px;
+          font-size: 16px;
           font-weight: 700;
           letter-spacing: 3px;
-          color: #1a1a1a;
-          border: 2px solid #1a1a1a;
-          padding: 6px 16px;
-          background: #fff;
-          min-width: 100px;
+          color: hsl(var(--foreground));
+          border: 1.5px solid hsl(var(--border));
+          padding: 4px 12px;
+          background: hsl(var(--card));
+          min-width: 90px;
           text-align: center;
+          border-radius: 4px;
         }
 
         .cw-info-bar {
           display: flex;
-          gap: 12px;
+          gap: 10px;
           align-items: center;
           flex-wrap: wrap;
           justify-content: center;
-          margin-bottom: 16px;
+          margin-bottom: 12px;
         }
 
         .cw-badge {
           font-family: 'Playfair Display', serif;
-          font-size: 11px;
+          font-size: 10px;
           letter-spacing: 2px;
           text-transform: uppercase;
-          border: 1.5px solid #888;
-          padding: 4px 10px;
-          color: #444;
-          background: #fff;
+          border: 1px solid hsl(var(--border));
+          padding: 3px 8px;
+          color: hsl(var(--muted-foreground));
+          background: hsl(var(--card));
+          border-radius: 4px;
         }
 
         .cw-score {
           text-align: center;
-          padding: 10px 20px;
-          border: 2px solid #1a1a1a;
-          background: #fff;
+          padding: 6px 14px;
+          border: 1.5px solid hsl(var(--border));
+          background: hsl(var(--card));
           font-family: 'Playfair Display', serif;
+          color: hsl(var(--foreground));
+          border-radius: 4px;
         }
 
         .cw-won-overlay {
           position: fixed;
           inset: 0;
-          background: rgba(26,26,26,0.85);
+          background: rgba(0,0,0,0.8);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -770,33 +772,31 @@ export default function CrosswordGame() {
           backdrop-filter: blur(4px);
         }
         .cw-won-box {
-          background: #f5f0e8;
-          border: 3px solid #1a1a1a;
-          padding: 40px 50px;
+          background: hsl(var(--card));
+          border: 2px solid hsl(var(--primary));
+          padding: 32px 40px;
           text-align: center;
-          box-shadow: 10px 10px 0 rgba(0,0,0,0.3);
-          max-width: 400px;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+          max-width: 380px;
+          border-radius: 8px;
+          color: hsl(var(--foreground));
         }
 
         .loading-spinner {
           display: inline-block;
           width: 32px; height: 32px;
-          border: 3px solid rgba(26,26,26,0.2);
-          border-top-color: #1a1a1a;
+          border: 3px solid hsl(var(--border));
+          border-top-color: hsl(var(--primary));
           border-radius: 50%;
-          animation: spin 0.7s linear infinite;
+          animation: cwspin 0.7s linear infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes cwspin { to { transform: rotate(360deg); } }
 
         .cw-divider {
           border: none;
-          border-top: 1.5px solid #c8c0a8;
+          border-top: 1px solid hsl(var(--border));
           margin: 8px 0;
         }
-
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #f0ece0; }
-        ::-webkit-scrollbar-thumb { background: #aaa098; }
       `}</style>
 
       <div className="cw-root">
@@ -806,7 +806,7 @@ export default function CrosswordGame() {
             <div className="cw-won-box" onClick={e => e.stopPropagation()}>
               <div style={{ fontFamily:"'Playfair Display',serif", fontSize:"48px", marginBottom:"8px" }}>✦</div>
               <div style={{ fontFamily:"'Playfair Display',serif", fontSize:"28px", fontWeight:900, letterSpacing:"2px", marginBottom:"8px" }}>COMPLIMENTI!</div>
-              <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"16px", color:"#555", marginBottom:"20px" }}>
+              <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"16px", color:"hsl(var(--muted-foreground))", marginBottom:"20px" }}>
                 Cruciverba completato in {fmtTime(timer)}
               </div>
               <hr className="cw-divider" />
@@ -850,7 +850,7 @@ export default function CrosswordGame() {
             </div>
           )}
           {activeWord && (
-            <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"13px", color:"#444", maxWidth:"320px", textAlign:"center", border:"1.5px solid #c8c0a8", padding:"5px 12px", background:"#fff" }}>
+            <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"12px", color:"hsl(var(--muted-foreground))", maxWidth:"300px", textAlign:"center", border:"1px solid hsl(var(--border))", padding:"4px 10px", background:"hsl(var(--card))", borderRadius:"4px" }}>
               <strong>{activeWord.number}{activeWord.direction === "across" ? "→" : "↓"}</strong>: {activeWord.clue}
             </div>
           )}
@@ -860,7 +860,7 @@ export default function CrosswordGame() {
         {loading && (
           <div style={{ textAlign:"center", padding:"60px", display:"flex", flexDirection:"column", alignItems:"center", gap:"16px" }}>
             <div className="loading-spinner" />
-            <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", color:"#666" }}>Generazione cruciverba…</div>
+            <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", color:"hsl(var(--muted-foreground))" }}>Generazione cruciverba…</div>
           </div>
         )}
 
@@ -935,7 +935,7 @@ export default function CrosswordGame() {
                   </div>
                 ))}
               </div>
-              <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"12px", color:"#888", textAlign:"center" }}>
+              <div style={{ fontFamily:"'Playfair Display',serif", fontStyle:"italic", fontSize:"11px", color:"hsl(var(--muted-foreground))", textAlign:"center" }}>
                 Clicca due volte per cambiare direzione · Tab per parola successiva
               </div>
             </div>
