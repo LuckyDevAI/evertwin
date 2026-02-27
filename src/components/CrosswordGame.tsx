@@ -826,11 +826,18 @@ export default function CrosswordGame() {
 
         {/* ── Controls ── */}
         <div className="cw-controls">
-          <select className="cw-select" value={sizeKey} onChange={e => { const s = e.target.value as GridSize; setSizeKey(s); newPuzzle(s); }}>
-            {(Object.keys(SZ_LABEL) as GridSize[]).map(k => (
-              <option key={k} value={k}>{SZ_LABEL[k]}</option>
+          <div style={{ display: "flex", gap: "6px", width: "100%" }}>
+            {(["small", "medium", "large"] as GridSize[]).map(k => (
+              <button
+                key={k}
+                className={`cw-btn ${sizeKey === k ? "" : "outline"}`}
+                style={{ flex: 1 }}
+                onClick={() => { setSizeKey(k); newPuzzle(k); }}
+              >
+                {SZ_LABEL[k]}
+              </button>
             ))}
-          </select>
+          </div>
           <button className="cw-btn" onClick={() => newPuzzle()}>↺ Nuovo Cruciverba</button>
           <button className="cw-btn outline" onClick={checkAnswers} disabled={!puzzle}>✓ Controlla</button>
           <button className="cw-btn outline" onClick={revealWord} disabled={!activeWord}>⬦ Rivela Parola</button>
