@@ -610,6 +610,7 @@ const Home = () => {
                           }
                         }}
                         className="text-[11px] text-destructive/60 hover:text-destructive underline underline-offset-2 transition-colors"
+                        id="delete-account"
                       >
                         Cancella il mio account
                       </button>
