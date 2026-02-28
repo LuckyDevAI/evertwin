@@ -111,8 +111,8 @@ const FunctionsShowcase = () => {
 
         {/* Funzioni in arrivo */}
         <div className="mt-16 max-w-3xl mx-auto">
-          <div className="flex items-center gap-2 justify-center mb-8 text-xl font-display font-bold text-accent">
-            Funzioni in arrivo
+          <div className="text-center mb-8 text-xl font-display font-bold text-accent">
+            e tantissime altre<br />Funzioni in arrivo
           </div>
 
           <div className="grid grid-rows-[1fr] opacity-100">
