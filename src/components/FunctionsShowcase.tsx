@@ -7,9 +7,8 @@ import {
   PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
-  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, ChevronDown
+  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer
 } from "lucide-react";
-import { useState } from "react";
 
 const functions = [
   { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
@@ -80,7 +79,6 @@ const upcomingFunctions = [
 ];
 
 const FunctionsShowcase = () => {
-  const [showUpcoming, setShowUpcoming] = useState(false);
 
   return (
     <section className="py-20 relative">
@@ -112,15 +110,11 @@ const FunctionsShowcase = () => {
 
         {/* Funzioni in arrivo */}
         <div className="mt-16 max-w-3xl mx-auto">
-          <button
-            onClick={() => setShowUpcoming(!showUpcoming)}
-            className="flex items-center gap-2 mx-auto mb-8 text-xl font-display font-bold text-accent hover:text-accent/80 transition-colors"
-          >
+          <div className="flex items-center gap-2 justify-center mb-8 text-xl font-display font-bold text-accent">
             Funzioni in arrivo
-            <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${showUpcoming ? 'rotate-180' : ''}`} />
-          </button>
+          </div>
 
-          <div className={`grid transition-all duration-500 ease-in-out ${showUpcoming ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+          <div className="grid grid-rows-[1fr] opacity-100">
             <div className="overflow-hidden">
               <div className="flex flex-wrap justify-center gap-3">
                 {upcomingFunctions.map((fn, i) => (
