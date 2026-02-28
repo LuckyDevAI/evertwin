@@ -253,6 +253,84 @@ const EMPTY_CARD: Omit<LoyaltyCard, "id"|"createdAt"|"updatedAt"> = {
   points: null, expiry: null, notes: "",
 };
 
+// ── Camera Barcode Scanner ──
+function CameraScanner({ onDetected, onClose }: { onDetected: (code: string) => void; onClose: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play();
+        }
+      } catch {
+        setError("Fotocamera non disponibile. Controlla i permessi.");
+      }
+    })();
+    return () => { cancelled = true; streamRef.current?.getTracks().forEach(t => t.stop()); };
+  }, []);
+
+  // Simple visual guide — user reads and types, or we try BarcodeDetector API
+  useEffect(() => {
+    if (!("BarcodeDetector" in window)) return;
+    const video = videoRef.current;
+    if (!video) return;
+    let running = true;
+    const detector = new (window as any).BarcodeDetector({
+      formats: ["ean_13", "ean_8", "upc_a", "code_128", "qr_code"]
+    });
+    const scan = async () => {
+      if (!running || video.readyState < 2) { if (running) requestAnimationFrame(scan); return; }
+      try {
+        const barcodes = await detector.detect(video);
+        if (barcodes.length > 0) {
+          onDetected(barcodes[0].rawValue);
+          return;
+        }
+      } catch { /* ignore */ }
+      if (running) requestAnimationFrame(scan);
+    };
+    scan();
+    return () => { running = false; };
+  }, [onDetected]);
+
+  return (
+    <div className="lc-camera-wrap">
+      {error ? (
+        <div className="lc-camera-error">
+          <span>📷</span>
+          <p>{error}</p>
+          <button className="lc-btn lc-btn-ghost" onClick={onClose}>Chiudi</button>
+        </div>
+      ) : (
+        <>
+          <video ref={videoRef} className="lc-camera-video" playsInline muted />
+          <canvas ref={canvasRef} style={{ display: "none" }} />
+          <div className="lc-camera-overlay">
+            <div className="lc-camera-guide" />
+          </div>
+          <div className="lc-camera-hint">
+            Inquadra il codice a barre della tessera
+          </div>
+          <button className="lc-btn lc-btn-ghost lc-camera-close" onClick={onClose}>
+            ✕ Chiudi fotocamera
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function CardModal({
   card, onSave, onClose
 }: {
@@ -265,6 +343,7 @@ function CardModal({
     ...(card ?? {}),
   });
   const isNew = !card?.id;
+  const [showCamera, setShowCamera] = useState(false);
 
   const set = <K extends keyof typeof form>(k: K, v: typeof form[K]) =>
     setForm(f => ({ ...f, [k]: v }));
@@ -280,6 +359,11 @@ function CardModal({
     });
   };
 
+  const handleBarcodeDetected = useCallback((code: string) => {
+    setForm(f => ({ ...f, cardNumber: code }));
+    setShowCamera(false);
+  }, []);
+
   const selGrad = GRADIENTS.find(g => g.value === form.gradient);
 
   return (
@@ -291,6 +375,11 @@ function CardModal({
         </div>
 
         <div className="lc-modal-body">
+          {/* Camera Scanner — only for new cards */}
+          {isNew && showCamera && (
+            <CameraScanner onDetected={handleBarcodeDetected} onClose={() => setShowCamera(false)} />
+          )}
+
           {/* Preview */}
           <div className="lc-preview-card" style={{ background: form.gradient }}>
             <div className="lc-preview-shimmer" />
@@ -302,6 +391,13 @@ function CardModal({
               <div className="lc-preview-number">{form.cardNumber || "Numero Tessera"}</div>
             </div>
           </div>
+
+          {/* Camera scan button — only for new cards */}
+          {isNew && !showCamera && (
+            <button className="lc-btn lc-btn-scan" onClick={() => setShowCamera(true)}>
+              📷 Scansiona codice a barre
+            </button>
+          )}
 
           <div className="lc-form-grid">
             {/* Name */}
@@ -1057,6 +1153,88 @@ export default function LoyaltyCards() {
           border: 1px solid rgba(255,255,255,0.08) !important;
         }
         .lc-btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* Scan button */
+        .lc-btn-scan {
+          width: 100%;
+          background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+          border: 1px dashed rgba(99,102,241,0.4) !important;
+          color: #a5b4fc;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          padding: 14px 20px;
+          border-radius: 14px;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .lc-btn-scan:hover { background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.25)); border-color: rgba(99,102,241,0.6) !important; }
+
+        /* Camera */
+        .lc-camera-wrap {
+          position: relative;
+          border-radius: 16px;
+          overflow: hidden;
+          background: #000;
+          min-height: 200px;
+        }
+        .lc-camera-video {
+          width: 100%;
+          height: 220px;
+          object-fit: cover;
+          display: block;
+        }
+        .lc-camera-overlay {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+        }
+        .lc-camera-guide {
+          width: 70%;
+          height: 60px;
+          border: 2px solid rgba(99,102,241,0.8);
+          border-radius: 8px;
+          box-shadow: 0 0 0 9999px rgba(0,0,0,0.4);
+          animation: lcGuidePulse 2s ease-in-out infinite;
+        }
+        @keyframes lcGuidePulse {
+          0%, 100% { border-color: rgba(99,102,241,0.8); }
+          50% { border-color: rgba(139,92,246,1); }
+        }
+        .lc-camera-hint {
+          position: absolute;
+          bottom: 44px;
+          left: 0; right: 0;
+          text-align: center;
+          font-size: 12px;
+          color: rgba(255,255,255,0.7);
+          text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+        .lc-camera-close {
+          position: absolute;
+          bottom: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          font-size: 12px !important;
+          padding: 6px 16px !important;
+          border-radius: 20px !important;
+          background: rgba(0,0,0,0.6) !important;
+        }
+        .lc-camera-error {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 30px 20px;
+          gap: 10px;
+          color: #9999cc;
+          font-size: 14px;
+          text-align: center;
+        }
+        .lc-camera-error span { font-size: 32px; }
 
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
