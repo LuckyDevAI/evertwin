@@ -143,27 +143,8 @@ const FeaturesSection = () => {
           ))}
         </div>
 
-        {/* Lancio Immortalità */}
-        <div className="mt-16 max-w-3xl mx-auto text-center relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-3xl blur-2xl" />
-          <div className="relative rounded-3xl border border-primary/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
-            <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
-              Diventa <span className="text-primary">Immortale</span><br />
-              con il tuo Gemello
-            </h2>
-            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
-              Vivrete per sempre.
-            </p>
-            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
-              Tu e il tuo Gemello, una cosa sola.<br />
-              <span className="text-primary font-semibold">Per sempre.</span>
-            </p>
-            <div className="pt-2 text-4xl">♾️</div>
-          </div>
-        </div>
-
         {/* Lancio Conoscenza */}
-        <div className="mt-12 max-w-3xl mx-auto text-center relative">
+        <div className="mt-16 max-w-3xl mx-auto text-center relative">
           <div className="absolute inset-0 bg-gradient-to-r from-accent/10 via-primary/10 to-accent/10 rounded-3xl blur-2xl" />
           <div className="relative rounded-3xl border border-accent/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
@@ -179,6 +160,25 @@ const FeaturesSection = () => {
               <span className="text-accent font-semibold text-xl">Conoscenza Totale.</span>
             </p>
             <div className="pt-2 text-4xl">🧠</div>
+          </div>
+        </div>
+
+        {/* Lancio Immortalità */}
+        <div className="mt-12 max-w-3xl mx-auto text-center relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-3xl blur-2xl" />
+          <div className="relative rounded-3xl border border-primary/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
+            <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
+              Diventa <span className="text-primary">Immortale</span><br />
+              con il tuo Gemello
+            </h2>
+            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+              Vivrete per sempre.
+            </p>
+            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
+              Tu e il tuo Gemello, una cosa sola.<br />
+              <span className="text-primary font-semibold">Per sempre.</span>
+            </p>
+            <div className="pt-2 text-4xl">♾️</div>
           </div>
         </div>
       </div>
