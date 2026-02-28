@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -64,6 +64,7 @@ const FrozenPlans = lazy(() => import("@/components/FrozenPlans"));
 const ChessGame = lazy(() => import("@/components/ChessGame"));
 const CrosswordGame = lazy(() => import("@/components/CrosswordGame"));
 const SudokuGame = lazy(() => import("@/components/SudokuGame"));
+const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -92,7 +93,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty";
 
 interface ProfileData {
   first_name: string | null;
@@ -226,6 +227,7 @@ const Home = () => {
       
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: "Chiama" },
+      { id: "loyalty" as TabId, icon: CreditCard, label: "Carte Fedeltà" },
       { id: "chess" as TabId, icon: Swords, label: "Scacchi" },
       { id: "crossword" as TabId, icon: Grid3X3, label: "Cruciverba" },
       { id: "sudoku" as TabId, icon: Hash, label: "Sudoku" },
@@ -648,6 +650,7 @@ const Home = () => {
             : activeTab === "chess" ? <ChessGame />
             : activeTab === "crossword" ? <CrosswordGame />
             : activeTab === "sudoku" ? <SudokuGame />
+            : activeTab === "loyalty" ? <LoyaltyCards />
             : activeTab === "calendar" ? <CalendarManager />
             : null
           }
