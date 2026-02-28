@@ -1,4 +1,4 @@
-import { Activity, Dumbbell, HardHat, ChevronDown, ChevronUp } from "lucide-react";
+import { Dumbbell, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface ApplicationAreaProps {
@@ -6,7 +6,7 @@ interface ApplicationAreaProps {
   title: string;
   description: string;
   features: { title: string; description: string }[];
-  accentColor: "primary" | "accent" | "health";
+  accentColor: "primary" | "accent";
 }
 
 const ApplicationArea = ({ icon, title, description, features, accentColor }: ApplicationAreaProps) => {
@@ -25,19 +25,12 @@ const ApplicationArea = ({ icon, title, description, features, accentColor }: Ap
       border: "border-accent/50",
       glow: "group-hover:shadow-accent/20",
     },
-    health: {
-      bg: "bg-rose-500/10",
-      text: "text-rose-400",
-      border: "border-rose-500/50",
-      glow: "group-hover:shadow-rose-500/20",
-    },
   };
 
   const colors = colorClasses[accentColor];
 
   return (
     <div className={`group relative rounded-2xl bg-card border border-border hover:${colors.border} transition-all duration-300 hover:shadow-xl ${colors.glow} overflow-hidden`}>
-      {/* Header */}
       <div 
         className="p-6 cursor-pointer"
         onClick={() => setIsExpanded(!isExpanded)}
@@ -58,7 +51,6 @@ const ApplicationArea = ({ icon, title, description, features, accentColor }: Ap
         </div>
       </div>
 
-      {/* Expanded Content */}
       <div className={`grid transition-all duration-500 ease-in-out ${isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
         <div className="overflow-hidden">
           <div className="px-6 pb-6 pt-2 border-t border-border/50">
@@ -103,28 +95,11 @@ const applicationAreas = [
       },
     ],
   },
-  {
-    icon: <HardHat className="h-6 w-6" />,
-    title: "Sicurezza sul Lavoro e Ergonomia",
-    description: "Utilizzo di avatar digitali per testare la sicurezza e migliorare la formazione in ambienti critici.",
-    accentColor: "accent" as const,
-    features: [
-      {
-        title: "Simulazione in Fabbrica",
-        description: "Utilizzo di avatar digitali per testare la sicurezza di una postazione di lavoro, riducendo il rischio di disturbi muscolo-scheletrici.",
-      },
-      {
-        title: "Formazione",
-        description: "Addestramento di chirurghi o operatori in ambienti ad alto rischio tramite simulazioni iper-realistiche basate su gemelli digitali.",
-      },
-    ],
-  },
 ];
 
 const FeaturesSection = () => {
   return (
     <section id="features" className="py-24 relative">
-      {/* Background */}
       <div className="absolute inset-0 grid-pattern opacity-30" />
       
       <div className="container mx-auto px-6 relative z-10">
@@ -150,6 +125,25 @@ const FeaturesSection = () => {
               accentColor={area.accentColor}
             />
           ))}
+        </div>
+
+        {/* Lancio Immortalità */}
+        <div className="mt-16 max-w-3xl mx-auto text-center relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-3xl blur-2xl" />
+          <div className="relative rounded-3xl border border-primary/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
+            <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
+              Diventa <span className="text-primary">Immortale</span><br />
+              con il tuo Gemello
+            </h2>
+            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+              Vivrete per sempre.
+            </p>
+            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
+              Tu e il tuo Gemello, una cosa sola.<br />
+              <span className="text-primary font-semibold">Per sempre.</span>
+            </p>
+            <div className="pt-2 text-4xl">♾️</div>
+          </div>
         </div>
       </div>
     </section>
