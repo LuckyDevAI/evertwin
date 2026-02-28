@@ -31,7 +31,7 @@ const Index = () => {
         <div className="w-full">
           <img src={geminiAiBanner} alt="Gemini AI – Your AI Twin Forever" className="w-full h-auto object-cover" />
         </div>
-        <Navbar onAccediClick={handleAccedi} />
+        {/* Navbar removed from landing */}
         <HeroSection />
         <FeaturesSection />
         <FunctionsShowcase />
