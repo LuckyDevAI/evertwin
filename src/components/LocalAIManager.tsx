@@ -380,7 +380,10 @@ const LocalAIManager = () => {
         <div className="space-y-4">
           {/* Model selection */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare</label>
+            <div className="space-y-1">
+              <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare</label>
+              <p className="text-xs text-muted-foreground">Nessun dato inviato ai cloud. Privacy totale.</p>
+            </div>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
