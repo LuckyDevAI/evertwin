@@ -127,9 +127,18 @@ const Home = () => {
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
 
   // Deep link: /home?voice=true → auto-start voice chat
+  // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    if (searchParams.get('voice') === 'true' && user) {
-      setActiveTab('chat');
+    const allowedParams = new Set(["voice"]);
+    const hasUnexpectedParams = Array.from(searchParams.keys()).some((key) => !allowedParams.has(key));
+
+    if (hasUnexpectedParams) {
+      setSearchParams({}, { replace: true });
+      return;
+    }
+
+    if (searchParams.get("voice") === "true" && user) {
+      setActiveTab("chat");
       setAutoStartVoice(true);
       setSearchParams({}, { replace: true });
     }
