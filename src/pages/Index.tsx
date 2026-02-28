@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import geminiAiBanner from "@/assets/gemini-ai-banner.png";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
+import FunctionsShowcase from "@/components/FunctionsShowcase";
 import MemoriesSection from "@/components/MemoriesSection";
 import EternalSection from "@/components/EternalSection";
 import CTASection from "@/components/CTASection";
@@ -40,6 +41,7 @@ const Index = () => {
       <Navbar onAccediClick={handleAccedi} />
       <HeroSection />
       <FeaturesSection />
+      <FunctionsShowcase />
       <MemoriesSection />
       <EternalSection />
       <PricingSection />
