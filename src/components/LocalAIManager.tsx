@@ -22,7 +22,22 @@ interface ModelInfo {
   description: string;
 }
 
-const AVAILABLE_MODELS: ModelInfo[] = [
+interface CustomModelConfig {
+  model: string;
+  model_lib: string;
+}
+
+const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
+  {
+    id: "Nicos-Gemma3",
+    name: "Gemma 3 4B",
+    size: "~2.5 GB",
+    description: "Google Gemma 3 — potente, multilingue, ottimo per italiano",
+    custom: {
+      model: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/",
+      model_lib: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/lib/gemma-3-4b-it-q4f16_1-webgpu.wasm",
+    },
+  },
   {
     id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
     name: "DeepSeek R1 1.5B",
@@ -138,12 +153,27 @@ const LocalAIManager = () => {
     try {
       const webllm = await import("@mlc-ai/web-llm");
       
-      const engine = await webllm.CreateMLCEngine(selectedModelId, {
+      const selectedModelInfo = AVAILABLE_MODELS.find(m => m.id === selectedModelId);
+      
+      const engineOptions: any = {
         initProgressCallback: (report: any) => {
           setLoadProgress(Math.round(report.progress * 100));
           setLoadMessage(report.text || "Download in corso...");
         },
-      });
+      };
+
+      // Add custom appConfig for community-hosted models (e.g. Gemma 3)
+      if (selectedModelInfo?.custom) {
+        engineOptions.appConfig = {
+          model_list: [{
+            model_id: selectedModelId,
+            model: selectedModelInfo.custom.model,
+            model_lib: selectedModelInfo.custom.model_lib,
+          }],
+        };
+      }
+
+      const engine = await webllm.CreateMLCEngine(selectedModelId, engineOptions);
 
       engineRef.current = engine;
       setStatus("ready");
