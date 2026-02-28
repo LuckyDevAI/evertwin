@@ -74,6 +74,7 @@ const upcomingFunctions = [
   { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
   { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
   { icon: <Ticket className="h-4 w-4" />, label: "Tickets" },
+  { icon: <Briefcase className="h-4 w-4" />, label: "Twins For Business" },
   { icon: <Plane className="h-4 w-4" />, label: "Viaggi" },
   { icon: <Printer className="h-4 w-4" />, label: "3D Print" },
 ];
