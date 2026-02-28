@@ -365,7 +365,7 @@ const LocalAIManager = () => {
         </p>
         <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <WifiOff className="h-3 w-3" />
-          <span>Nessun dato inviato al cloud • Privacy totale</span>
+          <span>Nessun dato inviato ai cloud • Privacy totale</span>
         </div>
       </div>
 
@@ -380,7 +380,7 @@ const LocalAIManager = () => {
         <div className="space-y-4">
           {/* Model selection */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">🧠 Scegli modello Gemello 3AI</label>
+            <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare</label>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
