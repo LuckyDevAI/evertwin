@@ -4,8 +4,12 @@ import {
   Briefcase, Globe, CloudSun, Calendar, Music, User, Bell,
   Rocket, RotateCcw, Sword, Users, HardDrive, ShoppingCart,
   BookOpen, Hash, AlarmClock, Palette, Timer, Languages, Video,
-  PhoneCall, Mic
+  PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
+  UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
+  FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
+  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, ChevronDown
 } from "lucide-react";
+import { useState } from "react";
 
 const functions = [
   { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
@@ -45,7 +49,39 @@ const functions = [
   { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
 ];
 
+const upcomingFunctions = [
+  { icon: <TreePine className="h-4 w-4" />, label: "Albero genealogico" },
+  { icon: <Images className="h-4 w-4" />, label: "Album condiviso" },
+  { icon: <PawPrint className="h-4 w-4" />, label: "Animali domestici" },
+  { icon: <Headphones className="h-4 w-4" />, label: "Audiolibri" },
+  { icon: <Home className="h-4 w-4" />, label: "Casa smart" },
+  { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Cibi preferiti" },
+  { icon: <Copy className="h-4 w-4" />, label: "Clone" },
+  { icon: <NotebookPen className="h-4 w-4" />, label: "Diario privato" },
+  { icon: <Newspaper className="h-4 w-4" />, label: "Diario pubblico" },
+  { icon: <Film className="h-4 w-4" />, label: "Film preferiti" },
+  { icon: <GraduationCap className="h-4 w-4" />, label: "Formazione" },
+  { icon: <FileText className="h-4 w-4" />, label: "CV ATS Lavoro" },
+  { icon: <Mail className="h-4 w-4" />, label: "Lettere future" },
+  { icon: <Library className="h-4 w-4" />, label: "Libri" },
+  { icon: <MapPin className="h-4 w-4" />, label: "Luoghi del cuore" },
+  { icon: <Clapperboard className="h-4 w-4" />, label: "Mio Film" },
+  { icon: <Tv className="h-4 w-4" />, label: "Mia Serie" },
+  { icon: <Newspaper className="h-4 w-4" />, label: "Notizie" },
+  { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Ricette di famiglia" },
+  { icon: <CalendarHeart className="h-4 w-4" />, label: "Ricorrenze" },
+  { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
+  { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
+  { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
+  { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
+  { icon: <Ticket className="h-4 w-4" />, label: "Tickets" },
+  { icon: <Plane className="h-4 w-4" />, label: "Viaggi" },
+  { icon: <Printer className="h-4 w-4" />, label: "3D Print" },
+];
+
 const FunctionsShowcase = () => {
+  const [showUpcoming, setShowUpcoming] = useState(false);
+
   return (
     <section className="py-20 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
@@ -72,6 +108,33 @@ const FunctionsShowcase = () => {
               {fn.label}
             </span>
           ))}
+        </div>
+
+        {/* Funzioni in arrivo */}
+        <div className="mt-16 max-w-3xl mx-auto">
+          <button
+            onClick={() => setShowUpcoming(!showUpcoming)}
+            className="flex items-center gap-2 mx-auto mb-8 text-xl font-display font-bold text-accent hover:text-accent/80 transition-colors"
+          >
+            Funzioni in arrivo
+            <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${showUpcoming ? 'rotate-180' : ''}`} />
+          </button>
+
+          <div className={`grid transition-all duration-500 ease-in-out ${showUpcoming ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+            <div className="overflow-hidden">
+              <div className="flex flex-wrap justify-center gap-3">
+                {upcomingFunctions.map((fn, i) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-sm text-muted-foreground select-none"
+                  >
+                    <span className="text-accent/60">{fn.icon}</span>
+                    {fn.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
