@@ -130,21 +130,8 @@ const FeaturesSection = () => {
           </p>
         </div>
 
-        <div className="grid gap-6 max-w-4xl mx-auto">
-          {applicationAreas.map((area, index) => (
-            <ApplicationArea
-              key={index}
-              icon={area.icon}
-              title={area.title}
-              description={area.description}
-              features={area.features}
-              accentColor={area.accentColor}
-            />
-          ))}
-        </div>
-
         {/* Lancio Conoscenza */}
-        <div className="mt-16 max-w-3xl mx-auto text-center relative">
+        <div className="max-w-3xl mx-auto text-center relative">
           <div className="absolute inset-0 bg-gradient-to-r from-accent/10 via-primary/10 to-accent/10 rounded-3xl blur-2xl" />
           <div className="relative rounded-3xl border border-accent/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
@@ -179,6 +166,20 @@ const FeaturesSection = () => {
             </p>
             <div className="pt-2 text-4xl">♾️</div>
           </div>
+        </div>
+
+        {/* Application Areas - dopo Immortalità */}
+        <div className="grid gap-6 max-w-4xl mx-auto mt-16">
+          {applicationAreas.map((area, index) => (
+            <ApplicationArea
+              key={index}
+              icon={area.icon}
+              title={area.title}
+              description={area.description}
+              features={area.features}
+              accentColor={area.accentColor}
+            />
+          ))}
         </div>
       </div>
     </section>
