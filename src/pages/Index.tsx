@@ -5,7 +5,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import MemoriesSection from "@/components/MemoriesSection";
 import EternalSection from "@/components/EternalSection";
-import CTASection from "@/components/CTASection";
+
 import PricingSection from "@/components/PricingSection";
 import Footer from "@/components/Footer";
 import { useNavigate } from "react-router-dom";
@@ -27,7 +27,7 @@ const Index = () => {
       <MemoriesSection />
       <EternalSection />
       <PricingSection />
-      <CTASection />
+      
       <Footer />
     </div>
   );
