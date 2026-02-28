@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { 
   Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Satellite
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -380,7 +380,7 @@ const LocalAIManager = () => {
         <div className="space-y-4">
           {/* Model selection */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare. Nessun dato inviato ai cloud. Privacy totale.</label>
+            <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare. <Satellite className="inline-block w-4 h-4" /> Nessun dato inviato ai cloud. Privacy totale.</label>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
