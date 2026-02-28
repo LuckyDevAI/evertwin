@@ -173,8 +173,9 @@ const FeaturesSection = () => {
               Vivrete per sempre.
             </h2>
             <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
-              Tu e il tuo Gemello, una cosa sola.<br />
-              <span className="text-primary font-semibold">Per sempre.</span>
+              Tu e il tuo Gemello,<br />
+              una cosa sola.<br />
+              <span className="text-primary font-semibold">Forever.</span>
             </p>
             <div className="pt-2 text-4xl">♾️</div>
           </div>
