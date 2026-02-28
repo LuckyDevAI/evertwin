@@ -404,9 +404,6 @@ const Home = () => {
                 <div className="cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsEditingProfile(true)}>
                   <div className="font-medium flex items-center gap-1">
                     {getDisplayName()}
-                    {user?.email && (
-                      <span className="text-[10px] text-muted-foreground font-normal ml-1">{user.email}</span>
-                    )}
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
                   <div className="text-sm text-muted-foreground">
