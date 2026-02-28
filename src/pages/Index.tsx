@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
+import geminiAiBanner from "@/assets/gemini-ai-banner.png";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import MemoriesSection from "@/components/MemoriesSection";
@@ -33,6 +34,9 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <div className="w-full">
+        <img src={geminiAiBanner} alt="Gemini AI – Your AI Twin Forever" className="w-full h-auto object-cover" />
+      </div>
       <Navbar onAccediClick={handleAccedi} />
       <HeroSection />
       <FeaturesSection />
