@@ -14,10 +14,7 @@ const MemoriesSection = () => {
 
   return (
     <section id="memories" className="py-24 relative">
-      {/* Background */}
-      {/* grid-pattern removed to let starfield show through */}
-      <div className="absolute top-1/2 left-0 w-96 h-96 rounded-full bg-accent/10 blur-[120px]" />
-      <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-primary/10 blur-[120px]" />
+      {/* Background effects removed to let starfield show through */}
 
       <div className="container mx-auto px-6 relative z-10">
         {/* Header */}
