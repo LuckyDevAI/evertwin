@@ -359,7 +359,7 @@ const LocalAIManager = () => {
           <Cpu className="h-6 w-6 text-primary-foreground" />
         </div>
         <h3 className="font-display text-lg font-semibold">🤖 Gemello 3AI</h3>
-        <p className="text-[10px] text-muted-foreground font-mono tracking-wider">v10.10.10 — Locale</p>
+        <p className="text-[10px] text-muted-foreground font-mono tracking-wider">v10.10.10 — 100% sul tuo SmartPhone.</p>
       </div>
 
 
