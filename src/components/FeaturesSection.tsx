@@ -169,11 +169,9 @@ const FeaturesSection = () => {
           <div className="relative rounded-3xl border border-primary/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
               Diventa <span className="text-primary">Immortale</span><br />
-              con il tuo Gemello
-            </h2>
-            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+              con il tuo Gemello.<br />
               Vivrete per sempre.
-            </p>
+            </h2>
             <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
               Tu e il tuo Gemello, una cosa sola.<br />
               <span className="text-primary font-semibold">Per sempre.</span>
