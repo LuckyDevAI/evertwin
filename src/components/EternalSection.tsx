@@ -1,28 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Infinity, Globe, Shield, Clock, UsbIcon, Users } from "lucide-react";
-import { Suspense, lazy, useState } from "react";
+import { useState } from "react";
 import DashboardModal from "./DashboardModal";
-
-const ImmortalityScene = lazy(() => import("./ImmortalityScene"));
 
 const EternalSection = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
 
   return (
     <section id="eternal" className="py-32 relative overflow-hidden min-h-screen flex items-center">
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-secondary/10 to-transparent" />
-      
-      {/* 3D Scene */}
-      <div className="absolute inset-0 opacity-80">
-        <Suspense fallback={
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-20 h-20 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          </div>
-        }>
-          <ImmortalityScene />
-        </Suspense>
-      </div>
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
