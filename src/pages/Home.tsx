@@ -406,9 +406,6 @@ const Home = () => {
                     {getDisplayName()}
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
-                  <div className="text-sm text-muted-foreground">
-                    Titolare.
-                  </div>
                 </div>
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center gap-2">
