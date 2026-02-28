@@ -11,7 +11,7 @@ const EternalSection = () => {
   return (
     <section id="eternal" className="py-32 relative overflow-hidden min-h-screen flex items-center">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/10 to-background" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-secondary/10 to-transparent" />
       
       {/* 3D Scene */}
       <div className="absolute inset-0 opacity-80">
