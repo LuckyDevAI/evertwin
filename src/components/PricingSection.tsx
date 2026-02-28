@@ -1,6 +1,7 @@
 import { useLanguage } from "@/hooks/useLanguage";
 import { Check, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false },
@@ -14,7 +15,7 @@ const plans = [
 
 const PricingSection = () => {
   const { t } = useLanguage();
-
+  const navigate = useNavigate();
   return (
     <section id="pricing" className="py-20 px-4 bg-secondary/30">
       <div className="max-w-7xl mx-auto">
@@ -69,6 +70,7 @@ const PricingSection = () => {
                 size="sm"
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
+                onClick={() => navigate("/plans")}
               >
                 {plan.price ? t('pricing.choose') : t('pricing.startFree')}
               </Button>
