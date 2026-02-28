@@ -360,13 +360,6 @@ const LocalAIManager = () => {
         </div>
         <h3 className="font-display text-lg font-semibold">🤖 Gemello 3AI</h3>
         <p className="text-[10px] text-muted-foreground font-mono tracking-wider">v10.10.10 — Locale</p>
-        <p className="text-sm text-muted-foreground mt-1">
-          LLM · STT · TTS · Voice Clone — 100% sul tuo dispositivo
-        </p>
-        <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <WifiOff className="h-3 w-3" />
-          <span>Nessun dato inviato ai cloud • Privacy totale</span>
-        </div>
       </div>
 
 
