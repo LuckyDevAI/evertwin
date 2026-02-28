@@ -161,6 +161,26 @@ const FeaturesSection = () => {
             <div className="pt-2 text-4xl">♾️</div>
           </div>
         </div>
+
+        {/* Lancio Conoscenza */}
+        <div className="mt-12 max-w-3xl mx-auto text-center relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-accent/10 via-primary/10 to-accent/10 rounded-3xl blur-2xl" />
+          <div className="relative rounded-3xl border border-accent/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
+            <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
+              La Tua <span className="text-primary">Intelligenza</span><br />
+              <span className="text-primary">Artificiale</span> sei Tu.
+            </h2>
+            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+              Tu impari da Lui<br />
+              e Lui impara da te.
+            </p>
+            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
+              Insieme andrete verso la<br />
+              <span className="text-accent font-semibold text-xl">Conoscenza Totale.</span>
+            </p>
+            <div className="pt-2 text-4xl">🧠</div>
+          </div>
+        </div>
       </div>
     </section>
   );
