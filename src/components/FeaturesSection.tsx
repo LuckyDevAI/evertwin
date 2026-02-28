@@ -1,4 +1,4 @@
-import { Dumbbell, ChevronDown } from "lucide-react";
+import { Dumbbell, HardHat, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface ApplicationAreaProps {
@@ -92,6 +92,22 @@ const applicationAreas = [
       {
         title: "Riabilitazione",
         description: "Modellazione del processo di recupero per adattare i carichi di lavoro durante la fisioterapia.",
+      },
+    ],
+  },
+  {
+    icon: <HardHat className="h-6 w-6" />,
+    title: "Sicurezza sul Lavoro e Ergonomia",
+    description: "Utilizzo di avatar digitali per testare la sicurezza e migliorare la formazione in ambienti critici.",
+    accentColor: "accent" as const,
+    features: [
+      {
+        title: "Simulazione in Fabbrica",
+        description: "Utilizzo di avatar digitali per testare la sicurezza di una postazione di lavoro, riducendo il rischio di disturbi muscolo-scheletrici.",
+      },
+      {
+        title: "Formazione",
+        description: "Addestramento di chirurghi o operatori in ambienti ad alto rischio tramite simulazioni iper-realistiche basate su gemelli digitali.",
       },
     ],
   },
