@@ -358,7 +358,7 @@ const LocalAIManager = () => {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
           <Cpu className="h-6 w-6 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-lg font-semibold">🤖 Gemello 3AI</h3>
+        <h3 className="font-display text-lg font-semibold">🤖 AI in locale su tuo SmartPhone <WifiOff className="inline-block w-5 h-5 ml-1" /></h3>
         
       </div>
 
