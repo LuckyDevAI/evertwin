@@ -1,4 +1,4 @@
-import { Heart, Activity, Dumbbell, HardHat, ChevronDown, ChevronUp } from "lucide-react";
+import { Activity, Dumbbell, HardHat, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
 interface ApplicationAreaProps {
@@ -83,30 +83,6 @@ const ApplicationArea = ({ icon, title, description, features, accentColor }: Ap
 };
 
 const applicationAreas = [
-  {
-    icon: <Heart className="h-6 w-6" />,
-    title: "Sanità e Medicina Personalizzata",
-    description: "L'area più avanzata, dove il gemello digitale permette di passare da cure standard a terapie su misura.",
-    accentColor: "health" as const,
-    features: [
-      {
-        title: "Simulazione di Terapie",
-        description: "I medici possono testare l'efficacia di farmaci o protocolli su una versione virtuale del paziente prima della somministrazione reale, minimizzando rischi ed effetti collaterali.",
-      },
-      {
-        title: "Oncologia",
-        description: "Creazione di modelli specifici per prevedere la progressione di tumori e personalizzare i cicli di chemioterapia o radioterapia.",
-      },
-      {
-        title: "Cardiologia",
-        description: "Replica virtuale del cuore per pianificare interventi chirurgici complessi o prevedere il rischio di scompenso cardiaco.",
-      },
-      {
-        title: "Gestione Malattie Croniche",
-        description: "Monitoraggio continuo di pazienti con diabete o ipertensione per prevenire crisi acute tramite dati da dispositivi indossabili (wearable).",
-      },
-    ],
-  },
   {
     icon: <Dumbbell className="h-6 w-6" />,
     title: "Sport e Prestazioni Atletiche",
