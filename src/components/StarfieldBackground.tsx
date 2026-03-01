@@ -190,7 +190,7 @@ const StarfieldBackground = () => {
         };
       });
 
-      const robotCount = Math.max(8, Math.floor((canvas.width * canvas.height) / 150000));
+      const robotCount = Math.max(4, Math.floor((canvas.width * canvas.height) / 300000));
       const palette = ROBOT_PALETTES;
       robots = Array.from({ length: robotCount }, () => {
         const p = palette[Math.floor(Math.random() * palette.length)];
