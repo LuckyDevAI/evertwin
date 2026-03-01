@@ -20,7 +20,7 @@ import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import geminiAiBanner from "@/assets/gemini-ai-banner.png";
+import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -336,7 +336,7 @@ const Home = () => {
     <div className="min-h-screen bg-background relative">
       {/* Gemini AI Banner */}
       <div className="w-full">
-        <img src={geminiAiBanner} alt="Gemini AI – Your AI Twin Forever" className="w-full h-auto object-cover" />
+        <img src={gemelloDigitaleBanner} alt="Gemello Digitale – Sei tu la tua AI per sempre" className="w-full h-auto object-cover" />
       </div>
       {/* Pull-to-refresh indicator */}
       {(pulling || refreshing) && (

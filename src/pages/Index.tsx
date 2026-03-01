@@ -1,5 +1,5 @@
 import Navbar from "@/components/Navbar";
-import geminiAiBanner from "@/assets/gemini-ai-banner.png";
+import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
@@ -29,7 +29,7 @@ const Index = () => {
       </div>
       <div className="relative z-10">
         <div className="w-full">
-          <img src={geminiAiBanner} alt="Gemini AI – Your AI Twin Forever" className="w-full h-auto object-cover" />
+          <img src={gemelloDigitaleBanner} alt="Gemello Digitale – Sei tu la tua AI per sempre" className="w-full h-auto object-cover" />
         </div>
         {/* Navbar removed from landing */}
         <HeroSection />
