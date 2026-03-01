@@ -4,7 +4,7 @@ interface Robot {
   x: number; y: number; baseX: number; baseY: number;
   size: number; opacity: number; speed: number;
   driftX: number; driftY: number; rotation: number; rotSpeed: number;
-  variant: number;
+  variant: number; colorVariant: number;
 }
 
 const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
@@ -15,17 +15,25 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.2 + 0.8;
   const alpha = r.opacity * flicker;
 
+  // Vivid red or vivid green based on colorVariant
+  const isRed = r.colorVariant < 0.5;
+  const bodyColor = isRed ? `rgba(255,5,3,${alpha})` : `rgba(5,255,3,${alpha})`;
+  const headColor = isRed ? `rgba(255,60,50,${alpha})` : `rgba(50,255,60,${alpha})`;
+  const armColor = bodyColor;
+  const antennaStroke = isRed ? `rgba(255,100,80,${alpha})` : `rgba(80,255,100,${alpha})`;
+  const antennaTip = isRed ? `rgba(5,255,3,${alpha})` : `rgba(255,5,3,${alpha})`;
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(Math.sin(rot) * 0.15);
   ctx.globalAlpha = alpha;
 
   // Body
-  ctx.fillStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.fillStyle = bodyColor;
   ctx.fillRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6);
 
   // Head
-  ctx.fillStyle = `hsla(210, 80%, 70%, ${alpha})`;
+  ctx.fillStyle = headColor;
   ctx.fillRect(-s * 0.3, -s * 0.55, s * 0.6, s * 0.35);
 
   // Eyes
@@ -35,27 +43,25 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.fillRect(s * 0.08, -s * 0.45, s * 0.1, s * 0.1);
 
   // Antenna
-  ctx.strokeStyle = `hsla(180, 80%, 70%, ${alpha})`;
+  ctx.strokeStyle = antennaStroke;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, -s * 0.55);
   ctx.lineTo(0, -s * 0.75);
   ctx.stroke();
-  ctx.fillStyle = `hsla(0, 80%, 70%, ${alpha})`;
+  ctx.fillStyle = antennaTip;
   ctx.beginPath();
   ctx.arc(0, -s * 0.78, s * 0.06, 0, Math.PI * 2);
   ctx.fill();
 
   // Arms (waving)
   const armWave = Math.sin(time * 2 + r.variant) * 0.4;
-  ctx.strokeStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.strokeStyle = armColor;
   ctx.lineWidth = s * 0.08;
-  // Left arm
   ctx.beginPath();
   ctx.moveTo(-s * 0.4, -s * 0.05);
   ctx.lineTo(-s * 0.6, -s * 0.05 + Math.sin(armWave) * s * 0.2);
   ctx.stroke();
-  // Right arm
   ctx.beginPath();
   ctx.moveTo(s * 0.4, -s * 0.05);
   ctx.lineTo(s * 0.6, -s * 0.05 + Math.sin(armWave + 1) * s * 0.2);
@@ -122,6 +128,7 @@ const StarfieldBackground = () => {
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: 0.3 + Math.random() * 0.5,
         variant: Math.random() * Math.PI * 2,
+        colorVariant: Math.random(),
       }));
     };
 
