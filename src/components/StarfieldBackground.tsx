@@ -28,6 +28,13 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.rotate(Math.sin(rot) * 0.1);
   ctx.globalAlpha = alpha;
 
+  // Glow aura
+  const glowColor = isRed ? 'rgba(255,5,3,' : 'rgba(5,255,3,';
+  ctx.shadowColor = isRed ? 'rgb(255,5,3)' : 'rgb(5,255,3)';
+  ctx.shadowBlur = s * 1.2;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+
   const armWave = Math.sin(time * 2 + r.variant) * 0.3;
   const legWalk = Math.sin(time * 1.5 + r.variant) * 0.15;
   const breathe = Math.sin(time * 1.2) * s * 0.02;
