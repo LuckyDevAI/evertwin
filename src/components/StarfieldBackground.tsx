@@ -15,86 +15,158 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.2 + 0.8;
   const alpha = r.opacity * flicker;
 
-  // Vivid red or vivid green based on colorVariant
   const isRed = r.colorVariant < 0.5;
-  const bodyColor = isRed ? `rgba(255,5,3,${alpha})` : `rgba(5,255,3,${alpha})`;
-  const headColor = isRed ? `rgba(255,60,50,${alpha})` : `rgba(50,255,60,${alpha})`;
-  const armColor = bodyColor;
-  const antennaStroke = isRed ? `rgba(255,100,80,${alpha})` : `rgba(80,255,100,${alpha})`;
-  const antennaTip = isRed ? `rgba(5,255,3,${alpha})` : `rgba(255,5,3,${alpha})`;
+  const mainColor = isRed ? `rgba(255,5,3,${alpha})` : `rgba(5,255,3,${alpha})`;
+  const lightColor = isRed ? `rgba(255,120,100,${alpha})` : `rgba(100,255,120,${alpha})`;
+  const darkColor = isRed ? `rgba(180,0,0,${alpha})` : `rgba(0,180,0,${alpha})`;
+  const accentColor = isRed ? `rgba(5,255,3,${alpha})` : `rgba(255,5,3,${alpha})`;
+  const skinColor = `rgba(230,200,170,${alpha})`;
+  const eyeWhite = `rgba(255,255,255,${alpha})`;
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(Math.sin(rot) * 0.15);
+  ctx.rotate(Math.sin(rot) * 0.1);
   ctx.globalAlpha = alpha;
 
-  // Body (5x taller)
-  ctx.fillStyle = bodyColor;
-  ctx.fillRect(-s * 0.4, -s * 2.0, s * 0.8, s * 6.0);
+  const armWave = Math.sin(time * 2 + r.variant) * 0.3;
+  const legWalk = Math.sin(time * 1.5 + r.variant) * 0.15;
+  const breathe = Math.sin(time * 1.2) * s * 0.02;
 
-  // Head
-  ctx.fillStyle = headColor;
-  ctx.fillRect(-s * 0.3, -s * 5.5, s * 0.6, s * 3.5);
+  // --- Legs ---
+  ctx.strokeStyle = darkColor;
+  ctx.lineWidth = s * 0.18;
+  ctx.lineCap = "round";
+  // Left leg
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.15, s * 1.8);
+  ctx.lineTo(-s * 0.2 + Math.sin(legWalk) * s * 0.1, s * 3.2);
+  ctx.stroke();
+  // Right leg
+  ctx.beginPath();
+  ctx.moveTo(s * 0.15, s * 1.8);
+  ctx.lineTo(s * 0.2 + Math.sin(legWalk + Math.PI) * s * 0.1, s * 3.2);
+  ctx.stroke();
 
-  // Eyes (scaled up)
-  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.5;
-  ctx.fillStyle = `hsla(50, 100%, 80%, ${alpha * eyeGlow})`;
-  ctx.fillRect(-s * 0.18, -s * 4.5, s * 0.25, s * 0.4);
-  ctx.fillRect(s * 0.08, -s * 4.5, s * 0.25, s * 0.4);
-  // Pupils
-  ctx.fillStyle = `rgba(0,0,0,${alpha})`;
-  ctx.fillRect(-s * 0.12, -s * 4.35, s * 0.12, s * 0.2);
-  ctx.fillRect(s * 0.14, -s * 4.35, s * 0.12, s * 0.2);
+  // Feet
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.2 + Math.sin(legWalk) * s * 0.1, s * 3.3, s * 0.15, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(s * 0.2 + Math.sin(legWalk + Math.PI) * s * 0.1, s * 3.3, s * 0.15, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- Torso ---
+  ctx.fillStyle = mainColor;
+  // Rounded torso
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.35, -s * 1.2 + breathe);
+  ctx.quadraticCurveTo(-s * 0.4, s * 0.5, -s * 0.2, s * 1.8);
+  ctx.lineTo(s * 0.2, s * 1.8);
+  ctx.quadraticCurveTo(s * 0.4, s * 0.5, s * 0.35, -s * 1.2 + breathe);
+  ctx.closePath();
+  ctx.fill();
+
+  // Chest plate / detail
+  ctx.fillStyle = lightColor;
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.2, s * 0.15, s * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Chest glow core
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.arc(0, s * 0.2, s * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- Arms ---
+  ctx.strokeStyle = mainColor;
+  ctx.lineWidth = s * 0.14;
+  ctx.lineCap = "round";
+
+  // Left arm
+  const lElbowX = -s * 0.55;
+  const lElbowY = s * 0.2 + Math.sin(armWave) * s * 0.3;
+  const lHandX = -s * 0.65;
+  const lHandY = lElbowY + s * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.35, -s * 0.8);
+  ctx.quadraticCurveTo(lElbowX, lElbowY, lHandX, lHandY);
+  ctx.stroke();
+
+  // Right arm
+  const rElbowX = s * 0.55;
+  const rElbowY = s * 0.2 + Math.sin(armWave + Math.PI) * s * 0.3;
+  const rHandX = s * 0.65;
+  const rHandY = rElbowY + s * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.35, -s * 0.8);
+  ctx.quadraticCurveTo(rElbowX, rElbowY, rHandX, rHandY);
+  ctx.stroke();
+
+  // Hands (skin-colored circles)
+  ctx.fillStyle = skinColor;
+  ctx.beginPath();
+  ctx.arc(lHandX, lHandY, s * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(rHandX, rHandY, s * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- Neck ---
+  ctx.fillStyle = skinColor;
+  ctx.fillRect(-s * 0.08, -s * 2.0, s * 0.16, s * 0.8);
+
+  // --- Head (rounded) ---
+  ctx.fillStyle = skinColor;
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 3.0, s * 0.35, s * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hair / helmet
+  ctx.fillStyle = mainColor;
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 3.3, s * 0.37, s * 0.3, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-s * 0.37, -s * 3.3, s * 0.74, s * 0.15);
+
+  // Eyes
+  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.6;
+  // Eye whites
+  ctx.fillStyle = eyeWhite;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.13, -s * 3.0, s * 0.1, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(s * 0.13, -s * 3.0, s * 0.1, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Pupils (glowing accent color)
+  ctx.fillStyle = accentColor.replace(`${alpha}`, `${alpha * eyeGlow}`);
+  ctx.beginPath();
+  ctx.arc(-s * 0.13, -s * 2.95, s * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(s * 0.13, -s * 2.95, s * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mouth (small smile)
+  ctx.strokeStyle = `rgba(180,100,80,${alpha * 0.8})`;
+  ctx.lineWidth = s * 0.03;
+  ctx.beginPath();
+  ctx.arc(0, -s * 2.7, s * 0.1, 0.1, Math.PI - 0.1);
+  ctx.stroke();
 
   // Antenna
-  ctx.strokeStyle = antennaStroke;
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = lightColor;
+  ctx.lineWidth = s * 0.03;
   ctx.beginPath();
-  ctx.moveTo(0, -s * 5.5);
-  ctx.lineTo(0, -s * 7.5);
+  ctx.moveTo(0, -s * 3.75);
+  ctx.lineTo(0, -s * 4.3);
   ctx.stroke();
-  ctx.fillStyle = antennaTip;
+  ctx.fillStyle = accentColor;
   ctx.beginPath();
-  ctx.arc(0, -s * 7.8, s * 0.06, 0, Math.PI * 2);
+  ctx.arc(0, -s * 4.4, s * 0.06, 0, Math.PI * 2);
   ctx.fill();
-
-  // Arms (waving) with hands
-  const armWave = Math.sin(time * 2 + r.variant) * 0.4;
-  ctx.strokeStyle = armColor;
-  ctx.lineWidth = s * 0.08;
-  const lHandX = -s * 0.6;
-  const lHandY = s * 1.0 + Math.sin(armWave) * s * 0.2;
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.4, s * 1.0);
-  ctx.lineTo(lHandX, lHandY);
-  ctx.stroke();
-  // Left hand
-  ctx.fillStyle = armColor;
-  ctx.beginPath();
-  ctx.arc(lHandX, lHandY, s * 0.12, 0, Math.PI * 2);
-  ctx.fill();
-
-  const rHandX = s * 0.6;
-  const rHandY = s * 1.0 + Math.sin(armWave + 1) * s * 0.2;
-  ctx.beginPath();
-  ctx.moveTo(s * 0.4, s * 1.0);
-  ctx.lineTo(rHandX, rHandY);
-  ctx.stroke();
-  // Right hand
-  ctx.fillStyle = armColor;
-  ctx.beginPath();
-  ctx.arc(rHandX, rHandY, s * 0.12, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Legs
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.15, s * 4.0);
-  ctx.lineTo(-s * 0.2, s * 6.0);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(s * 0.15, s * 4.0);
-  ctx.lineTo(s * 0.2, s * 6.0);
-  ctx.stroke();
 
   ctx.restore();
 };
