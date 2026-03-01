@@ -197,7 +197,7 @@ const StarfieldBackground = () => {
     };
 
     const createStars = () => {
-      const count = Math.floor((canvas.width * canvas.height) / 8000);
+      const count = Math.floor((canvas.width * canvas.height) / 16000);
       stars = Array.from({ length: count }, () => {
         const x = Math.random() * canvas.width;
         const y = Math.random() * canvas.height;
