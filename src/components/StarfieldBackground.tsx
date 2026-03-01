@@ -200,7 +200,7 @@ const StarfieldBackground = () => {
           y: Math.random() * canvas.height,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 22 + Math.random() * 18,
+          size: 220 + Math.random() * 180,
           opacity: 0.7 + Math.random() * 0.25,
           color1: p.c1, color2: p.c2, color3: p.c3,
           armPhase: Math.random() * Math.PI * 2,
