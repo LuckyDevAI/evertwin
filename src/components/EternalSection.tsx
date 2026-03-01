@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Infinity, Globe, Shield, Clock, UsbIcon, Users } from "lucide-react";
+import { Infinity, Globe, Shield, Clock, UsbIcon, Users, HardDrive } from "lucide-react";
 import { useState } from "react";
 import DashboardModal from "./DashboardModal";
 
@@ -66,6 +66,17 @@ const EternalSection = () => {
                   <h4 className="font-display font-semibold">Export Criptato USB-C</h4>
                   <p className="text-sm text-muted-foreground">
                     Salva tutti i tuoi dati criptati su chiavetta USB
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-primary/20">
+                  <HardDrive className="h-8 w-8 text-primary" />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-display font-semibold">Salva su Disco Fisso</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Archivia i tuoi dati criptati su disco fisso esterno
                   </p>
                 </div>
               </div>
