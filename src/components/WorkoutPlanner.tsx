@@ -421,11 +421,23 @@ function useTimer() {
 // ─────────────────────────────────────────────────────────────────────────────
 // PROFILE SETUP
 // ─────────────────────────────────────────────────────────────────────────────
+const LS_AGE = "trainr_age_v1";
+function loadAge(): number {
+  try { const v = localStorage.getItem(LS_AGE); return v ? parseInt(v, 10) : 30; } catch { return 30; }
+}
+function saveAge(a: number) {
+  try { localStorage.setItem(LS_AGE, String(a)); } catch { /* noop */ }
+}
+
 function ProfileSetup({ onSubmit }: { onSubmit: (p: UserProfile) => void }) {
-  const [age,           setAge]           = useState(30);
+  const [age,           setAge]           = useState(() => loadAge());
   const [gender,        setGender]        = useState<Gender>("m");
   const [difficulty,    setDifficulty]    = useState<Difficulty>("normale");
   const [timeAvailable, setTimeAvailable] = useState(45);
+
+  const handleAgeChange = (val: number) => { setAge(val); saveAge(val); };
+
+  const AGE_OPTIONS = Array.from({ length: 90 - 12 + 1 }, (_, i) => 12 + i);
 
   return (
     <div className="wt-profile-wrap">
@@ -436,10 +448,16 @@ function ProfileSetup({ onSubmit }: { onSubmit: (p: UserProfile) => void }) {
         {/* Age */}
         <div className="wt-field-group">
           <label className="wt-label">ETÀ</label>
-          <div className="wt-age-row">
-            <input type="range" min={12} max={90} value={age} onChange={e => setAge(+e.target.value)} className="wt-slider" />
-            <div className="wt-age-val">{age}<span>anni</span></div>
-          </div>
+          <select
+            value={age}
+            onChange={e => handleAgeChange(+e.target.value)}
+            className="wt-select"
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.06)", color: "inherit", fontSize: 16, appearance: "auto" }}
+          >
+            {AGE_OPTIONS.map(a => (
+              <option key={a} value={a}>{a} anni</option>
+            ))}
+          </select>
           <div className="wt-age-hint">
             {age < 18 ? "👶 Giovane atleta" : age <= 35 ? "💪 Adulto" : age <= 50 ? "🏃 Maturo" : age <= 65 ? "🧔 Senior" : "🧓 Over 65"}
           </div>
