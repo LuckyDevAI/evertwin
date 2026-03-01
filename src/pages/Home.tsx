@@ -466,7 +466,7 @@ const Home = () => {
             const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
             return tabs.map(({ id, icon: Icon, label }, index) => {
-              const color = 'rgb(5, 255, 3)';
+              const color = '#FFD700';
 
               const isDark = !color.startsWith('hsl') && (() => {
                 const c = color.replace('#', '');
