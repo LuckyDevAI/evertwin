@@ -26,6 +26,7 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
 
   ctx.save();
   ctx.translate(r.x, r.y - bounce);
+  ctx.scale(1, 10);
   ctx.globalAlpha = r.opacity;
 
   // Determine facing direction
