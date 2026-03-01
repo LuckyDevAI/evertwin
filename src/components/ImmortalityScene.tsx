@@ -139,11 +139,11 @@ const OrbitalRings = () => {
       </mesh>
       <mesh ref={ring2Ref}>
         <torusGeometry args={[1.5, 0.015, 16, 100]} />
-        <meshBasicMaterial color="#ff0503" transparent opacity={0.5} />
+        <meshBasicMaterial color="#a855f7" transparent opacity={0.5} />
       </mesh>
       <mesh ref={ring3Ref}>
         <torusGeometry args={[1.8, 0.01, 16, 100]} />
-        <meshBasicMaterial color="#05ff03" transparent opacity={0.4} />
+        <meshBasicMaterial color="#00ffff" transparent opacity={0.4} />
       </mesh>
     </group>
   );
@@ -170,7 +170,7 @@ const DataHelix = () => {
       // Second strand (offset)
       points.push({
         position: [Math.cos(t + Math.PI) * 0.3, y, Math.sin(t + Math.PI) * 0.3],
-        color: "#fff51e"
+        color: "#a855f7"
       });
     }
     
@@ -229,7 +229,7 @@ const FloatingNodes = () => {
         <mesh key={i} position={node.position}>
           <octahedronGeometry args={[0.1]} />
           <meshBasicMaterial 
-            color={i % 2 === 0 ? "#00ffff" : "#fff51e"} 
+            color={i % 2 === 0 ? "#00ffff" : "#a855f7"} 
             transparent 
             opacity={0.7}
             wireframe

@@ -1,157 +1,75 @@
 import { useEffect, useRef } from "react";
 
 interface Robot {
-  x: number; y: number;
-  vx: number; vy: number;
-  size: number; opacity: number;
-  color1: string; color2: string; color3: string;
-  armPhase: number; legPhase: number;
-  walkSpeed: number;
+  x: number; y: number; baseX: number; baseY: number;
+  size: number; opacity: number; speed: number;
+  driftX: number; driftY: number; rotation: number; rotSpeed: number;
+  variant: number;
 }
 
-const ROBOT_PALETTES = [
-  { c1: "hsl(0, 100%, 50%)",   c2: "hsl(120, 100%, 50%)",  c3: "hsl(0, 85%, 40%)" },    // red/green vivid
-  { c1: "hsl(120, 100%, 50%)", c2: "hsl(0, 100%, 50%)",    c3: "hsl(120, 85%, 35%)" },   // green/red vivid
-  { c1: "hsl(50, 95%, 55%)",   c2: "hsl(0, 100%, 50%)",    c3: "hsl(50, 80%, 45%)" },    // yellow/red
-  { c1: "hsl(0, 100%, 50%)",   c2: "hsl(45, 95%, 60%)",    c3: "hsl(0, 70%, 40%)" },     // red/gold
-  { c1: "hsl(120, 100%, 50%)", c2: "hsl(45, 95%, 55%)",    c3: "hsl(120, 70%, 35%)" },   // green/gold
-];
-
 const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
+  const x = r.baseX + Math.sin(time * r.speed + r.baseY * 0.005) * 20 * r.driftX;
+  const y = r.baseY + Math.cos(time * r.speed * 0.6 + r.baseX * 0.005) * 15 * r.driftY;
+  const rot = time * r.rotSpeed;
   const s = r.size;
-  const walkCycle = time * r.walkSpeed * 4;
-  const armSwing = Math.sin(walkCycle) * 0.5;
-  const legSwing = Math.sin(walkCycle) * 0.4;
-  const bounce = Math.abs(Math.sin(walkCycle)) * s * 0.05;
+  const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.2 + 0.8;
+  const alpha = r.opacity * flicker;
 
   ctx.save();
-  ctx.translate(r.x, r.y - bounce);
-  ctx.scale(1, 10);
-  ctx.globalAlpha = r.opacity;
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(rot) * 0.15);
+  ctx.globalAlpha = alpha;
 
-  // Determine facing direction
-  const facingRight = r.vx >= 0;
-  if (!facingRight) {
-    ctx.scale(-1, 1);
-  }
-
-  // Legs
-  ctx.strokeStyle = r.color3;
-  ctx.lineWidth = s * 0.12;
-  ctx.lineCap = "round";
-  // Left leg
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.12, s * 0.35);
-  ctx.lineTo(-s * 0.12 + Math.sin(legSwing) * s * 0.15, s * 0.7);
-  ctx.stroke();
-  // Right leg
-  ctx.beginPath();
-  ctx.moveTo(s * 0.12, s * 0.35);
-  ctx.lineTo(s * 0.12 + Math.sin(-legSwing) * s * 0.15, s * 0.7);
-  ctx.stroke();
-
-  // Feet
-  ctx.fillStyle = r.color2;
-  ctx.fillRect(-s * 0.12 + Math.sin(legSwing) * s * 0.15 - s * 0.06, s * 0.67, s * 0.14, s * 0.06);
-  ctx.fillRect(s * 0.12 + Math.sin(-legSwing) * s * 0.15 - s * 0.06, s * 0.67, s * 0.14, s * 0.06);
-
-  // Body (torso)
-  ctx.fillStyle = r.color1;
-  const bodyX = -s * 0.25;
-  const bodyY = -s * 0.05;
-  const bodyW = s * 0.5;
-  const bodyH = s * 0.42;
-  ctx.beginPath();
-  ctx.moveTo(bodyX + s * 0.05, bodyY);
-  ctx.lineTo(bodyX + bodyW - s * 0.05, bodyY);
-  ctx.quadraticCurveTo(bodyX + bodyW, bodyY, bodyX + bodyW, bodyY + s * 0.05);
-  ctx.lineTo(bodyX + bodyW, bodyY + bodyH - s * 0.05);
-  ctx.quadraticCurveTo(bodyX + bodyW, bodyY + bodyH, bodyX + bodyW - s * 0.05, bodyY + bodyH);
-  ctx.lineTo(bodyX + s * 0.05, bodyY + bodyH);
-  ctx.quadraticCurveTo(bodyX, bodyY + bodyH, bodyX, bodyY + bodyH - s * 0.05);
-  ctx.lineTo(bodyX, bodyY + s * 0.05);
-  ctx.quadraticCurveTo(bodyX, bodyY, bodyX + s * 0.05, bodyY);
-  ctx.fill();
-
-  // Belt / mid detail
-  ctx.fillStyle = r.color2;
-  ctx.fillRect(-s * 0.22, s * 0.18, s * 0.44, s * 0.08);
-
-  // Chest emblem (circle)
-  ctx.fillStyle = r.color2;
-  ctx.beginPath();
-  ctx.arc(0, s * 0.08, s * 0.07, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Arms
-  ctx.strokeStyle = r.color1;
-  ctx.lineWidth = s * 0.1;
-  // Left arm
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.28, s * 0.02);
-  ctx.lineTo(-s * 0.38, s * 0.02 + Math.sin(-armSwing) * s * 0.25);
-  ctx.stroke();
-  // Left hand
-  ctx.fillStyle = r.color2;
-  ctx.beginPath();
-  ctx.arc(-s * 0.38, s * 0.02 + Math.sin(-armSwing) * s * 0.25, s * 0.05, 0, Math.PI * 2);
-  ctx.fill();
-  // Right arm
-  ctx.beginPath();
-  ctx.strokeStyle = r.color1;
-  ctx.moveTo(s * 0.28, s * 0.02);
-  ctx.lineTo(s * 0.38, s * 0.02 + Math.sin(armSwing) * s * 0.25);
-  ctx.stroke();
-  // Right hand
-  ctx.fillStyle = r.color2;
-  ctx.beginPath();
-  ctx.arc(s * 0.38, s * 0.02 + Math.sin(armSwing) * s * 0.25, s * 0.05, 0, Math.PI * 2);
-  ctx.fill();
+  // Body
+  ctx.fillStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.fillRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6);
 
   // Head
-  ctx.fillStyle = r.color1;
+  ctx.fillStyle = `hsla(210, 80%, 70%, ${alpha})`;
+  ctx.fillRect(-s * 0.3, -s * 0.55, s * 0.6, s * 0.35);
+
+  // Eyes
+  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.5;
+  ctx.fillStyle = `hsla(50, 100%, 80%, ${alpha * eyeGlow})`;
+  ctx.fillRect(-s * 0.18, -s * 0.45, s * 0.1, s * 0.1);
+  ctx.fillRect(s * 0.08, -s * 0.45, s * 0.1, s * 0.1);
+
+  // Antenna
+  ctx.strokeStyle = `hsla(180, 80%, 70%, ${alpha})`;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(0, -s * 0.22, s * 0.18, 0, Math.PI * 2);
+  ctx.moveTo(0, -s * 0.55);
+  ctx.lineTo(0, -s * 0.75);
+  ctx.stroke();
+  ctx.fillStyle = `hsla(0, 80%, 70%, ${alpha})`;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.78, s * 0.06, 0, Math.PI * 2);
   ctx.fill();
 
-  // Head accent (top circle/sensor)
-  ctx.fillStyle = r.color2;
+  // Arms (waving)
+  const armWave = Math.sin(time * 2 + r.variant) * 0.4;
+  ctx.strokeStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.lineWidth = s * 0.08;
+  // Left arm
   ctx.beginPath();
-  ctx.arc(0, -s * 0.38, s * 0.05, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(-s * 0.4, -s * 0.05);
+  ctx.lineTo(-s * 0.6, -s * 0.05 + Math.sin(armWave) * s * 0.2);
+  ctx.stroke();
+  // Right arm
+  ctx.beginPath();
+  ctx.moveTo(s * 0.4, -s * 0.05);
+  ctx.lineTo(s * 0.6, -s * 0.05 + Math.sin(armWave + 1) * s * 0.2);
+  ctx.stroke();
 
-  // Eyes (glowing)
-  const eyeBlink = Math.sin(time * 3 + r.x) > 0.95 ? 0 : 1;
-  ctx.fillStyle = `rgba(255, 245, 30, ${r.opacity * eyeBlink})`;
+  // Legs
   ctx.beginPath();
-  ctx.arc(-s * 0.07, -s * 0.22, s * 0.04, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(-s * 0.15, s * 0.4);
+  ctx.lineTo(-s * 0.2, s * 0.6);
+  ctx.stroke();
   ctx.beginPath();
-  ctx.arc(s * 0.07, -s * 0.22, s * 0.04, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eye glow
-  if (eyeBlink) {
-    ctx.shadowColor = "rgba(255, 245, 30, 0.8)";
-    ctx.shadowBlur = s * 0.15;
-    ctx.fillStyle = `rgba(255, 245, 30, ${r.opacity * 0.6})`;
-    ctx.beginPath();
-    ctx.arc(-s * 0.07, -s * 0.22, s * 0.025, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(s * 0.07, -s * 0.22, s * 0.025, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  }
-
-  // Ear pieces
-  ctx.fillStyle = r.color2;
-  ctx.beginPath();
-  ctx.arc(-s * 0.18, -s * 0.22, s * 0.04, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(s * 0.18, -s * 0.22, s * 0.04, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(s * 0.15, s * 0.4);
+  ctx.lineTo(s * 0.2, s * 0.6);
+  ctx.stroke();
 
   ctx.restore();
 };
@@ -190,25 +108,21 @@ const StarfieldBackground = () => {
         };
       });
 
-      const robotCount = Math.max(1, Math.floor((canvas.width * canvas.height) / 1200000));
-      const palette = ROBOT_PALETTES;
-      robots = Array.from({ length: robotCount }, () => {
-        const p = palette[Math.floor(Math.random() * palette.length)];
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 0.3 + Math.random() * 0.6;
-        return {
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: 22 + Math.random() * 18,
-          opacity: 0.7 + Math.random() * 0.25,
-          color1: p.c1, color2: p.c2, color3: p.c3,
-          armPhase: Math.random() * Math.PI * 2,
-          legPhase: Math.random() * Math.PI * 2,
-          walkSpeed: speed,
-        };
-      });
+      // Create robots scattered across the canvas
+      const robotCount = Math.max(10, Math.floor((canvas.width * canvas.height) / 120000));
+      robots = Array.from({ length: robotCount }, () => ({
+        x: 0, y: 0,
+        baseX: Math.random() * canvas.width,
+        baseY: Math.random() * canvas.height,
+        size: 18 + Math.random() * 20,
+        opacity: 0.6 + Math.random() * 0.35,
+        speed: 0.2 + Math.random() * 0.4,
+        driftX: (Math.random() - 0.5) * 0.8,
+        driftY: (Math.random() - 0.5) * 0.5,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: 0.3 + Math.random() * 0.5,
+        variant: Math.random() * Math.PI * 2,
+      }));
     };
 
     const draw = () => {
@@ -225,17 +139,7 @@ const StarfieldBackground = () => {
         ctx.fillRect(Math.floor(star.x), Math.floor(star.y), star.size, star.size);
       }
 
-      // Move and draw robots
       for (const robot of robots) {
-        robot.x += robot.vx;
-        robot.y += robot.vy;
-
-        // Wrap around edges
-        if (robot.x > canvas.width + 50) robot.x = -50;
-        if (robot.x < -50) robot.x = canvas.width + 50;
-        if (robot.y > canvas.height + 50) robot.y = -50;
-        if (robot.y < -50) robot.y = canvas.height + 50;
-
         drawRobot(ctx, robot, time);
       }
 

@@ -2,7 +2,6 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { Check, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import immortalBadge from "@/assets/immortal-badge.png";
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
@@ -47,11 +46,9 @@ const PricingSection = () => {
                 </div>
               )}
               {plan.isLifetime && (
-                <img
-                  src={immortalBadge}
-                  alt="Immortal Badge"
-                  className="absolute top-2 right-2 w-[4.5rem] h-[4.5rem] object-contain pointer-events-none mix-blend-multiply dark:mix-blend-screen"
-                />
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
+                  {t('pricing.forever') || 'Per Sempre'}
+                </div>
               )}
 
               <h3 className={`text-sm font-bold tracking-wider mt-2 mb-3 ${plan.highlight ? '' : 'text-foreground'}`}>
