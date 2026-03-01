@@ -15,8 +15,10 @@ const COLOR_SCHEMES = [
   { body: [30, 210, 200], accent: [240, 80, 150], glow: 'rgb(30,210,200)' },
 ];
 
-const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
-  const x = r.baseX + Math.sin(time * r.speed + r.baseY * 0.005) * 20 * r.driftX;
+const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number, canvasW: number) => {
+  const totalW = canvasW + r.size * 8;
+  const drift = ((time * r.speed * 30 + r.baseX) % totalW + totalW) % totalW;
+  const x = canvasW + r.size * 4 - drift;
   const y = r.baseY + Math.cos(time * r.speed * 0.6 + r.baseX * 0.005) * 15 * r.driftY;
   const rot = time * r.rotSpeed;
   const s = r.size;
@@ -278,7 +280,7 @@ const StarfieldBackground = () => {
       }
 
       for (const robot of robots) {
-        drawRobot(ctx, robot, time);
+        drawRobot(ctx, robot, time, canvas.width);
       }
 
       animationId = requestAnimationFrame(draw);
