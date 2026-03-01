@@ -10,11 +10,10 @@ interface Robot {
 }
 
 const ROBOT_PALETTES = [
-  { c1: "hsl(220, 85%, 55%)", c2: "hsl(30, 90%, 55%)", c3: "hsl(220, 70%, 45%)" },   // blue/orange
-  { c1: "hsl(130, 75%, 45%)", c2: "hsl(280, 70%, 55%)", c3: "hsl(130, 60%, 35%)" },   // green/purple
+  { c1: "hsl(130, 75%, 45%)", c2: "hsl(50, 95%, 55%)", c3: "hsl(130, 60%, 35%)" },    // green/yellow
   { c1: "hsl(50, 95%, 55%)",  c2: "hsl(0, 85%, 50%)",  c3: "hsl(50, 80%, 45%)" },     // yellow/red
-  { c1: "hsl(175, 80%, 50%)", c2: "hsl(330, 75%, 55%)", c3: "hsl(175, 65%, 40%)" },    // teal/pink
   { c1: "hsl(0, 85%, 55%)",   c2: "hsl(45, 95%, 60%)",  c3: "hsl(0, 70%, 40%)" },     // red/gold
+  { c1: "hsl(175, 80%, 50%)", c2: "hsl(0, 85%, 55%)", c3: "hsl(175, 65%, 40%)" },      // teal/red
 ];
 
 const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
