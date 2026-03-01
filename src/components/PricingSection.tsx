@@ -40,16 +40,6 @@ const PricingSection = () => {
                   : "bg-card border border-border shadow-lg hover:border-vivid-blue/40"
               }`}
             >
-              {plan.highlight && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-vivid-blue text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                  <Zap className="h-3 w-3" /> {t('pricing.popular')}
-                </div>
-              )}
-              {plan.isLifetime && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-                  {t('pricing.forever') || 'Per Sempre'}
-                </div>
-              )}
 
               <h3 className={`text-sm font-bold tracking-wider mt-2 mb-3 ${plan.highlight ? '' : 'text-foreground'}`}>
                 {t(plan.nameKey)}
