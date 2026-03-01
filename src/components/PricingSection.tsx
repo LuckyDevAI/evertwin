@@ -54,7 +54,7 @@ const PricingSection = () => {
                   <img
                     src={immortalBadge}
                     alt="Immortal Badge"
-                    className="absolute -top-6 -right-6 w-16 h-16 object-contain pointer-events-none"
+                    className="absolute top-2 right-2 w-12 h-12 object-contain pointer-events-none"
                   />
                 </>
               )}
