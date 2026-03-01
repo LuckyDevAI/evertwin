@@ -47,16 +47,11 @@ const PricingSection = () => {
                 </div>
               )}
               {plan.isLifetime && (
-                <>
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-                    {t('pricing.forever') || 'Per Sempre'}
-                  </div>
-                  <img
-                    src={immortalBadge}
-                    alt="Immortal Badge"
-                    className="absolute top-2 right-2 w-12 h-12 object-contain pointer-events-none"
-                  />
-                </>
+                <img
+                  src={immortalBadge}
+                  alt="Immortal Badge"
+                  className="absolute top-2 right-2 w-12 h-12 object-contain pointer-events-none"
+                />
               )}
 
               <h3 className={`text-sm font-bold tracking-wider mt-2 mb-3 ${plan.highlight ? '' : 'text-foreground'}`}>
