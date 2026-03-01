@@ -36,11 +36,15 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.fillStyle = headColor;
   ctx.fillRect(-s * 0.3, -s * 5.5, s * 0.6, s * 3.5);
 
-  // Eyes
+  // Eyes (scaled up)
   const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.5;
   ctx.fillStyle = `hsla(50, 100%, 80%, ${alpha * eyeGlow})`;
-  ctx.fillRect(-s * 0.18, -s * 4.5, s * 0.1, s * 0.1);
-  ctx.fillRect(s * 0.08, -s * 4.5, s * 0.1, s * 0.1);
+  ctx.fillRect(-s * 0.18, -s * 4.5, s * 0.25, s * 0.4);
+  ctx.fillRect(s * 0.08, -s * 4.5, s * 0.25, s * 0.4);
+  // Pupils
+  ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+  ctx.fillRect(-s * 0.12, -s * 4.35, s * 0.12, s * 0.2);
+  ctx.fillRect(s * 0.14, -s * 4.35, s * 0.12, s * 0.2);
 
   // Antenna
   ctx.strokeStyle = antennaStroke;
@@ -54,18 +58,33 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.arc(0, -s * 7.8, s * 0.06, 0, Math.PI * 2);
   ctx.fill();
 
-  // Arms (waving)
+  // Arms (waving) with hands
   const armWave = Math.sin(time * 2 + r.variant) * 0.4;
   ctx.strokeStyle = armColor;
   ctx.lineWidth = s * 0.08;
+  const lHandX = -s * 0.6;
+  const lHandY = s * 1.0 + Math.sin(armWave) * s * 0.2;
   ctx.beginPath();
   ctx.moveTo(-s * 0.4, s * 1.0);
-  ctx.lineTo(-s * 0.6, s * 1.0 + Math.sin(armWave) * s * 0.2);
+  ctx.lineTo(lHandX, lHandY);
   ctx.stroke();
+  // Left hand
+  ctx.fillStyle = armColor;
+  ctx.beginPath();
+  ctx.arc(lHandX, lHandY, s * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+
+  const rHandX = s * 0.6;
+  const rHandY = s * 1.0 + Math.sin(armWave + 1) * s * 0.2;
   ctx.beginPath();
   ctx.moveTo(s * 0.4, s * 1.0);
-  ctx.lineTo(s * 0.6, s * 1.0 + Math.sin(armWave + 1) * s * 0.2);
+  ctx.lineTo(rHandX, rHandY);
   ctx.stroke();
+  // Right hand
+  ctx.fillStyle = armColor;
+  ctx.beginPath();
+  ctx.arc(rHandX, rHandY, s * 0.12, 0, Math.PI * 2);
+  ctx.fill();
 
   // Legs
   ctx.beginPath();
