@@ -122,7 +122,7 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
 
   // Eyes (glowing)
   const eyeBlink = Math.sin(time * 3 + r.x) > 0.95 ? 0 : 1;
-  ctx.fillStyle = `hsla(190, 100%, 85%, ${r.opacity * eyeBlink})`;
+  ctx.fillStyle = `rgba(255, 245, 30, ${r.opacity * eyeBlink})`;
   ctx.beginPath();
   ctx.arc(-s * 0.07, -s * 0.22, s * 0.04, 0, Math.PI * 2);
   ctx.fill();
@@ -132,9 +132,9 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
 
   // Eye glow
   if (eyeBlink) {
-    ctx.shadowColor = "hsla(190, 100%, 70%, 0.8)";
+    ctx.shadowColor = "rgba(255, 245, 30, 0.8)";
     ctx.shadowBlur = s * 0.15;
-    ctx.fillStyle = `hsla(190, 100%, 90%, ${r.opacity * 0.6})`;
+    ctx.fillStyle = `rgba(255, 245, 30, ${r.opacity * 0.6})`;
     ctx.beginPath();
     ctx.arc(-s * 0.07, -s * 0.22, s * 0.025, 0, Math.PI * 2);
     ctx.fill();
