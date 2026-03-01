@@ -28,30 +28,30 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.rotate(Math.sin(rot) * 0.15);
   ctx.globalAlpha = alpha;
 
-  // Body
+  // Body (5x taller)
   ctx.fillStyle = bodyColor;
-  ctx.fillRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6);
+  ctx.fillRect(-s * 0.4, -s * 1.0, s * 0.8, s * 3.0);
 
   // Head
   ctx.fillStyle = headColor;
-  ctx.fillRect(-s * 0.3, -s * 0.55, s * 0.6, s * 0.35);
+  ctx.fillRect(-s * 0.3, -s * 2.75, s * 0.6, s * 1.75);
 
   // Eyes
   const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.5;
   ctx.fillStyle = `hsla(50, 100%, 80%, ${alpha * eyeGlow})`;
-  ctx.fillRect(-s * 0.18, -s * 0.45, s * 0.1, s * 0.1);
-  ctx.fillRect(s * 0.08, -s * 0.45, s * 0.1, s * 0.1);
+  ctx.fillRect(-s * 0.18, -s * 2.25, s * 0.1, s * 0.1);
+  ctx.fillRect(s * 0.08, -s * 2.25, s * 0.1, s * 0.1);
 
   // Antenna
   ctx.strokeStyle = antennaStroke;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(0, -s * 0.55);
-  ctx.lineTo(0, -s * 0.75);
+  ctx.moveTo(0, -s * 2.75);
+  ctx.lineTo(0, -s * 3.75);
   ctx.stroke();
   ctx.fillStyle = antennaTip;
   ctx.beginPath();
-  ctx.arc(0, -s * 0.78, s * 0.06, 0, Math.PI * 2);
+  ctx.arc(0, -s * 3.9, s * 0.06, 0, Math.PI * 2);
   ctx.fill();
 
   // Arms (waving)
@@ -59,22 +59,22 @@ const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   ctx.strokeStyle = armColor;
   ctx.lineWidth = s * 0.08;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.4, -s * 0.05);
-  ctx.lineTo(-s * 0.6, -s * 0.05 + Math.sin(armWave) * s * 0.2);
+  ctx.moveTo(-s * 0.4, s * 0.5);
+  ctx.lineTo(-s * 0.6, s * 0.5 + Math.sin(armWave) * s * 0.2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(s * 0.4, -s * 0.05);
-  ctx.lineTo(s * 0.6, -s * 0.05 + Math.sin(armWave + 1) * s * 0.2);
+  ctx.moveTo(s * 0.4, s * 0.5);
+  ctx.lineTo(s * 0.6, s * 0.5 + Math.sin(armWave + 1) * s * 0.2);
   ctx.stroke();
 
   // Legs
   ctx.beginPath();
-  ctx.moveTo(-s * 0.15, s * 0.4);
-  ctx.lineTo(-s * 0.2, s * 0.6);
+  ctx.moveTo(-s * 0.15, s * 2.0);
+  ctx.lineTo(-s * 0.2, s * 3.0);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(s * 0.15, s * 0.4);
-  ctx.lineTo(s * 0.2, s * 0.6);
+  ctx.moveTo(s * 0.15, s * 2.0);
+  ctx.lineTo(s * 0.2, s * 3.0);
   ctx.stroke();
 
   ctx.restore();
