@@ -80,6 +80,9 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.palladium': 'PALLADIO',
     'pricing.plan.plutonium': 'PLUTONIO',
     'pricing.plan.uranium': 'URANIO',
+    'pricing.plan.einsteinium': 'EINSTENIO',
+    'pricing.plan.americium': 'AMERICIO',
+    'pricing.lifetime': '/lifetime',
     
     // Subscription Manager
     'sub.title': 'Il Tuo Abbonamento',
@@ -500,6 +503,9 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.palladium': 'PALLADIUM',
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URANIUM',
+    'pricing.plan.einsteinium': 'EINSTEINIUM',
+    'pricing.plan.americium': 'AMERICIUM',
+    'pricing.lifetime': '/lifetime',
     
     // Subscription Manager
     'sub.title': 'Your Subscription',
@@ -1141,6 +1147,9 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.palladium': 'PALADIO',
     'pricing.plan.plutonium': 'PLUTONIO',
     'pricing.plan.uranium': 'URANIO',
+    'pricing.plan.einsteinium': 'EINSTENIO',
+    'pricing.plan.americium': 'AMERICIO',
+    'pricing.lifetime': '/lifetime',
     
     // Subscription Manager
     'sub.title': 'Tu Suscripción',
@@ -1536,6 +1545,9 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.palladium': 'PALLADIUM',
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URANIUM',
+    'pricing.plan.einsteinium': 'EINSTEINIUM',
+    'pricing.plan.americium': 'AMÉRICIUM',
+    'pricing.lifetime': '/lifetime',
     
     // Subscription Manager
     'sub.title': 'Votre Abonnement',
@@ -1931,6 +1943,9 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.palladium': 'PALLADIUM',
     'pricing.plan.plutonium': 'PLUTONIUM',
     'pricing.plan.uranium': 'URAN',
+    'pricing.plan.einsteinium': 'EINSTEINIUM',
+    'pricing.plan.americium': 'AMERICIUM',
+    'pricing.lifetime': '/lifetime',
     
     // Subscription Manager
     'sub.title': 'Ihr Abonnement',

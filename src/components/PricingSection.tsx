@@ -4,13 +4,15 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
 const plans = [
-  { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false },
-  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false },
-  { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true },
-  { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false },
-  { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false },
-  { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false },
-  { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false },
+  { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true, isLifetime: false },
+  { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false, isLifetime: false },
+  { nameKey: "pricing.plan.einsteinium", storage: "300 GB", price: "991", highlight: false, isLifetime: true },
+  { nameKey: "pricing.plan.americium", storage: "1 TB", price: "1.999", highlight: false, isLifetime: true },
 ];
 
 const PricingSection = () => {
@@ -28,7 +30,7 @@ const PricingSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {plans.map((plan) => (
             <div
               key={plan.nameKey}
@@ -53,7 +55,7 @@ const PricingSection = () => {
                   <div className="flex items-baseline justify-center gap-1">
                     <span className={`text-3xl font-extrabold ${!plan.highlight ? 'text-vivid-green' : ''}`}>{plan.price}</span>
                     <span className={`text-sm ${plan.highlight ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                      {t('pricing.perYear')}
+                      {plan.isLifetime ? t('pricing.lifetime') || '/lifetime' : t('pricing.perYear')}
                     </span>
                   </div>
                 ) : (
