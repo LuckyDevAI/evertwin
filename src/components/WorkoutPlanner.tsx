@@ -452,7 +452,7 @@ function ProfileSetup({ onSubmit }: { onSubmit: (p: UserProfile) => void }) {
             value={age}
             onChange={e => handleAgeChange(+e.target.value)}
             className="wt-select"
-            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.06)", color: "inherit", fontSize: 16, appearance: "auto" }}
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(0,212,255,0.3)", background: "#1a1a1a", color: "#00d4ff", fontSize: 16, appearance: "auto", fontWeight: 700, fontFamily: "'Barlow Condensed',sans-serif" }}
           >
             {AGE_OPTIONS.map(a => (
               <option key={a} value={a}>{a} anni</option>
