@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone } from "lucide-react";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+
+const WorkoutPlanner = lazy(() => import("./WorkoutPlanner"));
 
 interface SportActivity {
   id: string;
@@ -42,6 +44,7 @@ const SportManager = () => {
   const [form, setForm] = useState(emptyForm);
   const [importing, setImporting] = useState(false);
   const [importSource, setImportSource] = useState<string | null>(null);
+  const [showWorkoutPlanner, setShowWorkoutPlanner] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchActivities = async () => {
@@ -195,6 +198,19 @@ const SportManager = () => {
 
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
+  if (showWorkoutPlanner) {
+    return (
+      <div className="space-y-4">
+        <Button variant="outline" onClick={() => setShowWorkoutPlanner(false)} className="w-full">
+          ← Torna alle attività
+        </Button>
+        <Suspense fallback={<div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}>
+          <WorkoutPlanner />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="text-center py-4">
@@ -204,6 +220,11 @@ const SportManager = () => {
         <h3 className="text-lg font-semibold">{t('sport.title')}</h3>
         <p className="text-muted-foreground text-sm">{t('sport.description')}</p>
       </div>
+
+      {/* Generatore Schede Allenamento */}
+      <Button onClick={() => setShowWorkoutPlanner(true)} variant="glow" className="w-full">
+        <Dumbbell className="h-4 w-4 mr-2" /> 🏋️ Generatore Schede Palestra
+      </Button>
 
       {/* Collegamento App Salute / Google Fit */}
       <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
