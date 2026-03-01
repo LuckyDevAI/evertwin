@@ -292,7 +292,7 @@ const DIFF_META: Record<Difficulty, { label: string; icon: string; sets_mult: nu
   esperto: { label:"ESPERTO",  icon:"●",  sets_mult:1.25 },
 };
 
-const TIME_OPTIONS = [15, 20, 30, 40, 45, 55, 60, 75, 90];
+const TIME_OPTIONS = [30, 45, 60, 75, 90, 120];
 
 const WARMUP_BY_TYPE: Record<WorkoutType, string[]> = {
   core:         ["Marcia sul posto 2 min","Rotazioni busto 10x","Cat-Cow 8 rip","Inclinazioni laterali 10x"],
@@ -1136,10 +1136,10 @@ export default function WorkoutPlanner() {
         .wt-diff-sub   { font-size:10px; letter-spacing:.5px }
 
         /* TIME GRID */
-        .wt-time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px }
-        @media(min-width:380px) { .wt-time-grid { grid-template-columns:repeat(5,1fr) } }
-        .wt-time-btn { background:#1a1a1a; border:1px solid #222; padding:10px 4px; cursor:pointer; transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:2px; color:#888; font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%) }
-        .wt-time-btn span { font-size:9px; letter-spacing:1px; font-weight:400 }
+        .wt-time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:8px }
+        @media(min-width:380px) { .wt-time-grid { grid-template-columns:repeat(6,1fr) } }
+        .wt-time-btn { background:#1a1a1a; border:1px solid #222; padding:6px 2px; cursor:pointer; transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:1px; color:#888; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; clip-path:polygon(0 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%) }
+        .wt-time-btn span { font-size:8px; letter-spacing:1px; font-weight:400 }
         .wt-time-btn.active { border-color:#00d4ff; background:rgba(0,212,255,.1); color:#00d4ff }
         .wt-time-btn:hover:not(.active) { border-color:#333; color:#f0f0f0 }
         .wt-time-hint { font-size:12px; color:#888; letter-spacing:.5px; margin-top:4px }
