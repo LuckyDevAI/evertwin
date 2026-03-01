@@ -50,7 +50,7 @@ const PricingSection = () => {
                 <img
                   src={immortalBadge}
                   alt="Immortal Badge"
-                  className="absolute top-2 right-2 w-[4.5rem] h-[4.5rem] object-contain pointer-events-none"
+                  className="absolute top-2 right-2 w-[4.5rem] h-[4.5rem] object-contain pointer-events-none mix-blend-multiply dark:mix-blend-screen"
                 />
               )}
 
