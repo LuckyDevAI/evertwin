@@ -213,7 +213,7 @@ const StarfieldBackground = () => {
       });
 
       // Create robots scattered across the canvas
-      const robotCount = Math.max(3, Math.floor((canvas.width * canvas.height) / 480000));
+      const robotCount = Math.max(2, Math.floor((canvas.width * canvas.height) / 960000));
       robots = Array.from({ length: robotCount }, () => ({
         x: 0, y: 0,
         baseX: Math.random() * canvas.width,
