@@ -133,7 +133,7 @@ const FeaturesSection = () => {
         {/* Lancio Conoscenza */}
         <div className="max-w-3xl mx-auto text-center relative">
           <div className="absolute inset-0 bg-gradient-to-r from-accent/10 via-primary/10 to-accent/10 rounded-3xl blur-2xl" />
-          <div className="relative rounded-3xl border border-accent/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
+          <div className="relative rounded-3xl border border-accent/30 bg-transparent p-10 md:p-14 space-y-6">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
               La Tua <span className="text-primary">Intelligenza</span><br />
               <span className="text-primary">Artificiale</span> sei Tu.
@@ -153,7 +153,7 @@ const FeaturesSection = () => {
         {/* Lancio Immortalità */}
         <div className="mt-12 max-w-3xl mx-auto text-center relative">
           <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-3xl blur-2xl" />
-          <div className="relative rounded-3xl border border-primary/30 bg-card/80 backdrop-blur-sm p-10 md:p-14 space-y-6">
+          <div className="relative rounded-3xl border border-primary/30 bg-transparent p-10 md:p-14 space-y-6">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight">
               Diventa <span className="text-primary">Immortale</span><br />
               con il tuo Gemello.<br />
