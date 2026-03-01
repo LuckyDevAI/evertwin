@@ -4,175 +4,208 @@ interface Robot {
   x: number; y: number; baseX: number; baseY: number;
   size: number; opacity: number; speed: number;
   driftX: number; driftY: number; rotation: number; rotSpeed: number;
-  variant: number; colorVariant: number;
+  variant: number; colorScheme: number; // 0-3 for 4 color schemes
 }
+
+// 4 color schemes inspired by reference: blue/orange, green/purple, yellow/red, teal/pink
+const COLOR_SCHEMES = [
+  { body: [30, 120, 255], accent: [255, 160, 30], glow: 'rgb(30,120,255)' },
+  { body: [50, 200, 80], accent: [160, 50, 220], glow: 'rgb(50,200,80)' },
+  { body: [255, 220, 30], accent: [220, 40, 40], glow: 'rgb(255,220,30)' },
+  { body: [30, 210, 200], accent: [240, 80, 150], glow: 'rgb(30,210,200)' },
+];
 
 const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
   const x = r.baseX + Math.sin(time * r.speed + r.baseY * 0.005) * 20 * r.driftX;
   const y = r.baseY + Math.cos(time * r.speed * 0.6 + r.baseX * 0.005) * 15 * r.driftY;
   const rot = time * r.rotSpeed;
   const s = r.size;
-  const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.2 + 0.8;
+  const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.15 + 0.85;
   const alpha = r.opacity * flicker;
 
-  const isRed = r.colorVariant < 0.5;
-  const mainColor = isRed ? `rgba(255,5,3,${alpha})` : `rgba(5,255,3,${alpha})`;
-  const lightColor = isRed ? `rgba(255,120,100,${alpha})` : `rgba(100,255,120,${alpha})`;
-  const darkColor = isRed ? `rgba(180,0,0,${alpha})` : `rgba(0,180,0,${alpha})`;
-  const accentColor = isRed ? `rgba(5,255,3,${alpha})` : `rgba(255,5,3,${alpha})`;
-  const skinColor = `rgba(230,200,170,${alpha})`;
-  const eyeWhite = `rgba(255,255,255,${alpha})`;
+  const scheme = COLOR_SCHEMES[r.colorScheme % 4];
+  const [br, bg, bb] = scheme.body;
+  const [ar, ag, ab] = scheme.accent;
+
+  const bodyColor = `rgba(${br},${bg},${bb},${alpha})`;
+  
+  const bodyDark = `rgba(${br*0.6|0},${bg*0.6|0},${bb*0.6|0},${alpha})`;
+  const accentColor = `rgba(${ar},${ag},${ab},${alpha})`;
+  const accentLight = `rgba(${Math.min(ar+40,255)},${Math.min(ag+40,255)},${Math.min(ab+40,255)},${alpha * 0.8})`;
+  const metalColor = `rgba(180,190,210,${alpha * 0.6})`;
+  const eyeColor = `rgba(0,255,255,${alpha})`;
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(Math.sin(rot) * 0.1);
+  ctx.rotate(Math.sin(rot) * 0.06);
   ctx.globalAlpha = alpha;
 
   // Glow aura
-  const glowColor = isRed ? 'rgba(255,5,3,' : 'rgba(5,255,3,';
-  ctx.shadowColor = isRed ? 'rgb(255,5,3)' : 'rgb(5,255,3)';
-  ctx.shadowBlur = s * 1.2;
+  ctx.shadowColor = scheme.glow;
+  ctx.shadowBlur = s * 1.5;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
 
-  const armWave = Math.sin(time * 2 + r.variant) * 0.3;
-  const legWalk = Math.sin(time * 1.5 + r.variant) * 0.15;
-  const breathe = Math.sin(time * 1.2) * s * 0.02;
+  const armWave = Math.sin(time * 1.8 + r.variant) * 0.25;
+  const legWalk = Math.sin(time * 1.5 + r.variant) * 0.12;
+  const breathe = Math.sin(time * 1.2) * s * 0.015;
 
-  // --- Legs ---
-  ctx.strokeStyle = darkColor;
-  ctx.lineWidth = s * 0.18;
-  ctx.lineCap = "round";
+  // --- Legs (armored) ---
   // Left leg
+  ctx.fillStyle = bodyColor;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.15, s * 1.8);
-  ctx.lineTo(-s * 0.2 + Math.sin(legWalk) * s * 0.1, s * 3.2);
-  ctx.stroke();
+  const llx = -s * 0.18 + Math.sin(legWalk) * s * 0.08;
+  ctx.moveTo(-s * 0.22, s * 1.6);
+  ctx.lineTo(-s * 0.12, s * 1.6);
+  ctx.lineTo(llx + s * 0.08, s * 3.0);
+  ctx.lineTo(llx - s * 0.12, s * 3.0);
+  ctx.closePath();
+  ctx.fill();
+  // Left knee accent
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.17 + Math.sin(legWalk) * s * 0.04, s * 2.2, s * 0.08, s * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+
   // Right leg
+  ctx.fillStyle = bodyColor;
   ctx.beginPath();
-  ctx.moveTo(s * 0.15, s * 1.8);
-  ctx.lineTo(s * 0.2 + Math.sin(legWalk + Math.PI) * s * 0.1, s * 3.2);
-  ctx.stroke();
+  const rlx = s * 0.18 + Math.sin(legWalk + Math.PI) * s * 0.08;
+  ctx.moveTo(s * 0.12, s * 1.6);
+  ctx.lineTo(s * 0.22, s * 1.6);
+  ctx.lineTo(rlx + s * 0.12, s * 3.0);
+  ctx.lineTo(rlx - s * 0.08, s * 3.0);
+  ctx.closePath();
+  ctx.fill();
+  // Right knee accent
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.ellipse(s * 0.17 + Math.sin(legWalk + Math.PI) * s * 0.04, s * 2.2, s * 0.08, s * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Feet
-  ctx.fillStyle = darkColor;
+  // Feet (boots)
+  ctx.fillStyle = bodyDark;
   ctx.beginPath();
-  ctx.ellipse(-s * 0.2 + Math.sin(legWalk) * s * 0.1, s * 3.3, s * 0.15, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.ellipse(llx, s * 3.1, s * 0.14, s * 0.07, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(s * 0.2 + Math.sin(legWalk + Math.PI) * s * 0.1, s * 3.3, s * 0.15, s * 0.08, 0, 0, Math.PI * 2);
+  ctx.ellipse(rlx, s * 3.1, s * 0.14, s * 0.07, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Torso ---
-  ctx.fillStyle = mainColor;
-  // Rounded torso
+  // --- Torso (armored, muscular) ---
+  ctx.fillStyle = bodyColor;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.35, -s * 1.2 + breathe);
-  ctx.quadraticCurveTo(-s * 0.4, s * 0.5, -s * 0.2, s * 1.8);
-  ctx.lineTo(s * 0.2, s * 1.8);
-  ctx.quadraticCurveTo(s * 0.4, s * 0.5, s * 0.35, -s * 1.2 + breathe);
+  ctx.moveTo(-s * 0.38, -s * 1.0 + breathe);
+  ctx.quadraticCurveTo(-s * 0.42, s * 0.3, -s * 0.25, s * 1.6);
+  ctx.lineTo(s * 0.25, s * 1.6);
+  ctx.quadraticCurveTo(s * 0.42, s * 0.3, s * 0.38, -s * 1.0 + breathe);
   ctx.closePath();
   ctx.fill();
 
-  // Chest plate / detail
-  ctx.fillStyle = lightColor;
-  ctx.beginPath();
-  ctx.ellipse(0, s * 0.2, s * 0.15, s * 0.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Chest glow core
+  // Chest plate (accent panels like armor)
   ctx.fillStyle = accentColor;
   ctx.beginPath();
-  ctx.arc(0, s * 0.2, s * 0.08, 0, Math.PI * 2);
+  ctx.moveTo(-s * 0.25, -s * 0.6);
+  ctx.lineTo(0, s * 0.1);
+  ctx.lineTo(s * 0.25, -s * 0.6);
+  ctx.closePath();
   ctx.fill();
 
-  // --- Arms ---
-  ctx.strokeStyle = mainColor;
-  ctx.lineWidth = s * 0.14;
+  // Abs / belly accent
+  ctx.fillStyle = accentLight;
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.6, s * 0.12, s * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Belt / waist line
+  ctx.fillStyle = metalColor;
+  ctx.fillRect(-s * 0.28, s * 1.3, s * 0.56, s * 0.12);
+
+  // --- Shoulders (pauldrons) ---
+  ctx.fillStyle = bodyColor;
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.42, -s * 0.85, s * 0.14, s * 0.1, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(s * 0.42, -s * 0.85, s * 0.14, s * 0.1, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- Arms (armored) ---
+  ctx.strokeStyle = bodyColor;
+  ctx.lineWidth = s * 0.16;
   ctx.lineCap = "round";
 
   // Left arm
   const lElbowX = -s * 0.55;
-  const lElbowY = s * 0.2 + Math.sin(armWave) * s * 0.3;
-  const lHandX = -s * 0.65;
-  const lHandY = lElbowY + s * 0.6;
+  const lElbowY = s * 0.1 + Math.sin(armWave) * s * 0.25;
+  const lHandX = -s * 0.6;
+  const lHandY = lElbowY + s * 0.55;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.35, -s * 0.8);
+  ctx.moveTo(-s * 0.42, -s * 0.75);
   ctx.quadraticCurveTo(lElbowX, lElbowY, lHandX, lHandY);
   ctx.stroke();
 
   // Right arm
   const rElbowX = s * 0.55;
-  const rElbowY = s * 0.2 + Math.sin(armWave + Math.PI) * s * 0.3;
-  const rHandX = s * 0.65;
-  const rHandY = rElbowY + s * 0.6;
+  const rElbowY = s * 0.1 + Math.sin(armWave + Math.PI) * s * 0.25;
+  const rHandX = s * 0.6;
+  const rHandY = rElbowY + s * 0.55;
   ctx.beginPath();
-  ctx.moveTo(s * 0.35, -s * 0.8);
+  ctx.moveTo(s * 0.42, -s * 0.75);
   ctx.quadraticCurveTo(rElbowX, rElbowY, rHandX, rHandY);
   ctx.stroke();
 
-  // Hands (skin-colored circles)
-  ctx.fillStyle = skinColor;
+  // Hands (metallic fists)
+  ctx.fillStyle = metalColor;
   ctx.beginPath();
-  ctx.arc(lHandX, lHandY, s * 0.1, 0, Math.PI * 2);
+  ctx.arc(lHandX, lHandY, s * 0.09, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(rHandX, rHandY, s * 0.1, 0, Math.PI * 2);
+  ctx.arc(rHandX, rHandY, s * 0.09, 0, Math.PI * 2);
   ctx.fill();
 
   // --- Neck ---
-  ctx.fillStyle = skinColor;
-  ctx.fillRect(-s * 0.08, -s * 2.0, s * 0.16, s * 0.8);
+  ctx.fillStyle = metalColor;
+  ctx.fillRect(-s * 0.07, -s * 1.7, s * 0.14, s * 0.7);
 
-  // --- Head (rounded) ---
-  ctx.fillStyle = skinColor;
+  // --- Head (helmet) ---
+  ctx.fillStyle = bodyColor;
   ctx.beginPath();
-  ctx.ellipse(0, -s * 3.0, s * 0.35, s * 0.45, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Hair / helmet
-  ctx.fillStyle = mainColor;
-  ctx.beginPath();
-  ctx.ellipse(0, -s * 3.3, s * 0.37, s * 0.3, 0, Math.PI, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(-s * 0.37, -s * 3.3, s * 0.74, s * 0.15);
-
-  // Eyes
-  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.6;
-  // Eye whites
-  ctx.fillStyle = eyeWhite;
-  ctx.beginPath();
-  ctx.ellipse(-s * 0.13, -s * 3.0, s * 0.1, s * 0.12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(s * 0.13, -s * 3.0, s * 0.1, s * 0.12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Pupils (glowing accent color)
-  ctx.fillStyle = accentColor.replace(`${alpha}`, `${alpha * eyeGlow}`);
-  ctx.beginPath();
-  ctx.arc(-s * 0.13, -s * 2.95, s * 0.05, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(s * 0.13, -s * 2.95, s * 0.05, 0, Math.PI * 2);
+  ctx.ellipse(0, -s * 2.6, s * 0.32, s * 0.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Mouth (small smile)
-  ctx.strokeStyle = `rgba(180,100,80,${alpha * 0.8})`;
-  ctx.lineWidth = s * 0.03;
+  // Helmet visor / face plate
+  ctx.fillStyle = bodyDark;
   ctx.beginPath();
-  ctx.arc(0, -s * 2.7, s * 0.1, 0.1, Math.PI - 0.1);
-  ctx.stroke();
+  ctx.ellipse(0, -s * 2.5, s * 0.22, s * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Antenna
-  ctx.strokeStyle = lightColor;
-  ctx.lineWidth = s * 0.03;
+  // Eyes (glowing cyan circles)
+  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.7;
+  ctx.fillStyle = eyeColor.replace(`${alpha}`, `${alpha * eyeGlow}`);
   ctx.beginPath();
-  ctx.moveTo(0, -s * 3.75);
-  ctx.lineTo(0, -s * 4.3);
-  ctx.stroke();
+  ctx.arc(-s * 0.1, -s * 2.55, s * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(s * 0.1, -s * 2.55, s * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Helmet crest / top accent
   ctx.fillStyle = accentColor;
   ctx.beginPath();
-  ctx.arc(0, -s * 4.4, s * 0.06, 0, Math.PI * 2);
+  ctx.ellipse(0, -s * 2.95, s * 0.08, s * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Antenna
+  ctx.strokeStyle = metalColor;
+  ctx.lineWidth = s * 0.025;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 3.0);
+  ctx.lineTo(0, -s * 3.5);
+  ctx.stroke();
+  ctx.fillStyle = eyeColor;
+  ctx.beginPath();
+  ctx.arc(0, -s * 3.55, s * 0.04, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -226,7 +259,7 @@ const StarfieldBackground = () => {
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: 0.3 + Math.random() * 0.5,
         variant: Math.random() * Math.PI * 2,
-        colorVariant: Math.random(),
+        colorScheme: Math.floor(Math.random() * 4),
       }));
     };
 
