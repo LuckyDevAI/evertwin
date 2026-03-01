@@ -1,5 +1,79 @@
 import { useEffect, useRef } from "react";
 
+interface Robot {
+  x: number; y: number; baseX: number; baseY: number;
+  size: number; opacity: number; speed: number;
+  driftX: number; driftY: number; rotation: number; rotSpeed: number;
+  variant: number;
+}
+
+const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number) => {
+  const x = r.baseX + Math.sin(time * r.speed + r.baseY * 0.005) * 20 * r.driftX;
+  const y = r.baseY + Math.cos(time * r.speed * 0.6 + r.baseX * 0.005) * 15 * r.driftY;
+  const rot = time * r.rotSpeed;
+  const s = r.size;
+  const flicker = Math.sin(time * r.speed * 1.5 + r.baseX) * 0.2 + 0.8;
+  const alpha = r.opacity * flicker;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(rot) * 0.15);
+  ctx.globalAlpha = alpha;
+
+  // Body
+  ctx.fillStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.fillRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6);
+
+  // Head
+  ctx.fillStyle = `hsla(210, 80%, 70%, ${alpha})`;
+  ctx.fillRect(-s * 0.3, -s * 0.55, s * 0.6, s * 0.35);
+
+  // Eyes
+  const eyeGlow = Math.sin(time * 3 + r.baseX) > 0 ? 1 : 0.5;
+  ctx.fillStyle = `hsla(50, 100%, 80%, ${alpha * eyeGlow})`;
+  ctx.fillRect(-s * 0.18, -s * 0.45, s * 0.1, s * 0.1);
+  ctx.fillRect(s * 0.08, -s * 0.45, s * 0.1, s * 0.1);
+
+  // Antenna
+  ctx.strokeStyle = `hsla(180, 80%, 70%, ${alpha})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.55);
+  ctx.lineTo(0, -s * 0.75);
+  ctx.stroke();
+  ctx.fillStyle = `hsla(0, 80%, 70%, ${alpha})`;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.78, s * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Arms (waving)
+  const armWave = Math.sin(time * 2 + r.variant) * 0.4;
+  ctx.strokeStyle = `hsla(200, 70%, 60%, ${alpha})`;
+  ctx.lineWidth = s * 0.08;
+  // Left arm
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.4, -s * 0.05);
+  ctx.lineTo(-s * 0.6, -s * 0.05 + Math.sin(armWave) * s * 0.2);
+  ctx.stroke();
+  // Right arm
+  ctx.beginPath();
+  ctx.moveTo(s * 0.4, -s * 0.05);
+  ctx.lineTo(s * 0.6, -s * 0.05 + Math.sin(armWave + 1) * s * 0.2);
+  ctx.stroke();
+
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.15, s * 0.4);
+  ctx.lineTo(-s * 0.2, s * 0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(s * 0.15, s * 0.4);
+  ctx.lineTo(s * 0.2, s * 0.6);
+  ctx.stroke();
+
+  ctx.restore();
+};
+
 const StarfieldBackground = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -11,6 +85,7 @@ const StarfieldBackground = () => {
 
     let animationId: number;
     let stars: { x: number; y: number; size: number; opacity: number; speed: number; hue: number; driftX: number; driftY: number; baseX: number; baseY: number }[] = [];
+    let robots: Robot[] = [];
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -32,6 +107,22 @@ const StarfieldBackground = () => {
           driftY: (Math.random() - 0.5) * 0.15,
         };
       });
+
+      // Create robots scattered across the canvas
+      const robotCount = Math.max(6, Math.floor((canvas.width * canvas.height) / 200000));
+      robots = Array.from({ length: robotCount }, () => ({
+        x: 0, y: 0,
+        baseX: Math.random() * canvas.width,
+        baseY: Math.random() * canvas.height,
+        size: 10 + Math.random() * 14,
+        opacity: 0.3 + Math.random() * 0.4,
+        speed: 0.2 + Math.random() * 0.4,
+        driftX: (Math.random() - 0.5) * 0.8,
+        driftY: (Math.random() - 0.5) * 0.5,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: 0.3 + Math.random() * 0.5,
+        variant: Math.random() * Math.PI * 2,
+      }));
     };
 
     const draw = () => {
@@ -39,19 +130,17 @@ const StarfieldBackground = () => {
       const time = Date.now() * 0.001;
 
       for (const star of stars) {
-        // Gentle drift movement
         star.x = star.baseX + Math.sin(time * star.speed + star.baseY * 0.01) * 8 * star.driftX;
         star.y = star.baseY + Math.cos(time * star.speed * 0.7 + star.baseX * 0.01) * 6 * star.driftY;
 
         const flicker = Math.sin(time * star.speed * 2 + star.baseX) * 0.3 + 0.7;
         const alpha = star.opacity * flicker;
         ctx.fillStyle = `hsla(${star.hue}, 80%, 70%, ${alpha})`;
-        ctx.fillRect(
-          Math.floor(star.x),
-          Math.floor(star.y),
-          star.size,
-          star.size
-        );
+        ctx.fillRect(Math.floor(star.x), Math.floor(star.y), star.size, star.size);
+      }
+
+      for (const robot of robots) {
+        drawRobot(ctx, robot, time);
       }
 
       animationId = requestAnimationFrame(draw);
