@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -252,6 +252,7 @@ const Home = () => {
       { id: "translator" as TabId, icon: Languages, label: "Traduttore" },
       { id: "video" as TabId, icon: Video, label: t('tab.video') },
       { id: "voicesuite" as TabId, icon: Mic, label: "VoiceSuite" },
+      { id: "sport" as TabId, icon: Dumbbell, label: "Sport" },
       { id: "weather" as TabId, icon: CloudSun, label: t('tab.weather') },
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
@@ -530,7 +531,7 @@ const Home = () => {
             : activeTab === "uazap" ? <WhatsAppManager />
             : activeTab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
             : activeTab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
-            : activeTab === "sport" ? null
+            : activeTab === "sport" ? <SportManager />
             : activeTab === "health" ? <HealthManager />
             : activeTab === "work" ? <WorkManager />
             : activeTab === "music" ? <MusicManager />
