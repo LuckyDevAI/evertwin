@@ -35,6 +35,7 @@ const functions = [
   { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
   { icon: <Sword className="h-4 w-4" />, label: "Scacchi" },
   { icon: <Users className="h-4 w-4" />, label: "Socials" },
+  { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
   { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
   { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
   { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
@@ -46,7 +47,6 @@ const functions = [
   { icon: <Video className="h-4 w-4" />, label: "Video" },
   { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
   { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
-  { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
 ];
 
 const upcomingFunctions = [
@@ -71,7 +71,7 @@ const upcomingFunctions = [
   { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Ricette di famiglia" },
   { icon: <CalendarHeart className="h-4 w-4" />, label: "Ricorrenze" },
   { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
-  { icon: <Dumbbell className="h-4 w-4" />, label: "Sport e Prestazioni Atletiche" },
+  
   { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
   { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
   { icon: <Ticket className="h-4 w-4" />, label: "Tickets" },
