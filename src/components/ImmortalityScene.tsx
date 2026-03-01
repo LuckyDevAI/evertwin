@@ -143,7 +143,7 @@ const OrbitalRings = () => {
       </mesh>
       <mesh ref={ring3Ref}>
         <torusGeometry args={[1.8, 0.01, 16, 100]} />
-        <meshBasicMaterial color="#00ffff" transparent opacity={0.4} />
+        <meshBasicMaterial color="#05ff03" transparent opacity={0.4} />
       </mesh>
     </group>
   );
