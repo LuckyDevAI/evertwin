@@ -29,7 +29,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.badge': 'Tecnologia Digital Twin',
     'hero.title.1': 'Il Tuo',
     'hero.title.2': 'Gemello Digitale',
-    'hero.title.3': 'per Persone Intelligenti',
+    'hero.title.3': 'per Persone Smart',
     'hero.description': 'Crea repliche virtuali dei tuoi asset fisici e processi. Monitora, analizza e ottimizza in tempo reale con la potenza dell\'intelligenza artificiale.',
     'hero.cta.demo': 'Prova per 10 Giorni',
     'hero.cta.video': 'Guarda il Video',
