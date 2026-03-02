@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import immortalBadge from "@/assets/immortal-badge.png";
+import immortalBadge from "@/assets/immortal-gemini-badge.png";
 import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
