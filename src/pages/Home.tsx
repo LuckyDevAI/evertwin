@@ -452,28 +452,13 @@ const Home = () => {
             )}
           </div>
           {(() => {
-            const FLAG_COLORS: Partial<Record<LanguageId, string[]>> = {
+            const FLAG_COLORS: Record<LanguageId, string[]> = {
               it: ['#009246', '#ffffff', '#CE2B37'],
               en: ['#012169', '#ffffff', '#C8102E'],
               'en-us': ['#3C3B6E', '#ffffff', '#B22234'],
               es: ['#AA151B', '#F1BF00', '#AA151B'],
               fr: ['#002395', '#ffffff', '#ED2939'],
               de: ['#000000', '#DD0000', '#FFCC00'],
-              pt: ['#009739', '#FFDF00', '#002776'],
-              ru: ['#ffffff', '#0039A6', '#D52B1E'],
-              zh: ['#DE2910', '#FFDE00', '#DE2910'],
-              ja: ['#ffffff', '#BC002D', '#ffffff'],
-              ko: ['#003478', '#ffffff', '#CD2E3A'],
-              ar: ['#006C35', '#ffffff', '#CE1126'],
-              hi: ['#FF9933', '#ffffff', '#138808'],
-              bn: ['#006A4E', '#F42A41', '#006A4E'],
-              id: ['#FF0000', '#ffffff', '#FF0000'],
-              tr: ['#E30A17', '#ffffff', '#E30A17'],
-              vi: ['#DA251D', '#FFCD00', '#DA251D'],
-              th: ['#A51931', '#F4F5F8', '#2D2A4A'],
-              ur: ['#01411C', '#ffffff', '#01411C'],
-              pl: ['#ffffff', '#DC143C', '#ffffff'],
-              uk: ['#005BBB', '#FFD500', '#005BBB'],
             };
             const rainbowColors = [
               'hsl(0 100% 50%)', 'hsl(30 100% 50%)', 'hsl(60 100% 50%)',
