@@ -315,6 +315,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="subscriptions"><CreditCard className="h-4 w-4 mr-1" /> Abbonamenti</TabsTrigger>
             <TabsTrigger value="push"><Bell className="h-4 w-4 mr-1" /> Push</TabsTrigger>
             <TabsTrigger value="email"><Mail className="h-4 w-4 mr-1" /> Email</TabsTrigger>
+            <TabsTrigger value="stats"><BarChart3 className="h-4 w-4 mr-1" /> Statistiche</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" /> Impostazioni</TabsTrigger>
           </TabsList>
 
@@ -614,6 +615,134 @@ const AdminDashboard = () => {
 
           <TabsContent value="email">
             <AdminEmailSender userEmails={profiles.map(p => p.email).filter(Boolean) as string[]} />
+          </TabsContent>
+
+          <TabsContent value="stats" className="space-y-6">
+            {/* Distribuzione Piani */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <CreditCard className="h-5 w-5" /> Distribuzione Piani
+                </CardTitle>
+                <CardDescription>Numero utenti per ciascun piano attivo</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {PLANS.map((plan) => {
+                    const count = subscriptions.filter(s => s.plan === plan.value).length;
+                    const pct = totalUsers > 0 ? Math.round((count / totalUsers) * 100) : 0;
+                    return (
+                      <div key={plan.value} className="flex items-center gap-3">
+                        <span className="text-xs font-bold w-28 text-right truncate">{plan.label}</span>
+                        <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-primary rounded-full transition-all duration-500 flex items-center justify-end pr-2"
+                            style={{ width: `${Math.max(pct, 2)}%` }}
+                          >
+                            {pct > 8 && <span className="text-[10px] font-bold text-primary-foreground">{count}</span>}
+                          </div>
+                        </div>
+                        <span className="text-xs text-muted-foreground w-12 text-right">{pct}%</span>
+                      </div>
+                    );
+                  })}
+                  {(() => {
+                    const frozenCount = subscriptions.filter(s => s.plan === "free" && s.expires_at && new Date(s.expires_at) < new Date()).length;
+                    const noPlanCount = subscriptions.filter(s => !s.plan).length;
+                    return (
+                      <>
+                        {frozenCount > 0 && (
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs font-bold w-28 text-right text-destructive">FROZEN</span>
+                            <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-destructive rounded-full" style={{ width: `${Math.max(Math.round((frozenCount / totalUsers) * 100), 2)}%` }} />
+                            </div>
+                            <span className="text-xs text-muted-foreground w-12 text-right">{frozenCount}</span>
+                          </div>
+                        )}
+                        {noPlanCount > 0 && (
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs font-bold w-28 text-right text-muted-foreground">NESSUNO</span>
+                            <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-muted-foreground/30 rounded-full" style={{ width: `${Math.max(Math.round((noPlanCount / totalUsers) * 100), 2)}%` }} />
+                            </div>
+                            <span className="text-xs text-muted-foreground w-12 text-right">{noPlanCount}</span>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Riepilogo Contenuti */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5" /> Riepilogo Contenuti
+                </CardTitle>
+                <CardDescription>Totale elementi creati dagli utenti</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {[
+                    { icon: Bell, label: "Promemoria", value: stats?.total_reminders ?? 0, active: stats?.active_reminders ?? 0, color: "text-yellow-500" },
+                    { icon: MessageCircle, label: "Chat salvate", value: stats?.total_saved_chats ?? 0, color: "text-cyan-500" },
+                    { icon: BookOpen, label: "Storie", value: stats?.total_stories ?? 0, color: "text-purple-500" },
+                    { icon: Camera, label: "Ricordi (foto)", value: stats?.total_memories ?? 0, color: "text-pink-500" },
+                    { icon: Video, label: "Video", value: stats?.total_videos ?? 0, color: "text-red-500" },
+                    { icon: Mic, label: "Campioni voce", value: stats?.total_voice_samples ?? 0, color: "text-orange-500" },
+                    { icon: Dumbbell, label: "Attività sport", value: stats?.total_sport_activities ?? 0, color: "text-emerald-500" },
+                    { icon: Briefcase, label: "Esperienze lavoro", value: stats?.total_work_experiences ?? 0, color: "text-slate-400" },
+                    { icon: Music, label: "Brani musicali", value: stats?.total_music ?? 0, color: "text-violet-500" },
+                    { icon: Shield, label: "Eredi registrati", value: stats?.total_heirs ?? 0, color: "text-amber-500" },
+                    { icon: BarChart3, label: "Routine", value: stats?.total_routines ?? 0, color: "text-teal-500" },
+                    { icon: Users, label: "Link social", value: stats?.total_social_links ?? 0, color: "text-blue-500" },
+                  ].map(({ icon: Icon, label, value, active, color }) => (
+                    <Card key={label} className="border-border">
+                      <CardContent className="pt-3 pb-2 px-3">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Icon className={`h-4 w-4 ${color} flex-shrink-0`} />
+                          <span className="text-[11px] text-muted-foreground truncate">{label}</span>
+                        </div>
+                        <p className="text-2xl font-bold">{value}</p>
+                        {active !== undefined && (
+                          <p className="text-[10px] text-muted-foreground">{active} attivi</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Metriche Utenti */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Card>
+                <CardContent className="pt-4 pb-3 text-center">
+                  <Users className="h-8 w-8 text-primary mx-auto mb-2" />
+                  <p className="text-3xl font-bold">{totalUsers}</p>
+                  <p className="text-xs text-muted-foreground">Utenti totali</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 pb-3 text-center">
+                  <UserPlus className="h-8 w-8 text-green-500 mx-auto mb-2" />
+                  <p className="text-3xl font-bold">{stats?.recent_users ?? 0}</p>
+                  <p className="text-xs text-muted-foreground">Nuovi ultimi 7 giorni</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 pb-3 text-center">
+                  <BarChart3 className="h-8 w-8 text-accent mx-auto mb-2" />
+                  <p className="text-3xl font-bold">
+                    {totalUsers > 0 ? ((subscriptions.filter(s => s.plan && s.plan !== "free").length / totalUsers) * 100).toFixed(0) : 0}%
+                  </p>
+                  <p className="text-xs text-muted-foreground">Conversione a pagamento</p>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="settings">
