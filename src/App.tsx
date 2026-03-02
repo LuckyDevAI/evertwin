@@ -36,8 +36,8 @@ const App = () => (
       <BrowserRouter>
         <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
           <Routes>
-            <Route path="/" element={<Navigate to="/landing" replace />} />
-            <Route path="/landing" element={<Index />} />
+            <Route path="/" element={<Index />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
             <Route path="/home" element={<Home />} />
             <Route path="/viewer" element={<HeirViewer />} />
             <Route path="/reset-password" element={<ResetPassword />} />
