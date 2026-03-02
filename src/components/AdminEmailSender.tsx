@@ -46,6 +46,36 @@ const EMAIL_TEMPLATES = [
 <p>L'offerta è valida fino al <strong>[data]</strong>. Non lasciarti sfuggire questa occasione!</p>
 <p>Il team EternyTwin</p>`,
   },
+  {
+    label: "Regalo Abbonamento",
+    subject: "🎁 Ti è stato regalato un abbonamento Gemello 3AI!",
+    body: `<div style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;">
+  <div style="max-width:500px;margin:0 auto;background:#1e293b;border-radius:16px;padding:32px;border:1px solid rgba(0,212,255,0.2);">
+    <h1 style="color:#FFD700;font-size:28px;margin-bottom:8px;">🎁 Hai ricevuto un regalo!</h1>
+    <p style="font-size:18px;color:#e2e8f0;margin-bottom:4px;">
+      <strong>[NOME MITTENTE]</strong> ti ha regalato un abbonamento
+    </p>
+    <p style="font-size:24px;font-weight:bold;color:#00d4ff;margin:16px 0;">
+      Gemello 3AI – Piano [NOME PIANO]
+    </p>
+    <p style="color:#94a3b8;font-size:14px;margin-bottom:24px;">
+      Scarica l'app Gemello AI e attiva il tuo piano regalo!
+    </p>
+    <div style="margin:24px 0;">
+      <a href="https://apps.apple.com" style="display:inline-block;margin:8px;padding:12px 24px;background:#FFD700;color:#0f172a;font-weight:bold;border-radius:8px;text-decoration:none;">
+        📱 App Store
+      </a>
+      <a href="https://play.google.com" style="display:inline-block;margin:8px;padding:12px 24px;background:#00d4ff;color:#0f172a;font-weight:bold;border-radius:8px;text-decoration:none;">
+        📱 Google Play
+      </a>
+    </div>
+    <p style="color:#64748b;font-size:12px;margin-top:24px;">
+      Gemello AI – La tua identità digitale per sempre<br>
+      <a href="https://gemellodigitale.io" style="color:#00d4ff;">gemellodigitale.io</a>
+    </p>
+  </div>
+</div>`,
+  },
 ];
 
 const AdminEmailSender = ({ userEmails }: AdminEmailSenderProps) => {
