@@ -55,34 +55,51 @@ serve(async (req) => {
 
     const fromName = senderName || "Un amico";
 
+    const logoUrl = "https://eternytwin.lovable.app/pwa-icon-192.png";
+
     const htmlBody = `
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
-<body style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;">
-  <div style="max-width:500px;margin:0 auto;background:#1e293b;border-radius:16px;padding:32px;border:1px solid rgba(0,212,255,0.2);">
-    <h1 style="color:#FFD700;font-size:28px;margin-bottom:8px;">🎁 Hai ricevuto un regalo!</h1>
-    <p style="font-size:18px;color:#e2e8f0;margin-bottom:4px;">
-      <strong>${fromName}</strong> ti ha regalato un abbonamento
+<body style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;margin:0;">
+  <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
+    
+    <div style="margin-bottom:24px;">
+      <img src="${logoUrl}" alt="Gemello 3AI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+    </div>
+
+    <h1 style="color:#FFD700;font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🎁 Hai ricevuto un regalo!</h1>
+    
+    <p style="font-size:18px;color:#e2e8f0;margin:12px 0 4px 0;">
+      <strong style="color:#FFD700;">${fromName}</strong> ti ha regalato un abbonamento
     </p>
-    <p style="font-size:24px;font-weight:bold;color:#00d4ff;margin:16px 0;">
-      Gemello 3AI – Piano ${planLabel}
-    </p>
-    <p style="color:#94a3b8;font-size:14px;margin-bottom:24px;">
+    
+    <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(5,255,3,0.2);">
+      <p style="font-size:13px;color:#94a3b8;margin:0 0 4px 0;text-transform:uppercase;letter-spacing:1px;">Piano regalo</p>
+      <p style="font-size:26px;font-weight:bold;margin:0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        Gemello 3AI – ${planLabel}
+      </p>
+    </div>
+
+    <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">
       Scarica l'app Gemello AI e attiva il tuo piano regalo!
     </p>
+
     <div style="margin:24px 0;">
-      <a href="https://apps.apple.com" style="display:inline-block;margin:8px;padding:12px 24px;background:#FFD700;color:#0f172a;font-weight:bold;border-radius:8px;text-decoration:none;">
+      <a href="https://apps.apple.com" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(255,215,0,0.3);">
         📱 App Store
       </a>
-      <a href="https://play.google.com" style="display:inline-block;margin:8px;padding:12px 24px;background:#00d4ff;color:#0f172a;font-weight:bold;border-radius:8px;text-decoration:none;">
+      <a href="https://play.google.com" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,rgb(5,255,3),rgb(3,5,255));color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(5,255,3,0.3);">
         📱 Google Play
       </a>
     </div>
-    <p style="color:#64748b;font-size:12px;margin-top:24px;">
-      Gemello AI – La tua identità digitale per sempre<br>
-      <a href="https://gemellodigitale.io" style="color:#00d4ff;">gemellodigitale.io</a>
-    </p>
+
+    <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
+      <p style="color:#64748b;font-size:12px;margin:0;">
+        Gemello AI – La tua identità digitale per sempre<br>
+        <a href="https://gemellodigitale.io" style="color:rgb(3,5,255);text-decoration:none;">gemellodigitale.io</a>
+      </p>
+    </div>
   </div>
 </body>
 </html>`;
