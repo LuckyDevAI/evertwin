@@ -13,6 +13,7 @@ import { format, differenceInDays } from "date-fns";
 import { it, enUS, es, fr, de } from "date-fns/locale";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
+import immortalBadge from "@/assets/immortal-badge.png";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
@@ -173,7 +174,7 @@ const Plans = () => {
                 {upgradePlans.map((plan) => (
                   <div
                     key={plan.plan}
-                    className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                    className={`relative flex items-center justify-between p-3 rounded-lg border transition-colors ${
                       plan.isLifetime
                         ? "border-primary/60 bg-primary/10 hover:bg-primary/15"
                         : "border-border bg-secondary/30 hover:bg-secondary/60"
@@ -192,9 +193,14 @@ const Plans = () => {
                         </Badge>
                       )}
                     </div>
-                    <span className="text-sm font-semibold">
-                      {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold">
+                        {plan.isLifetime ? `€ ${plan.lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
+                      </span>
+                      {plan.isLifetime && (
+                        <img src={immortalBadge} alt="Immortal Badge" className="h-12 w-12 object-contain" />
+                      )}
+                    </div>
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground text-center pt-1">
