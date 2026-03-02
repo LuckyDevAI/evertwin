@@ -407,6 +407,9 @@ const Home = () => {
                     {getDisplayName()}
                     <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   </div>
+                  {user.email && (
+                    <p className="text-[11px] text-muted-foreground truncate max-w-[200px]">{user.email}</p>
+                  )}
                 </div>
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center gap-2">
