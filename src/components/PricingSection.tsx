@@ -116,8 +116,7 @@ const PricingSection = () => {
 
               {plan.isLifetime && (
                 <img src={immortalBadge} alt="Immortal Badge" className="absolute top-3 right-3 h-14 w-14 object-contain drop-shadow-lg" />
-              )}
-              </h3>
+              )
 
               <div className="mb-1">
                 {plan.price ? (
