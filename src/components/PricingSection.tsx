@@ -1,7 +1,10 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { Check, Zap } from "lucide-react";
+import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
@@ -15,9 +18,70 @@ const plans = [
   { nameKey: "pricing.plan.americium", storage: "1 TB", price: "1.999", highlight: false, isLifetime: true },
 ];
 
+const giftPlans = [
+  { label: "ARGENTO", value: "argento" },
+  { label: "ORO", value: "oro" },
+  { label: "PLATINO", value: "platino" },
+  { label: "PALLADIO", value: "palladio" },
+  { label: "URANIO", value: "uranio" },
+  { label: "PLUTONIO", value: "plutonio" },
+  { label: "EINSTENIO", value: "einstenio" },
+  { label: "AMERICIO", value: "americio" },
+];
+
 const PricingSection = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [giftEmail, setGiftEmail] = useState("");
+  const [giftPlan, setGiftPlan] = useState("oro");
+  const [sending, setSending] = useState(false);
+  const [giftOpen, setGiftOpen] = useState(false);
+
+  const handleSendGift = async () => {
+    if (!giftEmail || !giftEmail.includes("@")) {
+      toast.error("Inserisci un'email valida");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Devi effettuare il login per regalare un abbonamento");
+        setSending(false);
+        return;
+      }
+
+      // Get sender name from profile
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name, first_name")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      const senderName = profile?.display_name || profile?.first_name || session.user.email?.split("@")[0] || "Un amico";
+      const selectedPlan = giftPlans.find(p => p.value === giftPlan);
+
+      const { data, error } = await supabase.functions.invoke("send-gift-email", {
+        body: {
+          recipientEmail: giftEmail.trim(),
+          planLabel: selectedPlan?.label || "ORO",
+          senderName,
+        },
+      });
+
+      if (error) throw error;
+
+      toast.success(`Regalo inviato a ${giftEmail}! 🎁`);
+      setGiftEmail("");
+      setGiftOpen(false);
+    } catch (err: any) {
+      toast.error(err.message || "Errore nell'invio del regalo");
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <section id="pricing" className="py-20 px-4 bg-secondary/30">
       <div className="max-w-7xl mx-auto">
@@ -78,11 +142,65 @@ const PricingSection = () => {
             </div>
           ))}
 
-          {/* Casella RINNOVO come 8° elemento nella griglia */}
-          <div className="relative rounded-2xl p-5 flex flex-col items-center justify-start text-center transition-all duration-300 hover:scale-105 bg-card border border-border shadow-lg">
-            <h3 className="text-sm font-bold tracking-wider mt-2 mb-3 text-foreground whitespace-pre-line">
-              {t('pricing.renewalFull')}
-            </h3>
+          {/* Casella REGALA interattiva */}
+          <div className="relative rounded-2xl p-5 flex flex-col items-center justify-start text-center transition-all duration-300 bg-card border border-border shadow-lg">
+            {!giftOpen ? (
+              <button
+                onClick={() => setGiftOpen(true)}
+                className="w-full h-full flex flex-col items-center justify-center gap-3 cursor-pointer group"
+              >
+                <Gift className="h-8 w-8 text-[hsl(var(--vivid-yellow))]" />
+                <h3 className="text-sm font-bold tracking-wider text-foreground whitespace-pre-line">
+                  {t('pricing.renewalFull')}
+                </h3>
+              </button>
+            ) : (
+              <div className="w-full flex flex-col gap-3">
+                <div className="flex items-center gap-2 justify-center">
+                  <Gift className="h-5 w-5 text-[hsl(var(--vivid-yellow))]" />
+                  <h3 className="text-sm font-bold tracking-wider text-foreground">REGALA</h3>
+                </div>
+
+                <input
+                  type="email"
+                  placeholder="Email destinatario"
+                  value={giftEmail}
+                  onChange={(e) => setGiftEmail(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-secondary/50 text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+
+                <select
+                  value={giftPlan}
+                  onChange={(e) => setGiftPlan(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-secondary/50 text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {giftPlans.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label}</option>
+                  ))}
+                </select>
+
+                <Button
+                  size="sm"
+                  className="w-full text-xs gap-1"
+                  onClick={handleSendGift}
+                  disabled={sending}
+                >
+                  {sending ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Send className="h-3 w-3" />
+                  )}
+                  {sending ? "Invio..." : "Invia Regalo 🎁"}
+                </Button>
+
+                <button
+                  onClick={() => setGiftOpen(false)}
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Annulla
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
