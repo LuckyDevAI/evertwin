@@ -47,9 +47,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const { checkQuota, refresh: refreshQuota, usage, formatBytes, getUsagePercent } = useStorageQuota();
   const { convert, isLoading: isConverterLoading, isConverting, progress: conversionProgress, error: conversionError } = useVideoConverter();
 
-  useEffect(() => {
-    checkPermissions();
-  }, []);
+  // Don't auto-check permissions on mount — on iOS/Capacitor it triggers native camera dialog
 
   const checkPermissions = useCallback(async () => {
     try {
