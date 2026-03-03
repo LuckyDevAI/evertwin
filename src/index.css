@@ -165,3 +165,30 @@
     transform: rotate(360deg);
   }
 }
+
+/* ── Native / Capacitor adjustments ── */
+body.keyboard-open {
+  /* Prevent body scroll when keyboard is open */
+  overflow: hidden;
+}
+
+/* iOS safe area padding */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Disable user-select on native for more app-like feel */
+@supports (-webkit-touch-callout: none) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
