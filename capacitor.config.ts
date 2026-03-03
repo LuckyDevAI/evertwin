@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'eternytwin',
   webDir: 'dist',
   server: {
-    url: 'https://86dd6ba0-3849-4217-b795-13358285288d.lovableproject.com?forceHideBadge=true',
+    url: 'https://gemellodigitale.io?forceHideBadge=true',
     cleartext: true
   },
   plugins: {
