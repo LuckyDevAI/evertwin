@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Download, Shield, Key, Loader2, UsbIcon, Lock, CheckCircle, HardDrive, Mail, RefreshCw, Copy, Monitor } from "lucide-react";
-import { Capacitor } from "@capacitor/core";
+
 import { markBackupDone } from "@/components/BackupSuggestionBanner";
 
 // Generate 10-char alphanumeric code
@@ -22,7 +22,7 @@ const EncryptedExport = () => {
   const [emailSent, setEmailSent] = useState(false);
   const [mode, setMode] = useState<"desktop" | "usb">("desktop");
 
-  const isNative = Capacitor.isNativePlatform();
+  const isNative = /WebToNative/i.test(navigator.userAgent);
 
   // AES-256 encryption using Web Crypto API
   const encryptWithCode = async (data: string, code: string): Promise<string> => {

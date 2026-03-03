@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RoleGuard from "./components/RoleGuard";
+import { useOneSignal } from "./hooks/useOneSignal";
 
 const Index = lazy(() => import("./pages/Index"));
 const Home = lazy(() => import("./pages/Home"));
@@ -28,9 +29,15 @@ const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 
 const queryClient = new QueryClient();
 
+const AppInner = () => {
+  useOneSignal();
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <AppInner />
       <Toaster />
       <Sonner />
       <BrowserRouter>
