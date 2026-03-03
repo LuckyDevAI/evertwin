@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Capacitor } from '@capacitor/core';
-import { PushNotifications } from '@capacitor/push-notifications';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -15,8 +13,6 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
-const isNative = Capacitor.isNativePlatform();
-
 export function usePushNotifications() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
@@ -24,30 +20,13 @@ export function usePushNotifications() {
   const [permission, setPermission] = useState<NotificationPermission>('default');
 
   useEffect(() => {
-    if (isNative) {
-      setIsSupported(true);
-      checkNativePermission();
-    } else {
-      const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-      setIsSupported(supported);
-      if (supported) {
-        setPermission(Notification.permission);
-        checkExistingSubscription();
-      }
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    setIsSupported(supported);
+    if (supported) {
+      setPermission(Notification.permission);
+      checkExistingSubscription();
     }
   }, []);
-
-  const checkNativePermission = async () => {
-    try {
-      const result = await PushNotifications.checkPermissions();
-      if (result.receive === 'granted') {
-        setPermission('granted');
-        setIsSubscribed(true);
-      }
-    } catch (e) {
-      console.error('Error checking native push permission:', e);
-    }
-  };
 
   const checkExistingSubscription = async () => {
     try {
@@ -61,69 +40,9 @@ export function usePushNotifications() {
     }
   };
 
-  const subscribeNative = async (): Promise<boolean> => {
-    try {
-      const permResult = await PushNotifications.requestPermissions();
-      if (permResult.receive !== 'granted') {
-        toast.error('Permesso notifiche negato');
-        return false;
-      }
-      setPermission('granted');
-
-      await PushNotifications.register();
-
-      // Listen for registration token
-      PushNotifications.addListener('registration', async (token) => {
-        console.log('FCM token:', token.value);
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
-
-        await supabase
-          .from('push_subscriptions')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('endpoint', `fcm://${token.value}`);
-
-        await supabase
-          .from('push_subscriptions')
-          .insert([{
-            user_id: user.id,
-            endpoint: `fcm://${token.value}`,
-            p256dh: '',
-            auth: '',
-            subscription_json: { type: 'fcm', token: token.value } as any,
-          }]);
-
-        setIsSubscribed(true);
-        toast.success('Notifiche push native attivate! 🔔');
-      });
-
-      PushNotifications.addListener('registrationError', (err) => {
-        console.error('Push registration error:', err);
-        toast.error('Errore registrazione notifiche');
-      });
-
-      // Handle received notifications
-      PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        console.log('Push received:', notification);
-        toast(notification.title || 'Notifica', {
-          description: notification.body,
-        });
-      });
-
-      PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-        console.log('Push action:', action);
-      });
-
-      return true;
-    } catch (error) {
-      console.error('Error subscribing native push:', error);
-      toast.error("Errore nell'attivazione delle notifiche push native");
-      return false;
-    }
-  };
-
-  const subscribeWeb = async (): Promise<boolean> => {
+  const subscribe = useCallback(async () => {
+    if (!isSupported) return false;
+    setIsLoading(true);
     try {
       const perm = await Notification.requestPermission();
       setPermission(perm);
@@ -180,14 +99,6 @@ export function usePushNotifications() {
       console.error('Error subscribing to push:', error);
       toast.error("Errore nell'attivazione delle notifiche push");
       return false;
-    }
-  };
-
-  const subscribe = useCallback(async () => {
-    if (!isSupported) return false;
-    setIsLoading(true);
-    try {
-      return isNative ? await subscribeNative() : await subscribeWeb();
     } finally {
       setIsLoading(false);
     }
@@ -195,30 +106,18 @@ export function usePushNotifications() {
 
   const unsubscribe = useCallback(async () => {
     try {
-      if (isNative) {
-        await PushNotifications.removeAllListeners();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase
-            .from('push_subscriptions')
-            .delete()
-            .eq('user_id', user.id)
-            .ilike('endpoint', 'fcm://%');
-        }
-      } else {
-        const registration = await navigator.serviceWorker.getRegistration('/sw-push.js');
-        if (registration) {
-          const subscription = await (registration as any).pushManager.getSubscription();
-          if (subscription) {
-            await subscription.unsubscribe();
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-              await supabase
-                .from('push_subscriptions')
-                .delete()
-                .eq('user_id', user.id)
-                .eq('endpoint', subscription.endpoint);
-            }
+      const registration = await navigator.serviceWorker.getRegistration('/sw-push.js');
+      if (registration) {
+        const subscription = await (registration as any).pushManager.getSubscription();
+        if (subscription) {
+          await subscription.unsubscribe();
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            await supabase
+              .from('push_subscriptions')
+              .delete()
+              .eq('user_id', user.id)
+              .eq('endpoint', subscription.endpoint);
           }
         }
       }
