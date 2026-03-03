@@ -17,6 +17,112 @@ const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly
   eterny_uranio: { plan: "uranio", storageGb: 200, priceYearly: 100 },
 };
 
+// ── Apple App Store Server API v2 ──────────────────────────────
+
+async function importApplePrivateKey(pemContents: string): Promise<CryptoKey> {
+  // Strip PEM header/footer and whitespace
+  const stripped = pemContents
+    .replace(/-----BEGIN PRIVATE KEY-----/, "")
+    .replace(/-----END PRIVATE KEY-----/, "")
+    .replace(/\s/g, "");
+
+  const binaryDer = Uint8Array.from(atob(stripped), (c) => c.charCodeAt(0));
+
+  return crypto.subtle.importKey(
+    "pkcs8",
+    binaryDer,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+}
+
+function base64url(input: Uint8Array): string {
+  return btoa(String.fromCharCode(...input))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+async function createAppleJWT(): Promise<string> {
+  const keyId = Deno.env.get("APPLE_IAP_KEY_ID")!;
+  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID")!;
+  const privateKeyPem = Deno.env.get("APPLE_IAP_PRIVATE_KEY")!;
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "ES256", kid: keyId, typ: "JWT" };
+  const payload = {
+    iss: issuerId,
+    iat: now,
+    exp: now + 3600, // 1 hour
+    aud: "appstoreconnect-v1",
+    bid: "com.eterny.app", // Your app bundle ID
+  };
+
+  const enc = new TextEncoder();
+  const headerB64 = base64url(enc.encode(JSON.stringify(header)));
+  const payloadB64 = base64url(enc.encode(JSON.stringify(payload)));
+  const signingInput = `${headerB64}.${payloadB64}`;
+
+  const key = await importApplePrivateKey(privateKeyPem);
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    enc.encode(signingInput)
+  );
+
+  const sigB64 = base64url(new Uint8Array(signature));
+  return `${signingInput}.${sigB64}`;
+}
+
+async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number }> {
+  try {
+    const jwt = await createAppleJWT();
+
+    // Use production URL; fall back to sandbox if 4xx
+    const urls = [
+      `https://api.storekit.itunes.apple.com/inApps/v1/transactions/${transactionId}`,
+      `https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/${transactionId}`,
+    ];
+
+    for (const url of urls) {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${jwt}` },
+      });
+
+      if (res.status === 404) continue; // try next environment
+      if (!res.ok) {
+        console.error(`Apple API ${url} returned ${res.status}: ${await res.text()}`);
+        continue;
+      }
+
+      const data = await res.json();
+      // The response contains a JWS-signed transaction; decode the payload
+      const signedTx = data.signedTransactionInfo;
+      if (!signedTx) return { valid: false };
+
+      // Decode JWS payload (middle part) — Apple signs it, we trust their endpoint
+      const parts = signedTx.split(".");
+      const txPayload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+
+      console.log("Apple transaction payload:", JSON.stringify(txPayload));
+
+      return {
+        valid: true,
+        productId: txPayload.productId,
+        expiresDate: txPayload.expiresDate,
+      };
+    }
+
+    return { valid: false };
+  } catch (err) {
+    console.error("Apple verification error:", err);
+    return { valid: false };
+  }
+}
+
+// ── Main handler ───────────────────────────────────────────────
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -34,9 +140,7 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    
 
-    // Verify user with admin client (getUser validates the JWT server-side)
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
     const token = authHeader.replace("Bearer ", "");
@@ -60,6 +164,13 @@ serve(async (req) => {
       });
     }
 
+    if (!transactionId) {
+      return new Response(
+        JSON.stringify({ error: "Transaction ID is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const productInfo = PRODUCT_MAP[productId];
     if (!productInfo) {
       return new Response(JSON.stringify({ error: "Unknown product" }), {
@@ -68,43 +179,44 @@ serve(async (req) => {
       });
     }
 
-    // TODO: Add server-side receipt validation with Google Play / Apple APIs
-    // For Google Play: use Google Play Developer API to verify the purchase token
-    // For Apple: use App Store Server API to verify the receipt
-    //
-    // For now, we trust the client-side verification from cordova-plugin-purchase
-    // and record the subscription. In production, you MUST validate receipts server-side.
-    //
-    // Google Play: https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptions
-    // Apple: https://developer.apple.com/documentation/appstoreserverapi
-
     console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}`);
 
-    // Reuse adminClient for subscription operations
-
-    // Prevent transaction replay attacks - check if transactionId was already used
-    if (transactionId) {
-      const { data: existingSub } = await adminClient
-        .from("subscriptions")
-        .select("id")
-        .eq("user_id", userId)
-        .eq("plan", productInfo.plan)
-        .eq("is_active", true)
-        .maybeSingle();
-
-      // If already has this exact active plan, reject duplicate
-      if (existingSub) {
-        console.warn(`[AUDIT] Duplicate purchase attempt: user=${userId}, product=${productId}, tx=${transactionId}`);
+    // ── Server-side receipt validation ──
+    if (platform === "ios") {
+      const appleResult = await verifyAppleTransaction(transactionId);
+      if (!appleResult.valid) {
+        console.error(`[AUDIT] Apple verification FAILED: user=${userId}, tx=${transactionId}`);
         return new Response(
-          JSON.stringify({ error: "Subscription already active for this plan" }),
-          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          JSON.stringify({ error: "Verifica Apple fallita. Contatta il supporto." }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-    } else {
-      // Reject purchases without a transaction ID
+      // Verify the product matches what the client claims
+      if (appleResult.productId && appleResult.productId !== productId) {
+        console.error(`[AUDIT] Product mismatch: claimed=${productId}, actual=${appleResult.productId}`);
+        return new Response(
+          JSON.stringify({ error: "Product mismatch" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      console.log(`Apple verification OK: product=${appleResult.productId}`);
+    }
+    // TODO: Add Google Play verification when credentials are available
+
+    // Prevent duplicate active subscriptions for same plan
+    const { data: existingSub } = await adminClient
+      .from("subscriptions")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("plan", productInfo.plan)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (existingSub) {
+      console.warn(`[AUDIT] Duplicate purchase attempt: user=${userId}, product=${productId}, tx=${transactionId}`);
       return new Response(
-        JSON.stringify({ error: "Transaction ID is required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Subscription already active for this plan" }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
