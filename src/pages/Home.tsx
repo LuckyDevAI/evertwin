@@ -20,7 +20,7 @@ import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { useNativeFeatures } from "@/hooks/useNativeFeatures";
+
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
 
 // Lazy-loaded components to reduce main bundle size and FID
@@ -128,7 +128,7 @@ const Home = () => {
   const gemello = useGemelloCompletion(user?.id);
   const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
-  const { hapticLight, hapticSuccess, hapticError, shareContent, isNative } = useNativeFeatures();
+  
 
   // Deep link: /home?voice=true → auto-start voice chat
   // Also sanitize malformed/legacy OAuth query strings on /home.
@@ -483,7 +483,7 @@ const Home = () => {
               return (
                 <button
                   key={id}
-                  onClick={() => { setActiveTab(id); hapticLight(); }}
+                  onClick={() => setActiveTab(id)}
                   data-tab-index={index}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
                     activeTab === id ? "" : "hover:bg-secondary"
