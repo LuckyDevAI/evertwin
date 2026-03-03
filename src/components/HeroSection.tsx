@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Play } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import DigitalTwinVisual from "./DigitalTwinVisual";
 import { useLanguage } from "@/hooks/useLanguage";
 
 const HeroSection = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
@@ -36,7 +38,7 @@ const HeroSection = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Button variant="glow" size="xl">
+              <Button variant="glow" size="xl" onClick={() => navigate("/login")}>
                 {t('hero.cta.demo')}
                 <ArrowRight className="h-5 w-5" />
               </Button>
