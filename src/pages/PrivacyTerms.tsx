@@ -63,7 +63,7 @@ const PrivacyTerms = () => {
 
           <h3 className="text-lg font-medium mt-6">2.1 Titolare del Trattamento</h3>
           <p className="text-muted-foreground leading-relaxed">
-            Il Titolare del trattamento dei dati personali è E.T. – Eterny Twin, contattabile all'indirizzo email: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>.
+            Il Titolare del trattamento dei dati personali è E.T. – Eterny Twin, contattabile all'indirizzo email: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.2 Dati Raccolti</h3>
@@ -101,7 +101,7 @@ const PrivacyTerms = () => {
             <li><strong>Revoca del consenso</strong> in qualsiasi momento (Art. 7.3)</li>
           </ul>
           <p className="text-muted-foreground leading-relaxed">
-            Per esercitare i propri diritti, scrivere a: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>.
+            Per esercitare i propri diritti, scrivere a: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.6 Trasferimento Dati</h3>
@@ -182,7 +182,7 @@ const PrivacyTerms = () => {
             Per qualsiasi domanda relativa alla presente informativa, è possibile contattarci a:
           </p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li>Email: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a></li>
+            <li>Email: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a></li>
             <li>Sito web: <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a></li>
           </ul>
         </section>
