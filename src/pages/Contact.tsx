@@ -28,8 +28,8 @@ const Contact = () => {
             <div className="space-y-3 text-muted-foreground">
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary shrink-0" />
-                <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">
-                  info@gemellodigitale.io
+                <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">
+                  info@eternytwin.com
                 </a>
               </div>
               <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ const Contact = () => {
             <h2 className="text-lg font-semibold">Assistenza</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Per domande su privacy, dati personali, EULA o supporto tecnico, scrivi a{" "}
-              <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>.
+              <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
               Rispondiamo entro 48 ore lavorative.
             </p>
           </div>

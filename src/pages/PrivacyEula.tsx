@@ -84,7 +84,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Titolare del Trattamento</h3>
             <p className="text-muted-foreground leading-relaxed">
-              E.T. – Eterny Twin — <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>
+              E.T. – Eterny Twin — <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>
             </p>
 
             <h3 className="text-lg font-medium mt-6">Categorie di Dati Personali</h3>
@@ -127,7 +127,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Diritti dell'Interessato (Artt. 15-22)</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>.
+              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
             </p>
 
             <h3 className="text-lg font-medium mt-6">Sicurezza</h3>
