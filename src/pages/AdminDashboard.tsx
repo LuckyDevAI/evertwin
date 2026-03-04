@@ -19,7 +19,7 @@ import {
   Pencil, Save, X
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
-import AdminBroadcastPush from "@/components/AdminBroadcastPush";
+import AdminOneSignalPush from "@/components/AdminOneSignalPush";
 import PhoneInput from "@/components/PhoneInput";
 
 interface UserProfile {
@@ -610,7 +610,7 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="push">
-            <AdminBroadcastPush />
+            <AdminOneSignalPush />
           </TabsContent>
 
           <TabsContent value="email">
