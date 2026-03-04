@@ -59,6 +59,7 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-eula" element={<PrivacyEula />} />
             {/* Redirects from old legal routes */}
+            <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
             <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
             <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
             <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
