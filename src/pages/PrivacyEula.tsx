@@ -1,0 +1,210 @@
+import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Shield } from "lucide-react";
+import AppFooter from "@/components/AppFooter";
+
+const PrivacyEula = () => {
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const eulaRef = useRef<HTMLDivElement>(null);
+  const privacyRef = useRef<HTMLDivElement>(null);
+  const termsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = hash === "#eula" ? eulaRef : hash === "#privacy" ? privacyRef : hash === "#terms" ? termsRef : null;
+    target?.current?.scrollIntoView({ behavior: "smooth" });
+  }, [hash]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-3xl mx-auto px-4 py-6">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Shield className="h-6 w-6 text-primary" />
+              Privacy, Termini & EULA
+            </h1>
+            <p className="text-sm text-muted-foreground">Ultimo aggiornamento: 25 febbraio 2026</p>
+          </div>
+        </div>
+
+        {/* Quick nav */}
+        <div className="flex flex-wrap gap-2 mb-8">
+          <a href="#terms" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Termini di Servizio</a>
+          <a href="#privacy" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Privacy Policy</a>
+          <a href="#eula" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">EULA</a>
+        </div>
+
+        {/* ── TERMINI DI SERVIZIO ── */}
+        <div ref={termsRef} id="terms" className="scroll-mt-20">
+          <section className="mb-12 space-y-4">
+            <h2 className="text-2xl font-semibold border-b border-border pb-2">Termini di Servizio</h2>
+
+            <h3 className="text-lg font-medium mt-6">1. Accettazione dei Termini</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Accedendo e utilizzando la piattaforma Gemello AI (di seguito "Servizio"), fornita da E.T. – Eterny Twin (di seguito "Titolare"), l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano tali condizioni, è necessario interrompere immediatamente l'uso del Servizio.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">2. Descrizione del Servizio</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Gemello AI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">3. Registrazione e Account</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Per utilizzare il Servizio è necessario creare un account fornendo informazioni veritiere e aggiornate. L'utente è responsabile della riservatezza delle proprie credenziali e di tutte le attività svolte tramite il proprio account.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">4. Contenuti dell'Utente</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              L'utente mantiene la piena titolarità dei contenuti caricati sulla piattaforma. Concede al Titolare una licenza limitata, non esclusiva e revocabile per l'elaborazione tecnica necessaria all'erogazione del Servizio.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">5. Limitazione di Responsabilità</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Il Servizio è fornito "così com'è" senza garanzie di alcun tipo. Il Titolare non sarà responsabile per danni indiretti, incidentali o consequenziali derivanti dall'uso del Servizio.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">6. Modifiche e Risoluzione</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Il Titolare si riserva il diritto di modificare i presenti Termini. L'utente può cancellare il proprio account in qualsiasi momento dalle impostazioni del profilo.
+            </p>
+          </section>
+        </div>
+
+        {/* ── PRIVACY POLICY (GDPR) ── */}
+        <div ref={privacyRef} id="privacy" className="scroll-mt-20">
+          <section className="mb-12 space-y-4">
+            <h2 className="text-2xl font-semibold border-b border-border pb-2">Informativa sulla Privacy (GDPR)</h2>
+
+            <h3 className="text-lg font-medium mt-6">Titolare del Trattamento</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              E.T. – Eterny Twin — <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">Categorie di Dati Personali</h3>
+            <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
+              <li><strong>Dati identificativi:</strong> nome, cognome, email, telefono, data di nascita</li>
+              <li><strong>Contenuti generati:</strong> memorie, foto, video, audio, storie</li>
+              <li><strong>Dati biometrici vocali:</strong> campioni vocali (consenso esplicito Art. 9.2.a GDPR)</li>
+              <li><strong>Dati sanitari:</strong> crittografati end-to-end AES-256-GCM</li>
+              <li><strong>Dati tecnici:</strong> IP, browser, sistema operativo, log di accesso</li>
+              <li><strong>Eredità digitale:</strong> informazioni sugli eredi designati</li>
+            </ul>
+
+            <h3 className="text-lg font-medium mt-6">Finalità e Basi Giuridiche</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-muted-foreground border border-border rounded-lg">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="text-left p-3 font-medium">Finalità</th>
+                    <th className="text-left p-3 font-medium">Base Giuridica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-border"><td className="p-3">Erogazione del Servizio</td><td className="p-3">Art. 6.1.b</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Clonazione vocale, dati sanitari</td><td className="p-3">Art. 6.1.a / Art. 9.2.a</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Sicurezza, analytics</td><td className="p-3">Art. 6.1.f</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Marketing diretto</td><td className="p-3">Art. 6.1.a</td></tr>
+                  <tr><td className="p-3">Obblighi fiscali</td><td className="p-3">Art. 6.1.c</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="text-lg font-medium mt-6">Conservazione</h3>
+            <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+              <li>Account: durata contratto + 5 anni</li>
+              <li>Contenuti: fino a cancellazione account</li>
+              <li>Dati sanitari: eliminati entro 30 gg dalla richiesta</li>
+              <li>Campioni vocali: fino a revoca consenso</li>
+              <li>Log tecnici: max 12 mesi</li>
+            </ul>
+
+            <h3 className="text-lg font-medium mt-6">Diritti dell'Interessato (Artt. 15-22)</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@gemellodigitale.io" className="text-primary hover:underline">info@gemellodigitale.io</a>.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">Sicurezza</h3>
+            <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+              <li>Crittografia end-to-end AES-256-GCM per dati sanitari</li>
+              <li>Autenticazione multifattore WebAuthn / biometrica</li>
+              <li>Row Level Security per isolamento dati utente</li>
+              <li>HTTPS/TLS per tutte le comunicazioni</li>
+            </ul>
+
+            <h3 className="text-lg font-medium mt-6">Autorità di Controllo</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Garante per la Protezione dei Dati Personali — <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.garanteprivacy.it</a>
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">Cookie Policy</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Utilizziamo esclusivamente cookie tecnici (sessione, tema, lingua, accettazione termini). 🔒 NON utilizziamo cookie di profilazione né vendiamo informazioni.
+            </p>
+          </section>
+        </div>
+
+        {/* ── EULA ── */}
+        <div ref={eulaRef} id="eula" className="scroll-mt-20">
+          <section className="mb-12 space-y-4">
+            <h2 className="text-2xl font-semibold border-b border-border pb-2">EULA – Contratto di Licenza d'Uso</h2>
+
+            <h3 className="text-lg font-medium mt-6">1. Concessione della Licenza</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Licenza <strong>non esclusiva, non trasferibile, revocabile e limitata</strong> per l'uso personale dell'Applicazione. Non sublicenziabile.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">2. Restrizioni d'Uso</h3>
+            <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+              <li>No reverse-engineering, decompilazione o estrazione codice sorgente</li>
+              <li>No utilizzo per scopi illegali o fraudolenti</li>
+              <li>No cessione, sublicenza o trasferimento a terzi</li>
+              <li>No bot, scraper o strumenti automatizzati</li>
+              <li>No clonazione vocale di terze persone senza consenso</li>
+            </ul>
+
+            <h3 className="text-lg font-medium mt-6">3. Proprietà Intellettuale</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              L'Applicazione è di proprietà esclusiva di E.T. – Eterny Twin. L'Utente mantiene la <strong>piena titolarità</strong> dei propri contenuti.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">4. AI e Clonazione Vocale</h3>
+            <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+              <li>Le risposte AI non costituiscono consulenza professionale</li>
+              <li>Clonazione vocale richiede consenso esplicito (dati biometrici Art. 9 GDPR)</li>
+              <li>Nessuna garanzia di accuratezza dei modelli AI</li>
+            </ul>
+
+            <h3 className="text-lg font-medium mt-6">5. Abbonamenti</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Rinnovo automatico. Rimborso entro 14 giorni (diritto di recesso UE). Periodo di grazia di 30 giorni dopo cancellazione.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">6. Garanzie e Responsabilità</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Servizio fornito "così com'è". Responsabilità max: importo pagato nei 12 mesi precedenti.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">7. Legge Applicabile</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Legge italiana e diritto UE. Foro del consumatore (D.Lgs. 206/2005).
+            </p>
+          </section>
+        </div>
+
+        <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
+          © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati
+        </div>
+      </div>
+      <AppFooter />
+    </div>
+  );
+};
+
+export default PrivacyEula;

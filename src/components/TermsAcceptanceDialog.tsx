@@ -79,7 +79,7 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <span className="font-medium">Termini del Servizio</span>
               </div>
                 <a
-                  href="/privacy-terms"
+                  href="/privacy-eula#terms"
                   target="_blank"
                   rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
@@ -102,7 +102,7 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <span className="font-medium">Privacy Europea (GDPR)</span>
               </div>
                 <a
-                  href="/privacy-policy"
+                  href="/privacy-eula#privacy"
                   target="_blank"
                   rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
@@ -125,7 +125,7 @@ const TermsAcceptanceDialog = ({ open, onAccept, onDecline, userName }: TermsAcc
                 <span className="font-medium">EULA – Licenza d'Uso</span>
               </div>
                 <a
-                  href="/eula"
+                  href="/privacy-eula#eula"
                   target="_blank"
                   rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"
