@@ -20,6 +20,7 @@ import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
 
@@ -128,6 +129,13 @@ const Home = () => {
   const gemello = useGemelloCompletion(user?.id);
   const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
+  const isNative = useIsNativeApp();
+
+  // Tabs visible on the public website (non-native). All others are native-only.
+  const WEB_TABS: Set<TabId> = new Set([
+    "chat", "localai", "photo", "video", "stories", "heirs", "profile",
+    "subscription", "export", "settings", "storage", "faq",
+  ]);
   
 
   // Deep link: /home?voice=true → auto-start voice chat
@@ -257,10 +265,12 @@ const Home = () => {
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
-    return [
+    const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
       ...rest,
     ];
+    // On the public website, show only essential tabs
+    return isNative ? allTabs : allTabs.filter(tab => WEB_TABS.has(tab.id));
   })();
 
   // Detect which row each tab button is on (for row-based flag coloring)
