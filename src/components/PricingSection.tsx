@@ -1,5 +1,7 @@
 import { useLanguage } from "@/hooks/useLanguage";
 import immortalBadge from "@/assets/immortal-gemini-badge.png";
+import appStoreBadge from "@/assets/app-store-badge.svg";
+import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -206,6 +208,21 @@ const PricingSection = () => {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Store-only notice + badges */}
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <p className="text-sm text-muted-foreground text-center font-medium">
+            I piani sono acquistabili esclusivamente tramite gli Store ufficiali
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <a href="#" className="transition-opacity hover:opacity-80">
+              <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
+            </a>
+            <a href="#" className="transition-opacity hover:opacity-80">
+              <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+            </a>
           </div>
         </div>
       </div>
