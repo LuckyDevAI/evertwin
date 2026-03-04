@@ -59,9 +59,10 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4 text-vivid-blue">{t('footer.legal')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.cookies')}</a></li>
+              <li><a href="/privacy-eula#privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
+              <li><a href="/privacy-eula#terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
+              <li><a href="/privacy-eula#eula" className="hover:text-foreground transition-colors">EULA</a></li>
+              <li><a href="/contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
             </ul>
           </div>
         </div>

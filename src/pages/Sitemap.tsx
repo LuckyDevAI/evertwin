@@ -4,15 +4,16 @@ import { ArrowLeft, Map, ExternalLink, Lock } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 
 const pages = [
-  { path: "/landing", label: "Landing Page", description: "Pagina di atterraggio principale", public: true },
+  { path: "/", label: "Landing Page", description: "Pagina di atterraggio principale", public: true },
   { path: "/home", label: "Dashboard", description: "Dashboard personale del gemello digitale", public: false },
   { path: "/faq", label: "F.A.Q.", description: "Domande frequenti e assistenza", public: true },
   { path: "/plans", label: "Piani", description: "Piani di abbonamento disponibili", public: true },
   { path: "/store", label: "Store", description: "Scarica l'app per il tuo dispositivo", public: true },
   { path: "/install", label: "Installazione", description: "Guida all'installazione dell'app", public: true },
-  { path: "/privacy-terms", label: "Termini di Servizio", description: "Termini e condizioni d'uso", public: true },
-  { path: "/privacy-policy", label: "Privacy Policy", description: "Informativa sulla privacy e GDPR", public: true },
-  { path: "/eula", label: "EULA", description: "Contratto di licenza per l'utente finale", public: true },
+  { path: "/backups", label: "Storage & Backup", description: "Gestisci spazio e backup dei dati", public: false },
+  { path: "/contact", label: "Contatti", description: "Come raggiungerci", public: true },
+  { path: "/privacy-eula", label: "Privacy, Termini & EULA", description: "Informativa privacy, termini e licenza d'uso", public: true },
+  { path: "/csae-policy", label: "CSAE Policy", description: "Politica sulla sicurezza dei minori", public: true },
   { path: "/viewer", label: "Visualizzatore Eredi", description: "Accesso per gli eredi digitali", public: false },
 ];
 

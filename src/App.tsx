@@ -20,9 +20,9 @@ const Install = lazy(() => import("./pages/Install"));
 const Store = lazy(() => import("./pages/Store"));
 const Plans = lazy(() => import("./pages/Plans"));
 const FAQ = lazy(() => import("./pages/FAQ"));
-const PrivacyTerms = lazy(() => import("./pages/PrivacyTerms"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const Eula = lazy(() => import("./pages/Eula"));
+const Backups = lazy(() => import("./pages/Backups"));
+const Contact = lazy(() => import("./pages/Contact"));
+const PrivacyEula = lazy(() => import("./pages/PrivacyEula"));
 const Sitemap = lazy(() => import("./pages/Sitemap"));
 const Login = lazy(() => import("./pages/Login"));
 const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
@@ -55,9 +55,13 @@ const App = () => (
             <Route path="/store" element={<Store />} />
             <Route path="/plans" element={<Plans />} />
             <Route path="/faq" element={<FAQ />} />
-            <Route path="/privacy-terms" element={<PrivacyTerms />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/eula" element={<Eula />} />
+            <Route path="/backups" element={<Backups />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy-eula" element={<PrivacyEula />} />
+            {/* Redirects from old legal routes */}
+            <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
+            <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
+            <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
             <Route path="/sitemap" element={<Sitemap />} />
             <Route path="/login" element={<Login />} />
             <Route path="/csae-policy" element={<CsaePolicy />} />
