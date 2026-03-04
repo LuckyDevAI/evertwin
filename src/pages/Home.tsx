@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, lazy, Suspense, Component, ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
 
@@ -130,6 +131,17 @@ const Home = () => {
   const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
   const isNative = useIsNativeApp();
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+
+  // On native, opening a tab goes fullscreen
+  const handleTabSelect = useCallback((id: TabId) => {
+    setActiveTab(id);
+    if (isNative) setNativeFullscreen(true);
+  }, [isNative]);
+
+  const handleBackToGrid = useCallback(() => {
+    setNativeFullscreen(false);
+  }, []);
 
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
@@ -297,6 +309,26 @@ const Home = () => {
     return () => ro.disconnect();
   }, [tabs.length, currentLanguage]);
 
+  // Swipe left/right between tabs (native only)
+  const goToNextTab = useCallback(() => {
+    const idx = tabs.findIndex(t => t.id === activeTab);
+    if (idx < tabs.length - 1) setActiveTab(tabs[idx + 1].id);
+  }, [tabs, activeTab]);
+
+  const goToPrevTab = useCallback(() => {
+    const idx = tabs.findIndex(t => t.id === activeTab);
+    if (idx > 0) setActiveTab(tabs[idx - 1].id);
+  }, [tabs, activeTab]);
+
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: goToNextTab,
+    onSwipeRight: goToPrevTab,
+    threshold: 60,
+  });
+
+  const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
+  const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -338,6 +370,127 @@ const Home = () => {
             {t('nav.logout') || 'Esci'}
           </Button>
           <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
+        </div>
+      </div>
+    );
+  }
+
+  // Native fullscreen mode: show only active tab content with swipe
+  if (isNative && nativeFullscreen) {
+    const ActiveIcon = activeTabIcon;
+    return (
+      <div className="min-h-screen bg-background relative" {...swipeHandlers}>
+        {/* Fullscreen header bar */}
+        <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border px-3 py-2 flex items-center gap-3" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+          <button onClick={handleBackToGrid} className="p-1.5 rounded-lg hover:bg-secondary transition-colors">
+            <ChevronLeft className="h-5 w-5 text-primary" />
+          </button>
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
+            <span className="font-display font-semibold text-sm truncate" style={{ color: '#FFD700' }}>{activeTabLabel}</span>
+          </div>
+          <span className="text-[10px] text-muted-foreground flex-shrink-0">
+            ← swipe →
+          </span>
+        </div>
+        {/* Fullscreen content */}
+        <div className="p-4">
+          <Suspense fallback={<LazyFallback />}>
+            <div>
+              {activeTab === "photo" ? <ProfilePhotoUploader />
+                : activeTab === "video" ? <VideoUploader onSave={() => {}} />
+                : activeTab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
+                : activeTab === "stories" ? <StoriesManager onSave={() => {}} />
+                : activeTab === "reminders" ? <RemindersManager onSave={() => {}} />
+                : activeTab === "alarms" ? <AlarmsManager onSave={() => {}} />
+                : activeTab === "routines" ? <RoutinesManager onSave={() => {}} />
+                : activeTab === "heirs" ? <div className="space-y-6"><FamilyTreeVisualization /><HeirsManager onSave={() => {}} /></div>
+                : activeTab === "social" ? <SocialTimelineUnified />
+                : activeTab === "weather" ? <WeatherManager />
+                : activeTab === "call" ? <CallManager />
+                : activeTab === "uazap" ? <WhatsAppManager />
+                : activeTab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
+                : activeTab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
+                : activeTab === "sport" ? <SportManager />
+                : activeTab === "health" ? <HealthManager />
+                : activeTab === "work" ? <WorkManager />
+                : activeTab === "music" ? <MusicManager />
+                : activeTab === "cuckoo" ? <CuckooClock />
+                : activeTab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
+                : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
+                : activeTab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
+                : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
+                : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
+                : activeTab === "theme" ? (
+                  <div className="space-y-2">
+                    {themes.map((theme) => (
+                      <button key={theme.id} onClick={() => setTheme(theme.id)}
+                        className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${currentTheme === theme.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'}`}>
+                        <div className="h-6 w-6 rounded-full flex-shrink-0" style={{ background: `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))` }} />
+                        <span className="flex-1 text-left">{theme.name}</span>
+                        <span>{theme.emoji}</span>
+                      </button>
+                    ))}
+                  </div>
+                )
+                : activeTab === "language" ? (
+                  <div className="space-y-2">
+                    {languages.map((lang) => (
+                      <button key={lang.id} onClick={() => setLanguage(lang.id as any)}
+                        className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${currentLanguage === lang.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'}`}>
+                        <span className="text-lg">{lang.flag}</span>
+                        <span>{lang.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )
+                : activeTab === "profile" ? (
+                  <div className="space-y-6">
+                    <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Nome</label>
+                        <Input placeholder="Nome" value={profileData.first_name || ''} onChange={(e) => handleProfileUpdate('first_name', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Cognome</label>
+                        <Input placeholder="Opzionale" value={profileData.last_name || ''} onChange={(e) => handleProfileUpdate('last_name', e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Parentela</label>
+                        <Select value={profileData.relationship || 'titolare'} onValueChange={(value) => handleProfileUpdate('relationship', value)}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {RELATIONSHIP_OPTIONS.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <ProfilePhotoUploader />
+                      <BiometricSettings />
+                      <StorageQuotaDisplay />
+                      <div className="pt-4 border-t border-border space-y-3">
+                        <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
+                          <LogOut className="h-4 w-4 mr-2" />Esci dall'account
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )
+                : activeTab === "faq" ? <FAQChatbot />
+                : activeTab === "tips" ? <TipsManager />
+                : activeTab === "careers" ? <CareersManager />
+                : activeTab === "translator" ? <TranslatorManager />
+                : activeTab === "agenda" ? <AgendaManager />
+                : activeTab === "avvocato" ? <AvvocatoAI />
+                : activeTab === "chess" ? <ChessGame />
+                : activeTab === "crossword" ? <CrosswordGame />
+                : activeTab === "sudoku" ? <SudokuGame />
+                : activeTab === "loyalty" ? <LoyaltyCards />
+                : activeTab === "calendar" ? <CalendarManager />
+                : null
+              }
+            </div>
+          </Suspense>
         </div>
       </div>
     );
@@ -493,7 +646,7 @@ const Home = () => {
               return (
                 <button
                   key={id}
-                  onClick={() => setActiveTab(id)}
+                  onClick={() => handleTabSelect(id)}
                   data-tab-index={index}
                   className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
                     activeTab === id ? "" : "hover:bg-secondary"
