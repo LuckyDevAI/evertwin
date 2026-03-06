@@ -81,22 +81,32 @@ const CalendarManager = () => {
     retry: false,
   });
 
-  // Save connection
+  // Save connection via edge function (encrypts credentials server-side)
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Non autenticato');
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Non autenticato');
       if (!calUrl.trim()) throw new Error('URL obbligatorio');
 
-      const { data, error } = await supabase.from('calendar_connections').insert({
-        user_id: user.id,
-        label: label.trim() || 'Il mio calendario',
-        calendar_url: calUrl.trim(),
-        username: username.trim() || null,
-        password: password || null,
-      }).select().single();
-      if (error) throw error;
-      return data;
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/calendar-save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          label: label.trim() || 'Il mio calendario',
+          calendar_url: calUrl.trim(),
+          username: username.trim() || null,
+          password: password || null,
+        }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: 'Errore' }));
+        throw new Error(err.error || 'Errore nel salvataggio');
+      }
+      return await resp.json();
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['calendar-connections'] });

@@ -7,6 +7,31 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// AES-GCM decrypt helper
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+  }
+  return bytes;
+}
+
+async function decryptText(encoded: string, keyHex: string): Promise<string> {
+  if (!encoded) return "";
+  try {
+    const combined = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const iv = combined.slice(0, 12);
+    const ciphertext = combined.slice(12);
+    const keyData = hexToBytes(keyHex.padEnd(64, "0").substring(0, 64));
+    const key = await crypto.subtle.importKey("raw", keyData, "AES-GCM", false, ["decrypt"]);
+    const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+    return new TextDecoder().decode(decrypted);
+  } catch {
+    // Fallback: return as-is (legacy unencrypted data)
+    return encoded;
+  }
+}
+
 // Simple iCal parser
 function parseICalEvents(icalText: string) {
   const events: any[] = [];
@@ -95,6 +120,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const body = await req.json();
     const { connectionId, calendarUrl, username, password } = body;
+    const cryptoKey = Deno.env.get("CALENDAR_CRYPTO_KEY") || "";
 
     // Determine which URL and credentials to use
     let url = calendarUrl;
@@ -116,8 +142,9 @@ serve(async (req) => {
         });
       }
       url = conn.calendar_url;
-      user_ = conn.username;
-      pass_ = conn.password;
+      // Decrypt stored credentials
+      user_ = conn.username ? await decryptText(conn.username, cryptoKey) : null;
+      pass_ = conn.password ? await decryptText(conn.password, cryptoKey) : null;
     }
 
     if (!url) {
