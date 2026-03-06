@@ -55,7 +55,6 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    let targetUserId = ownerId;
     let authenticatedUserId: string | null = null;
 
     const authHeader = req.headers.get("Authorization");
@@ -64,16 +63,19 @@ serve(async (req) => {
       const { data: { user } } = await supabase.auth.getUser(token);
       if (user) {
         authenticatedUserId = user.id;
-        if (!ownerId) targetUserId = user.id;
       }
     }
 
-    if (!targetUserId) {
+    // Require a real authenticated user — anon key is not enough
+    if (!authenticatedUserId) {
       return new Response(
         JSON.stringify({ error: "Autenticazione richiesta" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // targetUserId defaults to the authenticated user; ownerId only allowed for heir access
+    const targetUserId = ownerId || authenticatedUserId;
 
     // === CHECK UNREAD action: detect new data since last learning ===
     if (checkUnread) {
