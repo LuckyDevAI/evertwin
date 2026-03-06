@@ -68,6 +68,7 @@ const ChessGame = lazy(() => import("@/components/ChessGame"));
 const CrosswordGame = lazy(() => import("@/components/CrosswordGame"));
 const SudokuGame = lazy(() => import("@/components/SudokuGame"));
 const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
+const BlogManager = lazy(() => import("@/components/BlogManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
