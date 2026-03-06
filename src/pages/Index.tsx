@@ -22,7 +22,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative">
       <StarfieldBackground />
-      <div className="fixed inset-0 z-0 opacity-80">
+      <div className="fixed inset-0 z-0 opacity-80 pointer-events-none">
         <Suspense fallback={null}>
           <ImmortalityScene />
         </Suspense>
