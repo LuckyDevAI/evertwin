@@ -41,8 +41,6 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
               <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.case-studies')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.docs')}</a></li>
             </ul>
           </div>
 
