@@ -68,6 +68,7 @@ const ChessGame = lazy(() => import("@/components/ChessGame"));
 const CrosswordGame = lazy(() => import("@/components/CrosswordGame"));
 const SudokuGame = lazy(() => import("@/components/SudokuGame"));
 const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
+const BlogManager = lazy(() => import("@/components/BlogManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -96,7 +97,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog";
 
 interface ProfileData {
   first_name: string | null;
@@ -276,6 +277,7 @@ const Home = () => {
       { id: "weather" as TabId, icon: CloudSun, label: t('tab.weather') },
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
+      { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -487,6 +489,7 @@ const Home = () => {
                 : activeTab === "sudoku" ? <SudokuGame />
                 : activeTab === "loyalty" ? <LoyaltyCards />
                 : activeTab === "calendar" ? <CalendarManager />
+                : activeTab === "blog" ? <BlogManager />
                 : null
               }
             </div>
@@ -813,6 +816,7 @@ const Home = () => {
             : activeTab === "sudoku" ? <SudokuGame />
             : activeTab === "loyalty" ? <LoyaltyCards />
             : activeTab === "calendar" ? <CalendarManager />
+            : activeTab === "blog" ? <BlogManager />
             : null
           }
         </div>
