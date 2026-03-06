@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,6 +7,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RoleGuard from "./components/RoleGuard";
 import { useOneSignal } from "./hooks/useOneSignal";
+import NativeBottomNav from "./components/NativeBottomNav";
+import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
 
 const Index = lazy(() => import("./pages/Index"));
 const Home = lazy(() => import("./pages/Home"));
@@ -34,45 +36,55 @@ const AppInner = () => {
   return null;
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AppInner />
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/landing" element={<Navigate to="/" replace />} />
-            <Route path="/home" element={<Home />} />
-            <Route path="/viewer" element={<HeirViewer />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
-            <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
-            <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
-            <Route path="/install" element={<Install />} />
-            <Route path="/store" element={<Store />} />
-            <Route path="/plans" element={<Plans />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/backups" element={<Backups />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/privacy-eula" element={<PrivacyEula />} />
-            {/* Redirects from old legal routes */}
-            <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
-            <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
-            <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
-            <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
-            <Route path="/sitemap" element={<Sitemap />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/csae-policy" element={<CsaePolicy />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !localStorage.getItem(ONBOARDING_KEY)
+  );
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AppInner />
+        <Toaster />
+        <Sonner />
+        {showOnboarding && (
+          <OnboardingScreen onComplete={() => setShowOnboarding(false)} />
+        )}
+        <BrowserRouter>
+          <NativeBottomNav />
+          <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/landing" element={<Navigate to="/" replace />} />
+              <Route path="/home" element={<Home />} />
+              <Route path="/viewer" element={<HeirViewer />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
+              <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
+              <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
+              <Route path="/install" element={<Install />} />
+              <Route path="/store" element={<Store />} />
+              <Route path="/plans" element={<Plans />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route path="/backups" element={<Backups />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy-eula" element={<PrivacyEula />} />
+              {/* Redirects from old legal routes */}
+              <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
+              <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
+              <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
+              <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
+              <Route path="/sitemap" element={<Sitemap />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/csae-policy" element={<CsaePolicy />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

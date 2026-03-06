@@ -30,6 +30,32 @@ export default defineConfig(({ mode }) => ({
         orientation: "portrait",
         scope: "/",
         start_url: "/home",
+        shortcuts: [
+          {
+            name: "Nuova Chat",
+            short_name: "Chat",
+            url: "/home?tab=chat",
+            icons: [{ src: "/pwa-icon-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "Dashboard",
+            short_name: "Home",
+            url: "/home",
+            icons: [{ src: "/pwa-icon-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "Aggiungi Ricordo",
+            short_name: "Ricordo",
+            url: "/home?tab=memories",
+            icons: [{ src: "/pwa-icon-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "Lista Spesa",
+            short_name: "Spesa",
+            url: "/home?tab=grocery",
+            icons: [{ src: "/pwa-icon-192.png", sizes: "192x192" }],
+          },
+        ],
         icons: [
           {
             src: "/pwa-icon-192.png",
