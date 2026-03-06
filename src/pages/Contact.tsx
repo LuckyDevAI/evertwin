@@ -18,7 +18,7 @@ const Contact = () => {
               <Mail className="h-6 w-6 text-primary" />
               Contatti
             </h1>
-            <p className="text-sm text-muted-foreground">Come raggiungerci</p>
+            
           </div>
         </div>
 
