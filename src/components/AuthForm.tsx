@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
-
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface AuthFormProps {
