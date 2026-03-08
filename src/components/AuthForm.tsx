@@ -30,7 +30,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
-  const isNative = /WebToNative/i.test(navigator.userAgent);
+  const isNative = useIsNativeApp();
   useEffect(() => {
     setBiometricSupported(browserSupportsWebAuthn());
   }, []);
