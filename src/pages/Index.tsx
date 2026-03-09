@@ -1,5 +1,5 @@
 import Navbar from "@/components/Navbar";
-import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
+import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.webp";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";

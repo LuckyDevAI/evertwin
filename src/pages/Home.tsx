@@ -23,7 +23,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 
-import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.jpeg";
+import gemelloDigitaleBanner from "@/assets/gemello-digitale-banner.webp";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
