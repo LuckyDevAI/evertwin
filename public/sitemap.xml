@@ -26,13 +26,23 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://gemellodigitale.io/privacy-policy</loc>
+    <loc>https://gemellodigitale.io/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://gemellodigitale.io/privacy-eula</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://gemellodigitale.io/eula</loc>
+    <loc>https://gemellodigitale.io/csae-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://gemellodigitale.io/sitemap</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>
