@@ -13,7 +13,7 @@ import { format, differenceInDays } from "date-fns";
 import { it, enUS, es, fr, de } from "date-fns/locale";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
-import immortalBadge from "@/assets/immortal-gemini-badge.png";
+import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },

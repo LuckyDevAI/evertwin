@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import immortalBadge from "@/assets/immortal-gemini-badge.png";
+import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
