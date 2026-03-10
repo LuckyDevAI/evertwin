@@ -43,6 +43,11 @@ const PERSONALITIES = [
   { key: "coatto", label: "🤌 Coatto" },
 ] as const;
 
+const AI_MODELS = [
+  { key: "gemini", label: "⚡ Gemini 3 Flash" },
+  { key: "minimax-m2-her", label: "🎭 MiniMax M2-her" },
+] as const;
+
 function uid(): string {
   return Math.random().toString(36).slice(2, 9);
 }
