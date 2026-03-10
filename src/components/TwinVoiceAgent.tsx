@@ -349,7 +349,7 @@ export default function TwinVoiceAgent() {
       setError(e.message || "Errore sconosciuto");
       setAgentState("idle");
     }
-  }, [conversationId, personality, mode, speakText, agentState]);
+  }, [conversationId, personality, aiModel, mode, speakText, agentState]);
 
   // ── Mic handling ────────────────────────────────────────────────────────────
 
