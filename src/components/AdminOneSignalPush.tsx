@@ -664,28 +664,110 @@ const AdminOneSignalPush = () => {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-primary" /> Analytics OneSignal
+                  <BarChart3 className="h-5 w-5 text-primary" /> Analytics Push
                 </CardTitle>
-                <CardDescription>Metriche di engagement e conversione</CardDescription>
+                <CardDescription>Statistiche aggregate di delivery, click-through rate e conversioni</CardDescription>
               </div>
-              <Button variant="ghost" size="icon" onClick={fetchOutcomes} disabled={loadingOutcomes}>
-                <RefreshCw className={`h-4 w-4 ${loadingOutcomes ? "animate-spin" : ""}`} />
-              </Button>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" onClick={fetchHistory} disabled={loadingHistory}>
+                  <RefreshCw className={`h-4 w-4 ${loadingHistory ? "animate-spin" : ""}`} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={fetchOutcomes} disabled={loadingOutcomes}>
+                  <RefreshCw className={`h-4 w-4 ${loadingOutcomes ? "animate-spin" : ""}`} />
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
-              {loadingOutcomes ? (
-                <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-              ) : outcomes.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-6">Nessun dato di analytics disponibile</p>
-              ) : (
-                <div className="space-y-3">
-                  {outcomes.map((o, i) => (
-                    <div key={i} className="rounded-lg border border-border p-3">
-                      <p className="text-sm font-medium">{String(o.id || `Outcome ${i + 1}`)}</p>
-                      <p className="text-2xl font-bold text-primary mt-1">{String(o.value ?? 0)}</p>
-                      {o.aggregation && <p className="text-xs text-muted-foreground">{String(o.aggregation)}</p>}
+              {/* ── Aggregate KPIs from history ── */}
+              {(() => {
+                const totalSent = history.reduce((s, n) => s + (n.successful || 0), 0);
+                const totalFailed = history.reduce((s, n) => s + (n.failed || 0), 0);
+                const totalConverted = history.reduce((s, n) => s + (n.converted || 0), 0);
+                const totalErrored = history.reduce((s, n) => s + (n.errored || 0), 0);
+                const ctr = totalSent > 0 ? ((totalConverted / totalSent) * 100).toFixed(1) : "0.0";
+                const deliveryRate = (totalSent + totalFailed) > 0 ? ((totalSent / (totalSent + totalFailed)) * 100).toFixed(1) : "0.0";
+                const notifCount = history.length;
+
+                return (
+                  <>
+                    {/* KPI grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Inviate</p>
+                        <p className="text-2xl font-bold text-foreground">{totalSent.toLocaleString("it-IT")}</p>
+                        <p className="text-[10px] text-muted-foreground">{notifCount} notifiche</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Delivery Rate</p>
+                        <p className="text-2xl font-bold text-green-500">{deliveryRate}%</p>
+                        <p className="text-[10px] text-muted-foreground">{totalFailed} fallite</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">CTR</p>
+                        <p className="text-2xl font-bold text-primary">{ctr}%</p>
+                        <p className="text-[10px] text-muted-foreground">{totalConverted} click</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Errori</p>
+                        <p className="text-2xl font-bold text-destructive">{totalErrored}</p>
+                        <p className="text-[10px] text-muted-foreground">su {notifCount} invii</p>
+                      </div>
                     </div>
-                  ))}
+
+                    {/* Per-notification breakdown */}
+                    <h4 className="text-sm font-semibold mb-3">Dettaglio per notifica</h4>
+                    {history.length === 0 ? (
+                      <p className="text-sm text-muted-foreground text-center py-4">Invia notifiche per vedere le statistiche</p>
+                    ) : (
+                      <div className="space-y-2 max-h-72 overflow-y-auto">
+                        {history.map((n) => {
+                          const sent = n.successful || 0;
+                          const conv = n.converted || 0;
+                          const nCtr = sent > 0 ? ((conv / sent) * 100).toFixed(1) : "0.0";
+                          const heading = n.headings?.it || n.headings?.en || "—";
+                          return (
+                            <div key={n.id} className="rounded-lg border border-border p-3">
+                              <div className="flex items-center justify-between gap-2 mb-1">
+                                <p className="text-sm font-medium truncate flex-1">{heading}</p>
+                                <Badge variant={Number(nCtr) > 5 ? "default" : "outline"} className="text-[10px] shrink-0">
+                                  CTR {nCtr}%
+                                </Badge>
+                              </div>
+                              {/* Mini bar */}
+                              <div className="w-full bg-secondary rounded-full h-1.5 mt-1">
+                                <div
+                                  className="bg-primary h-1.5 rounded-full transition-all"
+                                  style={{ width: `${Math.min(Number(nCtr), 100)}%` }}
+                                />
+                              </div>
+                              <div className="flex gap-3 mt-1.5 text-[10px] text-muted-foreground">
+                                <span>📤 {sent}</span>
+                                <span>👆 {conv}</span>
+                                {(n.failed || 0) > 0 && <span className="text-destructive">❌ {n.failed}</span>}
+                                <span className="ml-auto">{formatTs(n.completed_at || n.send_after)}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
+              {/* OneSignal Outcomes */}
+              {outcomes.length > 0 && (
+                <div className="mt-6 border-t border-border pt-4">
+                  <h4 className="text-sm font-semibold mb-3">OneSignal Outcomes</h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {outcomes.map((o, i) => (
+                      <div key={i} className="rounded-lg border border-border p-3 text-center">
+                        <p className="text-xs font-medium text-muted-foreground">{String(o.id || `Outcome ${i + 1}`)}</p>
+                        <p className="text-xl font-bold text-primary mt-1">{String(o.value ?? 0)}</p>
+                        {o.aggregation && <p className="text-[10px] text-muted-foreground">{String(o.aggregation)}</p>}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
