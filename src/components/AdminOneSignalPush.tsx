@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Bell, Send, Loader2, Users, History, RefreshCw, Megaphone,
-  UserCheck, Smartphone, Trash2, Eye, Clock, Image,
+  UserCheck, Smartphone, Clock, Image,
   ChevronDown, ChevronUp, XCircle, CheckCircle2, Signal,
   Apple, Chrome, MonitorSmartphone, BarChart3
 } from "lucide-react";
