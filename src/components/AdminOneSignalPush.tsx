@@ -372,6 +372,30 @@ const AdminOneSignalPush = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Template predefiniti */}
+              <div>
+                <label className="text-sm font-medium text-muted-foreground mb-2 block">Template predefiniti</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {PUSH_TEMPLATES.map((tpl) => (
+                    <Button
+                      key={tpl.id}
+                      variant="outline"
+                      size="sm"
+                      className="justify-start gap-2 h-auto py-2 text-xs"
+                      disabled={sending}
+                      onClick={() => {
+                        setTitle(tpl.title);
+                        setMessage(tpl.message);
+                        if (tpl.url) setUrl(tpl.url);
+                        toast.success(`Template "${tpl.label}" applicato`);
+                      }}
+                    >
+                      {tpl.icon}
+                      <span className="truncate">{tpl.label}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
               {/* Destinatari */}
               <div>
                 <label className="text-sm font-medium text-muted-foreground mb-1 block">Destinatari</label>
