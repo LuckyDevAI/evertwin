@@ -44,7 +44,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const body = await req.json();
-    const { message, conversationId, personality, action } = body;
+    const { message, conversationId, personality, action, model: requestedModel } = body;
 
     // === ACTION: list conversations ===
     if (action === "list") {
