@@ -44,6 +44,7 @@ const PERSONALITIES = [
 ] as const;
 
 const AI_MODELS = [
+  { key: "auto", label: "🧠 Auto (Smart)" },
   { key: "gemini", label: "⚡ Gemini 3 Flash" },
   { key: "minimax-m2-her", label: "🎭 MiniMax M2-her" },
 ] as const;
@@ -132,7 +133,7 @@ export default function TwinVoiceAgent() {
   const [inputText, setInputText] = useState("");
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [personality, setPersonality] = useState("my_personality");
-  const [aiModel, setAiModel] = useState("gemini");
+  const [aiModel, setAiModel] = useState("auto");
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);

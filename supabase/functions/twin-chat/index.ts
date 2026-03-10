@@ -208,8 +208,39 @@ Regole:
 - Fai riferimento specifico alle storie e ai dati che conosci quando pertinenti
 - Sii conciso ma profondo`;
 
-    // Call AI gateway with streaming — choose provider
-    const useMiniMax = requestedModel === "minimax-m2-her";
+    // ── Smart model routing ──────────────────────────────────────────────────
+    function classifyMessage(msg: string): "minimax-m2-her" | "gemini" {
+      const lower = msg.toLowerCase().trim();
+      const wordCount = lower.split(/\s+/).length;
+
+      // Short emotional / conversational messages → MiniMax (more expressive)
+      const emotionalPatterns = /\b(sento|emozione|tristezza|felicit[àa]|amore|paura|rabbia|ansia|nostalgia|manc[oia]|abbracci|ti voglio bene|come stai|grazie|scusa|perdon[ao])\b/;
+      const greetingPatterns = /^(ciao|ehi|hey|buongiorno|buonasera|salve|eccomi|sono qui)\b/;
+
+      if (wordCount <= 8 && (emotionalPatterns.test(lower) || greetingPatterns.test(lower))) {
+        return "minimax-m2-her";
+      }
+      if (emotionalPatterns.test(lower) && wordCount <= 20) {
+        return "minimax-m2-her";
+      }
+
+      // Complex / analytical / long messages → Gemini (stronger reasoning)
+      const analyticalPatterns = /\b(perch[ée]|spieg[ai]|analiz|confronta|differenz|come funziona|cosa pensi di|secondo te|ragion[ai]|rifletti|consiglio|sugger|pianific|organiz)\b/;
+      if (analyticalPatterns.test(lower) || wordCount > 30) {
+        return "gemini";
+      }
+
+      // Default: Gemini for general use
+      return "gemini";
+    }
+
+    let resolvedModel = requestedModel || "gemini";
+    if (requestedModel === "auto") {
+      resolvedModel = classifyMessage(message);
+      console.log(`[auto-route] "${message.slice(0, 50)}…" → ${resolvedModel}`);
+    }
+
+    const useMiniMax = resolvedModel === "minimax-m2-her";
 
     let aiResponse: Response;
 
