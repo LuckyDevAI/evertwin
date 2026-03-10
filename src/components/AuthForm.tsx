@@ -170,6 +170,44 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     try {
+      // On native Android/iOS (WebToNative), full-page redirect breaks the WebView.
+      // Instead, get the OAuth URL without redirecting, open it in an external
+      // browser, and poll for session completion via onAuthStateChange.
+      if (isNative) {
+        console.log("[OAuth] Native detected – using external browser flow");
+        const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            skipBrowserRedirect: true,
+            redirectTo: window.location.origin,
+          },
+        });
+        if (oauthErr) throw oauthErr;
+        if (data?.url) {
+          // Open in external browser / Chrome Custom Tab
+          window.open(data.url, '_blank');
+          // Poll for session (onAuthStateChange will also fire)
+          const pollInterval = setInterval(async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+              clearInterval(pollInterval);
+              setSocialLoading(null);
+              onSuccess?.();
+            }
+          }, 2000);
+          // Safety timeout: stop polling after 120s
+          setTimeout(() => {
+            clearInterval(pollInterval);
+            setSocialLoading((prev) => {
+              if (prev) toast.error("L'accesso non è andato a buon fine. Riprova.");
+              return null;
+            });
+          }, 120000);
+        }
+        return;
+      }
+
+      // Standard web flow via Lovable managed OAuth
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: window.location.origin,
       });
