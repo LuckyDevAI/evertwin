@@ -358,6 +358,11 @@ const Home = () => {
     );
   }
 
+  // Show permissions request screen after first login
+  if (showPermissions) {
+    return <PermissionsRequestScreen onComplete={() => setShowPermissions(false)} />;
+  }
+
   // Frozen account: only show subscription options
   if (isFrozen) {
     return (
