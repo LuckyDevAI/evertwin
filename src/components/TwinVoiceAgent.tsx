@@ -275,6 +275,7 @@ export default function TwinVoiceAgent() {
           message: text.trim(),
           conversationId,
           personality,
+          model: aiModel,
         }),
       });
 
