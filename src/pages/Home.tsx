@@ -195,11 +195,18 @@ const Home = () => {
       (_event, session) => {
         setUser(session?.user ?? null);
         setLoading(false);
+        // Show permissions screen on first login
+        if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
+          setShowPermissions(true);
+        }
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
+      if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
+        setShowPermissions(true);
+      }
     });
     return () => subscription.unsubscribe();
   }, []);
