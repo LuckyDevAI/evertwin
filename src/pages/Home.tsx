@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, Component, ReactNode } from "react";
+import PermissionsRequestScreen, { PERMISSIONS_KEY } from "@/components/PermissionsRequestScreen";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
@@ -110,6 +111,7 @@ const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("localai");
+  const [showPermissions, setShowPermissions] = useState(false);
   const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
   const [groceryAdd, setGroceryAdd] = useState<string | null>(null);
   const [groceryRemove, setGroceryRemove] = useState<string | null>(null);
@@ -193,11 +195,18 @@ const Home = () => {
       (_event, session) => {
         setUser(session?.user ?? null);
         setLoading(false);
+        // Show permissions screen on first login
+        if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
+          setShowPermissions(true);
+        }
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
+      if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
+        setShowPermissions(true);
+      }
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -347,6 +356,11 @@ const Home = () => {
         </div>
       </div>
     );
+  }
+
+  // Show permissions request screen after first login
+  if (showPermissions) {
+    return <PermissionsRequestScreen onComplete={() => setShowPermissions(false)} />;
   }
 
   // Frozen account: only show subscription options
