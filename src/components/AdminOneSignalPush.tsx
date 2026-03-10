@@ -14,7 +14,7 @@ import {
   UserCheck, Smartphone, Clock, Image,
   ChevronDown, ChevronUp, XCircle, CheckCircle2, Signal,
   Apple, Chrome, MonitorSmartphone, BarChart3,
-  FileText, Sparkles, AlertTriangle, Gift, Star, PartyPopper
+  Sparkles, AlertTriangle, Gift, Star, PartyPopper
 } from "lucide-react";
 
 /* ---------- templates ---------- */
