@@ -10,6 +10,12 @@ const corsHeaders = {
 const ONESIGNAL_APP_ID = "82a5d4c9-72ef-4927-8fcd-9da3918b61d0";
 const ONESIGNAL_API_URL = "https://onesignal.com/api/v1";
 
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -21,55 +27,41 @@ serve(async (req) => {
     const onesignalKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
 
     if (!onesignalKey) {
-      return new Response(JSON.stringify({ error: "ONESIGNAL_REST_API_KEY not configured" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ error: "ONESIGNAL_REST_API_KEY not configured" }, 500);
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Verify admin
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Auth required" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    if (!authHeader) return json({ error: "Auth required" }, 401);
     const token = authHeader.replace("Bearer ", "");
     const { data: claims, error: claimsErr } = await supabase.auth.getUser(token);
-    if (claimsErr || !claims.user) {
-      return new Response(JSON.stringify({ error: "Invalid token" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    if (claimsErr || !claims.user) return json({ error: "Invalid token" }, 401);
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: claims.user.id, _role: "admin" });
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Admin access required" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    if (!isAdmin) return json({ error: "Admin access required" }, 403);
 
     const body = await req.json();
     const { action } = body;
 
     // ── Send notification ──
     if (action === "send") {
-      const { title, message, segment, target_user_id, url } = body;
-      if (!title) {
-        return new Response(JSON.stringify({ error: "Title is required" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      const { title, message, segment, target_user_id, url, schedule, big_picture, ios_attachments, data: extraData } = body;
+      if (!title) return json({ error: "Title is required" }, 400);
 
       const payload: Record<string, unknown> = {
         app_id: ONESIGNAL_APP_ID,
-        headings: { en: title },
-        contents: { en: message || "" },
+        headings: { en: title, it: title },
+        contents: { en: message || "", it: message || "" },
       };
 
       if (url) payload.url = url;
+      if (schedule) payload.send_after = schedule; // ISO 8601 datetime
+      if (big_picture) payload.big_picture = big_picture; // Android large image
+      if (ios_attachments) payload.ios_attachments = ios_attachments;
+      if (extraData) payload.data = extraData;
 
-      // Target: specific user, segment, or all
+      // Targeting
       if (target_user_id) {
         payload.include_aliases = { external_id: [target_user_id] };
         payload.target_channel = "push";
@@ -81,90 +73,127 @@ serve(async (req) => {
 
       const res = await fetch(`${ONESIGNAL_API_URL}/notifications`, {
         method: "POST",
-        headers: {
-          Authorization: `Basic ${onesignalKey}`,
-          "Content-Type": "application/json",
-        },
+        headers: { Authorization: `Basic ${onesignalKey}`, "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
       const data = await res.json();
-      if (!res.ok) {
-        return new Response(JSON.stringify({ error: data.errors?.[0] || "OneSignal API error", details: data }), {
-          status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      return new Response(JSON.stringify({
-        success: true,
-        id: data.id,
-        recipients: data.recipients,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (!res.ok) return json({ error: data.errors?.[0] || "OneSignal API error", details: data }, res.status);
+      return json({ success: true, id: data.id, recipients: data.recipients });
     }
 
-    // ── Get notification history ──
+    // ── Notification history ──
     if (action === "history") {
-      const limit = body.limit || 10;
+      const limit = body.limit || 20;
       const offset = body.offset || 0;
       const res = await fetch(
         `${ONESIGNAL_API_URL}/notifications?app_id=${ONESIGNAL_APP_ID}&limit=${limit}&offset=${offset}`,
         { headers: { Authorization: `Basic ${onesignalKey}` } }
       );
       const data = await res.json();
-      if (!res.ok) {
-        return new Response(JSON.stringify({ error: "Failed to fetch history" }), {
-          status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({
-        notifications: data.notifications || [],
-        total_count: data.total_count || 0,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (!res.ok) return json({ error: "Failed to fetch history" }, res.status);
+      return json({ notifications: data.notifications || [], total_count: data.total_count || 0 });
     }
 
-    // ── Get app info (subscribers count) ──
+    // ── Single notification detail ──
+    if (action === "notification_detail") {
+      const { notification_id } = body;
+      if (!notification_id) return json({ error: "notification_id required" }, 400);
+      const res = await fetch(
+        `${ONESIGNAL_API_URL}/notifications/${notification_id}?app_id=${ONESIGNAL_APP_ID}`,
+        { headers: { Authorization: `Basic ${onesignalKey}` } }
+      );
+      const data = await res.json();
+      if (!res.ok) return json({ error: "Failed to fetch notification" }, res.status);
+      return json(data);
+    }
+
+    // ── App info ──
     if (action === "info") {
       const res = await fetch(
         `${ONESIGNAL_API_URL}/apps/${ONESIGNAL_APP_ID}`,
         { headers: { Authorization: `Basic ${onesignalKey}` } }
       );
       const data = await res.json();
-      if (!res.ok) {
-        return new Response(JSON.stringify({ error: "Failed to fetch app info" }), {
-          status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({
+      if (!res.ok) return json({ error: "Failed to fetch app info" }, res.status);
+      return json({
         players: data.players || 0,
         messageable_players: data.messageable_players || 0,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        gcm_key: data.gcm_key ? "configured" : "missing",
+        apns_certificates: data.apns_env ? data.apns_env : "missing",
+        created_at: data.created_at,
+        updated_at: data.updated_at,
+      });
+    }
+
+    // ── List players/devices ──
+    if (action === "players") {
+      const limit = body.limit || 50;
+      const offset = body.offset || 0;
+      const res = await fetch(
+        `${ONESIGNAL_API_URL}/players?app_id=${ONESIGNAL_APP_ID}&limit=${limit}&offset=${offset}`,
+        { headers: { Authorization: `Basic ${onesignalKey}` } }
+      );
+      const data = await res.json();
+      if (!res.ok) return json({ error: "Failed to fetch players" }, res.status);
+      return json({
+        players: (data.players || []).map((p: Record<string, unknown>) => ({
+          id: p.id,
+          device_type: p.device_type, // 0=iOS, 1=Android, 5=Chrome, 6=Safari, 7=Firefox
+          external_user_id: p.external_user_id,
+          last_active: p.last_active,
+          created_at: p.created_at,
+          session_count: p.session_count,
+          language: p.language,
+          device_os: p.device_os,
+          device_model: p.device_model,
+          invalid_identifier: p.invalid_identifier,
+          notification_types: p.notification_types,
+        })),
+        total_count: data.total_count || 0,
+        offset,
+      });
+    }
+
+    // ── Single player detail ──
+    if (action === "player_detail") {
+      const { player_id } = body;
+      if (!player_id) return json({ error: "player_id required" }, 400);
+      const res = await fetch(
+        `${ONESIGNAL_API_URL}/players/${player_id}?app_id=${ONESIGNAL_APP_ID}`,
+        { headers: { Authorization: `Basic ${onesignalKey}` } }
+      );
+      const data = await res.json();
+      if (!res.ok) return json({ error: "Failed to fetch player" }, res.status);
+      return json(data);
     }
 
     // ── Cancel notification ──
     if (action === "cancel") {
       const { notification_id } = body;
-      if (!notification_id) {
-        return new Response(JSON.stringify({ error: "notification_id required" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      if (!notification_id) return json({ error: "notification_id required" }, 400);
       const res = await fetch(
         `${ONESIGNAL_API_URL}/notifications/${notification_id}?app_id=${ONESIGNAL_APP_ID}`,
         { method: "DELETE", headers: { Authorization: `Basic ${onesignalKey}` } }
       );
       const data = await res.json();
-      return new Response(JSON.stringify({ success: data.success ?? false }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ success: data.success ?? false });
     }
 
-    return new Response(JSON.stringify({ error: "Invalid action" }), {
-      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // ── Notification outcomes ──
+    if (action === "outcomes") {
+      const names = body.outcome_names || "os__session_duration.count,os__click.count";
+      const res = await fetch(
+        `${ONESIGNAL_API_URL}/apps/${ONESIGNAL_APP_ID}/outcomes?outcome_names=${names}`,
+        { headers: { Authorization: `Basic ${onesignalKey}` } }
+      );
+      const data = await res.json();
+      if (!res.ok) return json({ error: "Failed to fetch outcomes" }, res.status);
+      return json({ outcomes: data.outcomes || [] });
+    }
+
+    return json({ error: "Invalid action" }, 400);
   } catch (error: unknown) {
     console.error("onesignal-push error:", error instanceof Error ? error.message : error);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: "Internal server error" }, 500);
   }
 });
