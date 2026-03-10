@@ -44,7 +44,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const body = await req.json();
-    const { message, conversationId, personality, action } = body;
+    const { message, conversationId, personality, action, model: requestedModel } = body;
 
     // === ACTION: list conversations ===
     if (action === "list") {
@@ -208,22 +208,54 @@ Regole:
 - Fai riferimento specifico alle storie e ai dati che conosci quando pertinenti
 - Sii conciso ma profondo`;
 
-    // Call AI gateway with streaming
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...chatHistory,
-        ],
-        stream: true,
-      }),
-    });
+    // Call AI gateway with streaming — choose provider
+    const useMiniMax = requestedModel === "minimax-m2-her";
+
+    let aiResponse: Response;
+
+    if (useMiniMax) {
+      const MINIMAX_API_KEY = Deno.env.get("MINIMAX_API_KEY");
+      if (!MINIMAX_API_KEY) throw new Error("MINIMAX_API_KEY non configurata");
+
+      // MiniMax M2-her uses custom role types
+      const mmMessages: any[] = [
+        { role: "system", name: TWIN_NAME, content: systemPrompt },
+        ...chatHistory.map(m => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          name: m.role === "assistant" ? TWIN_NAME : userName,
+          content: m.content,
+        })),
+      ];
+
+      aiResponse = await fetch("https://api.minimax.io/v1/text/chatcompletion_v2", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${MINIMAX_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "M2-her",
+          messages: mmMessages,
+          stream: true,
+        }),
+      });
+    } else {
+      aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-3-flash-preview",
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...chatHistory,
+          ],
+          stream: true,
+        }),
+      });
+    }
 
     if (!aiResponse.ok) {
       const errText = await aiResponse.text();
@@ -278,7 +310,7 @@ Regole:
               conversation_id: activeConvId,
               role: "assistant",
               content: fullReply.trim(),
-              model: "gemini-3-flash-preview",
+              model: useMiniMax ? "M2-her" : "gemini-3-flash-preview",
             });
             // Update conversation timestamp
             await supabase.from("twin_conversations")

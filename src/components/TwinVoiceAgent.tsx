@@ -43,6 +43,11 @@ const PERSONALITIES = [
   { key: "coatto", label: "🤌 Coatto" },
 ] as const;
 
+const AI_MODELS = [
+  { key: "gemini", label: "⚡ Gemini 3 Flash" },
+  { key: "minimax-m2-her", label: "🎭 MiniMax M2-her" },
+] as const;
+
 function uid(): string {
   return Math.random().toString(36).slice(2, 9);
 }
@@ -127,6 +132,7 @@ export default function TwinVoiceAgent() {
   const [inputText, setInputText] = useState("");
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [personality, setPersonality] = useState("my_personality");
+  const [aiModel, setAiModel] = useState("gemini");
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -269,6 +275,7 @@ export default function TwinVoiceAgent() {
           message: text.trim(),
           conversationId,
           personality,
+          model: aiModel,
         }),
       });
 
@@ -342,7 +349,7 @@ export default function TwinVoiceAgent() {
       setError(e.message || "Errore sconosciuto");
       setAgentState("idle");
     }
-  }, [conversationId, personality, mode, speakText, agentState]);
+  }, [conversationId, personality, aiModel, mode, speakText, agentState]);
 
   // ── Mic handling ────────────────────────────────────────────────────────────
 
@@ -453,16 +460,28 @@ export default function TwinVoiceAgent() {
         </Button>
       </div>
 
-      {/* Personality selector */}
-      <div className="w-full px-2">
+      {/* Personality & Model selectors */}
+      <div className="w-full px-2 flex gap-2">
         <Select value={personality} onValueChange={setPersonality}>
-          <SelectTrigger className="w-full text-sm">
-            <SelectValue placeholder="Scegli personalità…" />
+          <SelectTrigger className="flex-1 text-sm">
+            <SelectValue placeholder="Personalità…" />
           </SelectTrigger>
           <SelectContent>
             {PERSONALITIES.map(p => (
               <SelectItem key={p.key} value={p.key}>
                 {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={aiModel} onValueChange={setAiModel}>
+          <SelectTrigger className="w-[160px] text-sm">
+            <SelectValue placeholder="Modello AI…" />
+          </SelectTrigger>
+          <SelectContent>
+            {AI_MODELS.map(m => (
+              <SelectItem key={m.key} value={m.key}>
+                {m.label}
               </SelectItem>
             ))}
           </SelectContent>
