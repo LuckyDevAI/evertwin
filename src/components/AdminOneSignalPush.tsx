@@ -13,8 +13,69 @@ import {
   Bell, Send, Loader2, Users, History, RefreshCw, Megaphone,
   UserCheck, Smartphone, Clock, Image,
   ChevronDown, ChevronUp, XCircle, CheckCircle2, Signal,
-  Apple, Chrome, MonitorSmartphone, BarChart3
+  Apple, Chrome, MonitorSmartphone, BarChart3,
+  FileText, Sparkles, AlertTriangle, Gift, Star, PartyPopper
 } from "lucide-react";
+
+/* ---------- templates ---------- */
+interface PushTemplate {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  title: string;
+  message: string;
+  url?: string;
+}
+
+const PUSH_TEMPLATES: PushTemplate[] = [
+  {
+    id: "welcome",
+    label: "🎉 Benvenuto",
+    icon: <PartyPopper className="h-4 w-4" />,
+    title: "Benvenuto su Gemello Digitale! 🎉",
+    message: "Ciao! Il tuo Gemello Digitale è pronto. Inizia a creare ricordi, storie e molto altro. Esplora ora!",
+    url: "https://gemellodigitale.io/home",
+  },
+  {
+    id: "reminder",
+    label: "🔔 Promemoria",
+    icon: <Bell className="h-4 w-4" />,
+    title: "Ciao Gemello! 👋",
+    message: "Ciao Gemello, vieni a parlare un po' con me stesso. Ti aspetto!",
+    url: "https://gemellodigitale.io/home",
+  },
+  {
+    id: "update",
+    label: "🚀 Aggiornamento",
+    icon: <Sparkles className="h-4 w-4" />,
+    title: "Nuova funzionalità disponibile! 🚀",
+    message: "Abbiamo aggiunto nuove funzionalità al tuo Gemello Digitale. Scoprile subito!",
+    url: "https://gemellodigitale.io/home",
+  },
+  {
+    id: "promo",
+    label: "🎁 Promozione",
+    icon: <Gift className="h-4 w-4" />,
+    title: "Offerta speciale per te! 🎁",
+    message: "Approfitta della promozione esclusiva sul piano Premium. Non lasciarti sfuggire questa occasione!",
+    url: "https://gemellodigitale.io/plans",
+  },
+  {
+    id: "expiring",
+    label: "⚠️ Piano in scadenza",
+    icon: <AlertTriangle className="h-4 w-4" />,
+    title: "Il tuo piano sta per scadere ⚠️",
+    message: "Il tuo abbonamento scadrà tra pochi giorni. Rinnova ora per non perdere i tuoi dati!",
+    url: "https://gemellodigitale.io/plans",
+  },
+  {
+    id: "review",
+    label: "⭐ Recensione",
+    icon: <Star className="h-4 w-4" />,
+    title: "Ti piace Gemello Digitale? ⭐",
+    message: "Se ti piace l'app, lasciaci una recensione sullo store! Il tuo feedback ci aiuta a migliorare.",
+  },
+];
 
 /* ---------- types ---------- */
 interface NotifHistory {
