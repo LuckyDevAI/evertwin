@@ -44,6 +44,7 @@ const PERSONALITIES = [
 ] as const;
 
 const AI_MODELS = [
+  { key: "auto", label: "🧠 Auto (Smart)" },
   { key: "gemini", label: "⚡ Gemini 3 Flash" },
   { key: "minimax-m2-her", label: "🎭 MiniMax M2-her" },
 ] as const;
