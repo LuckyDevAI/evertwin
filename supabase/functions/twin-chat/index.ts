@@ -310,7 +310,7 @@ Regole:
               conversation_id: activeConvId,
               role: "assistant",
               content: fullReply.trim(),
-              model: "gemini-3-flash-preview",
+              model: useMiniMax ? "M2-her" : "gemini-3-flash-preview",
             });
             // Update conversation timestamp
             await supabase.from("twin_conversations")

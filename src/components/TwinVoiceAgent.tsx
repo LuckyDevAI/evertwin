@@ -460,16 +460,28 @@ export default function TwinVoiceAgent() {
         </Button>
       </div>
 
-      {/* Personality selector */}
-      <div className="w-full px-2">
+      {/* Personality & Model selectors */}
+      <div className="w-full px-2 flex gap-2">
         <Select value={personality} onValueChange={setPersonality}>
-          <SelectTrigger className="w-full text-sm">
-            <SelectValue placeholder="Scegli personalità…" />
+          <SelectTrigger className="flex-1 text-sm">
+            <SelectValue placeholder="Personalità…" />
           </SelectTrigger>
           <SelectContent>
             {PERSONALITIES.map(p => (
               <SelectItem key={p.key} value={p.key}>
                 {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={aiModel} onValueChange={setAiModel}>
+          <SelectTrigger className="w-[160px] text-sm">
+            <SelectValue placeholder="Modello AI…" />
+          </SelectTrigger>
+          <SelectContent>
+            {AI_MODELS.map(m => (
+              <SelectItem key={m.key} value={m.key}>
+                {m.label}
               </SelectItem>
             ))}
           </SelectContent>
