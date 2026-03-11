@@ -34,7 +34,7 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
     {
       id: "microphone",
       label: "Microfono",
-      description: "Messaggi vocali, comandi vocali, clonazione della voce e dettatura AI",
+      description: "Necessario per registrare messaggi vocali da inviare al tuo Gemello, dettare testi tramite riconoscimento vocale, impartire comandi vocali all'assistente AI e acquisire campioni audio per la clonazione della tua voce. L'audio viene elaborato localmente o inviato in modo sicuro ai nostri server e non viene mai condiviso con terze parti.",
       icon: <Mic className="h-6 w-6" />,
       status: "pending",
     },
