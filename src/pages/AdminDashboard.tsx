@@ -5,6 +5,8 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,7 +18,7 @@ import {
   Users, Shield, Settings, CreditCard, ArrowLeft, Loader2,
   UserPlus, Trash2, Search, Crown, Bell, BookOpen, Camera, Video,
   Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3, Mail,
-  Pencil, Save, X
+  Pencil, Save, X, CalendarDays
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
@@ -78,6 +80,9 @@ const AdminDashboard = () => {
   const [assigningPlan, setAssigningPlan] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("users");
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editExpirySub, setEditExpirySub] = useState<SubRow | null>(null);
+  const [editExpiryDate, setEditExpiryDate] = useState("");
+  const [savingExpiry, setSavingExpiry] = useState(false);
   const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "", phone: "" });
   const [savingUser, setSavingUser] = useState(false);
   useEffect(() => {
@@ -151,6 +156,30 @@ const AdminDashboard = () => {
       fetchData();
     }
     setAssigningPlan(null);
+  };
+
+  const handleEditExpiry = (sub: SubRow) => {
+    setEditExpirySub(sub);
+    setEditExpiryDate(sub.expires_at ? sub.expires_at.split("T")[0] : "");
+  };
+
+  const saveExpiry = async () => {
+    if (!editExpirySub || !editExpiryDate) return;
+    setSavingExpiry(true);
+    const { error } = await supabase
+      .from("subscriptions")
+      .update({ expires_at: new Date(editExpiryDate).toISOString(), updated_at: new Date().toISOString() })
+      .eq("user_id", editExpirySub.user_id)
+      .eq("is_active", true);
+    if (error) {
+      toast.error("Errore nel salvataggio della scadenza");
+      console.error(error);
+    } else {
+      toast.success("Scadenza aggiornata!");
+      setEditExpirySub(null);
+      fetchData();
+    }
+    setSavingExpiry(false);
   };
 
   const getUserRole = (userId: string) => {
@@ -560,6 +589,7 @@ const AdminDashboard = () => {
                         <TableHead>Storage</TableHead>
                         <TableHead>Scadenza</TableHead>
                         <TableHead>Assegna piano</TableHead>
+                        <TableHead className="text-right">Azioni</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -600,6 +630,11 @@ const AdminDashboard = () => {
                               </SelectContent>
                             </Select>
                           </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => handleEditExpiry(sub)}>
+                              <CalendarDays className="h-3 w-3" /> Modifica
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -607,6 +642,45 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Edit Expiry Dialog */}
+            <Dialog open={!!editExpirySub} onOpenChange={(open) => !open && setEditExpirySub(null)}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <CalendarDays className="h-5 w-5" /> Modifica Scadenza
+                  </DialogTitle>
+                </DialogHeader>
+                {editExpirySub && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Utente</Label>
+                      <p className="font-medium">{editExpirySub.first_name || editExpirySub.display_name || "—"} {editExpirySub.last_name || ""}</p>
+                      <p className="text-xs text-muted-foreground">{editExpirySub.email}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Piano attuale</Label>
+                      <p className="font-medium uppercase">{editExpirySub.plan || "—"}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Nuova data di scadenza</Label>
+                      <Input
+                        type="date"
+                        value={editExpiryDate}
+                        onChange={(e) => setEditExpiryDate(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setEditExpirySub(null)}>Annulla</Button>
+                  <Button onClick={saveExpiry} disabled={savingExpiry || !editExpiryDate}>
+                    {savingExpiry && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
+                    Salva
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </TabsContent>
 
           <TabsContent value="push">
