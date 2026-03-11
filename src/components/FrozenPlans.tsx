@@ -1,19 +1,22 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Crown } from "lucide-react";
-import SubscriptionManager from "@/components/SubscriptionManager";
+import { Button } from "@/components/ui/button";
+import { Crown, Loader2, Check } from "lucide-react";
+import { useInAppPurchases } from "@/hooks/useInAppPurchases";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
+import { toast } from "sonner";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
-  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null },
-  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null },
-  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null },
-  { plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null },
-  { plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null },
-  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, isLifetime: true, priceYearly: 0, lifetimePrice: 991 },
-  { plan: "americio", label: "AMERICIO", storageGb: 1000, isLifetime: true, priceYearly: 0, lifetimePrice: 1999, lifetimePriceDisplay: "1.999" },
+  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argento" },
+  { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null, iapId: "eterny_oro" },
+  { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null, iapId: "eterny_platino" },
+  { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null, iapId: "eterny_palladio" },
+  { plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null, iapId: "eterny_uranio" },
+  { plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null, iapId: "eterny_plutonio" },
+  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, isLifetime: true, priceYearly: 0, lifetimePrice: 991, iapId: null },
+  { plan: "americio", label: "AMERICIO", storageGb: 1000, isLifetime: true, priceYearly: 0, lifetimePrice: 1999, lifetimePriceDisplay: "1.999", iapId: null },
 ];
 
 interface FrozenPlansProps {
@@ -21,9 +24,19 @@ interface FrozenPlansProps {
 }
 
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
+  const isNative = useIsNativeApp();
+  const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
+
+  const handlePurchase = async (iapId: string) => {
+    try {
+      await purchase(iapId);
+    } catch {
+      toast.error("Errore nell'acquisto");
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {/* All plans */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
@@ -32,57 +45,72 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {ALL_PLANS.map((plan) => (
-            <div
-              key={plan.plan}
-              className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
-                plan.isLifetime
-                  ? "border-primary/60 bg-primary/10 hover:bg-primary/15"
-                  : "border-border bg-secondary/30 hover:bg-secondary/60"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
-                  {plan.label}
-                </Badge>
-                <span className="text-sm text-muted-foreground">
-                  {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
-                </span>
-                {plan.isLifetime && (
-                  <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
-                    Forever
+          {ALL_PLANS.map((plan) => {
+            const iapProduct = products.find(p => p.id === plan.iapId);
+            const canBuy = isNative && plan.iapId && (iapProduct?.canPurchase || ready);
+            const isPurchasing = purchasing === plan.iapId;
+            const isOwned = currentPlan === plan.plan;
+
+            return (
+              <button
+                key={plan.plan}
+                type="button"
+                disabled={!canBuy || isPurchasing || isOwned}
+                onClick={() => plan.iapId && canBuy && handlePurchase(plan.iapId)}
+                className={`w-full flex items-center justify-between p-3 rounded-lg border transition-colors text-left ${
+                  isOwned
+                    ? "border-primary bg-primary/20 ring-2 ring-primary"
+                    : plan.isLifetime
+                    ? "border-primary/60 bg-primary/10 hover:bg-primary/15"
+                    : "border-border bg-secondary/30 hover:bg-secondary/60"
+                } ${canBuy && !isOwned ? "cursor-pointer active:scale-[0.98]" : !canBuy ? "opacity-70" : ""}`}
+              >
+                <div className="flex items-center gap-3">
+                  <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
+                    {plan.label}
                   </Badge>
-                )}
-              </div>
-              <span className="text-sm font-semibold">
-                {plan.isLifetime
-                  ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime`
-                  : `€ ${plan.priceYearly}/anno`}
-              </span>
+                  <span className="text-sm text-muted-foreground">
+                    {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
+                  </span>
+                  {plan.isLifetime && (
+                    <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
+                      Forever
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold">
+                    {plan.isLifetime
+                      ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime`
+                      : iapProduct?.storePrice || `€ ${plan.priceYearly}/anno`}
+                  </span>
+                  {isPurchasing && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                  {isOwned && <Check className="h-4 w-4 text-primary" />}
+                </div>
+              </button>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Download badges - only on web */}
+      {!isNative && (
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-sm text-muted-foreground mb-4 text-center">
+              Scarica l'app per gestire il tuo abbonamento
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
+              </a>
+              <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+              </a>
             </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* IAP Manager */}
-      <SubscriptionManager userId={userId} />
-
-      {/* Download badges */}
-      <Card>
-        <CardContent className="p-5">
-          <p className="text-sm text-muted-foreground mb-4 text-center">
-            Scarica l'app per gestire il tuo abbonamento
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-              <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
-            </a>
-            <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-              <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
-            </a>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
