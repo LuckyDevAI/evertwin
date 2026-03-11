@@ -80,6 +80,9 @@ const AdminDashboard = () => {
   const [assigningPlan, setAssigningPlan] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("users");
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editExpirySub, setEditExpirySub] = useState<SubRow | null>(null);
+  const [editExpiryDate, setEditExpiryDate] = useState("");
+  const [savingExpiry, setSavingExpiry] = useState(false);
   const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "", phone: "" });
   const [savingUser, setSavingUser] = useState(false);
   useEffect(() => {
