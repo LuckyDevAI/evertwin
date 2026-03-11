@@ -18,7 +18,7 @@ import {
   Users, Shield, Settings, CreditCard, ArrowLeft, Loader2,
   UserPlus, Trash2, Search, Crown, Bell, BookOpen, Camera, Video,
   Mic, Dumbbell, Briefcase, Music, MessageCircle, BarChart3, Mail,
-  Pencil, Save, X
+  Pencil, Save, X, CalendarDays
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
