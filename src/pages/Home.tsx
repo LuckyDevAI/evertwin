@@ -190,18 +190,53 @@ const Home = () => {
     { value: "altro", label: t('rel.other') },
   ];
 
+  const SESSION_LOGIN_KEY = "eterny_login_ts";
+  const SESSION_MAX_DAYS = 30;
+
+  const isSessionExpired = () => {
+    const loginTs = localStorage.getItem(SESSION_LOGIN_KEY);
+    if (!loginTs) return false;
+    const daysSince = (Date.now() - parseInt(loginTs, 10)) / (1000 * 60 * 60 * 24);
+    return daysSince > SESSION_MAX_DAYS;
+  };
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
+        if (session?.user && isSessionExpired()) {
+          supabase.auth.signOut();
+          localStorage.removeItem(SESSION_LOGIN_KEY);
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+        // Record login timestamp on sign-in
+        if (event === "SIGNED_IN" && session?.user) {
+          if (!localStorage.getItem(SESSION_LOGIN_KEY)) {
+            localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
+          }
+        }
+        if (event === "SIGNED_OUT") {
+          localStorage.removeItem(SESSION_LOGIN_KEY);
+        }
         setUser(session?.user ?? null);
         setLoading(false);
-        // Show permissions screen on first login
         if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
           setShowPermissions(true);
         }
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user && isSessionExpired()) {
+        supabase.auth.signOut();
+        localStorage.removeItem(SESSION_LOGIN_KEY);
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      if (session?.user && !localStorage.getItem(SESSION_LOGIN_KEY)) {
+        localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
+      }
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
@@ -227,6 +262,7 @@ const Home = () => {
   }, [user]);
 
   const handleLogout = async () => {
+    localStorage.removeItem(SESSION_LOGIN_KEY);
     await supabase.auth.signOut();
     navigate("/");
   };
