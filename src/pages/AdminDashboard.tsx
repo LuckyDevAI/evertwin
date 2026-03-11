@@ -794,6 +794,45 @@ const AdminDashboard = () => {
             <AdminSettings />
           </TabsContent>
         </Tabs>
+
+        {/* Edit Expiry Dialog */}
+        <Dialog open={!!editExpirySub} onOpenChange={(open) => !open && setEditExpirySub(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <CalendarDays className="h-5 w-5" /> Modifica Scadenza
+              </DialogTitle>
+            </DialogHeader>
+            {editExpirySub && (
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-sm text-muted-foreground">Utente</Label>
+                  <p className="font-medium">{editExpirySub.first_name || editExpirySub.display_name || "—"} {editExpirySub.last_name || ""}</p>
+                  <p className="text-xs text-muted-foreground">{editExpirySub.email}</p>
+                </div>
+                <div>
+                  <Label className="text-sm text-muted-foreground">Piano attuale</Label>
+                  <p className="font-medium uppercase">{editExpirySub.plan || "—"}</p>
+                </div>
+                <div className="space-y-2">
+                  <Label>Nuova data di scadenza</Label>
+                  <Input
+                    type="date"
+                    value={editExpiryDate}
+                    onChange={(e) => setEditExpiryDate(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setEditExpirySub(null)}>Annulla</Button>
+              <Button onClick={saveExpiry} disabled={savingExpiry || !editExpiryDate}>
+                {savingExpiry && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
+                Salva
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
