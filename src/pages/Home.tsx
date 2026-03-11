@@ -262,6 +262,7 @@ const Home = () => {
   }, [user]);
 
   const handleLogout = async () => {
+    localStorage.removeItem(SESSION_LOGIN_KEY);
     await supabase.auth.signOut();
     navigate("/");
   };
