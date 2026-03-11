@@ -589,6 +589,7 @@ const AdminDashboard = () => {
                         <TableHead>Storage</TableHead>
                         <TableHead>Scadenza</TableHead>
                         <TableHead>Assegna piano</TableHead>
+                        <TableHead className="text-right">Azioni</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -628,6 +629,11 @@ const AdminDashboard = () => {
                                 ))}
                               </SelectContent>
                             </Select>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => handleEditExpiry(sub)}>
+                              <CalendarDays className="h-3 w-3" /> Modifica
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
