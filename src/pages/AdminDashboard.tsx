@@ -158,6 +158,30 @@ const AdminDashboard = () => {
     setAssigningPlan(null);
   };
 
+  const handleEditExpiry = (sub: SubRow) => {
+    setEditExpirySub(sub);
+    setEditExpiryDate(sub.expires_at ? sub.expires_at.split("T")[0] : "");
+  };
+
+  const saveExpiry = async () => {
+    if (!editExpirySub || !editExpiryDate) return;
+    setSavingExpiry(true);
+    const { error } = await supabase
+      .from("subscriptions")
+      .update({ expires_at: new Date(editExpiryDate).toISOString(), updated_at: new Date().toISOString() })
+      .eq("user_id", editExpirySub.user_id)
+      .eq("is_active", true);
+    if (error) {
+      toast.error("Errore nel salvataggio della scadenza");
+      console.error(error);
+    } else {
+      toast.success("Scadenza aggiornata!");
+      setEditExpirySub(null);
+      fetchData();
+    }
+    setSavingExpiry(false);
+  };
+
   const getUserRole = (userId: string) => {
     return userRoles.filter((r) => r.user_id === userId);
   };
