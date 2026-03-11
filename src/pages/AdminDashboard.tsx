@@ -461,9 +461,18 @@ const AdminDashboard = () => {
                                       <div>
                                         <Badge variant={isFrozen ? "destructive" : "outline"} className="uppercase text-[10px]">{planLabel}</Badge>
                                         {sub.expires_at && (
-                                          <p className={`text-[10px] mt-0.5 ${isFrozen ? "text-destructive" : "text-muted-foreground"}`}>
-                                            {new Date(sub.expires_at).toLocaleDateString("it-IT")}
-                                          </p>
+                                          <div className="flex items-center gap-1 mt-0.5">
+                                            <p className={`text-[10px] ${isFrozen ? "text-destructive" : "text-muted-foreground"}`}>
+                                              {new Date(sub.expires_at).toLocaleDateString("it-IT")}
+                                            </p>
+                                            <button
+                                              onClick={() => handleEditExpiry(sub)}
+                                              className="text-muted-foreground hover:text-primary transition-colors"
+                                              title="Modifica scadenza"
+                                            >
+                                              <Pencil className="h-3 w-3" />
+                                            </button>
+                                          </div>
                                         )}
                                       </div>
                                     );
