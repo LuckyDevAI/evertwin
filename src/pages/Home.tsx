@@ -262,6 +262,41 @@ const Home = () => {
     fetchProfile();
   }, [user]);
 
+  // Daily refresh: reload page once per day on first access
+  useEffect(() => {
+    if (!user) return;
+    const DAILY_REFRESH_KEY = "gemello_last_daily_refresh";
+    const lastRefresh = localStorage.getItem(DAILY_REFRESH_KEY);
+    const today = new Date().toDateString();
+    if (lastRefresh !== today) {
+      localStorage.setItem(DAILY_REFRESH_KEY, today);
+      if (lastRefresh) {
+        // Not the very first visit ever — do a soft reload
+        window.location.reload();
+      }
+    }
+  }, [user]);
+
+  // Background refresh every 24h via visibilitychange
+  useEffect(() => {
+    if (!user) return;
+    const BG_REFRESH_KEY = "gemello_last_bg_refresh";
+
+    const checkAndRefresh = () => {
+      if (document.visibilityState !== "visible") return;
+      const last = parseInt(localStorage.getItem(BG_REFRESH_KEY) || "0", 10);
+      const hoursSince = (Date.now() - last) / (1000 * 60 * 60);
+      if (hoursSince >= 24) {
+        localStorage.setItem(BG_REFRESH_KEY, Date.now().toString());
+        window.location.reload();
+      }
+    };
+
+    localStorage.setItem(BG_REFRESH_KEY, Date.now().toString());
+    document.addEventListener("visibilitychange", checkAndRefresh);
+    return () => document.removeEventListener("visibilitychange", checkAndRefresh);
+  }, [user]);
+
   const handleLogout = async () => {
     localStorage.removeItem(SESSION_LOGIN_KEY);
     await supabase.auth.signOut();
