@@ -187,8 +187,8 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
   const grantedCount = permissions.filter((p) => p.status === "granted").length;
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <div className="fixed inset-0 z-[9999] bg-background overflow-y-auto p-4">
+      <div className="w-full max-w-md mx-auto space-y-6 py-8">
         {/* Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
