@@ -58,7 +58,7 @@ const Footer = () => {
               <li><a href="/privacy-eula#privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
               <li><a href="/privacy-eula#terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
               <li><a href="/privacy-eula#eula" className="hover:text-foreground transition-colors">EULA</a></li>
-              <li><a href="/contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
+              
             </ul>
           </div>
         </div>
