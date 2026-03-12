@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Mail, Globe, MapPin } from "lucide-react";
+import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
+import { toast } from "sonner";
 
 const Contact = () => {
   const navigate = useNavigate();
