@@ -313,6 +313,7 @@ const Home = () => {
       { id: "settings" as TabId, icon: Calendar, label: t('tab.release') },
       { id: "routines" as TabId, icon: RotateCcw, label: t('tab.routines') },
       { id: "storage" as TabId, icon: HardDrive, label: t('tab.storage') },
+      { id: "trash" as TabId, icon: Trash2, label: "Cestino" },
       { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
       { id: "theme" as TabId, icon: Palette, label: t('tab.theme') },
       { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
