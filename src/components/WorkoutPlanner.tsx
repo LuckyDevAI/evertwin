@@ -176,22 +176,42 @@ function MuscleFigure({ muscles, accent = "#00ff87", size = 100 }: {
     });
     return (
       <svg viewBox="0 0 100 190" width={showBoth ? size * 0.5 : size} height={showBoth ? size * 0.95 : size * 1.9}>
-        {/* Body fill */}
+        <defs>
+          <radialGradient id={`glow-${side}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.3" />
+            <stop offset="100%" stopColor={accent} stopOpacity="0" />
+          </radialGradient>
+          <filter id={`muscle-glow-${side}`}>
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        {/* Body outline */}
         <path d={side === "front" ? BODY_FRONT : BODY_BACK}
-          fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" fillRule="evenodd" />
-        {/* Head circle */}
-        <circle cx="50" cy="20" r="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" />
+          fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" strokeLinejoin="round" />
+        {/* Head */}
+        <circle cx="50" cy="16" r="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+        {/* Inactive muscle hints */}
+        {Object.entries(MUSCLE_PATHS)
+          .filter(([, v]) => v.side === side || v.side === "both")
+          .filter(([k]) => !activeMuscles.includes(k as MuscleGroup))
+          .map(([k, v]) => (
+            <path key={k} d={v.path} fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="0.5" />
+          ))
+        }
         {/* Highlighted muscles */}
         {activeMuscles.map(m => (
           <path key={m} d={MUSCLE_PATHS[m].path}
             fill={accent}
-            opacity="0.75"
-            style={{ filter: `drop-shadow(0 0 4px ${accent})` }}
+            opacity="0.8"
+            stroke={accent}
+            strokeWidth="0.5"
+            filter={`url(#muscle-glow-${side})`}
           />
         ))}
         {/* Side label */}
-        <text x="50" y="184" textAnchor="middle" fontSize="7" fill="rgba(255,255,255,0.3)"
-          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1">
+        <text x="50" y="188" textAnchor="middle" fontSize="6" fill="rgba(255,255,255,0.35)"
+          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1.5" textTransform="uppercase">
           {side === "front" ? "ANTERIORE" : "POSTERIORE"}
         </text>
       </svg>
