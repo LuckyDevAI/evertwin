@@ -141,6 +141,13 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
           break;
         }
 
+        case "photos": {
+          // Photo library access is handled natively by WebToNative; on web we auto-grant
+          updatePermission(id, "granted");
+          toast.success("Libreria foto attivata! 🖼️");
+          break;
+        }
+
         case "location": {
           if (!("geolocation" in navigator)) {
             updatePermission(id, "unavailable");
