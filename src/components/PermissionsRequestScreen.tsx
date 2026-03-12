@@ -46,6 +46,13 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
       status: "pending",
     },
     {
+      id: "photos",
+      label: "Libreria Foto",
+      description: "L'accesso alla libreria fotografica è utilizzato per: (1) selezionare immagini da impostare come foto del profilo, (2) caricare foto nella galleria dei ricordi personali, (3) salvare immagini generate dall'AI o esportare ricordi sul dispositivo. Esempio: tocca 'Aggiungi ricordo' e seleziona una foto dalla galleria. Le immagini sono caricate in modo crittografato (TLS) e non vengono mai condivise con terze parti.",
+      icon: <Image className="h-6 w-6" />,
+      status: "pending",
+    },
+    {
       id: "location",
       label: "Posizione",
       description: "Meteo locale e previsioni personalizzate per la tua zona",
