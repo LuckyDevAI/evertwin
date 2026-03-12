@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Bell, MapPin, Mic, Camera, CheckCircle2, XCircle, Loader2, ShieldCheck, ChevronRight,
+  Bell, MapPin, Mic, Camera, Image, CheckCircle2, XCircle, Loader2, ShieldCheck, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import OneSignal from "react-onesignal";
