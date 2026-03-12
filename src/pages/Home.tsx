@@ -277,24 +277,23 @@ const Home = () => {
     }
   }, [user]);
 
-  // Background refresh every 24h via visibilitychange
+  // Refresh data when user returns from background (debounced 2s min gap)
   useEffect(() => {
     if (!user) return;
-    const BG_REFRESH_KEY = "gemello_last_bg_refresh";
+    let lastVisible = Date.now();
 
-    const checkAndRefresh = () => {
+    const onVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
-      const last = parseInt(localStorage.getItem(BG_REFRESH_KEY) || "0", 10);
-      const hoursSince = (Date.now() - last) / (1000 * 60 * 60);
-      if (hoursSince >= 24) {
-        localStorage.setItem(BG_REFRESH_KEY, Date.now().toString());
+      const elapsed = Date.now() - lastVisible;
+      // Only reload if at least 2 seconds in background (avoid rapid toggles)
+      if (elapsed > 2000) {
+        lastVisible = Date.now();
         window.location.reload();
       }
     };
 
-    localStorage.setItem(BG_REFRESH_KEY, Date.now().toString());
-    document.addEventListener("visibilitychange", checkAndRefresh);
-    return () => document.removeEventListener("visibilitychange", checkAndRefresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [user]);
 
   const handleLogout = async () => {
