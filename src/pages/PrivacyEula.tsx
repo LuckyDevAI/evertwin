@@ -215,6 +215,11 @@ const PrivacyEula = () => {
             <p className="text-muted-foreground leading-relaxed">
               La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti dell'assistente AI in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
             </p>
+
+            <h3 className="text-lg font-medium mt-6">12. Salvataggio nella Libreria Foto</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dall'assistente AI, (3) scaricare documenti sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
+            </p>
           </section>
         </div>
 

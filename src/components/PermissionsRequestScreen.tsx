@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Bell, MapPin, Mic, Camera, CheckCircle2, XCircle, Loader2, ShieldCheck, ChevronRight,
+  Bell, MapPin, Mic, Camera, Image, CheckCircle2, XCircle, Loader2, ShieldCheck, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import OneSignal from "react-onesignal";
@@ -43,6 +43,13 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
       label: "Fotocamera",
       description: "La fotocamera è utilizzata per: (1) scattare foto da impostare come immagine del profilo, (2) registrare video-ricordi da conservare nella tua galleria personale, (3) scansionare codici QR o a barre per le carte fedeltà. Esempio: nella sezione Profilo, tocca l'avatar per scattare una nuova foto profilo direttamente dalla fotocamera. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono mai condivisi con terze parti.",
       icon: <Camera className="h-6 w-6" />,
+      status: "pending",
+    },
+    {
+      id: "photos",
+      label: "Libreria Foto",
+      description: "L'accesso alla libreria fotografica è utilizzato per: (1) selezionare immagini da impostare come foto del profilo, (2) caricare foto nella galleria dei ricordi personali, (3) salvare immagini generate dall'AI o esportare ricordi sul dispositivo. Esempio: tocca 'Aggiungi ricordo' e seleziona una foto dalla galleria. Le immagini sono caricate in modo crittografato (TLS) e non vengono mai condivise con terze parti.",
+      icon: <Image className="h-6 w-6" />,
       status: "pending",
     },
     {
@@ -131,6 +138,13 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
           } catch {
             updatePermission(id, "denied");
           }
+          break;
+        }
+
+        case "photos": {
+          // Photo library access is handled natively by WebToNative; on web we auto-grant
+          updatePermission(id, "granted");
+          toast.success("Libreria foto attivata! 🖼️");
           break;
         }
 
