@@ -34,14 +34,14 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
     {
       id: "microphone",
       label: "Microfono",
-      description: "Necessario per registrare messaggi vocali da inviare al tuo Gemello, dettare testi tramite riconoscimento vocale, impartire comandi vocali all'assistente AI e acquisire campioni audio per la clonazione della tua voce. L'audio viene elaborato localmente o inviato in modo sicuro ai nostri server e non viene mai condiviso con terze parti.",
+      description: "Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello Digitale, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.",
       icon: <Mic className="h-6 w-6" />,
       status: "pending",
     },
     {
       id: "camera",
       label: "Fotocamera",
-      description: "Utilizzata per scattare foto profilo, registrare video-ricordi da conservare nella tua galleria personale e scansionare codici QR o a barre. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono condivisi con terze parti.",
+      description: "La fotocamera è utilizzata per: (1) scattare foto da impostare come immagine del profilo, (2) registrare video-ricordi da conservare nella tua galleria personale, (3) scansionare codici QR o a barre per le carte fedeltà. Esempio: nella sezione Profilo, tocca l'avatar per scattare una nuova foto profilo direttamente dalla fotocamera. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono mai condivisi con terze parti.",
       icon: <Camera className="h-6 w-6" />,
       status: "pending",
     },
