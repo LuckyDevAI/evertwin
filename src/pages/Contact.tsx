@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Mail, Globe, MapPin } from "lucide-react";
+import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
+import { toast } from "sonner";
 
 const Contact = () => {
   const navigate = useNavigate();
@@ -49,8 +50,17 @@ const Contact = () => {
             <h2 className="text-lg font-semibold">Assistenza</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Per domande su privacy, dati personali, EULA o supporto tecnico, scrivi a{" "}
-              <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
-              Rispondiamo entro 48 ore lavorative.
+              <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>
+              &nbsp;&nbsp;&nbsp;
+              <button
+                type="button"
+                onClick={() => { navigator.clipboard.writeText("info@eternytwin.com"); toast.success("Email copiata!"); }}
+                className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+                title="Copia email"
+              >
+                <Copy className="h-4 w-4" />
+              </button>
+              <br />Rispondiamo entro 48 ore lavorative.
             </p>
           </div>
 
