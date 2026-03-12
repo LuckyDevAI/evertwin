@@ -57,6 +57,59 @@ const ContentPrivacyMenu = ({
     onStateChange?.(contentId, newState);
   };
 
+  const tableMap: Record<string, string> = {
+    "memories": "memories",
+    "stories": "stories",
+    "music": "music_preferences",
+    "work": "work_experiences",
+    "sport": "sport_activities",
+    "social": "social_content",
+    "chat": "saved_chats",
+    "health": "health_documents",
+    "tips": "tips",
+    "reminders": "reminders",
+    "routines": "routines",
+    "grocery": "grocery_items",
+    "videos": "videos",
+    "voice": "voice_samples",
+    "alarms": "alarms",
+    "todos": "todos",
+    "heirs": "heirs",
+  };
+
+  const getTableForContent = () => {
+    const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
+    return sectionKey ? tableMap[sectionKey] : null;
+  };
+
+  const handleSoftDelete = async () => {
+    setConfirmDelete(false);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Devi essere autenticato."); return; }
+
+      const tableName = getTableForContent();
+      if (!tableName) {
+        // Fallback to hard delete via callback
+        onDelete?.();
+        return;
+      }
+
+      const ownerCol = tableName === "heirs" ? "owner_id" : "user_id";
+      const { error } = await supabase
+        .from(tableName as any)
+        .update({ is_deleted: true } as any)
+        .eq(ownerCol, user.id);
+
+      if (error) throw error;
+      toast.success("Spostato nel Cestino 🗑️ (recuperabile entro 30 giorni)");
+      onDelete?.(); // trigger UI refresh
+    } catch (err: any) {
+      console.error("Soft delete error:", err);
+      toast.error("Errore: " + err.message);
+    }
+  };
+
   const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
