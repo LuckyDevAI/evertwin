@@ -34,7 +34,7 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
     {
       id: "microphone",
       label: "Microfono",
-      description: "Necessario per registrare messaggi vocali da inviare al tuo Gemello, dettare testi tramite riconoscimento vocale, impartire comandi vocali all'assistente AI e acquisire campioni audio per la clonazione della tua voce. L'audio viene elaborato localmente o inviato in modo sicuro ai nostri server e non viene mai condiviso con terze parti.",
+      description: "Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello Digitale, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.",
       icon: <Mic className="h-6 w-6" />,
       status: "pending",
     },
