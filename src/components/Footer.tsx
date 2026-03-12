@@ -48,8 +48,7 @@ const Footer = () => {
             <h4 className="font-display font-semibold mb-4 text-vivid-green">{t('footer.company')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
-              
-              <li><a href="#contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
+              <li><a href="/home" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
             </ul>
           </div>
 
