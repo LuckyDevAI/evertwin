@@ -195,6 +195,16 @@ const PrivacyEula = () => {
             <p className="text-muted-foreground leading-relaxed">
               Legge italiana e diritto UE. Foro del consumatore (D.Lgs. 206/2005).
             </p>
+
+            <h3 className="text-lg font-medium mt-6">8. Utilizzo del Microfono</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello Digitale, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">9. Utilizzo della Fotocamera</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              La fotocamera è utilizzata per: (1) scattare foto da impostare come immagine del profilo, (2) registrare video-ricordi da conservare nella tua galleria personale, (3) scansionare codici QR o a barre per le carte fedeltà. Esempio: nella sezione Profilo, tocca l'avatar per scattare una nuova foto profilo direttamente dalla fotocamera. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono mai condivisi con terze parti.
+            </p>
           </section>
         </div>
 
