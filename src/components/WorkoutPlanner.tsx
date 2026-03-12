@@ -211,7 +211,7 @@ function MuscleFigure({ muscles, accent = "#00ff87", size = 100 }: {
         ))}
         {/* Side label */}
         <text x="50" y="188" textAnchor="middle" fontSize="6" fill="rgba(255,255,255,0.35)"
-          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1.5" textTransform="uppercase">
+          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1.5">
           {side === "front" ? "ANTERIORE" : "POSTERIORE"}
         </text>
       </svg>
