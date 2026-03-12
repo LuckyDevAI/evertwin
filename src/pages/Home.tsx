@@ -760,6 +760,7 @@ const Home = () => {
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
             : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
+            : activeTab === "trash" ? <TrashManager />
             : activeTab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
             : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
