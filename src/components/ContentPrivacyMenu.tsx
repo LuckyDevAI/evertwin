@@ -263,15 +263,16 @@ const ContentPrivacyMenu = ({
     <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+          <AlertDialogTitle>Sposta nel Cestino?</AlertDialogTitle>
           <AlertDialogDescription>
-            Questa azione non può essere annullata. Il contenuto verrà eliminato definitivamente.
+            Il contenuto verrà spostato nel Cestino e sarà recuperabile entro 30 giorni. Dopo tale periodo verrà eliminato definitivamente.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>No</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { setConfirmDelete(false); onDelete?.(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-            Sì, cancella
+          <AlertDialogCancel>Annulla</AlertDialogCancel>
+          <AlertDialogAction onClick={handleSoftDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <Trash2 className="h-4 w-4 mr-1" />
+            Sposta nel Cestino
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
