@@ -205,6 +205,16 @@ const PrivacyEula = () => {
             <p className="text-muted-foreground leading-relaxed">
               La fotocamera è utilizzata per: (1) scattare foto da impostare come immagine del profilo, (2) registrare video-ricordi da conservare nella tua galleria personale, (3) scansionare codici QR o a barre per le carte fedeltà. Esempio: nella sezione Profilo, tocca l'avatar per scattare una nuova foto profilo direttamente dalla fotocamera. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono mai condivisi con terze parti.
             </p>
+
+            <h3 className="text-lg font-medium mt-6">10. Accesso alla Libreria Foto</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              L'accesso alla libreria fotografica del dispositivo è utilizzato per: (1) selezionare un'immagine esistente da impostare come foto del profilo, (2) caricare foto e immagini nella galleria dei ricordi personali del Gemello Digitale, (3) allegare immagini ai documenti sanitari o alle esperienze lavorative. Esempio: nella sezione Ricordi, tocca "Aggiungi ricordo" e seleziona una foto dalla tua galleria per conservarla nel tuo archivio digitale. Le immagini selezionate vengono caricate in modo crittografato (TLS) e archiviate nel tuo spazio privato; non vengono mai condivise con terze parti né utilizzate per finalità diverse da quelle indicate.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">11. Utilizzo della Posizione</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti dell'assistente AI in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
+            </p>
           </section>
         </div>
 
