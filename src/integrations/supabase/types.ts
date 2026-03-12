@@ -19,8 +19,10 @@ export type Database = {
           alarm_time: string
           created_at: string
           days_of_week: number[] | null
+          deleted_at: string | null
           id: string
           is_active: boolean | null
+          is_deleted: boolean
           snooze_minutes: number | null
           sound_enabled: boolean | null
           title: string
@@ -32,8 +34,10 @@ export type Database = {
           alarm_time: string
           created_at?: string
           days_of_week?: number[] | null
+          deleted_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           snooze_minutes?: number | null
           sound_enabled?: boolean | null
           title: string
@@ -45,8 +49,10 @@ export type Database = {
           alarm_time?: string
           created_at?: string
           days_of_week?: number[] | null
+          deleted_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           snooze_minutes?: number | null
           sound_enabled?: boolean | null
           title?: string
@@ -348,24 +354,30 @@ export type Database = {
       grocery_items: {
         Row: {
           created_at: string
+          deleted_at: string | null
           id: string
           is_bought: boolean
+          is_deleted: boolean
           name: string
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_bought?: boolean
+          is_deleted?: boolean
           name: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_bought?: boolean
+          is_deleted?: boolean
           name?: string
           updated_at?: string
           user_id?: string
@@ -435,36 +447,42 @@ export type Database = {
       health_documents: {
         Row: {
           created_at: string
+          deleted_at: string | null
           document_date: string | null
           document_type: string
           encrypted_file_path: string
           file_name: string
           file_type: string
           id: string
+          is_deleted: boolean
           notes: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           document_date?: string | null
           document_type: string
           encrypted_file_path: string
           file_name: string
           file_type: string
           id?: string
+          is_deleted?: boolean
           notes?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           document_date?: string | null
           document_type?: string
           encrypted_file_path?: string
           file_name?: string
           file_type?: string
           id?: string
+          is_deleted?: boolean
           notes?: string | null
           updated_at?: string
           user_id?: string
@@ -681,9 +699,11 @@ export type Database = {
         Row: {
           access_granted_at: string | null
           created_at: string
+          deleted_at: string | null
           heir_email: string
           heir_name: string | null
           id: string
+          is_deleted: boolean
           is_hidden: boolean | null
           notes: string | null
           owner_id: string
@@ -693,9 +713,11 @@ export type Database = {
         Insert: {
           access_granted_at?: string | null
           created_at?: string
+          deleted_at?: string | null
           heir_email: string
           heir_name?: string | null
           id?: string
+          is_deleted?: boolean
           is_hidden?: boolean | null
           notes?: string | null
           owner_id: string
@@ -705,9 +727,11 @@ export type Database = {
         Update: {
           access_granted_at?: string | null
           created_at?: string
+          deleted_at?: string | null
           heir_email?: string
           heir_name?: string | null
           id?: string
+          is_deleted?: boolean
           is_hidden?: boolean | null
           notes?: string | null
           owner_id?: string
@@ -823,10 +847,12 @@ export type Database = {
       memories: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string | null
           file_path: string
           file_type: string
           id: string
+          is_deleted: boolean
           title: string
           updated_at: string
           user_id: string
@@ -834,10 +860,12 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           file_path: string
           file_type: string
           id?: string
+          is_deleted?: boolean
           title: string
           updated_at?: string
           user_id: string
@@ -845,10 +873,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           file_path?: string
           file_type?: string
           id?: string
+          is_deleted?: boolean
           title?: string
           updated_at?: string
           user_id?: string
@@ -861,8 +891,10 @@ export type Database = {
           album: string | null
           artist: string | null
           created_at: string
+          deleted_at: string | null
           genre: string | null
           id: string
+          is_deleted: boolean
           source: string | null
           source_url: string | null
           title: string
@@ -873,8 +905,10 @@ export type Database = {
           album?: string | null
           artist?: string | null
           created_at?: string
+          deleted_at?: string | null
           genre?: string | null
           id?: string
+          is_deleted?: boolean
           source?: string | null
           source_url?: string | null
           title: string
@@ -885,8 +919,10 @@ export type Database = {
           album?: string | null
           artist?: string | null
           created_at?: string
+          deleted_at?: string | null
           genre?: string | null
           id?: string
+          is_deleted?: boolean
           source?: string | null
           source_url?: string | null
           title?: string
@@ -1149,9 +1185,11 @@ export type Database = {
       reminders: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string | null
           id: string
           is_active: boolean | null
+          is_deleted: boolean
           last_triggered_at: string | null
           recurrence_days: number[] | null
           recurrence_type: string | null
@@ -1162,9 +1200,11 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           last_triggered_at?: string | null
           recurrence_days?: number[] | null
           recurrence_type?: string | null
@@ -1175,9 +1215,11 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           last_triggered_at?: string | null
           recurrence_days?: number[] | null
           recurrence_type?: string | null
@@ -1192,9 +1234,11 @@ export type Database = {
         Row: {
           created_at: string
           days_of_week: number[] | null
+          deleted_at: string | null
           description: string | null
           id: string
           is_active: boolean | null
+          is_deleted: boolean
           routine_type: string | null
           steps: Json | null
           title: string
@@ -1205,9 +1249,11 @@ export type Database = {
         Insert: {
           created_at?: string
           days_of_week?: number[] | null
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           routine_type?: string | null
           steps?: Json | null
           title: string
@@ -1218,9 +1264,11 @@ export type Database = {
         Update: {
           created_at?: string
           days_of_week?: number[] | null
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean
           routine_type?: string | null
           steps?: Json | null
           title?: string
@@ -1233,7 +1281,9 @@ export type Database = {
       saved_chats: {
         Row: {
           created_at: string
+          deleted_at: string | null
           id: string
+          is_deleted: boolean
           message_count: number
           messages: Json
           title: string
@@ -1242,7 +1292,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           message_count?: number
           messages?: Json
           title: string
@@ -1251,7 +1303,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           message_count?: number
           messages?: Json
           title?: string
@@ -1266,7 +1320,9 @@ export type Database = {
           content_type: string
           content_url: string | null
           created_at: string
+          deleted_at: string | null
           id: string
+          is_deleted: boolean
           is_visible: boolean | null
           media_urls: string[] | null
           original_date: string | null
@@ -1280,7 +1336,9 @@ export type Database = {
           content_type: string
           content_url?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           is_visible?: boolean | null
           media_urls?: string[] | null
           original_date?: string | null
@@ -1294,7 +1352,9 @@ export type Database = {
           content_type?: string
           content_url?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           is_visible?: boolean | null
           media_urls?: string[] | null
           original_date?: string | null
@@ -1355,10 +1415,12 @@ export type Database = {
           activity_type: string
           calories: number | null
           created_at: string
+          deleted_at: string | null
           description: string | null
           distance_km: number | null
           duration_minutes: number | null
           id: string
+          is_deleted: boolean
           notes: string | null
           title: string | null
           updated_at: string
@@ -1369,10 +1431,12 @@ export type Database = {
           activity_type: string
           calories?: number | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           distance_km?: number | null
           duration_minutes?: number | null
           id?: string
+          is_deleted?: boolean
           notes?: string | null
           title?: string | null
           updated_at?: string
@@ -1383,10 +1447,12 @@ export type Database = {
           activity_type?: string
           calories?: number | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           distance_km?: number | null
           duration_minutes?: number | null
           id?: string
+          is_deleted?: boolean
           notes?: string | null
           title?: string | null
           updated_at?: string
@@ -1398,7 +1464,9 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          deleted_at: string | null
           id: string
+          is_deleted: boolean
           story_date: string | null
           title: string
           updated_at: string
@@ -1407,7 +1475,9 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           story_date?: string | null
           title: string
           updated_at?: string
@@ -1416,7 +1486,9 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          is_deleted?: boolean
           story_date?: string | null
           title?: string
           updated_at?: string
@@ -1497,8 +1569,10 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          deleted_at: string | null
           description: string | null
           id: string
+          is_deleted: boolean
           title: string
           updated_at: string
           url: string
@@ -1507,8 +1581,10 @@ export type Database = {
         Insert: {
           category?: string
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
+          is_deleted?: boolean
           title: string
           updated_at?: string
           url: string
@@ -1517,8 +1593,10 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
+          is_deleted?: boolean
           title?: string
           updated_at?: string
           url?: string
@@ -1559,24 +1637,30 @@ export type Database = {
       todos: {
         Row: {
           created_at: string
+          deleted_at: string | null
           done: boolean
           id: string
+          is_deleted: boolean
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           done?: boolean
           id?: string
+          is_deleted?: boolean
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           done?: boolean
           id?: string
+          is_deleted?: boolean
           title?: string
           updated_at?: string
           user_id?: string
@@ -1723,10 +1807,12 @@ export type Database = {
       videos: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string | null
           duration_seconds: number | null
           file_path: string
           id: string
+          is_deleted: boolean
           thumbnail_path: string | null
           title: string
           updated_at: string
@@ -1735,10 +1821,12 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           duration_seconds?: number | null
           file_path: string
           id?: string
+          is_deleted?: boolean
           thumbnail_path?: string | null
           title: string
           updated_at?: string
@@ -1747,10 +1835,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           duration_seconds?: number | null
           file_path?: string
           id?: string
+          is_deleted?: boolean
           thumbnail_path?: string | null
           title?: string
           updated_at?: string
@@ -1762,36 +1852,42 @@ export type Database = {
       voice_samples: {
         Row: {
           created_at: string
+          deleted_at: string | null
           duration_seconds: number | null
           elevenlabs_voice_id: string | null
           file_name: string
           file_path: string
           file_type: string
           id: string
+          is_deleted: boolean
           status: string
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           duration_seconds?: number | null
           elevenlabs_voice_id?: string | null
           file_name: string
           file_path: string
           file_type: string
           id?: string
+          is_deleted?: boolean
           status?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           duration_seconds?: number | null
           elevenlabs_voice_id?: string | null
           file_name?: string
           file_path?: string
           file_type?: string
           id?: string
+          is_deleted?: boolean
           status?: string
           updated_at?: string
           user_id?: string
@@ -1865,10 +1961,12 @@ export type Database = {
         Row: {
           company: string
           created_at: string
+          deleted_at: string | null
           description: string | null
           end_date: string | null
           id: string
           is_current: boolean | null
+          is_deleted: boolean
           notes: string | null
           role: string | null
           sector: string | null
@@ -1880,10 +1978,12 @@ export type Database = {
         Insert: {
           company: string
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           end_date?: string | null
           id?: string
           is_current?: boolean | null
+          is_deleted?: boolean
           notes?: string | null
           role?: string | null
           sector?: string | null
@@ -1895,10 +1995,12 @@ export type Database = {
         Update: {
           company?: string
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           end_date?: string | null
           id?: string
           is_current?: boolean | null
+          is_deleted?: boolean
           notes?: string | null
           role?: string | null
           sector?: string | null
