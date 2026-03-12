@@ -126,22 +126,6 @@ const ContentPrivacyMenu = ({
         return;
       }
 
-      const tableMap: Record<string, string> = {
-        "memories": "memories",
-        "stories": "stories",
-        "music": "music_preferences",
-        "work": "work_experiences",
-        "sport": "sport_activities",
-        "social": "social_content",
-        "chat": "saved_chats",
-        "health": "health_documents",
-        "tips": "tips",
-        "reminders": "reminders",
-        "routines": "routines",
-        "grocery": "grocery_items",
-        "videos": "videos",
-      };
-
       const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
       const tableName = sectionKey ? tableMap[sectionKey] : null;
 
