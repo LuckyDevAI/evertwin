@@ -103,49 +103,61 @@ function saveHistory(h: WorkoutHistoryEntry[]) {
 // Front body: pettorali, addominali, obliqui, quadricipiti, bicipiti, deltoidi
 // Back body:  dorsali, lombari, trapezio, tricipiti, femorali, glutei, polpacci
 // ─────────────────────────────────────────────────────────────────────────────
-const MUSCLE_PATHS: Record<MuscleGroup, { side: "front" | "back" | "both"; path: string; cx?: number; cy?: number }> = {
-  // FRONT
-  pettorali:   { side:"front", path:"M 38,52 Q 50,48 62,52 Q 62,68 50,70 Q 38,68 38,52 Z" },
-  addominali:  { side:"front", path:"M 44,70 L 56,70 L 57,90 L 50,92 L 43,90 Z" },
-  obliqui:     { side:"front", path:"M 36,70 L 44,70 L 43,90 L 34,84 Z M 64,70 L 56,70 L 57,90 L 66,84 Z" },
-  quadricipiti:{ side:"front", path:"M 36,110 Q 32,130 34,148 Q 40,150 44,148 Q 46,130 46,110 Z M 54,110 Q 54,130 56,148 Q 60,150 66,148 Q 68,130 64,110 Z" },
-  bicipiti:    { side:"front", path:"M 18,62 Q 14,72 15,82 Q 20,84 24,82 Q 25,72 22,62 Z M 78,62 Q 82,72 85,82 Q 80,84 76,82 Q 75,72 78,62 Z" },
-  deltoidi:    { side:"front", path:"M 28,50 Q 20,54 18,62 Q 22,64 26,62 Q 30,56 34,52 Z M 72,50 Q 80,54 82,62 Q 78,64 74,62 Q 70,56 66,52 Z" },
-  avambracci:  { side:"front", path:"M 14,82 Q 11,92 12,100 Q 16,102 18,100 Q 20,90 18,82 Z M 82,82 Q 86,92 88,100 Q 84,102 82,100 Q 80,90 82,82 Z" },
-  // BACK
-  dorsali:     { side:"back",  path:"M 38,56 Q 32,66 34,76 L 50,78 L 66,76 Q 68,66 62,56 Q 56,52 50,52 Q 44,52 38,56 Z" },
-  lombari:     { side:"back",  path:"M 40,78 L 60,78 L 60,90 L 50,92 L 40,90 Z" },
-  trapezio:    { side:"back",  path:"M 38,40 Q 50,36 62,40 Q 62,52 50,52 Q 38,52 38,40 Z" },
-  tricipiti:   { side:"back",  path:"M 18,62 Q 14,72 15,82 Q 20,84 24,82 Q 26,72 22,62 Z M 78,62 Q 82,72 85,82 Q 80,84 76,82 Q 74,72 78,62 Z" },
-  femorali:    { side:"back",  path:"M 36,110 Q 32,130 34,148 Q 40,150 44,148 Q 46,130 46,110 Z M 54,110 Q 54,130 56,148 Q 60,150 66,148 Q 68,130 64,110 Z" },
-  glutei:      { side:"back",  path:"M 34,90 Q 32,104 36,110 L 46,110 L 46,96 Q 42,90 34,90 Z M 66,90 Q 74,90 64,96 L 54,110 L 64,110 Q 68,104 66,90 Z" },
-  polpacci:    { side:"back",  path:"M 36,148 Q 33,162 35,174 Q 40,176 43,174 Q 44,162 44,148 Z M 57,148 Q 57,162 56,174 Q 59,176 65,174 Q 67,162 64,148 Z" },
+const MUSCLE_PATHS: Record<MuscleGroup, { side: "front" | "back" | "both"; path: string }> = {
+  // FRONT — improved anatomical accuracy
+  pettorali:   { side:"front", path:"M 35,54 Q 38,50 50,49 Q 62,50 65,54 Q 66,60 64,66 Q 58,70 50,71 Q 42,70 36,66 Q 34,60 35,54 Z" },
+  addominali:  { side:"front", path:"M 43,72 L 57,72 L 57,78 L 43,78 Z M 43,80 L 57,80 L 57,86 L 43,86 Z M 44,88 L 56,88 L 55,94 L 45,94 Z" },
+  obliqui:     { side:"front", path:"M 34,72 Q 36,68 42,72 L 42,92 Q 38,90 34,84 Z M 66,72 Q 64,68 58,72 L 58,92 Q 62,90 66,84 Z" },
+  quadricipiti:{ side:"front", path:"M 35,108 Q 33,118 33,130 Q 33,140 35,150 Q 39,152 43,150 Q 45,140 46,130 Q 46,118 45,108 Z M 55,108 Q 54,118 54,130 Q 55,140 57,150 Q 61,152 65,150 Q 67,140 67,130 Q 67,118 65,108 Z" },
+  bicipiti:    { side:"front", path:"M 22,60 Q 18,66 16,74 Q 15,80 17,84 Q 21,86 24,84 Q 27,78 27,70 Q 27,64 24,60 Z M 78,60 Q 82,66 84,74 Q 85,80 83,84 Q 79,86 76,84 Q 73,78 73,70 Q 73,64 76,60 Z" },
+  deltoidi:    { side:"front", path:"M 28,46 Q 22,48 19,54 Q 18,58 20,62 Q 24,64 28,60 Q 32,54 34,50 Z M 72,46 Q 78,48 81,54 Q 82,58 80,62 Q 76,64 72,60 Q 68,54 66,50 Z" },
+  avambracci:  { side:"front", path:"M 15,84 Q 12,92 11,100 Q 10,106 12,108 Q 16,110 18,106 Q 20,98 20,90 Q 20,86 18,84 Z M 85,84 Q 88,92 89,100 Q 90,106 88,108 Q 84,110 82,106 Q 80,98 80,90 Q 80,86 82,84 Z" },
+  // BACK — improved anatomical accuracy
+  dorsali:     { side:"back",  path:"M 34,56 Q 30,62 30,70 Q 32,78 40,82 L 50,84 L 60,82 Q 68,78 70,70 Q 70,62 66,56 Q 60,52 50,52 Q 40,52 34,56 Z" },
+  lombari:     { side:"back",  path:"M 42,84 L 58,84 L 58,96 Q 54,100 50,100 Q 46,100 42,96 Z" },
+  trapezio:    { side:"back",  path:"M 36,38 Q 42,34 50,33 Q 58,34 64,38 Q 66,44 64,50 Q 58,52 50,52 Q 42,52 36,50 Q 34,44 36,38 Z" },
+  tricipiti:   { side:"back",  path:"M 20,60 Q 16,66 15,74 Q 14,80 16,84 Q 20,86 23,84 Q 26,78 26,70 Q 26,64 23,60 Z M 80,60 Q 84,66 85,74 Q 86,80 84,84 Q 80,86 77,84 Q 74,78 74,70 Q 74,64 77,60 Z" },
+  femorali:    { side:"back",  path:"M 35,108 Q 33,118 33,130 Q 33,140 35,150 Q 39,152 43,150 Q 45,140 46,130 Q 46,118 45,108 Z M 55,108 Q 54,118 54,130 Q 55,140 57,150 Q 61,152 65,150 Q 67,140 67,130 Q 67,118 65,108 Z" },
+  glutei:      { side:"back",  path:"M 34,96 Q 32,100 34,108 L 46,108 Q 48,102 50,98 Q 46,96 40,94 Q 36,94 34,96 Z M 66,96 Q 68,100 66,108 L 54,108 Q 52,102 50,98 Q 54,96 60,94 Q 64,94 66,96 Z" },
+  polpacci:    { side:"back",  path:"M 34,152 Q 32,160 33,170 Q 35,176 39,178 Q 43,176 44,170 Q 44,160 43,152 Z M 57,152 Q 56,160 56,170 Q 57,176 61,178 Q 65,176 67,170 Q 68,160 66,152 Z" },
   // BOTH sides
-  spalle:      { side:"both",  path:"M 28,50 Q 20,54 18,62 Q 22,64 26,62 Q 30,56 34,52 Z M 72,50 Q 80,54 82,62 Q 78,64 74,62 Q 70,56 66,52 Z" },
-  core:        { side:"both",  path:"M 40,68 L 60,68 L 61,92 L 50,94 L 39,92 Z" },
+  spalle:      { side:"both",  path:"M 28,46 Q 22,48 19,54 Q 18,58 20,62 Q 24,64 28,60 Q 32,54 34,50 Z M 72,46 Q 78,48 81,54 Q 82,58 80,62 Q 76,64 72,60 Q 68,54 66,50 Z" },
+  core:        { side:"both",  path:"M 40,70 L 60,70 L 60,96 Q 56,100 50,100 Q 44,100 40,96 Z" },
 };
 
-// Skeleton body outlines
+// Skeleton body outlines — more anatomically detailed
 const BODY_FRONT = `
-  M 50,10 Q 44,10 40,14 Q 36,18 36,24 Q 36,30 38,34 Q 34,36 30,40 Q 26,46 26,52
-  Q 24,56 22,62 Q 20,72 20,80 Q 20,94 24,100 Q 22,106 20,114 Q 18,124 18,136
-  Q 18,150 22,160 Q 26,168 30,170 Q 34,172 38,170 Q 42,162 44,148 L 44,110
-  Q 44,96 46,92 L 54,92 Q 56,96 56,110 L 56,148 Q 58,162 62,170 Q 66,172 70,170
-  Q 74,168 78,160 Q 82,150 82,136 Q 82,124 80,114 Q 78,106 76,100 Q 80,94 80,80
-  Q 80,72 78,62 Q 76,56 74,52 Q 70,46 66,40 Q 62,36 60,34 Q 62,30 62,24
-  Q 62,18 58,14 Q 54,10 50,10 Z
-  M 44,14 Q 50,8 56,14
-  M 36,24 Q 36,32 40,36 Q 44,38 50,38 Q 56,38 60,36 Q 64,32 64,24
+  M 50,6 Q 42,6 38,12 Q 35,18 36,24 Q 36,28 38,32
+  Q 36,34 32,38 Q 28,42 24,48 Q 20,54 18,60
+  Q 14,70 12,80 Q 10,90 10,100 Q 10,108 12,112
+  Q 14,116 16,122 Q 18,130 20,140 Q 22,150 24,160
+  Q 26,168 28,172 Q 34,178 38,174
+  Q 42,168 44,158 Q 46,148 46,138 Q 46,126 46,116 Q 46,110 46,106
+  Q 48,100 50,98
+  Q 52,100 54,106 Q 54,110 54,116 Q 54,126 54,138 Q 54,148 56,158
+  Q 58,168 62,174 Q 66,178 72,172
+  Q 74,168 76,160 Q 78,150 80,140 Q 82,130 84,122
+  Q 86,116 88,112 Q 90,108 90,100
+  Q 90,90 88,80 Q 86,70 82,60
+  Q 80,54 76,48 Q 72,42 68,38 Q 64,34 62,32
+  Q 64,28 64,24 Q 65,18 62,12 Q 58,6 50,6 Z
 `;
 
 const BODY_BACK = `
-  M 50,10 Q 44,10 40,14 Q 36,18 36,24 Q 36,30 38,34 Q 34,36 30,40 Q 26,46 26,52
-  Q 24,56 22,62 Q 20,72 20,80 Q 20,94 24,100 Q 22,106 20,114 Q 18,124 18,136
-  Q 18,150 22,160 Q 26,168 30,170 Q 34,172 38,170 Q 42,162 44,148 L 44,110
-  Q 44,96 46,92 L 54,92 Q 56,96 56,110 L 56,148 Q 58,162 62,170 Q 66,172 70,170
-  Q 74,168 78,160 Q 82,150 82,136 Q 82,124 80,114 Q 78,106 76,100 Q 80,94 80,80
-  Q 80,72 78,62 Q 76,56 74,52 Q 70,46 66,40 Q 62,36 60,34 Q 62,30 62,24
-  Q 62,18 58,14 Q 54,10 50,10 Z
+  M 50,6 Q 42,6 38,12 Q 35,18 36,24 Q 36,28 38,32
+  Q 36,34 32,38 Q 28,42 24,48 Q 20,54 18,60
+  Q 14,70 12,80 Q 10,90 10,100 Q 10,108 12,112
+  Q 14,116 16,122 Q 18,130 20,140 Q 22,150 24,160
+  Q 26,168 28,172 Q 34,178 38,174
+  Q 42,168 44,158 Q 46,148 46,138 Q 46,126 46,116 Q 46,110 46,106
+  Q 48,100 50,98
+  Q 52,100 54,106 Q 54,110 54,116 Q 54,126 54,138 Q 54,148 56,158
+  Q 58,168 62,174 Q 66,178 72,172
+  Q 74,168 76,160 Q 78,150 80,140 Q 82,130 84,122
+  Q 86,116 88,112 Q 90,108 90,100
+  Q 90,90 88,80 Q 86,70 82,60
+  Q 80,54 76,48 Q 72,42 68,38 Q 64,34 62,32
+  Q 64,28 64,24 Q 65,18 62,12 Q 58,6 50,6 Z
 `;
 
 function MuscleFigure({ muscles, accent = "#00ff87", size = 100 }: {
@@ -164,22 +176,42 @@ function MuscleFigure({ muscles, accent = "#00ff87", size = 100 }: {
     });
     return (
       <svg viewBox="0 0 100 190" width={showBoth ? size * 0.5 : size} height={showBoth ? size * 0.95 : size * 1.9}>
-        {/* Body fill */}
+        <defs>
+          <radialGradient id={`glow-${side}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.3" />
+            <stop offset="100%" stopColor={accent} stopOpacity="0" />
+          </radialGradient>
+          <filter id={`muscle-glow-${side}`}>
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        {/* Body outline */}
         <path d={side === "front" ? BODY_FRONT : BODY_BACK}
-          fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" fillRule="evenodd" />
-        {/* Head circle */}
-        <circle cx="50" cy="20" r="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" />
+          fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" strokeLinejoin="round" />
+        {/* Head */}
+        <circle cx="50" cy="16" r="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+        {/* Inactive muscle hints */}
+        {Object.entries(MUSCLE_PATHS)
+          .filter(([, v]) => v.side === side || v.side === "both")
+          .filter(([k]) => !activeMuscles.includes(k as MuscleGroup))
+          .map(([k, v]) => (
+            <path key={k} d={v.path} fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="0.5" />
+          ))
+        }
         {/* Highlighted muscles */}
         {activeMuscles.map(m => (
           <path key={m} d={MUSCLE_PATHS[m].path}
             fill={accent}
-            opacity="0.75"
-            style={{ filter: `drop-shadow(0 0 4px ${accent})` }}
+            opacity="0.8"
+            stroke={accent}
+            strokeWidth="0.5"
+            filter={`url(#muscle-glow-${side})`}
           />
         ))}
         {/* Side label */}
-        <text x="50" y="184" textAnchor="middle" fontSize="7" fill="rgba(255,255,255,0.3)"
-          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1">
+        <text x="50" y="188" textAnchor="middle" fontSize="6" fill="rgba(255,255,255,0.35)"
+          fontFamily="'Barlow Condensed', sans-serif" fontWeight="600" letterSpacing="1.5">
           {side === "front" ? "ANTERIORE" : "POSTERIORE"}
         </text>
       </svg>
