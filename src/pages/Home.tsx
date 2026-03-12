@@ -6,7 +6,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2 } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -70,6 +70,7 @@ const CrosswordGame = lazy(() => import("@/components/CrosswordGame"));
 const SudokuGame = lazy(() => import("@/components/SudokuGame"));
 const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
 const BlogManager = lazy(() => import("@/components/BlogManager"));
+const TrashManager = lazy(() => import("@/components/TrashManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -98,7 +99,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog" | "trash";
 
 interface ProfileData {
   first_name: string | null;
@@ -149,7 +150,7 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq",
+    "subscription", "export", "settings", "storage", "faq", "trash",
   ]);
   
 
@@ -312,6 +313,7 @@ const Home = () => {
       { id: "settings" as TabId, icon: Calendar, label: t('tab.release') },
       { id: "routines" as TabId, icon: RotateCcw, label: t('tab.routines') },
       { id: "storage" as TabId, icon: HardDrive, label: t('tab.storage') },
+      { id: "trash" as TabId, icon: Trash2, label: "Cestino" },
       { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
       { id: "theme" as TabId, icon: Palette, label: t('tab.theme') },
       { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
@@ -470,6 +472,7 @@ const Home = () => {
                 : activeTab === "cuckoo" ? <CuckooClock />
                 : activeTab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
                 : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
+                : activeTab === "trash" ? <TrashManager />
                 : activeTab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
                 : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
                 : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />
@@ -757,6 +760,7 @@ const Home = () => {
             : activeTab === "cuckoo" ? <CuckooClock />
             : activeTab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
             : activeTab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
+            : activeTab === "trash" ? <TrashManager />
             : activeTab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
             : activeTab === "subscription" ? <SubscriptionManager userId={user.id} />
             : activeTab === "settings" ? <ProfileSettings onSave={() => {}} />

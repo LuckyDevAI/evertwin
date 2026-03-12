@@ -57,6 +57,59 @@ const ContentPrivacyMenu = ({
     onStateChange?.(contentId, newState);
   };
 
+  const tableMap: Record<string, string> = {
+    "memories": "memories",
+    "stories": "stories",
+    "music": "music_preferences",
+    "work": "work_experiences",
+    "sport": "sport_activities",
+    "social": "social_content",
+    "chat": "saved_chats",
+    "health": "health_documents",
+    "tips": "tips",
+    "reminders": "reminders",
+    "routines": "routines",
+    "grocery": "grocery_items",
+    "videos": "videos",
+    "voice": "voice_samples",
+    "alarms": "alarms",
+    "todos": "todos",
+    "heirs": "heirs",
+  };
+
+  const getTableForContent = () => {
+    const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
+    return sectionKey ? tableMap[sectionKey] : null;
+  };
+
+  const handleSoftDelete = async () => {
+    setConfirmDelete(false);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Devi essere autenticato."); return; }
+
+      const tableName = getTableForContent();
+      if (!tableName) {
+        // Fallback to hard delete via callback
+        onDelete?.();
+        return;
+      }
+
+      const ownerCol = tableName === "heirs" ? "owner_id" : "user_id";
+      const { error } = await supabase
+        .from(tableName as any)
+        .update({ is_deleted: true } as any)
+        .eq(ownerCol, user.id);
+
+      if (error) throw error;
+      toast.success("Spostato nel Cestino 🗑️ (recuperabile entro 30 giorni)");
+      onDelete?.(); // trigger UI refresh
+    } catch (err: any) {
+      console.error("Soft delete error:", err);
+      toast.error("Errore: " + err.message);
+    }
+  };
+
   const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -72,22 +125,6 @@ const ContentPrivacyMenu = ({
         toast.error("Devi essere autenticato per scaricare.");
         return;
       }
-
-      const tableMap: Record<string, string> = {
-        "memories": "memories",
-        "stories": "stories",
-        "music": "music_preferences",
-        "work": "work_experiences",
-        "sport": "sport_activities",
-        "social": "social_content",
-        "chat": "saved_chats",
-        "health": "health_documents",
-        "tips": "tips",
-        "reminders": "reminders",
-        "routines": "routines",
-        "grocery": "grocery_items",
-        "videos": "videos",
-      };
 
       const sectionKey = Object.keys(tableMap).find(k => contentId.toLowerCase().includes(k));
       const tableName = sectionKey ? tableMap[sectionKey] : null;
@@ -263,15 +300,16 @@ const ContentPrivacyMenu = ({
     <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+          <AlertDialogTitle>Sposta nel Cestino?</AlertDialogTitle>
           <AlertDialogDescription>
-            Questa azione non può essere annullata. Il contenuto verrà eliminato definitivamente.
+            Il contenuto verrà spostato nel Cestino e sarà recuperabile entro 30 giorni. Dopo tale periodo verrà eliminato definitivamente.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>No</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { setConfirmDelete(false); onDelete?.(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-            Sì, cancella
+          <AlertDialogCancel>Annulla</AlertDialogCancel>
+          <AlertDialogAction onClick={handleSoftDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <Trash2 className="h-4 w-4 mr-1" />
+            Sposta nel Cestino
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
