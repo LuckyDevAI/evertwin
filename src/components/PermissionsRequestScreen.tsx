@@ -41,7 +41,7 @@ const PermissionsRequestScreen = ({ onComplete }: PermissionsRequestScreenProps)
     {
       id: "camera",
       label: "Fotocamera",
-      description: "Utilizzata per scattare foto profilo, registrare video-ricordi da conservare nella tua galleria personale e scansionare codici QR o a barre. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono condivisi con terze parti.",
+      description: "La fotocamera è utilizzata per: (1) scattare foto da impostare come immagine del profilo, (2) registrare video-ricordi da conservare nella tua galleria personale, (3) scansionare codici QR o a barre per le carte fedeltà. Esempio: nella sezione Profilo, tocca l'avatar per scattare una nuova foto profilo direttamente dalla fotocamera. Le immagini e i video acquisiti sono salvati in modo crittografato nel tuo archivio privato e non vengono mai condivisi con terze parti.",
       icon: <Camera className="h-6 w-6" />,
       status: "pending",
     },
