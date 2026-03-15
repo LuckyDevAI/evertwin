@@ -6,7 +6,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2 } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2, Newspaper } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -71,6 +71,7 @@ const SudokuGame = lazy(() => import("@/components/SudokuGame"));
 const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
 const BlogManager = lazy(() => import("@/components/BlogManager"));
 const TrashManager = lazy(() => import("@/components/TrashManager"));
+const NewsManager = lazy(() => import("@/components/NewsManager"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -99,7 +100,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog" | "trash";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog" | "trash" | "news";
 
 interface ProfileData {
   first_name: string | null;
@@ -359,6 +360,7 @@ const Home = () => {
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
+      { id: "news" as TabId, icon: Newspaper, label: "Notizie" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -577,6 +579,7 @@ const Home = () => {
                 : activeTab === "loyalty" ? <LoyaltyCards />
                 : activeTab === "calendar" ? <CalendarManager />
                 : activeTab === "blog" ? <BlogManager />
+                : activeTab === "news" ? <NewsManager />
                 : null
               }
             </div>
@@ -905,6 +908,7 @@ const Home = () => {
             : activeTab === "loyalty" ? <LoyaltyCards />
             : activeTab === "calendar" ? <CalendarManager />
             : activeTab === "blog" ? <BlogManager />
+            : activeTab === "news" ? <NewsManager />
             : null
           }
         </div>
@@ -935,7 +939,6 @@ const Home = () => {
               { icon: "📍", label: "Luoghi del cuore" },
               { icon: "🎥", label: "Mio Film" },
               { icon: "📺", label: "Mia Serie" },
-              { icon: "📰", label: "Notizie" },
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🎂", label: "Ricorrenze" },
               { icon: "📺", label: "Serie preferite" },

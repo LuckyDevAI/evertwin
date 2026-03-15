@@ -47,6 +47,7 @@ const functions = [
   { icon: <Video className="h-4 w-4" />, label: "Video" },
   { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
   { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
+  { icon: <Newspaper className="h-4 w-4" />, label: "Notizie" },
 ];
 
 const upcomingFunctions = [
@@ -67,7 +68,6 @@ const upcomingFunctions = [
   { icon: <MapPin className="h-4 w-4" />, label: "Luoghi del cuore" },
   { icon: <Clapperboard className="h-4 w-4" />, label: "Mio Film" },
   { icon: <Tv className="h-4 w-4" />, label: "Mia Serie" },
-  { icon: <Newspaper className="h-4 w-4" />, label: "Notizie" },
   { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Ricette di famiglia" },
   { icon: <CalendarHeart className="h-4 w-4" />, label: "Ricorrenze" },
   { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
