@@ -939,7 +939,6 @@ const Home = () => {
               { icon: "📍", label: "Luoghi del cuore" },
               { icon: "🎥", label: "Mio Film" },
               { icon: "📺", label: "Mia Serie" },
-              { icon: "📰", label: "Notizie" },
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🎂", label: "Ricorrenze" },
               { icon: "📺", label: "Serie preferite" },
