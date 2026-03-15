@@ -579,6 +579,7 @@ const Home = () => {
                 : activeTab === "loyalty" ? <LoyaltyCards />
                 : activeTab === "calendar" ? <CalendarManager />
                 : activeTab === "blog" ? <BlogManager />
+                : activeTab === "news" ? <NewsManager />
                 : null
               }
             </div>
