@@ -186,16 +186,9 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
       // Hash the OTP before comparing
       const otpHash = await hashOTPCode(otpCode);
 
-      // Verify OTP using hashed value
+      // Verify OTP via secure RPC (otp_code column not exposed to client)
       const { data: tokens, error } = await supabase
-        .from("health_access_tokens")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("otp_code", otpHash)
-        .is("used_at", null)
-        .gt("expires_at", new Date().toISOString())
-        .order("created_at", { ascending: false })
-        .limit(1);
+        .rpc("verify_health_otp", { _otp_hash: otpHash });
 
       if (error) throw error;
 
@@ -214,7 +207,7 @@ const HealthSectionGate = ({ onUnlock }: HealthSectionGateProps) => {
           used_at: new Date().toISOString(),
           session_token: sessionToken 
         })
-        .eq("id", tokens[0].id);
+        .eq("id", tokens[0].token_id);
 
       toast.success("Accesso autorizzato!");
       onUnlock(password, encryptionData!.salt, sessionToken);
