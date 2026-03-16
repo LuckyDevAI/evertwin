@@ -222,20 +222,13 @@ const HeirViewer = () => {
       // Hash the OTP before comparing with DB
       const otpHash = await hashOTPCode(otpCode.trim());
 
-      // Find a valid token matching this hash + heir email
+      // Verify OTP via secure RPC (otp_code column not exposed to client)
       const { data: tokens, error } = await supabase
-        .from("heir_access_tokens")
-        .select("*, heirs!inner(heir_email, owner_id)")
-        .eq("otp_code", otpHash)
-        .is("used_at", null)
-        .gt("expires_at", new Date().toISOString());
+        .rpc("verify_heir_otp", { _otp_hash: otpHash, _heir_email: email.trim() });
 
       if (error) throw error;
 
-      // Find a token where the heir email matches
-      const validToken = tokens?.find(
-        (t: any) => t.heirs?.heir_email?.toLowerCase() === email.toLowerCase()
-      );
+      const validToken = tokens?.[0];
 
       if (!validToken) {
         toast.error("Codice OTP non valido, scaduto o email non corrispondente");
@@ -247,10 +240,10 @@ const HeirViewer = () => {
       await supabase
         .from("heir_access_tokens")
         .update({ used_at: new Date().toISOString() })
-        .eq("id", validToken.id);
+        .eq("id", validToken.token_id);
 
       // Load owner's public data
-      const ownerId = validToken.heirs?.owner_id || validToken.owner_id;
+      const ownerId = validToken.owner_id;
       
       const { data: ownerProfile } = await supabase
         .from("profiles")
