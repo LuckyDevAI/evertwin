@@ -2072,6 +2072,23 @@ export type Database = {
         Args: { _counter: string; _entry_id: string }
         Returns: undefined
       }
+      verify_health_otp: {
+        Args: { _otp_hash: string }
+        Returns: {
+          expires_at: string
+          token_id: string
+        }[]
+      }
+      verify_heir_otp: {
+        Args: { _heir_email: string; _otp_hash: string }
+        Returns: {
+          anniversary_year: number
+          expires_at: string
+          heir_id: string
+          owner_id: string
+          token_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "manager"
