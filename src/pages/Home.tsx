@@ -138,6 +138,7 @@ const Home = () => {
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
   const isNative = useIsNativeApp();
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const { isAdmin } = useUserRole();
 
   // On native, opening a tab goes fullscreen
   const handleTabSelect = useCallback((id: TabId) => {
