@@ -59,7 +59,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="/#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               {t('nav.features')}
             </a>
           </div>
@@ -100,7 +100,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
         {isOpen && (
           <div className="md:hidden py-4 border-t border-border/50">
             <div className="flex flex-col gap-4">
-              <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <a href="/#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {t('nav.features')}
               </a>
               <div className="flex gap-4 pt-4">

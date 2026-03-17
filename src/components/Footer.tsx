@@ -8,13 +8,13 @@ const Footer = () => {
       <div className="container mx-auto px-6">
         {/* Navigation Links - moved from navbar */}
         <div className="flex flex-wrap justify-center gap-8 mb-12 pb-8 border-b border-border">
-          <a href="#solutions" className="text-sm text-vivid-red hover:text-foreground transition-colors">
-            {t('nav.solutions')}
+          <a href="/#features" className="text-sm text-vivid-red hover:text-foreground transition-colors">
+            {t('nav.features')}
           </a>
-          <a href="#about" className="text-sm text-vivid-green hover:text-foreground transition-colors">
-            {t('nav.about')}
+          <a href="/plans" className="text-sm text-vivid-green hover:text-foreground transition-colors">
+            {t('footer.pricing')}
           </a>
-          <a href="#contact" className="text-sm text-vivid-blue hover:text-foreground transition-colors">
+          <a href="/contact" className="text-sm text-vivid-blue hover:text-foreground transition-colors">
             {t('nav.contact')}
           </a>
         </div>
@@ -39,8 +39,8 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4 text-vivid-red">{t('footer.product')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
+              <li><a href="/#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
+              <li><a href="/plans" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
             </ul>
           </div>
 
