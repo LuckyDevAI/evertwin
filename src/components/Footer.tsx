@@ -39,8 +39,8 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-4 text-vivid-red">{t('footer.product')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
+              <li><a href="/#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
+              <li><a href="/plans" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
             </ul>
           </div>
 
