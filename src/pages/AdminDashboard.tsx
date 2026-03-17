@@ -42,6 +42,7 @@ interface UserRoleRow {
 }
 
 const PLANS = [
+  { value: "frozen", label: "FROZEN", storage: 0, price: 0 },
   { value: "free", label: "FREE 10 GIORNI", storage: 1, price: 0 },
   { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
   { value: "oro", label: "ORO", storage: 15, price: 20 },
@@ -611,9 +612,21 @@ const AdminDashboard = () => {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={sub.plan ? "default" : "secondary"}>
-                              {(sub.plan || "free").toUpperCase()}
-                            </Badge>
+                            {(() => {
+                              const planName = (sub.plan || "free").toUpperCase();
+                              const isExpired = sub.expires_at && new Date(sub.expires_at) < new Date();
+                              const isFrozen = sub.plan === "frozen";
+                              return (
+                                <div className="flex flex-col items-start gap-1">
+                                  <Badge variant={isFrozen || isExpired ? "destructive" : sub.plan ? "default" : "secondary"}>
+                                    {planName}
+                                  </Badge>
+                                  {isExpired && (
+                                    <span className="text-[10px] text-destructive font-medium">Scaduto</span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </TableCell>
                           <TableCell className="text-sm">
                             {sub.storage_limit_gb ?? 1} GB
