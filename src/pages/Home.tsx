@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2, Newspaper } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
+import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -137,6 +138,7 @@ const Home = () => {
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
   const isNative = useIsNativeApp();
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const { isAdmin } = useUserRole();
 
   // On native, opening a tab goes fullscreen
   const handleTabSelect = useCallback((id: TabId) => {
@@ -689,7 +691,13 @@ const Home = () => {
               )}
             </div>
           </div>
-          {/* Logout removed — session persists for 30 days */}
+          {/* Admin button */}
+          {isAdmin && (
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/admin")}>
+              <Shield className="h-4 w-4" />
+              Admin
+            </Button>
+          )}
         </div>
 
         {/* Backup suggestion banner */}
