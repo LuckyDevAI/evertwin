@@ -42,6 +42,7 @@ interface UserRoleRow {
 }
 
 const PLANS = [
+  { value: "frozen", label: "FROZEN", storage: 0, price: 0 },
   { value: "free", label: "FREE 10 GIORNI", storage: 1, price: 0 },
   { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
   { value: "oro", label: "ORO", storage: 15, price: 20 },
