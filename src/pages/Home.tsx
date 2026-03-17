@@ -691,8 +691,13 @@ const Home = () => {
               )}
             </div>
           </div>
-          {/* Logout removed — session persists for 30 days */}
-        </div>
+          {/* Admin button */}
+          {isAdmin && (
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/admin")}>
+              <Shield className="h-4 w-4" />
+              Admin
+            </Button>
+          )}
 
         {/* Backup suggestion banner */}
         <Suspense fallback={null}>
