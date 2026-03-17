@@ -173,7 +173,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       // Always use Lovable managed OAuth for correct credentials
       console.log(`[OAuth] Starting ${provider} login, isNative=${isNative}`);
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/login`,
       });
 
       if (error) throw error;
