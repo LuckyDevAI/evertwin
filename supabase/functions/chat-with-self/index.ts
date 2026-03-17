@@ -174,6 +174,8 @@ serve(async (req) => {
         .from("heirs").select("id")
         .eq("owner_id", ownerId)
         .eq("heir_email", heirUserEmail)
+        .eq("is_deleted", false)
+        .not("access_granted_at", "is", null)
         .single();
       if (!heirCheck) {
         console.warn(`[AUDIT] Unauthorized heir access attempt: user=${authenticatedUserId} tried to access owner=${ownerId}`);
