@@ -167,11 +167,22 @@ const AdminDashboard = () => {
   const saveExpiry = async () => {
     if (!editExpirySub || !editExpiryDate) return;
     setSavingExpiry(true);
-    const { error } = await supabase
+    
+    // Find the subscription - could be active or inactive (frozen)
+    let query = supabase
       .from("subscriptions")
       .update({ expires_at: new Date(editExpiryDate).toISOString(), updated_at: new Date().toISOString() })
-      .eq("user_id", editExpirySub.user_id)
-      .eq("is_active", true);
+      .eq("user_id", editExpirySub.user_id);
+    
+    // If we have a subscription_id, use it directly for precision
+    if (editExpirySub.subscription_id) {
+      query = query.eq("id", editExpirySub.subscription_id);
+    } else {
+      // Fallback: get the most recent subscription
+      query = query.order("created_at", { ascending: false }).limit(1);
+    }
+    
+    const { error } = await query;
     if (error) {
       toast.error("Errore nel salvataggio della scadenza");
       console.error(error);
