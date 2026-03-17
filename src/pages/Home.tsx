@@ -278,18 +278,23 @@ const Home = () => {
     }
   }, [user]);
 
-  // Refresh data when user returns from background (debounced 2s min gap)
+  // Refresh data when user returns from background (debounce 30s min gap to avoid OAuth breakage)
   useEffect(() => {
     if (!user) return;
     let lastVisible = Date.now();
+    const mountedAt = Date.now();
 
     const onVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
       const elapsed = Date.now() - lastVisible;
-      // Only reload if at least 2 seconds in background (avoid rapid toggles)
-      if (elapsed > 2000) {
+      const timeSinceMount = Date.now() - mountedAt;
+      // Skip reload in the first 30s after mount (OAuth return window)
+      // and require at least 30s in background to avoid breaking auth flows
+      if (timeSinceMount > 30000 && elapsed > 30000) {
         lastVisible = Date.now();
         window.location.reload();
+      } else {
+        lastVisible = Date.now();
       }
     };
 

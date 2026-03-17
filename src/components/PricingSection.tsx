@@ -142,7 +142,7 @@ const PricingSection = () => {
                 size="sm"
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
-                onClick={() => navigate("/plans")}
+                onClick={() => navigate("/login")}
               >
                 {plan.price ? t('pricing.choose') : t('pricing.startFree')}
               </Button>

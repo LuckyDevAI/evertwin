@@ -6,18 +6,47 @@ import FunctionsShowcase from "@/components/FunctionsShowcase";
 import MemoriesSection from "@/components/MemoriesSection";
 import EternalSection from "@/components/EternalSection";
 import StarfieldBackground from "@/components/StarfieldBackground";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
 import PricingSection from "@/components/PricingSection";
 import Footer from "@/components/Footer";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ImmortalityScene = lazy(() => import("@/components/ImmortalityScene"));
 
 const Index = () => {
   const navigate = useNavigate();
+  const [checked, setChecked] = useState(false);
+
+  // Redirect authenticated users to /home
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        navigate("/home", { replace: true });
+      } else {
+        setChecked(true);
+      }
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        navigate("/home", { replace: true });
+      } else {
+        setChecked(true);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [navigate]);
 
   const handleAccedi = () => navigate("/home");
+
+  if (!checked) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background relative">
