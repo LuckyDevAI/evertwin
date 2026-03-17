@@ -698,6 +698,7 @@ const Home = () => {
               Admin
             </Button>
           )}
+        </div>
 
         {/* Backup suggestion banner */}
         <Suspense fallback={null}>
