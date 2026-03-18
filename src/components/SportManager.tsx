@@ -46,6 +46,7 @@ const SportManager = () => {
   const [importing, setImporting] = useState(false);
   const [importSource, setImportSource] = useState<string | null>(null);
   const [showWorkoutPlanner, setShowWorkoutPlanner] = useState(false);
+  const [showTabata, setShowTabata] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchActivities = async () => {
