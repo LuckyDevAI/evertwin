@@ -200,6 +200,19 @@ const SportManager = () => {
 
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
+  if (showTabata) {
+    return (
+      <div className="space-y-4">
+        <Button variant="outline" onClick={() => setShowTabata(false)} className="w-full">
+          ← Torna alle attività
+        </Button>
+        <Suspense fallback={<div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}>
+          <TabataTimer />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (showWorkoutPlanner) {
     return (
       <div className="space-y-4">
