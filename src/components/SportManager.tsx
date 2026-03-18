@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone } from "lucide-react";
+import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone, Timer } from "lucide-react";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 
 const WorkoutPlanner = lazy(() => import("./WorkoutPlanner"));
+const TabataTimer = lazy(() => import("./TabataTimer"));
 
 interface SportActivity {
   id: string;
@@ -45,6 +46,7 @@ const SportManager = () => {
   const [importing, setImporting] = useState(false);
   const [importSource, setImportSource] = useState<string | null>(null);
   const [showWorkoutPlanner, setShowWorkoutPlanner] = useState(false);
+  const [showTabata, setShowTabata] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchActivities = async () => {
@@ -198,6 +200,19 @@ const SportManager = () => {
 
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
+  if (showTabata) {
+    return (
+      <div className="space-y-4">
+        <Button variant="outline" onClick={() => setShowTabata(false)} className="w-full">
+          ← Torna alle attività
+        </Button>
+        <Suspense fallback={<div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}>
+          <TabataTimer />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (showWorkoutPlanner) {
     return (
       <div className="space-y-4">
@@ -224,6 +239,11 @@ const SportManager = () => {
       {/* Generatore Schede Allenamento */}
       <Button onClick={() => setShowWorkoutPlanner(true)} variant="glow" className="w-full">
         <Dumbbell className="h-4 w-4 mr-2" /> 🏋️ Generatore Schede Palestra
+      </Button>
+
+      {/* Tabata Timer */}
+      <Button onClick={() => setShowTabata(true)} variant="outline-glow" className="w-full">
+        <Timer className="h-4 w-4 mr-2" /> ⏱️ Tabata Timer
       </Button>
 
       {/* Collegamento App Salute / Google Fit */}
