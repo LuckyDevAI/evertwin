@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone } from "lucide-react";
+import { Dumbbell, Plus, Trash2, Loader2, Pencil, Apple, Upload, Smartphone, Timer } from "lucide-react";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 
 const WorkoutPlanner = lazy(() => import("./WorkoutPlanner"));
+const TabataTimer = lazy(() => import("./TabataTimer"));
 
 interface SportActivity {
   id: string;
