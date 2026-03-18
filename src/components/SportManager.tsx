@@ -241,6 +241,11 @@ const SportManager = () => {
         <Dumbbell className="h-4 w-4 mr-2" /> 🏋️ Generatore Schede Palestra
       </Button>
 
+      {/* Tabata Timer */}
+      <Button onClick={() => setShowTabata(true)} variant="outline-glow" className="w-full">
+        <Timer className="h-4 w-4 mr-2" /> ⏱️ Tabata Timer
+      </Button>
+
       {/* Collegamento App Salute / Google Fit */}
       <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
         <div className="flex items-center gap-2 mb-3">
