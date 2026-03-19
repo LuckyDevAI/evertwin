@@ -160,7 +160,7 @@ const Home = () => {
   // Deep link: /home?voice=true → auto-start voice chat
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice"]);
+    const allowedParams = new Set(["voice", "native"]);
     const hasUnexpectedParams = Array.from(searchParams.keys()).some((key) => !allowedParams.has(key));
 
     if (hasUnexpectedParams) {
