@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Dumbbell, Save, FolderOpen, Play, Pause, Check, ChevronDown, ChevronUp, ArrowLeft, Plus, Trash2, Loader2 } from "lucide-react";
+import { Dumbbell, Save, FolderOpen, Play, Pause, Check, ChevronDown, ChevronUp, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
