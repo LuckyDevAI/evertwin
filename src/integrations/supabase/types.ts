@@ -1565,6 +1565,87 @@ export type Database = {
         }
         Relationships: []
       }
+      tabata_history: {
+        Row: {
+          completed_at: string
+          id: string
+          preset_name: string | null
+          rest_seconds: number
+          rounds: number
+          sets: number
+          total_duration_seconds: number
+          user_id: string
+          work_seconds: number
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          preset_name?: string | null
+          rest_seconds: number
+          rounds: number
+          sets: number
+          total_duration_seconds: number
+          user_id: string
+          work_seconds: number
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          preset_name?: string | null
+          rest_seconds?: number
+          rounds?: number
+          sets?: number
+          total_duration_seconds?: number
+          user_id?: string
+          work_seconds?: number
+        }
+        Relationships: []
+      }
+      tabata_presets: {
+        Row: {
+          cooldown_seconds: number
+          created_at: string
+          exercises: Json | null
+          id: string
+          name: string
+          rest_seconds: number
+          rounds: number
+          sets: number
+          updated_at: string
+          user_id: string
+          warmup_seconds: number
+          work_seconds: number
+        }
+        Insert: {
+          cooldown_seconds?: number
+          created_at?: string
+          exercises?: Json | null
+          id?: string
+          name: string
+          rest_seconds?: number
+          rounds?: number
+          sets?: number
+          updated_at?: string
+          user_id: string
+          warmup_seconds?: number
+          work_seconds?: number
+        }
+        Update: {
+          cooldown_seconds?: number
+          created_at?: string
+          exercises?: Json | null
+          id?: string
+          name?: string
+          rest_seconds?: number
+          rounds?: number
+          sets?: number
+          updated_at?: string
+          user_id?: string
+          warmup_seconds?: number
+          work_seconds?: number
+        }
+        Relationships: []
+      }
       tips: {
         Row: {
           category: string

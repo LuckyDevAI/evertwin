@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Timer, Play, Pause, Square, Shuffle, X, Check } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Timer, Play, Pause, Square, Shuffle, X, Check, Save, FolderOpen, History, Trash2, Sun } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Exercise {
   id: string;
@@ -229,6 +232,30 @@ interface Config {
   cooldown: number;
 }
 
+interface SavedPreset {
+  id: string;
+  name: string;
+  work_seconds: number;
+  rest_seconds: number;
+  rounds: number;
+  sets: number;
+  warmup_seconds: number;
+  cooldown_seconds: number;
+  exercises: string[];
+  created_at: string;
+}
+
+interface HistoryEntry {
+  id: string;
+  preset_name: string | null;
+  work_seconds: number;
+  rest_seconds: number;
+  rounds: number;
+  sets: number;
+  total_duration_seconds: number;
+  completed_at: string;
+}
+
 const LIMITS: Record<string, [number, number]> = {
   work: [5, 60], rest: [5, 60], rounds: [1, 20], sets: [1, 10], warmup: [0, 300], cooldown: [0, 300],
 };
@@ -236,7 +263,7 @@ const LIMITS: Record<string, [number, number]> = {
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 const TabataTimer = () => {
-  const [view, setView] = useState<"settings" | "timer" | "done">("settings");
+  const [view, setView] = useState<"settings" | "timer" | "done" | "history">("settings");
   const [cfg, setCfg] = useState<Config>({ work: 20, rest: 10, rounds: 8, sets: 1, warmup: 60, cooldown: 60 });
   const [roundExercises, setRoundExercises] = useState<(Exercise | null)[]>(() => Array(8).fill(null));
   const [showExercisePicker, setShowExercisePicker] = useState<number | null>(null);
@@ -245,12 +272,136 @@ const TabataTimer = () => {
   const [paused, setPaused] = useState(false);
   const [phases, setPhases] = useState<Phase[]>([]);
 
+  // Save/Load/History state
+  const [savedPresets, setSavedPresets] = useState<SavedPreset[]>([]);
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [saveName, setSaveName] = useState("");
+  const [showLoadDialog, setShowLoadDialog] = useState(false);
+  const [currentPresetName, setCurrentPresetName] = useState<string | null>(null);
+
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const phasesRef = useRef<Phase[]>([]);
   const phaseIdxRef = useRef(0);
   const timeLeftRef = useRef(0);
   const pausedRef = useRef(false);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  // Wake Lock: keep screen on
+  const requestWakeLock = useCallback(async () => {
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLockRef.current = await (navigator as any).wakeLock.request("screen");
+      }
+    } catch {}
+  }, []);
+
+  const releaseWakeLock = useCallback(() => {
+    if (wakeLockRef.current) {
+      wakeLockRef.current.release().catch(() => {});
+      wakeLockRef.current = null;
+    }
+  }, []);
+
+  // Fetch saved presets
+  const fetchPresets = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data } = await supabase
+      .from("tabata_presets")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (data) setSavedPresets(data.map((d: any) => ({
+      ...d,
+      exercises: Array.isArray(d.exercises) ? d.exercises : [],
+    })));
+  }, []);
+
+  // Fetch history
+  const fetchHistory = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data } = await supabase
+      .from("tabata_history")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("completed_at", { ascending: false })
+      .limit(50);
+    if (data) setHistoryEntries(data as HistoryEntry[]);
+  }, []);
+
+  useEffect(() => { fetchPresets(); fetchHistory(); }, [fetchPresets, fetchHistory]);
+
+  // Save current config as preset
+  const savePreset = async () => {
+    if (!saveName.trim()) { toast.error("Inserisci un nome"); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const exerciseIds = roundExercises.map(e => e?.id || null);
+    const { error } = await supabase.from("tabata_presets").insert({
+      user_id: user.id,
+      name: saveName.trim(),
+      work_seconds: cfg.work,
+      rest_seconds: cfg.rest,
+      rounds: cfg.rounds,
+      sets: cfg.sets,
+      warmup_seconds: cfg.warmup,
+      cooldown_seconds: cfg.cooldown,
+      exercises: exerciseIds as any,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Tabata salvato!");
+    setShowSaveDialog(false);
+    setSaveName("");
+    setCurrentPresetName(saveName.trim());
+    fetchPresets();
+  };
+
+  // Load a preset
+  const loadPreset = (preset: SavedPreset) => {
+    setCfg({
+      work: preset.work_seconds,
+      rest: preset.rest_seconds,
+      rounds: preset.rounds,
+      sets: preset.sets,
+      warmup: preset.warmup_seconds,
+      cooldown: preset.cooldown_seconds,
+    });
+    const exercises = (preset.exercises || []).map((id: string | null) =>
+      id ? EXERCISES.find(e => e.id === id) || null : null
+    );
+    while (exercises.length < preset.rounds) exercises.push(null);
+    setRoundExercises(exercises.slice(0, preset.rounds));
+    setCurrentPresetName(preset.name);
+    setShowLoadDialog(false);
+    toast.success(`Caricato: ${preset.name}`);
+  };
+
+  // Delete a preset
+  const deletePreset = async (id: string) => {
+    const { error } = await supabase.from("tabata_presets").delete().eq("id", id);
+    if (error) toast.error(error.message);
+    else { toast.success("Eliminato!"); fetchPresets(); }
+  };
+
+  // Save to history on completion
+  const saveToHistory = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const total = cfg.warmup + (cfg.work + cfg.rest) * cfg.rounds * cfg.sets + cfg.cooldown;
+    await supabase.from("tabata_history").insert({
+      user_id: user.id,
+      preset_name: currentPresetName,
+      work_seconds: cfg.work,
+      rest_seconds: cfg.rest,
+      rounds: cfg.rounds,
+      sets: cfg.sets,
+      total_duration_seconds: total,
+    });
+    fetchHistory();
+  }, [cfg, currentPresetName, fetchHistory]);
 
   const getAudioCtx = () => {
     if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -337,6 +488,7 @@ const TabataTimer = () => {
     setPaused(false);
     setView("timer");
     beep(660, 150, 2);
+    requestWakeLock();
 
     if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = setInterval(() => {
@@ -348,7 +500,9 @@ const TabataTimer = () => {
           clearInterval(intervalRef.current!);
           intervalRef.current = null;
           beep(880, 200, 4);
+          releaseWakeLock();
           setView("done");
+          saveToHistory();
           return;
         }
         phaseIdxRef.current = nextIdx;
@@ -375,10 +529,25 @@ const TabataTimer = () => {
   const stopTimer = () => {
     if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = null;
+    releaseWakeLock();
     setView("settings");
   };
 
-  useEffect(() => () => { if (intervalRef.current) clearInterval(intervalRef.current); }, []);
+  useEffect(() => () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    releaseWakeLock();
+  }, [releaseWakeLock]);
+
+  // Re-acquire wake lock on visibility change (e.g. tab switch back)
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && view === "timer" && !pausedRef.current) {
+        requestWakeLock();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [view, requestWakeLock]);
 
   const currentPhase = phases[phaseIdx] || null;
   const phaseStyle = currentPhase ? PHASE_COLORS[currentPhase.type] || { text: "hsl(var(--muted-foreground))", bg: "hsl(var(--muted) / 0.3)" } : { text: "", bg: "" };
@@ -387,6 +556,44 @@ const TabataTimer = () => {
   const circumference = 2 * Math.PI * 115;
   const nextWorkPhase = phases.slice(phaseIdx + 1).find((p) => p.type === "work");
 
+  // HISTORY VIEW
+  if (view === "history") {
+    return (
+      <div className="max-w-md mx-auto space-y-4">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-lg font-bold font-display flex items-center gap-2">
+            <History className="h-5 w-5 text-primary" /> Storico Tabata
+          </h3>
+          <Button variant="outline" size="sm" onClick={() => setView("settings")}>← Indietro</Button>
+        </div>
+        {historyEntries.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-8">Nessun allenamento completato</p>
+        ) : (
+          <div className="space-y-2">
+            {historyEntries.map((h) => (
+              <div key={h.id} className="rounded-xl bg-secondary/30 border border-border p-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-semibold text-sm">{h.preset_name || "Allenamento libero"}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {h.work_seconds}s/{h.rest_seconds}s • {h.rounds} round × {h.sets} serie
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-primary">{formatTime(h.total_duration_seconds)}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {new Date(h.completed_at).toLocaleDateString("it-IT", { day: "2-digit", month: "short", year: "numeric" })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // SETTINGS VIEW
   if (view === "settings") {
     return (
@@ -394,7 +601,76 @@ const TabataTimer = () => {
         <div className="text-center mb-4">
           <p className="text-xs tracking-widest text-muted-foreground uppercase">Protocollo</p>
           <h3 className="text-2xl font-display font-bold">Tabata Timer</h3>
+          {currentPresetName && (
+            <p className="text-xs text-primary mt-1">📋 {currentPresetName}</p>
+          )}
         </div>
+
+        {/* Save / Load / History buttons */}
+        <div className="grid grid-cols-3 gap-2">
+          <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => { setSaveName(currentPresetName || ""); setShowSaveDialog(true); }}>
+            <Save className="h-3.5 w-3.5" /> Salva
+          </Button>
+          <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => { fetchPresets(); setShowLoadDialog(true); }}>
+            <FolderOpen className="h-3.5 w-3.5" /> Carica
+          </Button>
+          <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => { fetchHistory(); setView("history"); }}>
+            <History className="h-3.5 w-3.5" /> Storico
+          </Button>
+        </div>
+
+        {/* Save dialog */}
+        {showSaveDialog && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowSaveDialog(false)}>
+            <div className="bg-card rounded-2xl p-5 max-w-sm w-full border border-border" onClick={(e) => e.stopPropagation()}>
+              <h4 className="font-semibold mb-3">💾 Salva Tabata</h4>
+              <Input
+                placeholder="Nome allenamento..."
+                value={saveName}
+                onChange={(e) => setSaveName(e.target.value)}
+                className="mb-3"
+                autoFocus
+              />
+              <div className="flex gap-2">
+                <Button variant="outline" className="flex-1" onClick={() => setShowSaveDialog(false)}>Annulla</Button>
+                <Button variant="glow" className="flex-1" onClick={savePreset}>Salva</Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Load dialog */}
+        {showLoadDialog && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowLoadDialog(false)}>
+            <div className="bg-card rounded-2xl p-5 max-w-sm w-full max-h-[80vh] overflow-auto border border-border" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-between items-center mb-4">
+                <h4 className="font-semibold">📂 I tuoi Tabata salvati</h4>
+                <button onClick={() => setShowLoadDialog(false)} className="text-muted-foreground hover:text-foreground">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              {savedPresets.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">Nessun preset salvato</p>
+              ) : (
+                <div className="space-y-2">
+                  {savedPresets.map((p) => (
+                    <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border">
+                      <button className="flex-1 text-left" onClick={() => loadPreset(p)}>
+                        <p className="font-semibold text-sm">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {p.work_seconds}s/{p.rest_seconds}s • {p.rounds}R × {p.sets}S
+                        </p>
+                      </button>
+                      <Button variant="ghost" size="icon" onClick={() => deletePreset(p.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Config grid */}
         <div className="grid grid-cols-2 gap-2">
@@ -421,6 +697,12 @@ const TabataTimer = () => {
         <div className="rounded-xl bg-secondary/50 p-3 flex justify-between items-center">
           <span className="text-sm text-muted-foreground">Durata totale</span>
           <span className="text-xl font-bold">{totalTime()}</span>
+        </div>
+
+        {/* Screen wake lock indicator */}
+        <div className="rounded-lg bg-secondary/30 p-2 flex items-center gap-2 text-xs text-muted-foreground">
+          <Sun className="h-4 w-4 text-primary" />
+          <span>Lo schermo resterà acceso durante l'allenamento</span>
         </div>
 
         {/* Exercise assignment */}
@@ -615,9 +897,18 @@ const TabataTimer = () => {
         <p className="text-sm text-muted-foreground">
           {cfg.rounds * cfg.sets} ripetute — {formatTime(total)}
         </p>
-        <Button variant="outline" onClick={() => setView("settings")}>
-          Nuovo allenamento
-        </Button>
+        {currentPresetName && (
+          <p className="text-xs text-primary">📋 {currentPresetName}</p>
+        )}
+        <p className="text-xs text-muted-foreground">✅ Salvato nello storico</p>
+        <div className="flex gap-2 justify-center">
+          <Button variant="outline" onClick={() => setView("settings")}>
+            Nuovo allenamento
+          </Button>
+          <Button variant="outline" onClick={() => { fetchHistory(); setView("history"); }}>
+            <History className="h-4 w-4 mr-1" /> Storico
+          </Button>
+        </div>
       </div>
     );
   }
