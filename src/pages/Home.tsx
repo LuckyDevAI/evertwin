@@ -164,14 +164,14 @@ const Home = () => {
     const hasUnexpectedParams = Array.from(searchParams.keys()).some((key) => !allowedParams.has(key));
 
     if (hasUnexpectedParams) {
-      setSearchParams({}, { replace: true });
+      setSearchParams(new URLSearchParams(), { replace: true });
       return;
     }
 
     if (searchParams.get("voice") === "true" && user) {
       setActiveTab("chat");
       setAutoStartVoice(true);
-      setSearchParams({}, { replace: true });
+      setSearchParams(new URLSearchParams(), { replace: true });
     }
   }, [searchParams, user, setSearchParams]);
 
