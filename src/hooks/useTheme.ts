@@ -251,6 +251,39 @@ export function useTheme() {
       root.style.setProperty('--gradient-primary', `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`);
     }
 
+    // Apply or reset surface overrides (light-mode themes like Mobile OS)
+    const surfaceKeys: [string, keyof NonNullable<Theme['surface']>][] = [
+      ['--background', 'background'],
+      ['--foreground', 'foreground'],
+      ['--card', 'card'],
+      ['--card-foreground', 'cardForeground'],
+      ['--popover', 'popover'],
+      ['--popover-foreground', 'popoverForeground'],
+      ['--secondary', 'secondary'],
+      ['--secondary-foreground', 'secondaryForeground'],
+      ['--muted', 'muted'],
+      ['--muted-foreground', 'mutedForeground'],
+      ['--border', 'border'],
+      ['--input', 'input'],
+      ['--primary-foreground', 'primaryForeground'],
+      ['--sidebar-background', 'sidebarBackground'],
+      ['--sidebar-foreground', 'sidebarForeground'],
+      ['--sidebar-accent', 'sidebarAccent'],
+      ['--sidebar-accent-foreground', 'sidebarAccentForeground'],
+      ['--sidebar-border', 'sidebarBorder'],
+    ];
+
+    if (theme.surface) {
+      surfaceKeys.forEach(([cssVar, key]) => {
+        root.style.setProperty(cssVar, theme.surface![key]);
+      });
+    } else {
+      // Reset to dark defaults from index.css
+      surfaceKeys.forEach(([cssVar]) => {
+        root.style.removeProperty(cssVar);
+      });
+    }
+
     if (!forcedMobilePreview) {
       localStorage.setItem(STORAGE_KEY, currentTheme);
     }
