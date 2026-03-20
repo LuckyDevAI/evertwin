@@ -16,6 +16,27 @@ export interface Theme {
     gradientEnd: string;
     customGradient?: string;
   };
+  /** Optional overrides for light-mode surfaces */
+  surface?: {
+    background: string;
+    foreground: string;
+    card: string;
+    cardForeground: string;
+    popover: string;
+    popoverForeground: string;
+    secondary: string;
+    secondaryForeground: string;
+    muted: string;
+    mutedForeground: string;
+    border: string;
+    input: string;
+    primaryForeground: string;
+    sidebarBackground: string;
+    sidebarForeground: string;
+    sidebarAccent: string;
+    sidebarAccentForeground: string;
+    sidebarBorder: string;
+  };
 }
 
 export const themes: Theme[] = [
@@ -162,6 +183,26 @@ export const themes: Theme[] = [
       gradientStart: '213 94% 48%',
       gradientEnd: '213 80% 55%',
     },
+    surface: {
+      background: '0 0% 98%',
+      foreground: '220 20% 10%',
+      card: '0 0% 100%',
+      cardForeground: '220 20% 10%',
+      popover: '0 0% 100%',
+      popoverForeground: '220 20% 10%',
+      secondary: '220 14% 92%',
+      secondaryForeground: '220 20% 20%',
+      muted: '220 14% 92%',
+      mutedForeground: '220 10% 46%',
+      border: '220 13% 87%',
+      input: '220 13% 87%',
+      primaryForeground: '0 0% 100%',
+      sidebarBackground: '0 0% 96%',
+      sidebarForeground: '220 20% 10%',
+      sidebarAccent: '220 14% 92%',
+      sidebarAccentForeground: '220 20% 20%',
+      sidebarBorder: '220 13% 87%',
+    },
   },
 ];
 const STORAGE_KEY = 'gemello-theme';
@@ -208,6 +249,39 @@ export function useTheme() {
       root.style.setProperty('--gradient-primary', theme.colors.customGradient);
     } else {
       root.style.setProperty('--gradient-primary', `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`);
+    }
+
+    // Apply or reset surface overrides (light-mode themes like Mobile OS)
+    const surfaceKeys: [string, keyof NonNullable<Theme['surface']>][] = [
+      ['--background', 'background'],
+      ['--foreground', 'foreground'],
+      ['--card', 'card'],
+      ['--card-foreground', 'cardForeground'],
+      ['--popover', 'popover'],
+      ['--popover-foreground', 'popoverForeground'],
+      ['--secondary', 'secondary'],
+      ['--secondary-foreground', 'secondaryForeground'],
+      ['--muted', 'muted'],
+      ['--muted-foreground', 'mutedForeground'],
+      ['--border', 'border'],
+      ['--input', 'input'],
+      ['--primary-foreground', 'primaryForeground'],
+      ['--sidebar-background', 'sidebarBackground'],
+      ['--sidebar-foreground', 'sidebarForeground'],
+      ['--sidebar-accent', 'sidebarAccent'],
+      ['--sidebar-accent-foreground', 'sidebarAccentForeground'],
+      ['--sidebar-border', 'sidebarBorder'],
+    ];
+
+    if (theme.surface) {
+      surfaceKeys.forEach(([cssVar, key]) => {
+        root.style.setProperty(cssVar, theme.surface![key]);
+      });
+    } else {
+      // Reset to dark defaults from index.css
+      surfaceKeys.forEach(([cssVar]) => {
+        root.style.removeProperty(cssVar);
+      });
     }
 
     if (!forcedMobilePreview) {
