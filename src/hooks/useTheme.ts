@@ -167,6 +167,8 @@ export const themes: Theme[] = [
 const STORAGE_KEY = 'gemello-theme';
 
 export function useTheme() {
+  const defaultTheme: ThemeId = isNativeApp() ? 'mobile' : 'sky';
+
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -174,7 +176,7 @@ export function useTheme() {
         return saved as ThemeId;
       }
     }
-    return 'sky';
+    return defaultTheme;
   });
 
   useEffect(() => {
