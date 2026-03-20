@@ -749,34 +749,14 @@ const Home = () => {
             const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
             return tabs.map(({ id, icon: Icon, label }, index) => {
-              const color = '#FFD700';
-
-              const isDark = !color.startsWith('hsl') && (() => {
-                const c = color.replace('#', '');
-                const r = parseInt(c.substring(0, 2), 16);
-                const g = parseInt(c.substring(2, 4), 16);
-                const b = parseInt(c.substring(4, 6), 16);
-                return (r * 299 + g * 587 + b * 114) / 1000 < 80;
-              })();
-
               return (
                 <button
                   key={id}
                   onClick={() => handleTabSelect(id)}
                   data-tab-index={index}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
-                    activeTab === id ? "" : "hover:bg-secondary"
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 text-primary ${
+                    activeTab === id ? "bg-primary/10" : "hover:bg-secondary"
                   }`}
-                  style={{
-                    color,
-                    ...(isDark ? {
-                      WebkitTextStroke: '0.25px rgba(255,255,255,0.35)',
-                    } : {}),
-                    ...(activeTab === id ? {
-                      boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
-                      textShadow: '0 0 8px rgba(253,224,71,0.6)',
-                    } : {}),
-                  }}
                 >
                   <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   {label}
