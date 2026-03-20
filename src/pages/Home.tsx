@@ -961,7 +961,7 @@ const Home = () => {
                     ? "bg-primary/20 ring-1 ring-primary/40 opacity-100" 
                     : "bg-secondary/30 hover:bg-secondary/50 hover:opacity-80"
                 }`}
-                style={{ color: selectedUpcoming === label ? 'rgb(255,255,6)' : 'rgb(255,255,6)' }}
+                className="text-primary"
               >
                 {icon} {label}
               </button>
