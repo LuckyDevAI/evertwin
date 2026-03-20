@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'navy' | 'earth' | 'rainbow';
+export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'earth' | 'rainbow' | 'mobile';
 
 export interface Theme {
   id: ThemeId;
