@@ -733,21 +733,6 @@ const Home = () => {
             )}
           </div>
           {(() => {
-            const FLAG_COLORS: Record<LanguageId, string[]> = {
-              it: ['#009246', '#ffffff', '#CE2B37'],
-              en: ['#012169', '#ffffff', '#C8102E'],
-              'en-us': ['#3C3B6E', '#ffffff', '#B22234'],
-              es: ['#AA151B', '#F1BF00', '#AA151B'],
-              fr: ['#002395', '#ffffff', '#ED2939'],
-              de: ['#000000', '#DD0000', '#FFCC00'],
-            };
-            const rainbowColors = [
-              'hsl(0 100% 50%)', 'hsl(30 100% 50%)', 'hsl(60 100% 50%)',
-              'hsl(120 100% 40%)', 'hsl(200 100% 50%)', 'hsl(240 100% 50%)',
-            ];
-            const isRainbow = currentTheme === 'rainbow';
-            const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
-
             return tabs.map(({ id, icon: Icon, label }, index) => {
               return (
                 <button
