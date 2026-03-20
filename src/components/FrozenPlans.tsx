@@ -57,7 +57,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
 
             return (
               <button
-56:                 key={plan.plan}
+                key={plan.plan}
                 type="button"
                 disabled={isPurchasing || isOwned}
                 onClick={() => {
