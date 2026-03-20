@@ -137,19 +137,6 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'navy',
-    name: 'Blue Navy',
-    emoji: '⚓',
-    colors: {
-      primary: '240 100% 24%',
-      accent: '220 80% 32%',
-      glowPrimary: '240 100% 24%',
-      glowAccent: '220 80% 32%',
-      gradientStart: '240 100% 24%',
-      gradientEnd: '220 80% 32%',
-    },
-  },
-  {
     id: 'bw',
     name: 'Black & White',
     emoji: '⚪',
