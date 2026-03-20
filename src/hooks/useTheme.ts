@@ -191,7 +191,7 @@ export const themes: Theme[] = [
       popover: '0 0% 100%',
       popoverForeground: '220 15% 20%',
       secondary: '220 14% 92%',
-      secondaryForeground: '220 20% 20%',
+      secondaryForeground: '220 15% 25%',
       muted: '220 14% 92%',
       mutedForeground: '220 10% 46%',
       border: '220 13% 87%',
