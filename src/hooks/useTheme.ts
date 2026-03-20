@@ -198,7 +198,7 @@ export const themes: Theme[] = [
       input: '220 13% 87%',
       primaryForeground: '0 0% 100%',
       sidebarBackground: '0 0% 96%',
-      sidebarForeground: '220 20% 10%',
+      sidebarForeground: '220 15% 20%',
       sidebarAccent: '220 14% 92%',
       sidebarAccentForeground: '220 20% 20%',
       sidebarBorder: '220 13% 87%',
