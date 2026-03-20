@@ -16,7 +16,7 @@ const ThemeSelector = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="h-9 gap-2">
-          <span className="text-sm text-muted-foreground">Tema</span>
+          <span className="text-sm text-muted-foreground">Temi</span>
           <Palette className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
