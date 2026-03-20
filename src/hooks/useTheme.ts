@@ -166,10 +166,18 @@ export const themes: Theme[] = [
 ];
 const STORAGE_KEY = 'gemello-theme';
 
+const isNativePreviewOverride = () => {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('native') === 'true';
+};
+
 export function useTheme() {
+  const forcedMobilePreview = isNativePreviewOverride();
   const defaultTheme: ThemeId = isNativeApp() ? 'mobile' : 'sky';
 
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => {
+    if (forcedMobilePreview) return 'mobile';
+
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && themes.some(t => t.id === saved)) {
@@ -180,7 +188,8 @@ export function useTheme() {
   });
 
   useEffect(() => {
-    const theme = themes.find(t => t.id === currentTheme);
+    const activeThemeId = forcedMobilePreview ? 'mobile' : currentTheme;
+    const theme = themes.find(t => t.id === activeThemeId);
     if (!theme) return;
 
     const root = document.documentElement;
@@ -201,8 +210,10 @@ export function useTheme() {
       root.style.setProperty('--gradient-primary', `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`);
     }
 
-    localStorage.setItem(STORAGE_KEY, currentTheme);
-  }, [currentTheme]);
+    if (!forcedMobilePreview) {
+      localStorage.setItem(STORAGE_KEY, currentTheme);
+    }
+  }, [currentTheme, forcedMobilePreview]);
 
   const setTheme = (themeId: ThemeId) => {
     setCurrentTheme(themeId);
