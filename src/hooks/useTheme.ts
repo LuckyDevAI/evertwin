@@ -149,6 +149,19 @@ export const themes: Theme[] = [
       gradientEnd: '0 0% 70%',
     },
   },
+  {
+    id: 'mobile',
+    name: 'Mobile OS',
+    emoji: '📱',
+    colors: {
+      primary: '213 94% 48%',
+      accent: '213 80% 55%',
+      glowPrimary: '213 94% 48%',
+      glowAccent: '213 80% 55%',
+      gradientStart: '213 94% 48%',
+      gradientEnd: '213 80% 55%',
+    },
+  },
 ];
 const STORAGE_KEY = 'gemello-theme';
 
