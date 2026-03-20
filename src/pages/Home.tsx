@@ -494,7 +494,7 @@ const Home = () => {
           </button>
           <div className="flex items-center gap-2 flex-1 min-w-0">
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
-            <span className="font-display font-semibold text-sm truncate" style={{ color: '#FFD700' }}>{activeTabLabel}</span>
+            <span className="font-display font-semibold text-sm truncate text-primary">{activeTabLabel}</span>
           </div>
           <span className="text-[10px] text-muted-foreground flex-shrink-0">
             ← swipe →
