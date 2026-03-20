@@ -16,6 +16,27 @@ export interface Theme {
     gradientEnd: string;
     customGradient?: string;
   };
+  /** Optional overrides for light-mode surfaces */
+  surface?: {
+    background: string;
+    foreground: string;
+    card: string;
+    cardForeground: string;
+    popover: string;
+    popoverForeground: string;
+    secondary: string;
+    secondaryForeground: string;
+    muted: string;
+    mutedForeground: string;
+    border: string;
+    input: string;
+    primaryForeground: string;
+    sidebarBackground: string;
+    sidebarForeground: string;
+    sidebarAccent: string;
+    sidebarAccentForeground: string;
+    sidebarBorder: string;
+  };
 }
 
 export const themes: Theme[] = [
