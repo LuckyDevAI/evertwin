@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { isNativeApp } from '@/hooks/useIsNativeApp';
 
-export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'navy' | 'earth' | 'rainbow';
+export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'earth' | 'rainbow' | 'mobile';
 
 export interface Theme {
   id: ThemeId;
@@ -149,10 +150,25 @@ export const themes: Theme[] = [
       gradientEnd: '0 0% 70%',
     },
   },
+  {
+    id: 'mobile',
+    name: 'Mobile OS',
+    emoji: '📱',
+    colors: {
+      primary: '213 94% 48%',
+      accent: '213 80% 55%',
+      glowPrimary: '213 94% 48%',
+      glowAccent: '213 80% 55%',
+      gradientStart: '213 94% 48%',
+      gradientEnd: '213 80% 55%',
+    },
+  },
 ];
 const STORAGE_KEY = 'gemello-theme';
 
 export function useTheme() {
+  const defaultTheme: ThemeId = isNativeApp() ? 'mobile' : 'sky';
+
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -160,7 +176,7 @@ export function useTheme() {
         return saved as ThemeId;
       }
     }
-    return 'sky';
+    return defaultTheme;
   });
 
   useEffect(() => {
