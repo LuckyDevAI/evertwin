@@ -28,10 +28,14 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
+    if (!ready && !products.some(p => p.canPurchase)) {
+      toast.error("Lo store degli acquisti non è ancora disponibile. Riapri l'app e riprova.");
+      return;
+    }
     try {
       await purchase(iapId);
     } catch {
-      toast.error("Errore nell'acquisto");
+      toast.error("Errore nell'acquisto. Riprova.");
     }
   };
 
