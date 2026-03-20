@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { isNativeApp } from '@/hooks/useIsNativeApp';
 
 export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'earth' | 'rainbow' | 'mobile';
 
