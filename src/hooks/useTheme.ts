@@ -189,7 +189,7 @@ export const themes: Theme[] = [
       card: '0 0% 100%',
       cardForeground: '220 15% 20%',
       popover: '0 0% 100%',
-      popoverForeground: '220 20% 10%',
+      popoverForeground: '220 15% 20%',
       secondary: '220 14% 92%',
       secondaryForeground: '220 20% 20%',
       muted: '220 14% 92%',
