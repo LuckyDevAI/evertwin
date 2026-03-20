@@ -919,9 +919,9 @@ const Home = () => {
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
-          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans" style={{color: '#FFD700', fontSize: '1.5rem'}}>
+          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans text-primary" style={{fontSize: '1.5rem'}}>
             Funzioni in arrivo
-            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180" style={{color: '#FFD700'}} />
+            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180 text-primary" />
           </summary>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
             {[
