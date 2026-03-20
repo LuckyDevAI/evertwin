@@ -200,7 +200,7 @@ export const themes: Theme[] = [
       sidebarBackground: '0 0% 96%',
       sidebarForeground: '220 15% 20%',
       sidebarAccent: '220 14% 92%',
-      sidebarAccentForeground: '220 20% 20%',
+      sidebarAccentForeground: '220 15% 25%',
       sidebarBorder: '220 13% 87%',
     },
   },
