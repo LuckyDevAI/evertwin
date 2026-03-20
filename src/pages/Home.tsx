@@ -956,12 +956,11 @@ const Home = () => {
                 key={label}
                 type="button"
                 onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
-                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
+                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all text-primary ${
                   selectedUpcoming === label 
                     ? "bg-primary/20 ring-1 ring-primary/40 opacity-100" 
                     : "bg-secondary/30 hover:bg-secondary/50 hover:opacity-80"
                 }`}
-                className="text-primary"
               >
                 {icon} {label}
               </button>
