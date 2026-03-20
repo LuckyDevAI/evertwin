@@ -161,17 +161,27 @@ const Home = () => {
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
     const allowedParams = new Set(["voice", "native"]);
-    const hasUnexpectedParams = Array.from(searchParams.keys()).some((key) => !allowedParams.has(key));
+    const sanitizedParams = new URLSearchParams();
 
-    if (hasUnexpectedParams) {
-      setSearchParams(new URLSearchParams(), { replace: true });
+    for (const [key, value] of searchParams.entries()) {
+      if (allowedParams.has(key)) {
+        sanitizedParams.set(key, value);
+      }
+    }
+
+    const currentParams = searchParams.toString();
+    const nextParams = sanitizedParams.toString();
+
+    if (currentParams !== nextParams) {
+      setSearchParams(sanitizedParams, { replace: true });
       return;
     }
 
     if (searchParams.get("voice") === "true" && user) {
       setActiveTab("chat");
       setAutoStartVoice(true);
-      setSearchParams(new URLSearchParams(), { replace: true });
+      sanitizedParams.delete("voice");
+      setSearchParams(sanitizedParams, { replace: true });
     }
   }, [searchParams, user, setSearchParams]);
 
