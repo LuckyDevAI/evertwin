@@ -15,27 +15,58 @@ import { supabase } from "@/integrations/supabase/client";
 
 const ImmortalityScene = lazy(() => import("@/components/ImmortalityScene"));
 
+const OAUTH_PENDING_KEY = "eterny_oauth_pending";
+
 const Index = () => {
   const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
 
   // Redirect authenticated users to /home
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    let oauthPollTimer: ReturnType<typeof setInterval> | null = null;
+    const oauthPending = localStorage.getItem(OAUTH_PENDING_KEY);
+
+    const handleSession = (session: any) => {
       if (session?.user) {
+        localStorage.removeItem(OAUTH_PENDING_KEY);
+        if (oauthPollTimer) clearInterval(oauthPollTimer);
         navigate("/home", { replace: true });
-      } else {
+      } else if (!oauthPending) {
         setChecked(true);
       }
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      handleSession(session);
     });
+
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        navigate("/home", { replace: true });
-      } else {
-        setChecked(true);
-      }
+      handleSession(session);
     });
-    return () => subscription.unsubscribe();
+
+    // If returning from OAuth on native, poll for session aggressively
+    if (oauthPending) {
+      let attempts = 0;
+      oauthPollTimer = setInterval(async () => {
+        attempts++;
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          localStorage.removeItem(OAUTH_PENDING_KEY);
+          clearInterval(oauthPollTimer!);
+          navigate("/home", { replace: true });
+        } else if (attempts > 15) {
+          // After ~15 seconds, give up and show landing page
+          localStorage.removeItem(OAUTH_PENDING_KEY);
+          clearInterval(oauthPollTimer!);
+          setChecked(true);
+        }
+      }, 1000);
+    }
+
+    return () => {
+      subscription.unsubscribe();
+      if (oauthPollTimer) clearInterval(oauthPollTimer);
+    };
   }, [navigate]);
 
   const handleAccedi = () => navigate("/home");
