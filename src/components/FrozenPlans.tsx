@@ -28,10 +28,14 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
+    if (!ready && !products.some(p => p.canPurchase)) {
+      toast.error("Lo store degli acquisti non è ancora disponibile. Riapri l'app e riprova.");
+      return;
+    }
     try {
       await purchase(iapId);
     } catch {
-      toast.error("Errore nell'acquisto");
+      toast.error("Errore nell'acquisto. Riprova.");
     }
   };
 
@@ -55,15 +59,29 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
               <button
                 key={plan.plan}
                 type="button"
-                disabled={!canBuy || isPurchasing || isOwned}
-                onClick={() => plan.iapId && canBuy && handlePurchase(plan.iapId)}
+                disabled={isPurchasing || isOwned}
+                onClick={() => {
+                  if (!isNative) {
+                    toast.info("Gli acquisti sono disponibili solo tramite l'app");
+                    return;
+                  }
+                  if (!plan.iapId) {
+                    toast.info("Questo piano non è disponibile per l'acquisto in-app");
+                    return;
+                  }
+                  if (!canBuy) {
+                    toast.error("Lo store non è ancora pronto. Riapri l'app e riprova.");
+                    return;
+                  }
+                  handlePurchase(plan.iapId);
+                }}
                 className={`w-full flex items-center justify-between p-3 rounded-lg border transition-colors text-left ${
                   isOwned
                     ? "border-primary bg-primary/20 ring-2 ring-primary"
                     : plan.isLifetime
                     ? "border-primary/60 bg-primary/10 hover:bg-primary/15"
                     : "border-border bg-secondary/30 hover:bg-secondary/60"
-                } ${canBuy && !isOwned ? "cursor-pointer active:scale-[0.98]" : !canBuy ? "opacity-70" : ""}`}
+                } ${!isOwned ? "cursor-pointer active:scale-[0.98]" : ""}`}
               >
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">

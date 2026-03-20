@@ -172,6 +172,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     try {
       // Always use Lovable managed OAuth for correct credentials
       console.log(`[OAuth] Starting ${provider} login, isNative=${isNative}`);
+      
+      // Store OAuth pending flag so Index/Login pages can poll after redirect
+      localStorage.setItem("eterny_oauth_pending", Date.now().toString());
+
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: `${window.location.origin}/login`,
       });
@@ -184,13 +188,15 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
             clearInterval(pollInterval);
+            localStorage.removeItem("eterny_oauth_pending");
             setSocialLoading(null);
             onSuccess?.();
           }
-        }, 2000);
+        }, 1500);
         // Safety timeout: stop polling after 120s
         setTimeout(() => {
           clearInterval(pollInterval);
+          localStorage.removeItem("eterny_oauth_pending");
           setSocialLoading((prev) => {
             if (prev) toast.error("L'accesso non è andato a buon fine. Riprova.");
             return null;
@@ -199,6 +205,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       } else if (redirected) {
         setTimeout(() => setSocialLoading(null), 15000);
       } else {
+        // Not redirected = popup flow completed, clear flag
+        localStorage.removeItem("eterny_oauth_pending");
         setTimeout(() => {
           setSocialLoading((prev) => {
             if (prev) {
@@ -210,6 +218,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       }
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
+      localStorage.removeItem("eterny_oauth_pending");
       toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
       setSocialLoading(null);
     }
