@@ -185,9 +185,9 @@ export const themes: Theme[] = [
     },
     surface: {
       background: '0 0% 98%',
-      foreground: '220 20% 10%',
+      foreground: '220 15% 20%',
       card: '0 0% 100%',
-      cardForeground: '220 20% 10%',
+      cardForeground: '220 15% 20%',
       popover: '0 0% 100%',
       popoverForeground: '220 20% 10%',
       secondary: '220 14% 92%',
