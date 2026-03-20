@@ -494,7 +494,7 @@ const Home = () => {
           </button>
           <div className="flex items-center gap-2 flex-1 min-w-0">
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
-            <span className="font-display font-semibold text-sm truncate" style={{ color: '#FFD700' }}>{activeTabLabel}</span>
+            <span className="font-display font-semibold text-sm truncate text-primary">{activeTabLabel}</span>
           </div>
           <span className="text-[10px] text-muted-foreground flex-shrink-0">
             ← swipe →
@@ -733,50 +733,15 @@ const Home = () => {
             )}
           </div>
           {(() => {
-            const FLAG_COLORS: Record<LanguageId, string[]> = {
-              it: ['#009246', '#ffffff', '#CE2B37'],
-              en: ['#012169', '#ffffff', '#C8102E'],
-              'en-us': ['#3C3B6E', '#ffffff', '#B22234'],
-              es: ['#AA151B', '#F1BF00', '#AA151B'],
-              fr: ['#002395', '#ffffff', '#ED2939'],
-              de: ['#000000', '#DD0000', '#FFCC00'],
-            };
-            const rainbowColors = [
-              'hsl(0 100% 50%)', 'hsl(30 100% 50%)', 'hsl(60 100% 50%)',
-              'hsl(120 100% 40%)', 'hsl(200 100% 50%)', 'hsl(240 100% 50%)',
-            ];
-            const isRainbow = currentTheme === 'rainbow';
-            const flagColors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
-
             return tabs.map(({ id, icon: Icon, label }, index) => {
-              const color = '#FFD700';
-
-              const isDark = !color.startsWith('hsl') && (() => {
-                const c = color.replace('#', '');
-                const r = parseInt(c.substring(0, 2), 16);
-                const g = parseInt(c.substring(2, 4), 16);
-                const b = parseInt(c.substring(4, 6), 16);
-                return (r * 299 + g * 587 + b * 114) / 1000 < 80;
-              })();
-
               return (
                 <button
                   key={id}
                   onClick={() => handleTabSelect(id)}
                   data-tab-index={index}
-                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
-                    activeTab === id ? "" : "hover:bg-secondary"
+                  className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 text-primary ${
+                    activeTab === id ? "bg-primary/10" : "hover:bg-secondary"
                   }`}
-                  style={{
-                    color,
-                    ...(isDark ? {
-                      WebkitTextStroke: '0.25px rgba(255,255,255,0.35)',
-                    } : {}),
-                    ...(activeTab === id ? {
-                      boxShadow: '0 0 16px rgba(253,224,71,0.5), 0 0 32px rgba(253,224,71,0.3)',
-                      textShadow: '0 0 8px rgba(253,224,71,0.6)',
-                    } : {}),
-                  }}
                 >
                   <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   {label}
@@ -939,9 +904,9 @@ const Home = () => {
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
-          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans" style={{color: '#FFD700', fontSize: '1.5rem'}}>
+          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans text-primary" style={{fontSize: '1.5rem'}}>
             Funzioni in arrivo
-            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180" style={{color: '#FFD700'}} />
+            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180 text-primary" />
           </summary>
           <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
             {[
@@ -976,12 +941,11 @@ const Home = () => {
                 key={label}
                 type="button"
                 onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
-                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
+                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all text-primary ${
                   selectedUpcoming === label 
                     ? "bg-primary/20 ring-1 ring-primary/40 opacity-100" 
                     : "bg-secondary/30 hover:bg-secondary/50 hover:opacity-80"
                 }`}
-                style={{ color: selectedUpcoming === label ? 'rgb(255,255,6)' : 'rgb(255,255,6)' }}
               >
                 {icon} {label}
               </button>
