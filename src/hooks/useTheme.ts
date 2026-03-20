@@ -193,7 +193,7 @@ export const themes: Theme[] = [
       secondary: '220 14% 92%',
       secondaryForeground: '220 15% 25%',
       muted: '220 14% 92%',
-      mutedForeground: '220 10% 46%',
+      mutedForeground: '220 10% 40%',
       border: '220 13% 87%',
       input: '220 13% 87%',
       primaryForeground: '0 0% 100%',
