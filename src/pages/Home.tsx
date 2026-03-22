@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, Component, ReactNode } from "react";
-import PermissionsRequestScreen, { PERMISSIONS_KEY } from "@/components/PermissionsRequestScreen";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
