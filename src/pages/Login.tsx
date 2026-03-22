@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import AuthForm from "@/components/AuthForm";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-
-const OAUTH_PENDING_KEY = "eterny_oauth_pending";
+import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -16,6 +15,7 @@ const Login = () => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
+        recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
         if (pollTimer) clearInterval(pollTimer);
         navigate("/home", { replace: true });
@@ -29,6 +29,7 @@ const Login = () => {
     // Also listen for auth state changes (OAuth callback processing)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
+        recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
         if (pollTimer) clearInterval(pollTimer);
         navigate("/home", { replace: true });

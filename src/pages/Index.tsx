@@ -12,10 +12,9 @@ import PricingSection from "@/components/PricingSection";
 import Footer from "@/components/Footer";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 const ImmortalityScene = lazy(() => import("@/components/ImmortalityScene"));
-
-const OAUTH_PENDING_KEY = "eterny_oauth_pending";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -28,6 +27,7 @@ const Index = () => {
 
     const handleSession = (session: any) => {
       if (session?.user) {
+        recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
         if (oauthPollTimer) clearInterval(oauthPollTimer);
         navigate("/home", { replace: true });
@@ -51,6 +51,7 @@ const Index = () => {
         attempts++;
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
+          recordSessionStart();
           localStorage.removeItem(OAUTH_PENDING_KEY);
           clearInterval(oauthPollTimer!);
           navigate("/home", { replace: true });

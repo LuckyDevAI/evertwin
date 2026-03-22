@@ -23,6 +23,7 @@ import AppFooter from "@/components/AppFooter";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
+import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
 
@@ -203,34 +204,22 @@ const Home = () => {
     { value: "altro", label: t('rel.other') },
   ];
 
-  const SESSION_LOGIN_KEY = "eterny_login_ts";
-  const SESSION_MAX_DAYS = 30;
-
-  const isSessionExpired = () => {
-    const loginTs = localStorage.getItem(SESSION_LOGIN_KEY);
-    if (!loginTs) return false;
-    const daysSince = (Date.now() - parseInt(loginTs, 10)) / (1000 * 60 * 60 * 24);
-    return daysSince > SESSION_MAX_DAYS;
-  };
-
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (session?.user && isSessionExpired()) {
           supabase.auth.signOut();
-          localStorage.removeItem(SESSION_LOGIN_KEY);
+          clearSessionStart();
           setUser(null);
           setLoading(false);
           return;
         }
         // Record login timestamp on sign-in
         if (event === "SIGNED_IN" && session?.user) {
-          if (!localStorage.getItem(SESSION_LOGIN_KEY)) {
-            localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
-          }
+          recordSessionStart();
         }
         if (event === "SIGNED_OUT") {
-          localStorage.removeItem(SESSION_LOGIN_KEY);
+          clearSessionStart();
         }
         setUser(session?.user ?? null);
         setLoading(false);
@@ -239,13 +228,13 @@ const Home = () => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user && isSessionExpired()) {
         supabase.auth.signOut();
-        localStorage.removeItem(SESSION_LOGIN_KEY);
+        clearSessionStart();
         setUser(null);
         setLoading(false);
         return;
       }
-      if (session?.user && !localStorage.getItem(SESSION_LOGIN_KEY)) {
-        localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
+      if (session?.user) {
+        recordSessionStart();
       }
       setUser(session?.user ?? null);
       setLoading(false);
@@ -270,7 +259,7 @@ const Home = () => {
 
   // Daily refresh: reload page once per day on first access
   useEffect(() => {
-    if (!user) return;
+    if (!user || isNative) return;
     const DAILY_REFRESH_KEY = "gemello_last_daily_refresh";
     const lastRefresh = localStorage.getItem(DAILY_REFRESH_KEY);
     const today = new Date().toDateString();
@@ -285,7 +274,7 @@ const Home = () => {
 
   // Refresh data when user returns from background (debounce 30s min gap to avoid OAuth breakage)
   useEffect(() => {
-    if (!user) return;
+    if (!user || isNative) return;
     let lastVisible = Date.now();
     const mountedAt = Date.now();
 
@@ -308,7 +297,7 @@ const Home = () => {
   }, [user]);
 
   const handleLogout = async () => {
-    localStorage.removeItem(SESSION_LOGIN_KEY);
+    clearSessionStart();
     await supabase.auth.signOut();
     navigate("/");
   };
