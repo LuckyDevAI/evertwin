@@ -1,17 +1,39 @@
 /**
  * Detects whether the app is running inside a WebToNative wrapper.
- * Checks: UA string "WebToNative", iOS standalone mode, or display-mode standalone.
+ * Checks: UA string "WebToNative", JS bridge objects, iOS standalone mode,
+ * display-mode standalone, or referrer from app stores / native shells.
  */
 function detectNativeApp(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   // Debug override via ?native=true
   if (new URLSearchParams(window.location.search).get('native') === 'true') return true;
+  // Persisted native flag (set once, survives page reloads)
+  if (localStorage.getItem('eterny_is_native') === '1') return true;
   // Direct WebToNative UA check
-  if (/WebToNative/i.test(navigator.userAgent)) return true;
+  if (/WebToNative/i.test(navigator.userAgent)) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
+  // WebToNative JS bridge objects
+  if ((window as any).WebToNative || (window as any).w2n || (window as any).nativeApp) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
   // iOS standalone (added to home screen or wrapped in native shell)
-  if ((navigator as any).standalone === true) return true;
-  // Android / general standalone display-mode
-  if (window.matchMedia?.('(display-mode: standalone)')?.matches) return true;
+  if ((navigator as any).standalone === true) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
+  // Android / general standalone display-mode (PWA installed or TWA)
+  if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
+  // Android TWA detection
+  if (document.referrer.includes('android-app://')) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
   return false;
 }
 
