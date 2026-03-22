@@ -177,7 +177,7 @@ const ProductCard = ({
           size="sm"
           variant={isCurrentPlan ? "secondary" : "default"}
           className="w-full mt-2"
-          disabled={isCurrentPlan || purchasing || (!product.canPurchase && !isCurrentPlan)}
+          disabled={isCurrentPlan || purchasing}
           onClick={onPurchase}
         >
           {purchasing ? (
