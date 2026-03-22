@@ -10,6 +10,7 @@ import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
+import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 interface AuthFormProps {
   onSuccess?: () => void;
@@ -69,6 +70,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           password,
         });
         if (error) throw error;
+        recordSessionStart(true);
         toast.success("Accesso effettuato!");
         onSuccess?.();
       } else {
@@ -140,6 +142,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_IN') {
+        recordSessionStart();
         setSocialLoading(null);
         onSuccess?.();
       }
@@ -155,6 +158,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         await new Promise(r => setTimeout(r, 1000));
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
+          recordSessionStart();
           setSocialLoading(null);
           onSuccess?.();
         } else {
@@ -174,7 +178,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       console.log(`[OAuth] Starting ${provider} login, isNative=${isNative}`);
       
       // Store OAuth pending flag so Index/Login pages can poll after redirect
-      localStorage.setItem("eterny_oauth_pending", Date.now().toString());
+      localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
 
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: `${window.location.origin}/login`,
@@ -188,7 +192,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
             clearInterval(pollInterval);
-            localStorage.removeItem("eterny_oauth_pending");
+            recordSessionStart();
+            localStorage.removeItem(OAUTH_PENDING_KEY);
             setSocialLoading(null);
             onSuccess?.();
           }
@@ -196,7 +201,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         // Safety timeout: stop polling after 120s
         setTimeout(() => {
           clearInterval(pollInterval);
-          localStorage.removeItem("eterny_oauth_pending");
+          localStorage.removeItem(OAUTH_PENDING_KEY);
           setSocialLoading((prev) => {
             if (prev) toast.error("L'accesso non è andato a buon fine. Riprova.");
             return null;
@@ -206,7 +211,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         setTimeout(() => setSocialLoading(null), 15000);
       } else {
         // Not redirected = popup flow completed, clear flag
-        localStorage.removeItem("eterny_oauth_pending");
+        localStorage.removeItem(OAUTH_PENDING_KEY);
         setTimeout(() => {
           setSocialLoading((prev) => {
             if (prev) {
@@ -218,7 +223,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       }
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
-      localStorage.removeItem("eterny_oauth_pending");
+      localStorage.removeItem(OAUTH_PENDING_KEY);
       toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
       setSocialLoading(null);
     }

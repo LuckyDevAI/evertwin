@@ -3,6 +3,8 @@
  * Checks: UA string "WebToNative", JS bridge objects, iOS standalone mode,
  * display-mode standalone, or referrer from app stores / native shells.
  */
+import { useEffect, useState } from "react";
+
 function detectNativeApp(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   // Debug override via ?native=true
@@ -24,6 +26,11 @@ function detectNativeApp(): boolean {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
+  // Some Android wrappers expose the bridge a little later, but still identify as app/webview
+  if (/\bwv\b|Android.*Version\/|; wv\)/i.test(navigator.userAgent)) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
   // Android / general standalone display-mode (PWA installed or TWA)
   if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
     localStorage.setItem('eterny_is_native', '1');
@@ -37,7 +44,53 @@ function detectNativeApp(): boolean {
   return false;
 }
 
-export const useIsNativeApp = (): boolean => detectNativeApp();
+export const useIsNativeApp = (): boolean => {
+  const [isNative, setIsNative] = useState<boolean>(() => detectNativeApp());
+
+  useEffect(() => {
+    if (isNative) return;
+
+    let attempts = 0;
+    const maxAttempts = 20;
+
+    const check = () => {
+      const detected = detectNativeApp();
+      if (detected) {
+        setIsNative(true);
+        return true;
+      }
+      return false;
+    };
+
+    check();
+
+    const interval = window.setInterval(() => {
+      attempts += 1;
+      if (check() || attempts >= maxAttempts) {
+        window.clearInterval(interval);
+      }
+    }, 500);
+
+    const recheck = () => {
+      if (check()) {
+        window.clearInterval(interval);
+      }
+    };
+
+    window.addEventListener('focus', recheck);
+    window.addEventListener('pageshow', recheck);
+    document.addEventListener('visibilitychange', recheck);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', recheck);
+      window.removeEventListener('pageshow', recheck);
+      document.removeEventListener('visibilitychange', recheck);
+    };
+  }, [isNative]);
+
+  return isNative;
+};
 
 /** Standalone helper (non-hook) for use outside React components */
 export const isNativeApp = (): boolean => detectNativeApp();
