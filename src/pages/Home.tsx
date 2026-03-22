@@ -234,9 +234,6 @@ const Home = () => {
         }
         setUser(session?.user ?? null);
         setLoading(false);
-        if (session?.user && !localStorage.getItem(PERMISSIONS_KEY)) {
-          setShowPermissions(true);
-        }
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
