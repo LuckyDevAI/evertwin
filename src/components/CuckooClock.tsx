@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bird, Volume2, VolumeX } from "lucide-react";
+import { Bird, Volume2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 
@@ -140,17 +139,24 @@ const CuckooClock = () => {
       {/* Volume */}
       <div className="space-y-2">
         <Label className="text-sm font-medium flex items-center gap-2">
-          {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          Volume: {volume}%
+          <Volume2 className="h-4 w-4" />
+          Volume
         </Label>
-        <Slider
-          value={[volume]}
-          onValueChange={(v) => setVolume(v[0])}
-          min={0}
-          max={100}
-          step={5}
-          className="w-full"
-        />
+        <div className="grid grid-cols-4 gap-2">
+          {[25, 50, 75, 100].map((v, i) => (
+            <button
+              key={v}
+              onClick={() => setVolume(v)}
+              className={`py-2 px-3 rounded-lg border text-sm font-medium transition-colors ${
+                volume === v
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-secondary/30 text-foreground border-border hover:bg-secondary/50"
+              }`}
+            >
+              {i + 1}/4
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Start/End time */}
