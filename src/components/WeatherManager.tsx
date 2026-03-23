@@ -34,17 +34,12 @@ interface FavoriteCity {
   country: string;
 }
 
+const MAX_FAVORITE_CITIES = 3;
+
 const DEFAULT_CITIES: FavoriteCity[] = [
   { name: "Roma", latitude: 41.9028, longitude: 12.4964, country: "Italia" },
   { name: "Milano", latitude: 45.4642, longitude: 9.19, country: "Italia" },
   { name: "Napoli", latitude: 40.8518, longitude: 14.2681, country: "Italia" },
-  { name: "Londra", latitude: 51.5074, longitude: -0.1278, country: "Regno Unito" },
-  { name: "Parigi", latitude: 48.8566, longitude: 2.3522, country: "Francia" },
-  { name: "New York", latitude: 40.7128, longitude: -74.006, country: "USA" },
-  { name: "Tokyo", latitude: 35.6762, longitude: 139.6503, country: "Giappone" },
-  { name: "Barcellona", latitude: 41.3874, longitude: 2.1686, country: "Spagna" },
-  { name: "Berlino", latitude: 52.52, longitude: 13.405, country: "Germania" },
-  { name: "Dubai", latitude: 25.2048, longitude: 55.2708, country: "EAU" },
 ];
 
 const STORAGE_KEY = "weather_favorite_cities";
@@ -388,6 +383,7 @@ const WeatherManager = () => {
   };
 
   const handleAddCity = (result: GeoSearchResult) => {
+    if (favoriteCities.length >= MAX_FAVORITE_CITIES) return;
     const exists = favoriteCities.some(c => c.latitude === result.latitude && c.longitude === result.longitude);
     if (exists) return;
     const newCity: FavoriteCity = {
@@ -486,7 +482,7 @@ const WeatherManager = () => {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display text-lg font-semibold flex items-center gap-2">
             <Star className="h-5 w-5 text-primary" />
-            Città preferite
+            Città preferite ({favoriteCities.length}/{MAX_FAVORITE_CITIES})
           </h3>
           <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>
             {editing ? <X className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
@@ -511,7 +507,10 @@ const WeatherManager = () => {
             </div>
 
             {/* Search results */}
-            {searchResults.length > 0 && (
+            {favoriteCities.length >= MAX_FAVORITE_CITIES && (
+              <p className="text-xs text-muted-foreground text-center">Hai raggiunto il massimo di {MAX_FAVORITE_CITIES} città. Rimuovine una per aggiungerne un'altra.</p>
+            )}
+            {searchResults.length > 0 && favoriteCities.length < MAX_FAVORITE_CITIES && (
               <div className="space-y-1 border border-border rounded-xl p-2">
                 {searchResults.map((r, i) => (
                   <button
