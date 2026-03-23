@@ -182,7 +182,23 @@ const CalendarManager = () => {
               Aggiorna
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => setShowForm(!showForm)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLabel('Google Calendar');
+              setCalUrl('');
+              setUsername('');
+              setPassword('');
+              setShowForm(true);
+              setGoogleMode(true);
+            }}
+            className="border-primary/30 text-primary hover:bg-primary/10"
+          >
+            <img src="https://www.gstatic.com/images/branding/product/1x/calendar_2020q4_48dp.png" alt="Google Calendar" className="h-4 w-4 mr-1" />
+            Google
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => { setShowForm(!showForm); setGoogleMode(false); }}>
             <Plus className="h-4 w-4 mr-1" />
             Collega
           </Button>
