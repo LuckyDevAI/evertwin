@@ -102,8 +102,7 @@ const FunctionsShowcase = () => {
           {functions.map((fn, i) => (
             <span
               key={i}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-sm select-none"
-              style={{ color: 'rgb(255, 215, 0)' }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-foreground/20 bg-foreground/10 text-sm font-medium select-none text-foreground shadow-sm hover:bg-foreground/15 transition-colors"
             >
               <span className="text-primary">{fn.icon}</span>
               {fn.label}
