@@ -34,17 +34,12 @@ interface FavoriteCity {
   country: string;
 }
 
+const MAX_FAVORITE_CITIES = 3;
+
 const DEFAULT_CITIES: FavoriteCity[] = [
   { name: "Roma", latitude: 41.9028, longitude: 12.4964, country: "Italia" },
   { name: "Milano", latitude: 45.4642, longitude: 9.19, country: "Italia" },
   { name: "Napoli", latitude: 40.8518, longitude: 14.2681, country: "Italia" },
-  { name: "Londra", latitude: 51.5074, longitude: -0.1278, country: "Regno Unito" },
-  { name: "Parigi", latitude: 48.8566, longitude: 2.3522, country: "Francia" },
-  { name: "New York", latitude: 40.7128, longitude: -74.006, country: "USA" },
-  { name: "Tokyo", latitude: 35.6762, longitude: 139.6503, country: "Giappone" },
-  { name: "Barcellona", latitude: 41.3874, longitude: 2.1686, country: "Spagna" },
-  { name: "Berlino", latitude: 52.52, longitude: 13.405, country: "Germania" },
-  { name: "Dubai", latitude: 25.2048, longitude: 55.2708, country: "EAU" },
 ];
 
 const STORAGE_KEY = "weather_favorite_cities";
