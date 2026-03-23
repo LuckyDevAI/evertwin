@@ -482,7 +482,7 @@ const WeatherManager = () => {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display text-lg font-semibold flex items-center gap-2">
             <Star className="h-5 w-5 text-primary" />
-            Città preferite
+            Città preferite ({favoriteCities.length}/{MAX_FAVORITE_CITIES})
           </h3>
           <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>
             {editing ? <X className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
