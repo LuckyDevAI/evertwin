@@ -507,7 +507,10 @@ const WeatherManager = () => {
             </div>
 
             {/* Search results */}
-            {searchResults.length > 0 && (
+            {favoriteCities.length >= MAX_FAVORITE_CITIES && (
+              <p className="text-xs text-muted-foreground text-center">Hai raggiunto il massimo di {MAX_FAVORITE_CITIES} città. Rimuovine una per aggiungerne un'altra.</p>
+            )}
+            {searchResults.length > 0 && favoriteCities.length < MAX_FAVORITE_CITIES && (
               <div className="space-y-1 border border-border rounded-xl p-2">
                 {searchResults.map((r, i) => (
                   <button
