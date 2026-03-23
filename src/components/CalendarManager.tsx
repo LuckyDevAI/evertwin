@@ -210,10 +210,26 @@ const CalendarManager = () => {
       {showForm && (
         <Card className="border-primary/20">
           <CardContent className="pt-4 space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Collega Calendario</h4>
-            <p className="text-xs text-muted-foreground">
-              Inserisci l'URL iCal/CalDAV del tuo calendario. Per Google Calendar: Impostazioni → Calendario → Indirizzo segreto in formato iCal.
-            </p>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+              {googleMode && <img src="https://www.gstatic.com/images/branding/product/1x/calendar_2020q4_48dp.png" alt="" className="h-5 w-5" />}
+              {googleMode ? 'Collega Google Calendar' : 'Collega Calendario'}
+            </h4>
+            {googleMode ? (
+              <div className="text-xs text-muted-foreground space-y-2 bg-muted/50 rounded-lg p-3">
+                <p className="font-medium text-foreground">Come ottenere l'URL iCal:</p>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Apri <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener noreferrer" className="text-primary underline">Google Calendar → Impostazioni</a></li>
+                  <li>Clicca sul calendario desiderato nella colonna sinistra</li>
+                  <li>Scorri fino a <strong>"Indirizzo segreto in formato iCal"</strong></li>
+                  <li>Copia l'URL e incollalo qui sotto</li>
+                </ol>
+                <p className="text-muted-foreground/70">⚠️ Non servono username e password per Google Calendar.</p>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Inserisci l'URL iCal/CalDAV del tuo calendario.
+              </p>
+            )}
             <Input
               placeholder="Nome calendario"
               value={label}
