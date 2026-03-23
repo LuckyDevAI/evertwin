@@ -383,6 +383,7 @@ const WeatherManager = () => {
   };
 
   const handleAddCity = (result: GeoSearchResult) => {
+    if (favoriteCities.length >= MAX_FAVORITE_CITIES) return;
     const exists = favoriteCities.some(c => c.latitude === result.latitude && c.longitude === result.longitude);
     if (exists) return;
     const newCity: FavoriteCity = {
