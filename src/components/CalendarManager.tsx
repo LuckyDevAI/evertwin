@@ -37,6 +37,7 @@ const CalendarManager = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [activeConnId, setActiveConnId] = useState<string | null>(null);
+  const [googleMode, setGoogleMode] = useState(false);
 
   // Fetch saved connections
   const { data: connections = [] } = useQuery({
