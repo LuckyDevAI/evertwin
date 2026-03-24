@@ -719,8 +719,8 @@ const Home = () => {
                   data-tab-index={index}
                   className={`inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-medium rounded-full border transition-all duration-200 select-none ${
                     activeTab === id 
-                      ? "bg-foreground/15 border-foreground/30 text-foreground shadow-sm" 
-                      : "bg-foreground/5 border-foreground/15 text-foreground/80 hover:bg-foreground/10"
+                      ? "bg-primary/15 border-primary/40 text-primary shadow-sm" 
+                      : "bg-foreground/5 border-foreground/15 text-primary/70 hover:bg-primary/10"
                   }`}
                 >
                   <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
