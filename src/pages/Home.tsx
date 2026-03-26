@@ -921,10 +921,10 @@ const Home = () => {
                 key={label}
                 type="button"
                 onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
-                className={`px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all text-primary ${
+                className={`inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-full border transition-all duration-200 select-none ${
                   selectedUpcoming === label 
-                    ? "bg-primary/20 ring-1 ring-primary/40 opacity-100" 
-                    : "bg-secondary/30 hover:bg-secondary/50 hover:opacity-80"
+                    ? "bg-primary/10 border-primary/30 text-primary opacity-100" 
+                    : "bg-transparent border-primary/15 text-primary/50 hover:text-primary/70 hover:border-primary/25"
                 }`}
               >
                 {icon} {label}
