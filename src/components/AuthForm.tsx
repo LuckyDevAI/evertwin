@@ -39,6 +39,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // CAPTCHA validation (web only) - show toast instead of disabling button
+    if (!isNative && !captchaChecked) {
+      toast.error("Conferma di non essere un robot");
+      return;
+    }
+
     if (!email.trim() || !password.trim()) {
       toast.error("Inserisci email e password");
       return;
@@ -482,7 +488,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           type="submit"
           variant="glow"
           className="w-full"
-          disabled={loading || socialLoading !== null || (!isNative && !captchaChecked)}
+          disabled={loading || socialLoading !== null}
         >
           {loading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
