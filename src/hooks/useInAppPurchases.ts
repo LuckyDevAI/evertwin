@@ -102,12 +102,12 @@ export const useInAppPurchases = (userId?: string) => {
           if (hasWTNBridge()) {
             setState((s) => ({ ...s, ready: true, loading: false }));
           } else {
-            console.error("[IAP] WebToNative bridge not available after timeout");
+            console.warn("[IAP] WebToNative bridge not available after timeout — buttons will show toast");
             setState((s) => ({
               ...s,
               loading: false,
               ready: false,
-              error: "Store non disponibile. Riprova più tardi.",
+              error: null,
             }));
           }
         }, 3000);
