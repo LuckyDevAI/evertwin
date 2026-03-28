@@ -1,17 +1,15 @@
-import { lazy, Suspense, useState, useEffect, useCallback } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { lazy, Suspense, useState, useCallback } from "react";
+import { Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 import RoleGuard from "./components/RoleGuard";
 import { useOneSignal } from "./hooks/useOneSignal";
 import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
 import NativeSplashScreen, { SPLASH_KEY } from "./components/NativeSplashScreen";
-import PageTransition from "./components/PageTransition";
 import { isNativeApp } from "./hooks/useIsNativeApp";
 
 const Index = lazy(() => import("./pages/Index"));
