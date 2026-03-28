@@ -41,37 +41,32 @@ const AppInner = () => {
 };
 
 const AnimatedRoutes = () => {
-  const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <PageTransition key={location.pathname}>
-        <Routes location={location}>
-          <Route path="/" element={<Index />} />
-          <Route path="/landing" element={<Navigate to="/" replace />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/viewer" element={<HeirViewer />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
-          <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
-          <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
-          <Route path="/install" element={<Install />} />
-          <Route path="/store" element={<Store />} />
-          <Route path="/plans" element={<Plans />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/backups" element={<Backups />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/privacy-eula" element={<PrivacyEula />} />
-          <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
-          <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
-          <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
-          <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
-          <Route path="/sitemap" element={<Sitemap />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/csae-policy" element={<CsaePolicy />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </PageTransition>
-    </AnimatePresence>
+    <Routes>
+      <Route path="/" element={<Index />} />
+      <Route path="/landing" element={<Navigate to="/" replace />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/viewer" element={<HeirViewer />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
+      <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
+      <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
+      <Route path="/install" element={<Install />} />
+      <Route path="/store" element={<Store />} />
+      <Route path="/plans" element={<Plans />} />
+      <Route path="/faq" element={<FAQ />} />
+      <Route path="/backups" element={<Backups />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/privacy-eula" element={<PrivacyEula />} />
+      <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
+      <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
+      <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
+      <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
+      <Route path="/sitemap" element={<Sitemap />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/csae-policy" element={<CsaePolicy />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 };
 
