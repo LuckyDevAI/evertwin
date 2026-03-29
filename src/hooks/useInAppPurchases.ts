@@ -126,7 +126,7 @@ export const useInAppPurchases = (userId?: string) => {
     async (productId: string) => {
       const WTN = (window as any).WTN;
       if (!WTN?.inAppPurchase) {
-        setState((s) => ({ ...s, error: "Store non disponibile" }));
+        // Don't set error state — just return silently, caller handles toast
         return;
       }
 
