@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isNativeApp } from "@/hooks/useIsNativeApp";
 
 // Product IDs - must match App Store Connect / Google Play Console
 const SUBSCRIPTION_PRODUCTS = [
@@ -32,7 +33,24 @@ export type IAPState = {
   platform: "android" | "ios" | "web";
 };
 
+type NativePurchaseBridge = {
+  inAppPurchase?: (params: any) => void;
+  getAllPurchases?: (params: { callback: (data: any) => void }) => void;
+};
+
+const getNativeBridge = (): NativePurchaseBridge | null => {
+  const bridge =
+    (window as any).WTN ??
+    (window as any).w2n ??
+    (window as any).WebToNative ??
+    (window as any).nativeApp;
+
+  return bridge && typeof bridge === "object" ? bridge : null;
+};
+
 const detectPlatform = (): "android" | "ios" | "web" => {
+  if (!isNativeApp()) return "web";
+
   const ua = navigator.userAgent.toLowerCase();
   if (ua.includes("android")) return "android";
   if (ua.includes("iphone") || ua.includes("ipad") || ua.includes("ipod")) return "ios";
@@ -41,7 +59,7 @@ const detectPlatform = (): "android" | "ios" | "web" => {
 
 /** Check if WebToNative IAP bridge is available */
 const hasWTNBridge = (): boolean => {
-  return !!(window as any).WTN?.inAppPurchase;
+  return !!getNativeBridge()?.inAppPurchase;
 };
 
 export const useInAppPurchases = (userId?: string) => {
@@ -85,47 +103,56 @@ export const useInAppPurchases = (userId?: string) => {
         ...s,
         loading: false,
         ready: false,
-        error: "In-app purchases are only available on mobile devices",
+        error: null,
       }));
       return;
     }
 
-    // Wait a moment for the bridge to be available
+    let attempts = 0;
+    const maxAttempts = 12;
+
     const checkBridge = () => {
       if (hasWTNBridge()) {
         console.log("[IAP] WebToNative bridge detected");
         setState((s) => ({ ...s, ready: true, loading: false }));
-      } else {
-        console.warn("[IAP] WebToNative bridge not found, retrying...");
-        // Retry up to 3 seconds
-        setTimeout(() => {
-          if (hasWTNBridge()) {
-            setState((s) => ({ ...s, ready: true, loading: false }));
-          } else {
-            console.warn("[IAP] WebToNative bridge not available after timeout — buttons will show toast");
-            setState((s) => ({
-              ...s,
-              loading: false,
-              ready: false,
-              error: null,
-            }));
-          }
-        }, 3000);
+        return true;
       }
+
+      attempts += 1;
+      if (attempts >= maxAttempts) {
+        console.warn("[IAP] WebToNative bridge not available after timeout — buttons will show toast");
+        setState((s) => ({
+          ...s,
+          loading: false,
+          ready: false,
+          error: null,
+        }));
+        return true;
+      }
+
+      return false;
     };
 
-    // Check immediately or after a short delay
-    if (document.readyState === "complete") {
-      checkBridge();
-    } else {
-      window.addEventListener("load", checkBridge, { once: true });
-    }
+    if (checkBridge()) return;
+
+    const interval = window.setInterval(() => {
+      if (checkBridge()) {
+        window.clearInterval(interval);
+      }
+    }, 250);
+
+    window.addEventListener("load", checkBridge);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("load", checkBridge);
+    };
   }, [platform]);
 
   const purchase = useCallback(
     async (productId: string) => {
-      const WTN = (window as any).WTN;
-      if (!WTN?.inAppPurchase) {
+      const bridge = getNativeBridge();
+      if (!bridge?.inAppPurchase) {
         // Don't set error state — just return silently, caller handles toast
         return;
       }
@@ -152,7 +179,7 @@ export const useInAppPurchases = (userId?: string) => {
                     platform,
                     productId,
                     receipt: data.receiptData,
-                    transactionId: data.transactionId || data.orderId,
+                    transactionId: data.transactionId || data.orderId || data.purchaseToken,
                   },
                 });
 
@@ -198,7 +225,7 @@ export const useInAppPurchases = (userId?: string) => {
           purchaseParams.isConsumable = false;
         }
 
-        WTN.inAppPurchase(purchaseParams);
+        bridge.inAppPurchase(purchaseParams);
       } catch (err: any) {
         console.error("[IAP] Purchase error:", err);
         setState((s) => ({
@@ -211,30 +238,63 @@ export const useInAppPurchases = (userId?: string) => {
     [platform, userId],
   );
 
-  const restorePurchases = useCallback(async () => {
-    const WTN = (window as any).WTN;
-    if (!WTN?.getAllPurchases) {
-      setState((s) => ({ ...s, error: "Ripristino non disponibile" }));
-      return;
+  const restorePurchases = useCallback(async (): Promise<boolean> => {
+    const bridge = getNativeBridge();
+    if (!bridge?.getAllPurchases) {
+      setState((s) => ({ ...s, error: null }));
+      return false;
     }
 
     setState((s) => ({ ...s, loading: true, error: null }));
 
     try {
-      WTN.getAllPurchases({
-        callback: async (data: any) => {
-          console.log("[IAP] Restore callback:", data);
-          if (data.receiptData) {
-            // Validate each restored purchase
-            await supabase.functions.invoke("validate-purchase", {
-              body: {
-                platform,
-                receipt: data.receiptData,
-                restore: true,
-              },
-            });
+      return await new Promise<boolean>((resolve) => {
+        bridge.getAllPurchases!({
+          callback: async (data: any) => {
+            console.log("[IAP] Restore callback:", data);
 
-            // Refresh subscription
+            const rawPurchases = Array.isArray(data)
+              ? data
+              : Array.isArray(data?.purchases)
+                ? data.purchases
+                : data
+                  ? [data]
+                  : [];
+
+            const restoredPurchases = rawPurchases
+              .map((entry: any) => ({
+                productId: entry.productId || entry.id,
+                transactionId:
+                  entry.transactionId ||
+                  entry.orderId ||
+                  entry.purchaseToken ||
+                  entry.originalTransactionId,
+                receipt: entry.receiptData || entry.receipt || data?.receiptData || data?.receipt,
+              }))
+              .filter((entry: any) => entry.productId && entry.transactionId);
+
+            if (restoredPurchases.length === 0) {
+              setState((s) => ({ ...s, loading: false, error: null }));
+              resolve(false);
+              return;
+            }
+
+            const results = await Promise.all(
+              restoredPurchases.map((entry: any) =>
+                supabase.functions.invoke("validate-purchase", {
+                  body: {
+                    platform,
+                    productId: entry.productId,
+                    transactionId: entry.transactionId,
+                    receipt: entry.receipt,
+                    restore: true,
+                  },
+                }),
+              ),
+            );
+
+            const hasValidationError = results.some((result) => result.error);
+
             if (userId) {
               const { data: sub } = await supabase
                 .from("subscriptions")
@@ -242,18 +302,27 @@ export const useInAppPurchases = (userId?: string) => {
                 .eq("user_id", userId)
                 .eq("is_active", true)
                 .maybeSingle();
+
               if (sub) {
-                setState((s) => ({ ...s, currentPlan: sub.plan, loading: false }));
+                setState((s) => ({ ...s, currentPlan: sub.plan, loading: false, error: null }));
+                resolve(true);
                 return;
               }
             }
-          }
-          setState((s) => ({ ...s, loading: false }));
-        },
+
+            setState((s) => ({
+              ...s,
+              loading: false,
+              error: hasValidationError ? "Ripristino acquisti non riuscito" : null,
+            }));
+            resolve(!hasValidationError);
+          },
+        });
       });
     } catch (err: any) {
       console.error("[IAP] Restore error:", err);
       setState((s) => ({ ...s, error: err.message || "Errore nel ripristino", loading: false }));
+      return false;
     }
   }, [platform, userId]);
 

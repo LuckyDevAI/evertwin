@@ -13,8 +13,8 @@ const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly
   eterny_oro: { plan: "oro", storageGb: 15, priceYearly: 20 },
   eterny_platino: { plan: "platino", storageGb: 30, priceYearly: 30 },
   eterny_palladio: { plan: "palladio", storageGb: 70, priceYearly: 50 },
-  eterny_plutonio: { plan: "plutonio", storageGb: 120, priceYearly: 70 },
-  eterny_uranio: { plan: "uranio", storageGb: 200, priceYearly: 100 },
+  eterny_uranio: { plan: "uranio", storageGb: 120, priceYearly: 70 },
+  eterny_plutonio: { plan: "plutonio", storageGb: 200, priceYearly: 100 },
 };
 
 // ── Apple App Store Server API v2 ──────────────────────────────
@@ -155,7 +155,7 @@ serve(async (req) => {
     const userId = userData.user.id;
 
     // Parse request body
-    const { platform, productId, transactionId, receipt } = await req.json();
+    const { platform, productId, transactionId, receipt, restore } = await req.json();
 
     if (!platform || !productId) {
       return new Response(JSON.stringify({ error: "Missing platform or productId" }), {
@@ -179,7 +179,12 @@ serve(async (req) => {
       });
     }
 
-    console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}`);
+    console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}, restore=${!!restore}`);
+
+    // Calculate dates
+    const now = new Date();
+    const expiresAt = new Date(now);
+    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
 
     // ── Server-side receipt validation ──
     if (platform === "ios") {
@@ -199,6 +204,14 @@ serve(async (req) => {
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
+
+      if (appleResult.expiresDate) {
+        const verifiedExpiry = new Date(Number(appleResult.expiresDate));
+        if (!Number.isNaN(verifiedExpiry.getTime())) {
+          expiresAt.setTime(verifiedExpiry.getTime());
+        }
+      }
+
       console.log(`Apple verification OK: product=${appleResult.productId}`);
     }
     // TODO: Add Google Play verification when credentials are available
@@ -219,11 +232,6 @@ serve(async (req) => {
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    // Calculate dates
-    const now = new Date();
-    const expiresAt = new Date(now);
-    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
 
     // Deactivate any existing active subscription
     await adminClient
