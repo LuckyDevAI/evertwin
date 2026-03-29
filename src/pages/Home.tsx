@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense, Component, ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
@@ -282,9 +282,9 @@ const Home = () => {
       if (document.visibilityState !== "visible") return;
       const elapsed = Date.now() - lastVisible;
       const timeSinceMount = Date.now() - mountedAt;
-      // Skip reload in the first 30s after mount (OAuth return window)
-      // and require at least 30s in background to avoid breaking auth flows
-      if (timeSinceMount > 30000 && elapsed > 30000) {
+      // Skip reload in the first 60s after mount (OAuth return window)
+      // and require at least 5 minutes in background to avoid constant reloads
+      if (timeSinceMount > 60000 && elapsed > 300000) {
         lastVisible = Date.now();
         window.location.reload();
       } else {
@@ -320,7 +320,7 @@ const Home = () => {
     return rel?.label || t('rel.owner');
   };
 
-  const tabs: { id: TabId; icon: typeof MessageCircle; label: string }[] = (() => {
+  const tabs = useMemo<{ id: TabId; icon: typeof MessageCircle; label: string }[]>(() => {
     const rest = [
       { id: "localai" as TabId, icon: Cpu, label: t('tab.localai') },
       { id: "agenda" as TabId, icon: CalendarCheck2, label: t('tab.agenda') },
@@ -365,9 +365,8 @@ const Home = () => {
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
       ...rest,
     ];
-    // On the public website, show only essential tabs
     return isNative ? allTabs : allTabs.filter(tab => WEB_TABS.has(tab.id));
-  })();
+  }, [isNative, currentLanguage, t]);
 
   // Detect which row each tab button is on (for row-based flag coloring)
   useEffect(() => {
