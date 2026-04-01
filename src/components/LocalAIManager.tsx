@@ -187,13 +187,19 @@ const LocalAIManager = () => {
         },
       };
 
-      // Add custom appConfig for community-hosted models (e.g. Gemma 3)
+      // Add custom appConfig for community-hosted or HF models
       if (selectedModelInfo?.custom) {
+        const libPrefix = (webllm as any).modelLibURLPrefix || "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/";
+        const libVersion = (webllm as any).modelVersion || "v0_2_80";
+        let modelLib = selectedModelInfo.custom.model_lib;
+        if (modelLib.startsWith("__USE_WEBLLM_PREFIX__/")) {
+          modelLib = libPrefix + libVersion + "/" + modelLib.replace("__USE_WEBLLM_PREFIX__/", "");
+        }
         engineOptions.appConfig = {
           model_list: [{
             model_id: selectedModelId,
             model: selectedModelInfo.custom.model,
-            model_lib: selectedModelInfo.custom.model_lib,
+            model_lib: modelLib,
           }],
         };
       }
