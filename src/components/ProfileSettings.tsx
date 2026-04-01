@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Calendar, Loader2, Save, AlertCircle } from "lucide-react";
+import { Calendar, Loader2, Save, AlertCircle, LogOut } from "lucide-react";
+import DeleteAccountButton from "@/components/DeleteAccountButton";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface ProfileData {
@@ -195,37 +196,24 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         {t('settings.save')}
       </Button>
 
-      {/* Cancella Account — Apple Guideline 5.1.1(v) */}
-      <div id="delete-account" className="pt-6 border-t border-destructive/30">
-        <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 space-y-3">
-          <h4 className="font-semibold text-destructive flex items-center gap-2">
-            <AlertCircle className="h-4 w-4" />
-            Eliminazione Account
-          </h4>
-          <p className="text-sm text-muted-foreground">
-            Elimina permanentemente il tuo account e tutti i dati associati. Questa azione è irreversibile.
-          </p>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={async () => {
-              if (!confirm("Sei sicuro di voler cancellare il tuo account?\n\nTutti i tuoi dati verranno eliminati in modo IRREVERSIBILE.")) return;
-              if (!confirm("ULTIMA CONFERMA: questa azione non può essere annullata. Procedere?")) return;
-              try {
-                const { error } = await supabase.functions.invoke("admin-delete-user", {
-                  body: { user_id: (await supabase.auth.getUser()).data.user?.id },
-                });
-                if (error) throw error;
-                await supabase.auth.signOut();
-                window.location.href = "/landing";
-              } catch {
-                toast.error("Errore nella cancellazione dell'account. Contatta il supporto.");
-              }
-            }}
-          >
-            Cancella il mio account
-          </Button>
-        </div>
+      {/* Esci dall'account + Cancella Account */}
+      <div id="delete-account" className="pt-8 space-y-4">
+        {/* Esci dall'account — sfondo giallo */}
+        <Button
+          variant="outline"
+          size="lg"
+          className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2"
+          onClick={async () => {
+            await supabase.auth.signOut();
+            window.location.href = "/";
+          }}
+        >
+          <LogOut className="h-5 w-5" />
+          Esci dall'account
+        </Button>
+
+        {/* Cancella il mio account — sfondo rosso */}
+        <DeleteAccountButton />
       </div>
     </div>
   );
