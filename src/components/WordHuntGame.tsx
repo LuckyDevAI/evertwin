@@ -1128,7 +1128,7 @@ const WordHunt: React.FC = () => {
             ) : (
               <div className="space-y-3 max-h-80 overflow-y-auto">
                 {records.sessions.slice(0, 20).map((s) => (
-                  <div key={s.id} className="bg-white/5 rounded-lg p-3 text-sm">
+                  <div key={s.id} className="bg-secondary/30 rounded-lg p-3 text-sm">
                     <div className="flex justify-between mb-1">
                       <span className="text-white/50">{s.date}</span>
                       <span className="font-bold text-sky-300">{s.score} pts</span>
