@@ -1164,7 +1164,7 @@ const WordHunt: React.FC = () => {
 
   if (phase === "menu") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center justify-center p-4">
+      <div className="text-foreground flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
           {/* Title */}
           <div className="text-center mb-8">
