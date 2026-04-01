@@ -1552,3 +1552,4 @@ const WordHunt: React.FC = () => {
 };
 
 export default WordHunt;
+export { WordHunt as WordHuntGame };
