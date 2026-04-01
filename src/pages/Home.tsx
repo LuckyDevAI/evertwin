@@ -554,10 +554,11 @@ const Home = () => {
                       <ProfilePhotoUploader />
                       <BiometricSettings />
                       <StorageQuotaDisplay />
-                      <div className="pt-4 border-t border-border space-y-3">
-                        <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
-                          <LogOut className="h-4 w-4 mr-2" />Esci dall'account
+                      <div className="pt-4 border-t border-border space-y-4">
+                        <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
+                          <LogOut className="h-5 w-5" />Esci dall'account
                         </Button>
+                        <DeleteAccountButton />
                       </div>
                     </div>
                   </div>
