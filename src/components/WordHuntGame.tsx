@@ -1087,7 +1087,7 @@ const WordHunt: React.FC = () => {
                   const [l, g, t] = key.split("_");
                   return (
                     <div key={key} className="flex justify-between items-center text-sm">
-                      <span className="text-white/70">
+                      <span className="text-foreground/70">
                         {l.toUpperCase()} {g}×{g} | {t === "inf" ? "∞" : t + " min"}
                       </span>
                       <span className="font-bold text-amber-300">{val} pts</span>
@@ -1176,12 +1176,12 @@ const WordHunt: React.FC = () => {
                 HUNT
               </span>
             </h1>
-            <p className="text-white/50 text-sm">Trova più parole che puoi!</p>
+            <p className="text-muted-foreground text-sm">Trova più parole che puoi!</p>
           </div>
 
           {/* Language */}
           <div className="mb-5">
-            <label className="block text-xs text-white/40 mb-2 uppercase tracking-wider">Lingua</label>
+            <label className="block text-xs text-muted-foreground mb-2 uppercase tracking-wider">Lingua</label>
             <div className="flex gap-2">
               {(["it", "en"] as Lang[]).map((l) => (
                 <button
@@ -1189,8 +1189,8 @@ const WordHunt: React.FC = () => {
                   onClick={() => setLang(l)}
                   className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all ${
                     lang === l
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
-                      : "bg-white/5 hover:bg-white/10"
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                      : "bg-secondary hover:bg-secondary/80"
                   }`}
                 >
                   {l === "it" ? "🇮🇹 Italiano" : "🇬🇧 English"}
@@ -1201,7 +1201,7 @@ const WordHunt: React.FC = () => {
 
           {/* Grid size */}
           <div className="mb-5">
-            <label className="block text-xs text-white/40 mb-2 uppercase tracking-wider">Griglia</label>
+            <label className="block text-xs text-muted-foreground mb-2 uppercase tracking-wider">Griglia</label>
             <div className="flex gap-2">
               {GRID_SIZES.map((g) => (
                 <button
@@ -1209,8 +1209,8 @@ const WordHunt: React.FC = () => {
                   onClick={() => setGridSize(g.value)}
                   className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all ${
                     gridSize === g.value
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
-                      : "bg-white/5 hover:bg-white/10"
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                      : "bg-secondary hover:bg-secondary/80"
                   }`}
                 >
                   {g.label}
@@ -1221,7 +1221,7 @@ const WordHunt: React.FC = () => {
 
           {/* Time */}
           <div className="mb-8">
-            <label className="block text-xs text-white/40 mb-2 uppercase tracking-wider">Tempo</label>
+            <label className="block text-xs text-muted-foreground mb-2 uppercase tracking-wider">Tempo</label>
             <div className="grid grid-cols-4 gap-2">
               {TIME_OPTIONS.map((t) => (
                 <button
@@ -1229,12 +1229,12 @@ const WordHunt: React.FC = () => {
                   onClick={() => setTimeOption(t.value)}
                   className={`py-2.5 rounded-lg text-center transition-all ${
                     timeOption === t.value
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
-                      : "bg-white/5 hover:bg-white/10"
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                      : "bg-secondary hover:bg-secondary/80"
                   }`}
                 >
                   <div className="font-bold text-sm">{t.label}</div>
-                  <div className="text-[10px] text-white/50">{t.desc}</div>
+                  <div className="text-[10px] text-muted-foreground">{t.desc}</div>
                 </button>
               ))}
             </div>
@@ -1243,7 +1243,7 @@ const WordHunt: React.FC = () => {
           {/* Start */}
           <button
             onClick={startGame}
-            className="w-full py-4 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 rounded-xl font-black text-lg tracking-wide shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 transition-all hover:scale-[1.02] active:scale-95"
+            className="w-full py-4 bg-primary text-primary-foreground rounded-xl font-black text-lg tracking-wide shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 transition-all hover:scale-[1.02] active:scale-95"
           >
             GIOCA!
           </button>
@@ -1251,7 +1251,7 @@ const WordHunt: React.FC = () => {
           {/* Records button */}
           <button
             onClick={() => setShowRecords(true)}
-            className="w-full mt-3 py-3 bg-white/5 hover:bg-white/10 rounded-xl font-semibold text-sm transition-colors"
+            className="w-full mt-3 py-3 bg-secondary hover:bg-secondary/80 rounded-xl font-semibold text-sm transition-colors"
           >
             🏆 Record & Sessioni
           </button>
@@ -1279,7 +1279,7 @@ const WordHunt: React.FC = () => {
               </div>
             )}
             <h2 className="text-3xl font-black mb-1">Partita Finita!</h2>
-            <p className="text-white/50 text-sm">
+            <p className="text-muted-foreground text-sm">
               {lang.toUpperCase()} | {gridSize}×{gridSize} |{" "}
               {timeOption ? timeOption + " min" : "∞"}
             </p>
@@ -1287,24 +1287,24 @@ const WordHunt: React.FC = () => {
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="bg-white/5 rounded-xl p-3 text-center">
+            <div className="bg-secondary/50 rounded-xl border border-border p-3 text-center">
               <div className="text-2xl font-black text-amber-400">{score}</div>
-              <div className="text-xs text-white/50">Punti</div>
+              <div className="text-xs text-muted-foreground">Punti</div>
             </div>
-            <div className="bg-white/5 rounded-xl p-3 text-center">
+            <div className="bg-secondary/50 rounded-xl border border-border p-3 text-center">
               <div className="text-2xl font-black text-emerald-400">{foundWords.length}</div>
-              <div className="text-xs text-white/50">Parole</div>
+              <div className="text-xs text-muted-foreground">Parole</div>
             </div>
-            <div className="bg-white/5 rounded-xl p-3 text-center">
+            <div className="bg-secondary/50 rounded-xl border border-border p-3 text-center">
               <div className="text-2xl font-black text-sky-400">
                 {foundWords.reduce((best, fw) => Math.max(best, fw.word.length), 0)}
               </div>
-              <div className="text-xs text-white/50">Max Lett.</div>
+              <div className="text-xs text-muted-foreground">Max Lett.</div>
             </div>
           </div>
 
           {/* Found words */}
-          <div className="bg-white/5 rounded-xl p-4 mb-4">
+          <div className="bg-secondary/50 rounded-xl border border-border p-4 mb-4">
             <h3 className="font-semibold text-emerald-400 mb-2 text-sm">
               Parole trovate ({foundWords.length})
             </h3>
@@ -1324,7 +1324,7 @@ const WordHunt: React.FC = () => {
 
           {/* Words you missed */}
           {unfoundWords.length > 0 && (
-            <div className="bg-white/5 rounded-xl p-4 mb-6">
+            <div className="bg-secondary/50 rounded-xl border border-border p-4 mb-6">
               <h3 className="font-semibold text-red-400 mb-2 text-sm">
                 Parole mancate (prime {Math.min(unfoundWords.length, 30)})
               </h3>
@@ -1351,7 +1351,7 @@ const WordHunt: React.FC = () => {
             </button>
             <button
               onClick={() => setPhase("menu")}
-              className="flex-1 py-3 bg-white/10 hover:bg-white/15 rounded-xl font-semibold transition-colors"
+              className="flex-1 py-3 bg-secondary hover:bg-secondary/80 rounded-xl font-semibold transition-colors"
             >
               Menu
             </button>
@@ -1381,12 +1381,12 @@ const WordHunt: React.FC = () => {
                 endGame();
               }
             }}
-            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs transition-colors"
+            className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-xs transition-colors"
           >
             ✕ Esci
           </button>
           <div className="text-center">
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-muted-foreground">
               {lang.toUpperCase()} {gridSize}×{gridSize}
             </span>
           </div>
@@ -1396,13 +1396,13 @@ const WordHunt: React.FC = () => {
         </div>
 
         {/* Timer bar */}
-        <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+        <div className="w-full h-2 bg-secondary rounded-full overflow-hidden mb-1">
           <div
             className={`h-full bg-gradient-to-r ${timerColor} rounded-full transition-all duration-1000 ease-linear`}
             style={{ width: `${timerPercent}%` }}
           />
         </div>
-        <div className="text-center text-sm font-mono text-white/60">
+        <div className="text-center text-sm font-mono text-muted-foreground">
           {formatTime(timeLeft)}
         </div>
       </div>
@@ -1416,7 +1416,7 @@ const WordHunt: React.FC = () => {
                 ? "bg-emerald-500/30 text-emerald-300"
                 : feedback.type === "err"
                 ? "bg-red-500/30 text-red-300"
-                : "bg-white/10 text-white"
+                : "bg-secondary text-foreground"
             } transition-colors`}
           >
             {currentWord}
@@ -1430,7 +1430,7 @@ const WordHunt: React.FC = () => {
             {feedback.msg}
           </div>
         ) : (
-          <div className="text-white/20 text-sm">Trascina sulle lettere</div>
+          <div className="text-muted-foreground/50 text-sm">Trascina sulle lettere</div>
         )}
       </div>
 
@@ -1499,7 +1499,7 @@ const WordHunt: React.FC = () => {
                       : isLast
                       ? "bg-gradient-to-br from-amber-500 to-orange-500 scale-110 shadow-lg shadow-amber-500/40"
                       : "bg-gradient-to-br from-purple-600/80 to-pink-600/80 scale-105"
-                    : "bg-white/10 hover:bg-white/15"
+                    : "bg-secondary hover:bg-secondary/80"
                 }`}
                 style={{
                   width: cellSize,
@@ -1512,7 +1512,7 @@ const WordHunt: React.FC = () => {
               >
                 <span>{cell.letter}</span>
                 <span
-                  className="text-white/30 font-normal"
+                  className="text-muted-foreground font-normal"
                   style={{ fontSize: cellSize * 0.15 }}
                 >
                   {cell.points}
@@ -1525,10 +1525,10 @@ const WordHunt: React.FC = () => {
 
       {/* Found words list */}
       <div className="w-full max-w-lg px-4 mt-4 flex-1 overflow-hidden">
-        <div className="text-xs text-white/40 mb-2">
+        <div className="text-xs text-muted-foreground mb-2">
           Trovate: {foundWords.length}{" "}
           {allValidWords.size > 0 && (
-            <span className="text-white/20">/ {allValidWords.size} possibili</span>
+            <span className="text-muted-foreground/50">/ {allValidWords.size} possibili</span>
           )}
         </div>
         <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pb-4">
