@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "VoiceSuite",
-    "version": "1.20.0",
+    "version": "1.20.10",
     "platforms": ["web", "ios", "android"]
   },
   "audio": {
