@@ -3,12 +3,18 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import { toast } from "sonner";
+import SEOHead from "@/components/SEOHead";
 
 const Contact = () => {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Contatti"
+        description="Contatta il team di Gemello AI per assistenza, collaborazioni o informazioni."
+        path="/contact"
+      />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>

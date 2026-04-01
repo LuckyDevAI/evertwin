@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { HelmetProvider } from "react-helmet-async";
 import { registerSW } from "virtual:pwa-register";
 import "@fontsource/roboto-condensed/400.css";
 import "@fontsource/roboto-condensed/500.css";
@@ -45,4 +46,8 @@ if (import.meta.env.PROD) {
   });
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <HelmetProvider>
+    <App />
+  </HelmetProvider>
+);

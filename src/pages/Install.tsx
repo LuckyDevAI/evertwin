@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Check, Smartphone, Monitor, Share } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppFooter from "@/components/AppFooter";
+import SEOHead from "@/components/SEOHead";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -48,6 +49,11 @@ const Install = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
+      <SEOHead
+        title="Installa l'App"
+        description="Installa Gemello AI come app dal browser. Funziona offline, veloce e sempre aggiornata."
+        path="/install"
+      />
       <div className="max-w-md w-full space-y-8 text-center">
         <div>
           <img

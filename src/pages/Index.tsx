@@ -1,3 +1,4 @@
+import SEOHead from "@/components/SEOHead";
 import Navbar from "@/components/Navbar";
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
 import HeroSection from "@/components/HeroSection";
@@ -82,6 +83,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
+      <SEOHead path="/" />
       <StarfieldBackground />
       <div className="fixed inset-0 z-0 opacity-80 pointer-events-none">
         <Suspense fallback={null}>
