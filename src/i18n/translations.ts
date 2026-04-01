@@ -221,6 +221,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.chess': 'Scacchi',
     'tab.crossword': 'Cruciverba',
     'tab.sudoku': 'Sudoku',
+    'tab.wordhunt': 'Word Hunt',
     'tab.tips': 'Consigli',
     'tab.cuckoo': 'Cucù',
     'tab.faq': 'F.A.Q.',
