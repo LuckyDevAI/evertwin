@@ -1270,7 +1270,7 @@ const WordHunt: React.FC = () => {
       .slice(0, 30);
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center p-4">
+      <div className="text-foreground flex flex-col items-center p-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-6">
             {isNewBest && (
