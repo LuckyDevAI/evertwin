@@ -44,8 +44,8 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     size: "~1.1 GB",
     description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
     custom: {
-      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC/resolve/main/",
-      model_lib: "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/deepseek-r1-distill-qwen-1.5b-q4f16_1-MLC/lib/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
   {
@@ -54,8 +54,8 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     size: "~700 MB",
     description: "Modello Meta compatto, ottime capacità di ragionamento",
     custom: {
-      model: "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC/resolve/main/",
-      model_lib: "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/Llama-3.2-1B-Instruct-q4f16_1-MLC/lib/Llama-3.2-1B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-1B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
   {
@@ -64,8 +64,8 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     size: "~2.2 GB",
     description: "Modello Microsoft avanzato, eccellente qualità",
     custom: {
-      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC/resolve/main/",
-      model_lib: "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/Phi-3.5-mini-instruct-q4f16_1-MLC/lib/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
 ];
