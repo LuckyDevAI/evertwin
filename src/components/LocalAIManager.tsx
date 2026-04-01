@@ -120,23 +120,36 @@ const LocalAIManager = () => {
     }
   }, [messages]);
 
+  const isIOSDevice = useCallback(() => {
+    const ua = navigator.userAgent;
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }, []);
+
   const checkWebGPU = useCallback(async (): Promise<boolean> => {
     if (!navigator.gpu) {
-      setErrorMsg("Il tuo browser non supporta WebGPU. Usa Chrome 113+ o Edge 113+.");
+      if (isIOSDevice()) {
+        setErrorMsg("I modelli AI locali non sono ancora supportati su iPad/iPhone. Usa la sezione 'Parla con me AI' per chattare con il tuo gemello digitale tramite cloud.");
+      } else {
+        setErrorMsg("Il tuo browser non supporta WebGPU. Usa Chrome 113+ o Edge 113+.");
+      }
       return false;
     }
     try {
       const adapter = await navigator.gpu.requestAdapter();
       if (!adapter) {
-        setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
+        if (isIOSDevice()) {
+          setErrorMsg("I modelli AI locali non sono disponibili su questo dispositivo. Usa la sezione 'Parla con me AI' per l'assistente AI.");
+        } else {
+          setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
+        }
         return false;
       }
       return true;
     } catch {
-      setErrorMsg("Errore nell'accesso alla GPU.");
+      setErrorMsg("Errore nell'accesso alla GPU. Prova a usare l'assistente AI cloud nella sezione 'Parla con me AI'.");
       return false;
     }
-  }, []);
+  }, [isIOSDevice]);
 
   const loadModel = useCallback(async () => {
     setErrorMsg(null);
@@ -181,7 +194,12 @@ const LocalAIManager = () => {
       toast({ title: "Gemello 3AI pronto! 🤖", description: "100% locale — funziona anche offline" });
     } catch (err: any) {
       console.error("Error loading model:", err);
-      setErrorMsg(err.message || "Errore nel caricamento del modello");
+      const msg = err.message || "Errore nel caricamento del modello";
+      if (isIOSDevice()) {
+        setErrorMsg("Download del modello non riuscito su questo dispositivo. I modelli AI locali richiedono WebGPU, non ancora disponibile su iPad/iPhone. Usa 'Parla con me AI' per l'assistente cloud.");
+      } else {
+        setErrorMsg(msg);
+      }
       setStatus("error");
     }
   }, [selectedModelId, checkWebGPU, toast]);
@@ -473,9 +491,12 @@ const LocalAIManager = () => {
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-              <p className="text-xs text-destructive">{errorMsg}</p>
+            <div className="p-3 rounded-lg bg-accent/50 border border-accent flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-xs text-foreground">{errorMsg}</p>
+                <p className="text-xs text-muted-foreground">Puoi continuare a usare tutte le altre funzionalità dell'app normalmente.</p>
+              </div>
             </div>
           )}
 
