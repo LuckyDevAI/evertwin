@@ -6,6 +6,7 @@ import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
+import SEOHead from "@/components/SEOHead";
 
 /* ── countdown target ── */
 const LAUNCH_DATE = new Date("2026-04-01T00:00:00");
