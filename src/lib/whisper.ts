@@ -26,6 +26,13 @@ export async function loadSTT() {
     );
 
     return sttPipeline;
+  } catch (err) {
+    console.error("STT model load failed:", err);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      throw new Error("Il modello di trascrizione vocale non è supportato su questo dispositivo. Usa il microfono di sistema per la dettatura.");
+    }
+    throw err;
   } finally {
     loading = false;
   }

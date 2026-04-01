@@ -194,7 +194,12 @@ const LocalAIManager = () => {
       toast({ title: "Gemello 3AI pronto! 🤖", description: "100% locale — funziona anche offline" });
     } catch (err: any) {
       console.error("Error loading model:", err);
-      setErrorMsg(err.message || "Errore nel caricamento del modello");
+      const msg = err.message || "Errore nel caricamento del modello";
+      if (isIOSDevice()) {
+        setErrorMsg("Download del modello non riuscito su questo dispositivo. I modelli AI locali richiedono WebGPU, non ancora disponibile su iPad/iPhone. Usa 'Parla con me AI' per l'assistente cloud.");
+      } else {
+        setErrorMsg(msg);
+      }
       setStatus("error");
     }
   }, [selectedModelId, checkWebGPU, toast]);
