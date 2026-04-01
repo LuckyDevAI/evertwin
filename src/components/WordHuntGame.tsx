@@ -1080,7 +1080,7 @@ const WordHunt: React.FC = () => {
           <div className="bg-secondary/50 backdrop-blur-sm rounded-xl p-4 mb-4 border border-border">
             <h3 className="font-semibold text-amber-400 mb-3">Migliori Punteggi</h3>
             {Object.keys(records.bestScore).length === 0 ? (
-              <p className="text-white/50 text-sm">Nessun record ancora. Gioca!</p>
+              <p className="text-muted-foreground text-sm">Nessun record ancora. Gioca!</p>
             ) : (
               <div className="space-y-2">
                 {Object.entries(records.bestScore).map(([key, val]) => {
