@@ -120,23 +120,36 @@ const LocalAIManager = () => {
     }
   }, [messages]);
 
+  const isIOSDevice = useCallback(() => {
+    const ua = navigator.userAgent;
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }, []);
+
   const checkWebGPU = useCallback(async (): Promise<boolean> => {
     if (!navigator.gpu) {
-      setErrorMsg("Il tuo browser non supporta WebGPU. Usa Chrome 113+ o Edge 113+.");
+      if (isIOSDevice()) {
+        setErrorMsg("I modelli AI locali non sono ancora supportati su iPad/iPhone. Usa la sezione 'Parla con me AI' per chattare con il tuo gemello digitale tramite cloud.");
+      } else {
+        setErrorMsg("Il tuo browser non supporta WebGPU. Usa Chrome 113+ o Edge 113+.");
+      }
       return false;
     }
     try {
       const adapter = await navigator.gpu.requestAdapter();
       if (!adapter) {
-        setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
+        if (isIOSDevice()) {
+          setErrorMsg("I modelli AI locali non sono disponibili su questo dispositivo. Usa la sezione 'Parla con me AI' per l'assistente AI.");
+        } else {
+          setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
+        }
         return false;
       }
       return true;
     } catch {
-      setErrorMsg("Errore nell'accesso alla GPU.");
+      setErrorMsg("Errore nell'accesso alla GPU. Prova a usare l'assistente AI cloud nella sezione 'Parla con me AI'.");
       return false;
     }
-  }, []);
+  }, [isIOSDevice]);
 
   const loadModel = useCallback(async () => {
     setErrorMsg(null);
