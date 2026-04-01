@@ -1102,7 +1102,7 @@ const WordHunt: React.FC = () => {
           <div className="bg-secondary/50 backdrop-blur-sm rounded-xl p-4 mb-4 border border-border">
             <h3 className="font-semibold text-emerald-400 mb-3">Parole più Lunghe</h3>
             {Object.keys(records.longestWord).length === 0 ? (
-              <p className="text-white/50 text-sm">Nessun record ancora.</p>
+              <p className="text-muted-foreground text-sm">Nessun record ancora.</p>
             ) : (
               <div className="space-y-2">
                 {Object.entries(records.longestWord).map(([key, val]) => {
