@@ -1124,7 +1124,7 @@ const WordHunt: React.FC = () => {
           <div className="bg-secondary/50 backdrop-blur-sm rounded-xl p-4 border border-border">
             <h3 className="font-semibold text-sky-400 mb-3">Ultime Sessioni</h3>
             {records.sessions.length === 0 ? (
-              <p className="text-white/50 text-sm">Nessuna sessione.</p>
+              <p className="text-muted-foreground text-sm">Nessuna sessione.</p>
             ) : (
               <div className="space-y-3 max-h-80 overflow-y-auto">
                 {records.sessions.slice(0, 20).map((s) => (
