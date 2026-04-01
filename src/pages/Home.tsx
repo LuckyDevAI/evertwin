@@ -856,6 +856,7 @@ const Home = () => {
             : activeTab === "chess" ? <ChessGame />
             : activeTab === "crossword" ? <CrosswordGame />
             : activeTab === "sudoku" ? <SudokuGame />
+            : activeTab === "wordhunt" ? <WordHuntGame />
             : activeTab === "loyalty" ? <LoyaltyCards />
             : activeTab === "calendar" ? <CalendarManager />
             : activeTab === "blog" ? <BlogManager />
