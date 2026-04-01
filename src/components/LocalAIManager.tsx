@@ -43,18 +43,30 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     name: "DeepSeek R1 1.5B",
     size: "~1.1 GB",
     description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
   },
   {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
     size: "~700 MB",
     description: "Modello Meta compatto, ottime capacità di ragionamento",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-1B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
   },
   {
     id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
     name: "Phi 3.5 Mini",
     size: "~2.2 GB",
     description: "Modello Microsoft avanzato, eccellente qualità",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
   },
 ];
 
@@ -175,13 +187,19 @@ const LocalAIManager = () => {
         },
       };
 
-      // Add custom appConfig for community-hosted models (e.g. Gemma 3)
+      // Add custom appConfig for community-hosted or HF models
       if (selectedModelInfo?.custom) {
+        const libPrefix = (webllm as any).modelLibURLPrefix || "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/";
+        const libVersion = (webllm as any).modelVersion || "v0_2_80";
+        let modelLib = selectedModelInfo.custom.model_lib;
+        if (modelLib.startsWith("__USE_WEBLLM_PREFIX__/")) {
+          modelLib = libPrefix + libVersion + "/" + modelLib.replace("__USE_WEBLLM_PREFIX__/", "");
+        }
         engineOptions.appConfig = {
           model_list: [{
             model_id: selectedModelId,
             model: selectedModelInfo.custom.model,
-            model_lib: selectedModelInfo.custom.model_lib,
+            model_lib: modelLib,
           }],
         };
       }
