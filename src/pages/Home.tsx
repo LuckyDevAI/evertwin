@@ -73,6 +73,7 @@ const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
 const BlogManager = lazy(() => import("@/components/BlogManager"));
 const TrashManager = lazy(() => import("@/components/TrashManager"));
 const NewsManager = lazy(() => import("@/components/NewsManager"));
+const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
@@ -553,10 +554,11 @@ const Home = () => {
                       <ProfilePhotoUploader />
                       <BiometricSettings />
                       <StorageQuotaDisplay />
-                      <div className="pt-4 border-t border-border space-y-3">
-                        <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
-                          <LogOut className="h-4 w-4 mr-2" />Esci dall'account
+                      <div className="pt-4 border-t border-border space-y-4">
+                        <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
+                          <LogOut className="h-5 w-5" />Esci dall'account
                         </Button>
+                        <DeleteAccountButton />
                       </div>
                     </div>
                   </div>
@@ -832,33 +834,12 @@ const Home = () => {
                   <ProfilePhotoUploader />
                   <BiometricSettings />
                   <StorageQuotaDisplay />
-                  <div className="pt-4 border-t border-border space-y-3">
-                    <Button variant="destructive" size="sm" onClick={handleLogout} className="w-full">
-                      <LogOut className="h-4 w-4 mr-2" />
+                  <div className="pt-4 border-t border-border space-y-4">
+                    <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
+                      <LogOut className="h-5 w-5" />
                       Esci dall'account
                     </Button>
-                    <div className="text-center">
-                      <button
-                        onClick={async () => {
-                          if (!confirm("Sei sicuro di voler cancellare il tuo account?\n\nTutti i tuoi dati verranno eliminati in modo IRREVERSIBILE.")) return;
-                          if (!confirm("ULTIMA CONFERMA: questa azione non può essere annullata. Procedere?")) return;
-                          try {
-                            const res = await supabase.functions.invoke("admin-delete-user", {
-                              body: { user_id: user.id },
-                            });
-                            if (res.error || res.data?.error) throw new Error(res.data?.error || "Errore");
-                            await supabase.auth.signOut();
-                            window.location.href = "/landing";
-                          } catch {
-                            toast.error("Errore nella cancellazione. Contatta il supporto.");
-                          }
-                        }}
-                        className="text-[11px] text-destructive/60 hover:text-destructive underline underline-offset-2 transition-colors"
-                        id="delete-account"
-                      >
-                        Cancella il mio account
-                      </button>
-                    </div>
+                    <DeleteAccountButton />
                   </div>
                 </div>
               </div>
