@@ -1109,7 +1109,7 @@ const WordHunt: React.FC = () => {
                   const [l, g, t] = key.split("_");
                   return (
                     <div key={key} className="flex justify-between items-center text-sm">
-                      <span className="text-white/70">
+                      <span className="text-muted-foreground">
                         {l.toUpperCase()} {g}×{g} | {t === "inf" ? "∞" : t + " min"}
                       </span>
                       <span className="font-bold text-emerald-300">{val} ({val.length} lett.)</span>
