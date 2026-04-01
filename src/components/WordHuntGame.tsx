@@ -1067,7 +1067,7 @@ const WordHunt: React.FC = () => {
   // ── Render: MENU ──
   if (showRecords) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white p-4 flex flex-col items-center">
+      <div className="text-foreground p-4 flex flex-col items-center">
         <div className="w-full max-w-lg">
           <button
             onClick={() => setShowRecords(false)}
