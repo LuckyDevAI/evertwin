@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import { toast } from "sonner";
+import SEOHead from "@/components/SEOHead";
 
 const Contact = () => {
   const navigate = useNavigate();
