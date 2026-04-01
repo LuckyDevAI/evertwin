@@ -1121,7 +1121,7 @@ const WordHunt: React.FC = () => {
           </div>
 
           {/* Recent sessions */}
-          <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4">
+          <div className="bg-secondary/50 backdrop-blur-sm rounded-xl p-4 border border-border">
             <h3 className="font-semibold text-sky-400 mb-3">Ultime Sessioni</h3>
             {records.sessions.length === 0 ? (
               <p className="text-white/50 text-sm">Nessuna sessione.</p>
