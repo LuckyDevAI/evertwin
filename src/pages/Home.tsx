@@ -334,6 +334,7 @@ const Home = () => {
       { id: "chess" as TabId, icon: Swords, label: t('tab.chess') },
       { id: "crossword" as TabId, icon: Grid3X3, label: t('tab.crossword') },
       { id: "sudoku" as TabId, icon: Hash, label: t('tab.sudoku') },
+      { id: "wordhunt" as TabId, icon: Sparkles, label: t('tab.wordhunt') },
       { id: "tips" as TabId, icon: Lightbulb, label: t('tab.tips') },
       { id: "social" as TabId, icon: Globe, label: t('tab.social-manager') },
       { id: "cuckoo" as TabId, icon: Bird, label: t('tab.cuckoo') },
