@@ -19,6 +19,11 @@ const PrivacyEula = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEOHead
+        title="Privacy, EULA e Termini"
+        description="Informativa sulla privacy, contratto di licenza (EULA) e termini di servizio di Gemello AI."
+        path="/privacy-eula"
+      />
       <div className="max-w-3xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">

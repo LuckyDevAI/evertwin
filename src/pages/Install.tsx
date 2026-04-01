@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Check, Smartphone, Monitor, Share } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppFooter from "@/components/AppFooter";
+import SEOHead from "@/components/SEOHead";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
