@@ -72,6 +72,12 @@ const Plans = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Piani e Abbonamenti"
+        description="Scegli il piano Gemello AI perfetto per te. Dalla versione gratuita ai piani lifetime con storage illimitato."
+        path="/plans"
+        noindex
+      />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
