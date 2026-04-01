@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { HelmetProvider } from "react-helmet-async";
 import { registerSW } from "virtual:pwa-register";
 import "@fontsource/roboto-condensed/400.css";
 import "@fontsource/roboto-condensed/500.css";
