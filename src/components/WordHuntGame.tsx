@@ -1153,7 +1153,7 @@ const WordHunt: React.FC = () => {
                 saveRecords(empty);
               }
             }}
-            className="mt-4 w-full px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-sm transition-colors"
+            className="mt-4 w-full px-4 py-2 bg-destructive/20 hover:bg-destructive/30 text-destructive rounded-lg text-sm transition-colors"
           >
             Cancella tutti i record
           </button>
