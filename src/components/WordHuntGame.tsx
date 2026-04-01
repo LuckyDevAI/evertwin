@@ -1071,8 +1071,7 @@ const WordHunt: React.FC = () => {
         <div className="w-full max-w-lg">
           <button
             onClick={() => setShowRecords(false)}
-            className="mb-4 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors"
-          >
+            className="mb-4 px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors text-foreground">
             ← Indietro
           </button>
           <h2 className="text-2xl font-bold mb-6 text-center">🏆 Record & Sessioni</h2>
