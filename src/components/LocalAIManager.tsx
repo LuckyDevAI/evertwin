@@ -491,9 +491,12 @@ const LocalAIManager = () => {
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-              <p className="text-xs text-destructive">{errorMsg}</p>
+            <div className="p-3 rounded-lg bg-accent/50 border border-accent flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-xs text-foreground">{errorMsg}</p>
+                <p className="text-xs text-muted-foreground">Puoi continuare a usare tutte le altre funzionalità dell'app normalmente.</p>
+              </div>
             </div>
           )}
 
