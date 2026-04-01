@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2, Newspaper } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, BookOpenCheck, Swords, Grid3X3, Hash, CreditCard, Dumbbell, Trash2, Newspaper, Sparkles } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -69,6 +69,7 @@ const FrozenPlans = lazy(() => import("@/components/FrozenPlans"));
 const ChessGame = lazy(() => import("@/components/ChessGame"));
 const CrosswordGame = lazy(() => import("@/components/CrosswordGame"));
 const SudokuGame = lazy(() => import("@/components/SudokuGame"));
+const WordHuntGame = lazy(() => import("@/components/WordHuntGame"));
 const LoyaltyCards = lazy(() => import("@/components/LoyaltyCards"));
 const BlogManager = lazy(() => import("@/components/BlogManager"));
 const TrashManager = lazy(() => import("@/components/TrashManager"));
@@ -102,7 +103,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog" | "trash" | "news";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "chess" | "crossword" | "sudoku" | "loyalty" | "blog" | "trash" | "news" | "wordhunt";
 
 interface ProfileData {
   first_name: string | null;
@@ -333,6 +334,7 @@ const Home = () => {
       { id: "chess" as TabId, icon: Swords, label: t('tab.chess') },
       { id: "crossword" as TabId, icon: Grid3X3, label: t('tab.crossword') },
       { id: "sudoku" as TabId, icon: Hash, label: t('tab.sudoku') },
+      { id: "wordhunt" as TabId, icon: Sparkles, label: t('tab.wordhunt') },
       { id: "tips" as TabId, icon: Lightbulb, label: t('tab.tips') },
       { id: "social" as TabId, icon: Globe, label: t('tab.social-manager') },
       { id: "cuckoo" as TabId, icon: Bird, label: t('tab.cuckoo') },
@@ -572,6 +574,7 @@ const Home = () => {
                 : activeTab === "chess" ? <ChessGame />
                 : activeTab === "crossword" ? <CrosswordGame />
                 : activeTab === "sudoku" ? <SudokuGame />
+                : activeTab === "wordhunt" ? <WordHuntGame />
                 : activeTab === "loyalty" ? <LoyaltyCards />
                 : activeTab === "calendar" ? <CalendarManager />
                 : activeTab === "blog" ? <BlogManager />
@@ -853,6 +856,7 @@ const Home = () => {
             : activeTab === "chess" ? <ChessGame />
             : activeTab === "crossword" ? <CrosswordGame />
             : activeTab === "sudoku" ? <SudokuGame />
+            : activeTab === "wordhunt" ? <WordHuntGame />
             : activeTab === "loyalty" ? <LoyaltyCards />
             : activeTab === "calendar" ? <CalendarManager />
             : activeTab === "blog" ? <BlogManager />
