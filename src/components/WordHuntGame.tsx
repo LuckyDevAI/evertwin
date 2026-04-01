@@ -1371,7 +1371,7 @@ const WordHunt: React.FC = () => {
       : "from-red-500 to-rose-500";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center select-none">
+    <div className="text-foreground flex flex-col items-center select-none">
       {/* Header bar */}
       <div className="w-full max-w-lg px-4 pt-3 pb-2">
         <div className="flex items-center justify-between mb-2">
