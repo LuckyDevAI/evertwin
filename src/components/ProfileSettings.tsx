@@ -195,27 +195,37 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         {t('settings.save')}
       </Button>
 
-      {/* Cancella Account */}
-      <div className="pt-6 border-t border-border">
-        <button
-          onClick={async () => {
-            if (!confirm("Sei sicuro di voler cancellare il tuo account?\n\nTutti i tuoi dati verranno eliminati in modo IRREVERSIBILE.")) return;
-            if (!confirm("ULTIMA CONFERMA: questa azione non può essere annullata. Procedere?")) return;
-            try {
-              const { error } = await supabase.functions.invoke("admin-delete-user", {
-                body: { user_id: (await supabase.auth.getUser()).data.user?.id },
-              });
-              if (error) throw error;
-              await supabase.auth.signOut();
-              window.location.href = "/landing";
-            } catch {
-              toast.error("Errore nella cancellazione dell'account. Contatta il supporto.");
-            }
-          }}
-          className="text-xs text-destructive/60 hover:text-destructive underline underline-offset-2 transition-colors"
-        >
-          Cancella il mio account
-        </button>
+      {/* Cancella Account — Apple Guideline 5.1.1(v) */}
+      <div id="delete-account" className="pt-6 border-t border-destructive/30">
+        <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 space-y-3">
+          <h4 className="font-semibold text-destructive flex items-center gap-2">
+            <AlertCircle className="h-4 w-4" />
+            Eliminazione Account
+          </h4>
+          <p className="text-sm text-muted-foreground">
+            Elimina permanentemente il tuo account e tutti i dati associati. Questa azione è irreversibile.
+          </p>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={async () => {
+              if (!confirm("Sei sicuro di voler cancellare il tuo account?\n\nTutti i tuoi dati verranno eliminati in modo IRREVERSIBILE.")) return;
+              if (!confirm("ULTIMA CONFERMA: questa azione non può essere annullata. Procedere?")) return;
+              try {
+                const { error } = await supabase.functions.invoke("admin-delete-user", {
+                  body: { user_id: (await supabase.auth.getUser()).data.user?.id },
+                });
+                if (error) throw error;
+                await supabase.auth.signOut();
+                window.location.href = "/landing";
+              } catch {
+                toast.error("Errore nella cancellazione dell'account. Contatta il supporto.");
+              }
+            }}
+          >
+            Cancella il mio account
+          </Button>
+        </div>
       </div>
     </div>
   );
