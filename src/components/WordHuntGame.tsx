@@ -1133,7 +1133,7 @@ const WordHunt: React.FC = () => {
                       <span className="text-muted-foreground">{s.date}</span>
                       <span className="font-bold text-sky-300">{s.score} pts</span>
                     </div>
-                    <div className="text-white/60 text-xs">
+                    <div className="text-muted-foreground text-xs">
                       {s.lang.toUpperCase()} {s.gridSize}×{s.gridSize} |{" "}
                       {s.timeOption ? s.timeOption + " min" : "∞"} | {s.wordsFound} parole
                       {s.longestWord && ` | Best: ${s.longestWord}`}
