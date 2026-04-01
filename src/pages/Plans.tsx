@@ -1,3 +1,4 @@
+import SEOHead from "@/components/SEOHead";
 import SubscriptionManager from "@/components/SubscriptionManager";
 import AppFooter from "@/components/AppFooter";
 import { useEffect, useState } from "react";
