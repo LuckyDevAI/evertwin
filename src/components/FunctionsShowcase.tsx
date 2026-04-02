@@ -1,13 +1,13 @@
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
-  Phone, Lightbulb, Grid3X3, Bird, Shield, HelpCircle, Camera,
+  Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
   Briefcase, Globe, CloudSun, Calendar, Music, User, Bell,
-  Rocket, RotateCcw, Sword, Users, HardDrive, ShoppingCart,
-  BookOpen, Hash, AlarmClock, Palette, Timer, Languages, Video,
+  Rocket, RotateCcw, Users, HardDrive, ShoppingCart,
+  BookOpen, AlarmClock, Palette, Timer, Languages, Video,
   PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
-  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer
+  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2
 } from "lucide-react";
 
 const functions = [
