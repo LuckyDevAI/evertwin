@@ -9,7 +9,7 @@ const navItems = [
   { path: "/home", icon: Home, label: "Home" },
   { path: "/home?tab=chat", icon: MessageCircle, label: "Chat" },
   { path: "/faq", icon: HelpCircle, label: "FAQ" },
-  { path: "/home?tab=settings", icon: Settings, label: "Impostazioni" },
+  { path: "/home?tab=profile", icon: Settings, label: "Impostazioni" },
 ];
 
 const NativeBottomNav = () => {
