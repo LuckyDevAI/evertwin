@@ -1802,6 +1802,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.wordhunt': 'Word Hunt',
     'tab.tips': 'Tipps',
     'tab.cuckoo': 'Kuckuck',
+    'tab.games': 'Spiele',
     'tab.faq': 'F.A.Q.',
     'tab.careers': 'Arbeite mit uns',
     'tab.music': 'Musik',
