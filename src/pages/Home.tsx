@@ -337,7 +337,7 @@ const Home = () => {
       { id: "alarms" as TabId, icon: AlarmClock, label: t('tab.alarms') },
       { id: "call" as TabId, icon: Phone, label: t('tab.call') },
       { id: "loyalty" as TabId, icon: CreditCard, label: t('tab.loyalty') },
-      { id: "games" as TabId, icon: Gamepad2, label: t('tab.games') || "Giochi" },
+      { id: "games" as TabId, icon: Gamepad2, label: t('tab.games') },
       { id: "tips" as TabId, icon: Lightbulb, label: t('tab.tips') },
       { id: "social" as TabId, icon: Globe, label: t('tab.social-manager') },
       { id: "cuckoo" as TabId, icon: Bird, label: t('tab.cuckoo') },
