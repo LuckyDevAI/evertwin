@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Grid3X3, Search, Hash, ArrowLeft } from "lucide-react";
+import CrosswordGame from "./CrosswordGame";
+import WordHuntGame from "./WordHuntGame";
+import SudokuGame from "./SudokuGame";
+
+type GameId = "menu" | "crossword" | "wordhunt" | "sudoku";
+
+const games = [
+  { id: "wordhunt" as const, icon: Search, label: "Word Hunt", desc: "Trova parole trascinando le lettere" },
+  { id: "crossword" as const, icon: Grid3X3, label: "Cruciverba", desc: "Cruciverba classico con indizi" },
+  { id: "sudoku" as const, icon: Hash, label: "Sudoku", desc: "Riempi la griglia con i numeri" },
+];
+
+const GamesSection = () => {
+  const [activeGame, setActiveGame] = useState<GameId>("menu");
+
+  if (activeGame === "menu") {
+    return (
+      <div className="space-y-3">
+        <h3 className="text-lg font-display font-bold">🎮 Giochi</h3>
+        <div className="grid gap-3">
+          {games.map(({ id, icon: Icon, label, desc }) => (
+            <button
+              key={id}
+              onClick={() => setActiveGame(id)}
+              className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:bg-accent/50 transition-colors text-left"
+            >
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Icon className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <div className="font-medium">{label}</div>
+                <div className="text-sm text-muted-foreground">{desc}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <Button variant="ghost" size="sm" onClick={() => setActiveGame("menu")}>
+        <ArrowLeft className="h-4 w-4 mr-1" />
+        Giochi
+      </Button>
+      {activeGame === "wordhunt" && <WordHuntGame />}
+      {activeGame === "crossword" && <CrosswordGame />}
+      {activeGame === "sudoku" && <SudokuGame />}
+    </div>
+  );
+};
+
+export default GamesSection;
