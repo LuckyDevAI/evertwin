@@ -224,6 +224,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.wordhunt': 'Word Hunt',
     'tab.tips': 'Consigli',
     'tab.cuckoo': 'Cucù',
+    'tab.games': 'Giochi',
     'tab.faq': 'F.A.Q.',
     'tab.careers': 'Lavora con noi',
     'tab.music': 'Musica',
