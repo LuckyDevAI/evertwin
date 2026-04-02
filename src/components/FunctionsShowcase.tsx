@@ -39,7 +39,7 @@ const functions = [
   { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
   { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
   { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
-  { icon: <Hash className="h-4 w-4" />, label: "Sudoku" },
+  
   { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
   { icon: <Palette className="h-4 w-4" />, label: "Tema" },
   { icon: <Timer className="h-4 w-4" />, label: "Timer" },
