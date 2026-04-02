@@ -270,7 +270,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
 
                   const otherTabs = [
                     { id: "alarms" as const, icon: AlarmClock, label: t('tab.alarms') },
-                    { id: "crossword" as const, icon: Grid3X3, label: "Cruciverba" },
+                    { id: "games" as const, icon: Gamepad2, label: "Giochi" },
                     { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                     { id: "faq" as const, icon: HelpCircle, label: "F.A.Q." },
                     { id: "health" as const, icon: Heart, label: t('tab.health') },
