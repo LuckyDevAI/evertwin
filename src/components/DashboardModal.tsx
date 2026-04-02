@@ -429,8 +429,8 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                 <FAQChatbot />
               ) : activeTab === "translator" ? (
                 <TranslatorManager />
-              ) : activeTab === "crossword" ? (
-                <CrosswordGame />
+              ) : activeTab === "games" ? (
+                <GamesSection />
               ) : null}
             </div>
           )}
