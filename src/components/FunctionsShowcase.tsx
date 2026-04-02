@@ -1,13 +1,13 @@
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
-  Phone, Lightbulb, Grid3X3, Bird, Shield, HelpCircle, Camera,
+  Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
   Briefcase, Globe, CloudSun, Calendar, Music, User, Bell,
-  Rocket, RotateCcw, Sword, Users, HardDrive, ShoppingCart,
-  BookOpen, Hash, AlarmClock, Palette, Timer, Languages, Video,
+  Rocket, RotateCcw, Users, HardDrive, ShoppingCart,
+  BookOpen, AlarmClock, Palette, Timer, Languages, Video,
   PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
-  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer
+  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2
 } from "lucide-react";
 
 const functions = [
@@ -19,7 +19,7 @@ const functions = [
   { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
   { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
   { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
-  { icon: <Grid3X3 className="h-4 w-4" />, label: "Cruciverba" },
+  { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
   { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
   { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
   { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
@@ -33,13 +33,13 @@ const functions = [
   { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
   { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
   { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
-  { icon: <Sword className="h-4 w-4" />, label: "Scacchi" },
+  
   { icon: <Users className="h-4 w-4" />, label: "Socials" },
   { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
   { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
   { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
   { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
-  { icon: <Hash className="h-4 w-4" />, label: "Sudoku" },
+  
   { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
   { icon: <Palette className="h-4 w-4" />, label: "Tema" },
   { icon: <Timer className="h-4 w-4" />, label: "Timer" },
