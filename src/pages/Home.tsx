@@ -177,9 +177,9 @@ const Home = () => {
     }
 
     // Handle ?tab= deep link
-    const tabParam = searchParams.get("tab");
-    if (tabParam && tabs.some(t => t.id === tabParam)) {
-      setActiveTab(tabParam as TabId);
+    const tabParam = searchParams.get("tab") as TabId | null;
+    if (tabParam) {
+      setActiveTab(tabParam);
       if (isNative) setNativeFullscreen(true);
       sanitizedParams.delete("tab");
       setSearchParams(sanitizedParams, { replace: true });
@@ -191,7 +191,7 @@ const Home = () => {
       sanitizedParams.delete("voice");
       setSearchParams(sanitizedParams, { replace: true });
     }
-  }, [searchParams, user, setSearchParams, tabs, isNative]);
+  }, [searchParams, user, setSearchParams, isNative]);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
