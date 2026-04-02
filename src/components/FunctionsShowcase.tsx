@@ -33,7 +33,7 @@ const functions = [
   { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
   { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
   { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
-  { icon: <Sword className="h-4 w-4" />, label: "Scacchi" },
+  
   { icon: <Users className="h-4 w-4" />, label: "Socials" },
   { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
   { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
