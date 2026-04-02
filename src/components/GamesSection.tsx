@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Grid3X3, Search, Hash, ArrowLeft } from "lucide-react";
+import { Grid3X3, Search, Hash, ArrowLeft, Crown } from "lucide-react";
 import CrosswordGame from "./CrosswordGame";
 import WordHuntGame from "./WordHuntGame";
 import SudokuGame from "./SudokuGame";
+import ChessGame from "./ChessGame";
 
-type GameId = "menu" | "crossword" | "wordhunt" | "sudoku";
+type GameId = "menu" | "crossword" | "wordhunt" | "sudoku" | "chess";
 
 const games = [
   { id: "wordhunt" as const, icon: Search, label: "Word Hunt", desc: "Trova parole trascinando le lettere" },
   { id: "crossword" as const, icon: Grid3X3, label: "Cruciverba", desc: "Cruciverba classico con indizi" },
   { id: "sudoku" as const, icon: Hash, label: "Sudoku", desc: "Riempi la griglia con i numeri" },
+  { id: "chess" as const, icon: Crown, label: "Scacchi", desc: "Partita contro il computer" },
 ];
 
 const GamesSection = () => {
@@ -50,6 +52,7 @@ const GamesSection = () => {
       {activeGame === "wordhunt" && <WordHuntGame />}
       {activeGame === "crossword" && <CrosswordGame />}
       {activeGame === "sudoku" && <SudokuGame />}
+      {activeGame === "chess" && <ChessGame />}
     </div>
   );
 };
