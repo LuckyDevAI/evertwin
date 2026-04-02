@@ -653,6 +653,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.wordhunt': 'Word Hunt',
     'tab.tips': 'Tips',
     'tab.cuckoo': 'Cuckoo',
+    'tab.games': 'Games',
     'tab.faq': 'F.A.Q.',
     'tab.careers': 'Work with us',
     'tab.music': 'Music',
