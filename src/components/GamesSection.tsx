@@ -52,6 +52,7 @@ const GamesSection = () => {
       {activeGame === "wordhunt" && <WordHuntGame />}
       {activeGame === "crossword" && <CrosswordGame />}
       {activeGame === "sudoku" && <SudokuGame />}
+      {activeGame === "chess" && <ChessGame />}
     </div>
   );
 };
