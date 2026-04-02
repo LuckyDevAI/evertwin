@@ -30,6 +30,8 @@ import ThemeSelector from "./ThemeSelector";
 import LanguageSelector from "./LanguageSelector";
 import TranslatorManager from "./TranslatorManager";
 import CrosswordGame from "./CrosswordGame";
+import WordHuntGame from "./WordHuntGame";
+import SudokuGame from "./SudokuGame";
 import PushNotificationToggle from "./PushNotificationToggle";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
