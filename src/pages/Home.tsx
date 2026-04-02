@@ -156,10 +156,10 @@ const Home = () => {
   ]);
   
 
-  // Deep link: /home?voice=true → auto-start voice chat
+  // Deep link: /home?tab=xxx, /home?voice=true
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice", "native"]);
+    const allowedParams = new Set(["voice", "native", "tab"]);
     const sanitizedParams = new URLSearchParams();
 
     for (const [key, value] of searchParams.entries()) {
@@ -176,13 +176,22 @@ const Home = () => {
       return;
     }
 
+    // Handle ?tab= deep link
+    const tabParam = searchParams.get("tab") as TabId | null;
+    if (tabParam) {
+      setActiveTab(tabParam);
+      if (isNative) setNativeFullscreen(true);
+      sanitizedParams.delete("tab");
+      setSearchParams(sanitizedParams, { replace: true });
+    }
+
     if (searchParams.get("voice") === "true" && user) {
       setActiveTab("chat");
       setAutoStartVoice(true);
       sanitizedParams.delete("voice");
       setSearchParams(sanitizedParams, { replace: true });
     }
-  }, [searchParams, user, setSearchParams]);
+  }, [searchParams, user, setSearchParams, isNative]);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
