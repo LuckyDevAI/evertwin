@@ -93,6 +93,12 @@ const LocalAIManager = () => {
   const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
 
+  // Detect iOS/iPadOS devices upfront
+  const isIOS = useCallback(() => {
+    const ua = navigator.userAgent;
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }, []);
+
   // Check which models are cached in the browser
   useEffect(() => {
     const checkCachedModels = async () => {
@@ -132,10 +138,7 @@ const LocalAIManager = () => {
     }
   }, [messages]);
 
-  const isIOSDevice = useCallback(() => {
-    const ua = navigator.userAgent;
-    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  }, []);
+  const isIOSDevice = isIOS;
 
   const checkWebGPU = useCallback(async (): Promise<boolean> => {
     if (!navigator.gpu) {
