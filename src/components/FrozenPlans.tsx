@@ -25,6 +25,7 @@ interface FrozenPlansProps {
 
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
+  const isNativeIOS = useIsNativeIOS();
   const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
@@ -122,9 +123,11 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
               <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
               </a>
-              <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
-              </a>
+              {!isNativeIOS && (
+                <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                  <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+                </a>
+              )}
             </div>
           </CardContent>
         </Card>
