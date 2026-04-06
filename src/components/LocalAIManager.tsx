@@ -93,6 +93,12 @@ const LocalAIManager = () => {
   const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
 
+  // Detect iOS/iPadOS devices upfront
+  const isIOS = useCallback(() => {
+    const ua = navigator.userAgent;
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }, []);
+
   // Check which models are cached in the browser
   useEffect(() => {
     const checkCachedModels = async () => {
@@ -132,10 +138,7 @@ const LocalAIManager = () => {
     }
   }, [messages]);
 
-  const isIOSDevice = useCallback(() => {
-    const ua = navigator.userAgent;
-    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  }, []);
+  const isIOSDevice = isIOS;
 
   const checkWebGPU = useCallback(async (): Promise<boolean> => {
     if (!navigator.gpu) {
@@ -401,8 +404,24 @@ const LocalAIManager = () => {
       </div>
 
 
-      {/* WebLLM Content */}
-      {(<>
+      {/* iOS/iPadOS incompatibility notice */}
+      {isIOS() ? (
+        <div className="p-4 rounded-lg bg-accent/50 border border-accent space-y-2">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-foreground">Non disponibile su questo dispositivo</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                I modelli AI locali richiedono WebGPU, una tecnologia non ancora supportata su iPad e iPhone.
+                Usa la sezione <strong>"Parla con me AI"</strong> per chattare con il tuo gemello digitale tramite cloud.
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Puoi continuare a usare tutte le altre funzionalità dell'app normalmente.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (<>
 
 
 

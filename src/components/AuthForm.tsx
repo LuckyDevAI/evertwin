@@ -230,7 +230,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     } catch (error: any) {
       console.error(`${provider} auth error:`, error);
       localStorage.removeItem(OAUTH_PENDING_KEY);
-      toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}`);
+      const errorMessage = error?.message || error?.error_description || "";
+      if (errorMessage.includes("popup") || errorMessage.includes("blocked")) {
+        toast.error("Il popup di accesso è stato bloccato. Consenti i popup per questo sito e riprova.");
+      } else {
+        toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}. Verifica la connessione internet e riprova.`);
+      }
       setSocialLoading(null);
     }
   };
