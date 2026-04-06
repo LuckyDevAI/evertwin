@@ -404,8 +404,24 @@ const LocalAIManager = () => {
       </div>
 
 
-      {/* WebLLM Content */}
-      {(<>
+      {/* iOS/iPadOS incompatibility notice */}
+      {isIOS() ? (
+        <div className="p-4 rounded-lg bg-accent/50 border border-accent space-y-2">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-foreground">Non disponibile su questo dispositivo</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                I modelli AI locali richiedono WebGPU, una tecnologia non ancora supportata su iPad e iPhone.
+                Usa la sezione <strong>"Parla con me AI"</strong> per chattare con il tuo gemello digitale tramite cloud.
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Puoi continuare a usare tutte le altre funzionalità dell'app normalmente.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (<>
 
 
 
