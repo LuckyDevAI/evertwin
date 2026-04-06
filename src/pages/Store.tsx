@@ -40,6 +40,7 @@ const features = [
 const Store = () => {
   const navigate = useNavigate();
   const countdown = useCountdown(LAUNCH_DATE);
+  const isNativeIOS = useIsNativeIOS();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -112,9 +113,11 @@ const Store = () => {
             <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
-            </a>
+            {!isNativeIOS && (
+              <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
+              </a>
+            )}
           </div>
 
           <p className="text-xs text-muted-foreground">
@@ -219,9 +222,11 @@ const Store = () => {
             <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
-            </a>
+            {!isNativeIOS && (
+              <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
+              </a>
+            )}
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
