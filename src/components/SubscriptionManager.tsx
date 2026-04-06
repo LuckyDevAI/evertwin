@@ -119,6 +119,37 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
           {t('sub.restore')}
         </Button>
       </div>
+
+      {/* Apple Guideline 3.1.2(c) — Required subscription disclosures */}
+      <Card>
+        <CardContent className="pt-4 pb-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
+          <p className="font-semibold text-xs text-foreground">Informazioni sull'abbonamento</p>
+          <ul className="list-disc pl-4 space-y-1">
+            <li><strong>Argento</strong> — 5 GB di spazio, €10,00/anno, rinnovo automatico annuale.</li>
+            <li><strong>Oro</strong> — 15 GB di spazio, €20,00/anno, rinnovo automatico annuale.</li>
+            <li><strong>Platino</strong> — 30 GB di spazio, €30,00/anno, rinnovo automatico annuale.</li>
+            <li><strong>Palladio</strong> — 70 GB di spazio, €50,00/anno, rinnovo automatico annuale.</li>
+            <li><strong>Uranio</strong> — 120 GB di spazio, €70,00/anno, rinnovo automatico annuale.</li>
+            <li><strong>Plutonio</strong> — 200 GB di spazio, €100,00/anno, rinnovo automatico annuale.</li>
+          </ul>
+          <p>
+            Il pagamento verrà addebitato sul tuo account iTunes alla conferma dell'acquisto.
+            L'abbonamento si rinnova automaticamente a meno che il rinnovo automatico non venga
+            disattivato almeno 24 ore prima della scadenza del periodo corrente.
+            L'account verrà addebitato per il rinnovo entro le 24 ore precedenti la scadenza.
+            Puoi gestire e disattivare il rinnovo automatico nelle impostazioni del tuo account
+            dopo l'acquisto.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <a href="/privacy-eula" className="text-primary underline" target="_blank" rel="noopener noreferrer">
+              Termini di utilizzo (EULA)
+            </a>
+            <a href="/privacy-terms" className="text-primary underline" target="_blank" rel="noopener noreferrer">
+              Informativa sulla Privacy
+            </a>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
