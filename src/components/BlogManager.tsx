@@ -6,7 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, MessageCircle, Send, Trash2, CheckCircle, XCircle, Clock, ChevronDown, ChevronUp, PenLine } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Heart, MessageCircle, Send, Trash2, CheckCircle, XCircle,
+  Clock, ChevronDown, ChevronUp, PenLine, Flag, Ban,
+} from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -33,6 +42,15 @@ interface BlogComment {
   author_name?: string;
 }
 
+const REPORT_REASONS = [
+  { value: "inappropriate", label: "Contenuto inappropriato" },
+  { value: "spam", label: "Spam o pubblicità" },
+  { value: "harassment", label: "Molestie o bullismo" },
+  { value: "hate_speech", label: "Incitamento all'odio" },
+  { value: "misinformation", label: "Disinformazione" },
+  { value: "other", label: "Altro" },
+];
+
 const BlogManager = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +63,14 @@ const BlogManager = () => {
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
+  const [blockedUsers, setBlockedUsers] = useState<Set<string>>(new Set());
+  const [reportedContent, setReportedContent] = useState<Set<string>>(new Set());
+  const [reportDialog, setReportDialog] = useState<{
+    type: "post" | "comment";
+    contentId: string;
+    userId: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState("inappropriate");
   const { isAdmin } = useUserRole();
   const { t } = useLanguage();
 
@@ -54,6 +80,26 @@ const BlogManager = () => {
       setUserId(session?.user?.id ?? null);
     });
   }, []);
+
+  // Fetch blocked users
+  const fetchBlockedUsers = useCallback(async () => {
+    if (!userId) return;
+    const { data } = await supabase
+      .from("blocked_users")
+      .select("blocked_id")
+      .eq("blocker_id", userId);
+    setBlockedUsers(new Set((data || []).map(b => b.blocked_id)));
+  }, [userId]);
+
+  // Fetch reported content
+  const fetchReportedContent = useCallback(async () => {
+    if (!userId) return;
+    const { data } = await supabase
+      .from("blog_reports")
+      .select("content_type, content_id")
+      .eq("reporter_id", userId);
+    setReportedContent(new Set((data || []).map(r => `${r.content_type}:${r.content_id}`)));
+  }, [userId]);
 
   // Fetch posts
   const fetchPosts = useCallback(async () => {
@@ -70,7 +116,6 @@ const BlogManager = () => {
       return;
     }
 
-    // Fetch author names
     const userIds = [...new Set((data || []).map(p => p.user_id))];
     let authorMap: Record<string, string> = {};
     if (userIds.length > 0) {
@@ -87,7 +132,6 @@ const BlogManager = () => {
     setLoading(false);
   }, []);
 
-  // Fetch user likes
   const fetchLikes = useCallback(async () => {
     if (!userId) return;
     const { data } = await supabase
@@ -99,6 +143,8 @@ const BlogManager = () => {
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
   useEffect(() => { fetchLikes(); }, [fetchLikes]);
+  useEffect(() => { fetchBlockedUsers(); }, [fetchBlockedUsers]);
+  useEffect(() => { fetchReportedContent(); }, [fetchReportedContent]);
 
   // Realtime updates
   useEffect(() => {
@@ -139,13 +185,27 @@ const BlogManager = () => {
     }));
   };
 
+  // --- Content filtering ---
+  const filterProfanity = (text: string): string => {
+    // Basic profanity filter — blocks obvious slurs/profanity
+    const patterns = [
+      /\b(cazzo|minchia|stronz[oa]|fanculo|vaffanculo|merd[ae]|troi[ae]|puttan[ae]|bastard[oa]|coglion[ei])\b/gi,
+      /\b(fuck|shit|bitch|asshole|dick|cunt|nigger|faggot)\b/gi,
+    ];
+    let filtered = text;
+    for (const p of patterns) {
+      filtered = filtered.replace(p, (m) => "*".repeat(m.length));
+    }
+    return filtered;
+  };
+
   const handleSubmitPost = async () => {
     if (!userId || !newTitle.trim() || !newContent.trim()) return;
     setSubmitting(true);
     const { error } = await supabase.from("blog_posts").insert({
       user_id: userId,
-      title: newTitle.trim().slice(0, 200),
-      content: newContent.trim().slice(0, 5000),
+      title: filterProfanity(newTitle.trim().slice(0, 200)),
+      content: filterProfanity(newContent.trim().slice(0, 5000)),
     });
     setSubmitting(false);
     if (error) {
@@ -178,7 +238,7 @@ const BlogManager = () => {
     const { error } = await supabase.from("blog_comments").insert({
       post_id: postId,
       user_id: userId,
-      content: text.slice(0, 2000),
+      content: filterProfanity(text.slice(0, 2000)),
     });
     if (error) {
       toast.error("Errore nell'invio del commento");
@@ -196,6 +256,56 @@ const BlogManager = () => {
       setExpandedPost(postId);
       fetchComments(postId);
     }
+  };
+
+  // --- Report ---
+  const handleReport = async () => {
+    if (!reportDialog || !userId) return;
+    const { error } = await supabase.from("blog_reports").insert({
+      reporter_id: userId,
+      content_type: reportDialog.type,
+      content_id: reportDialog.contentId,
+      reported_user_id: reportDialog.userId,
+      reason: reportReason,
+    });
+    if (error) {
+      if (error.code === "23505") {
+        toast.info("Hai già segnalato questo contenuto.");
+      } else {
+        toast.error("Errore nell'invio della segnalazione");
+      }
+    } else {
+      toast.success("Segnalazione inviata. I moderatori esamineranno il contenuto.");
+      setReportedContent(prev => new Set(prev).add(`${reportDialog.type}:${reportDialog.contentId}`));
+    }
+    setReportDialog(null);
+    setReportReason("inappropriate");
+  };
+
+  // --- Block user ---
+  const handleBlockUser = async (blockedId: string) => {
+    if (!userId || blockedId === userId) return;
+    const { error } = await supabase.from("blocked_users").insert({
+      blocker_id: userId,
+      blocked_id: blockedId,
+    });
+    if (error) {
+      if (error.code === "23505") {
+        toast.info("Utente già bloccato.");
+      } else {
+        toast.error("Errore nel blocco dell'utente");
+      }
+    } else {
+      toast.success("Utente bloccato. Non vedrai più i suoi contenuti.");
+      setBlockedUsers(prev => new Set(prev).add(blockedId));
+    }
+  };
+
+  const handleUnblockUser = async (blockedId: string) => {
+    if (!userId) return;
+    await supabase.from("blocked_users").delete().eq("blocker_id", userId).eq("blocked_id", blockedId);
+    toast.success("Utente sbloccato.");
+    setBlockedUsers(prev => { const s = new Set(prev); s.delete(blockedId); return s; });
   };
 
   // Admin actions
@@ -233,6 +343,9 @@ const BlogManager = () => {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
+  // Filter out posts from blocked users
+  const visiblePosts = posts.filter(p => !blockedUsers.has(p.user_id));
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -250,6 +363,17 @@ const BlogManager = () => {
           {showForm ? "Chiudi" : "Scrivi"}
         </Button>
       </div>
+
+      {/* Blocked users info */}
+      {blockedUsers.size > 0 && (
+        <p className="text-xs text-muted-foreground">
+          <Ban className="inline h-3 w-3 mr-1" />
+          {blockedUsers.size} utent{blockedUsers.size === 1 ? "e" : "i"} bloccat{blockedUsers.size === 1 ? "o" : "i"} —{" "}
+          <button className="text-primary underline" onClick={() => blockedUsers.forEach(id => handleUnblockUser(id))}>
+            Sblocca tutti
+          </button>
+        </p>
+      )}
 
       {/* New post form */}
       {showForm && (
@@ -286,10 +410,10 @@ const BlogManager = () => {
       )}
 
       {/* Posts */}
-      {posts.length === 0 ? (
+      {visiblePosts.length === 0 ? (
         <p className="text-center text-muted-foreground py-8">Nessun post ancora. Sii il primo a scrivere!</p>
       ) : (
-        posts.map(post => (
+        visiblePosts.map(post => (
           <Card key={post.id} className={`${post.is_hidden ? "opacity-50" : ""} ${!post.is_approved ? "border-yellow-500/40" : ""}`}>
             <CardHeader className="pb-2">
               <div className="flex items-start justify-between gap-2">
@@ -315,7 +439,7 @@ const BlogManager = () => {
               <p className="text-sm text-foreground whitespace-pre-wrap">{post.content}</p>
 
               {/* Actions */}
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -336,6 +460,31 @@ const BlogManager = () => {
                   {post.comments_count > 0 && post.comments_count}
                   {expandedPost === post.id ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 </Button>
+
+                {/* Report & Block (only for other users' posts) */}
+                {userId && post.user_id !== userId && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-muted-foreground h-8"
+                      onClick={() => setReportDialog({ type: "post", contentId: post.id, userId: post.user_id })}
+                      disabled={reportedContent.has(`post:${post.id}`)}
+                    >
+                      <Flag className="h-3.5 w-3.5" />
+                      <span className="text-xs">{reportedContent.has(`post:${post.id}`) ? "Segnalato" : "Segnala"}</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-muted-foreground h-8"
+                      onClick={() => handleBlockUser(post.user_id)}
+                    >
+                      <Ban className="h-3.5 w-3.5" />
+                      <span className="text-xs">Blocca</span>
+                    </Button>
+                  </>
+                )}
 
                 {/* Admin moderation */}
                 {isAdmin && (
@@ -360,7 +509,9 @@ const BlogManager = () => {
               {/* Comments section */}
               {expandedPost === post.id && (
                 <div className="border-t border-border pt-3 space-y-3">
-                  {(comments[post.id] || []).map(comment => (
+                  {(comments[post.id] || [])
+                    .filter(c => !blockedUsers.has(c.user_id))
+                    .map(comment => (
                     <div key={comment.id} className="flex gap-2 text-sm">
                       <div className="flex-1 min-w-0">
                         <span className="font-medium text-foreground">{comment.author_name}</span>
@@ -371,6 +522,19 @@ const BlogManager = () => {
                           </Badge>
                         )}
                         <p className="text-foreground/80 mt-0.5">{comment.content}</p>
+                        {/* Report comment */}
+                        {userId && comment.user_id !== userId && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 text-muted-foreground h-6 mt-0.5 px-1"
+                            onClick={() => setReportDialog({ type: "comment", contentId: comment.id, userId: comment.user_id })}
+                            disabled={reportedContent.has(`comment:${comment.id}`)}
+                          >
+                            <Flag className="h-3 w-3" />
+                            <span className="text-[10px]">{reportedContent.has(`comment:${comment.id}`) ? "Segnalato" : "Segnala"}</span>
+                          </Button>
+                        )}
                       </div>
                       {isAdmin && (
                         <div className="flex items-start gap-0.5 flex-shrink-0">
@@ -407,6 +571,36 @@ const BlogManager = () => {
           </Card>
         ))
       )}
+
+      {/* Report Dialog */}
+      <Dialog open={!!reportDialog} onOpenChange={(open) => !open && setReportDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Segnala contenuto</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Seleziona il motivo della segnalazione. I moderatori esamineranno il contenuto.
+            </p>
+            <Select value={reportReason} onValueChange={setReportReason}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {REPORT_REASONS.map(r => (
+                  <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReportDialog(null)}>Annulla</Button>
+            <Button variant="destructive" onClick={handleReport}>
+              <Flag className="h-4 w-4 mr-1" /> Invia segnalazione
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
