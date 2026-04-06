@@ -1,4 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
+import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
@@ -34,6 +35,7 @@ const giftPlans = [
 
 const PricingSection = () => {
   const { t } = useLanguage();
+  const isNativeIOS = useIsNativeIOS();
   const navigate = useNavigate();
   const [giftEmail, setGiftEmail] = useState("");
   const [giftPlan, setGiftPlan] = useState("oro");
@@ -220,9 +222,11 @@ const PricingSection = () => {
             <a href="#" className="transition-opacity hover:opacity-80">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
             </a>
-            <a href="#" className="transition-opacity hover:opacity-80">
-              <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
-            </a>
+            {!isNativeIOS && (
+              <a href="#" className="transition-opacity hover:opacity-80">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+              </a>
+            )}
           </div>
         </div>
       </div>

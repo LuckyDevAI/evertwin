@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crown, Loader2, Check } from "lucide-react";
 import { useInAppPurchases } from "@/hooks/useInAppPurchases";
-import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ interface FrozenPlansProps {
 
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
+  const isNativeIOS = useIsNativeIOS();
   const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
@@ -122,9 +123,11 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
               <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
               </a>
-              <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
-              </a>
+              {!isNativeIOS && (
+                <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                  <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+                </a>
+              )}
             </div>
           </CardContent>
         </Card>

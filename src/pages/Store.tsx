@@ -7,6 +7,7 @@ import googlePlayBadge from "@/assets/google-play-badge.svg";
 import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
+import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 
 /* ── countdown target ── */
 const LAUNCH_DATE = new Date("2026-04-01T00:00:00");
@@ -39,6 +40,7 @@ const features = [
 const Store = () => {
   const navigate = useNavigate();
   const countdown = useCountdown(LAUNCH_DATE);
+  const isNativeIOS = useIsNativeIOS();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ const Store = () => {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <SEOHead
         title="Scarica l'App"
-        description="Scarica Gemello AI su App Store e Google Play. Il tuo gemello digitale sempre con te, ovunque vai."
+        description="Scarica Gemello AI su App Store. Il tuo gemello digitale sempre con te, ovunque vai."
         path="/store"
       />
       {/* ═══ HERO ═══ */}
@@ -111,9 +113,11 @@ const Store = () => {
             <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
-            </a>
+            {!isNativeIOS && (
+              <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
+              </a>
+            )}
           </div>
 
           <p className="text-xs text-muted-foreground">
@@ -218,9 +222,11 @@ const Store = () => {
             <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
-            </a>
+            {!isNativeIOS && (
+              <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
+              </a>
+            )}
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => navigate("/")}>

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
+import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ const ALL_PLANS = [
 
 const Plans = () => {
   const { t, currentLanguage } = useLanguage();
+  const isNativeIOS = useIsNativeIOS();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -268,18 +270,20 @@ const Plans = () => {
                   className="h-12"
                 />
               </a>
-              <a
-                href="https://play.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-80"
-              >
-                <img
-                  src={googlePlayBadge}
-                  alt="Scarica su Google Play"
-                  className="h-12"
-                />
-              </a>
+              {!isNativeIOS && (
+                <a
+                  href="https://play.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-opacity hover:opacity-80"
+                >
+                  <img
+                    src={googlePlayBadge}
+                    alt="Scarica su Google Play"
+                    className="h-12"
+                  />
+                </a>
+              )}
             </div>
           </CardContent>
         </Card>
