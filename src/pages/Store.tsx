@@ -51,7 +51,7 @@ const Store = () => {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <SEOHead
         title="Scarica l'App"
-        description="Scarica Gemello AI su App Store e Google Play. Il tuo gemello digitale sempre con te, ovunque vai."
+        description="Scarica Gemello AI su App Store. Il tuo gemello digitale sempre con te, ovunque vai."
         path="/store"
       />
       {/* ═══ HERO ═══ */}
