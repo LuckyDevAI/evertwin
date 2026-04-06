@@ -94,3 +94,15 @@ export const useIsNativeApp = (): boolean => {
 
 /** Standalone helper (non-hook) for use outside React components */
 export const isNativeApp = (): boolean => detectNativeApp();
+
+/** Detect if running on iOS/iPadOS */
+export const isIOSDevice = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+};
+
+/** Hook: true when running inside a native iOS wrapper */
+export const useIsNativeIOS = (): boolean => {
+  const isNative = useIsNativeApp();
+  return isNative && isIOSDevice();
+};
