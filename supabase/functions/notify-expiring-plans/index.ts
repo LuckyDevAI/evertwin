@@ -48,21 +48,20 @@ serve(async (req) => {
       });
     }
 
-    // Find active FREE subscriptions expiring in exactly 3 days
+    // Find active subscriptions expiring in exactly 10 days
     const now = new Date();
-    const threeDaysLater = new Date(now);
-    threeDaysLater.setDate(threeDaysLater.getDate() + 3);
+    const tenDaysLater = new Date(now);
+    tenDaysLater.setDate(tenDaysLater.getDate() + 10);
 
-    const dayStart = new Date(threeDaysLater);
+    const dayStart = new Date(tenDaysLater);
     dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(threeDaysLater);
+    const dayEnd = new Date(tenDaysLater);
     dayEnd.setHours(23, 59, 59, 999);
 
     const { data: expiringSubs, error: queryError } = await supabase
       .from("subscriptions")
       .select("user_id, plan, expires_at")
       .eq("is_active", true)
-      .eq("plan", "free")
       .gte("expires_at", dayStart.toISOString())
       .lte("expires_at", dayEnd.toISOString());
 
