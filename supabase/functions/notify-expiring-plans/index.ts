@@ -48,21 +48,20 @@ serve(async (req) => {
       });
     }
 
-    // Find active FREE subscriptions expiring in exactly 3 days
+    // Find active subscriptions expiring in exactly 10 days
     const now = new Date();
-    const threeDaysLater = new Date(now);
-    threeDaysLater.setDate(threeDaysLater.getDate() + 3);
+    const tenDaysLater = new Date(now);
+    tenDaysLater.setDate(tenDaysLater.getDate() + 10);
 
-    const dayStart = new Date(threeDaysLater);
+    const dayStart = new Date(tenDaysLater);
     dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(threeDaysLater);
+    const dayEnd = new Date(tenDaysLater);
     dayEnd.setHours(23, 59, 59, 999);
 
     const { data: expiringSubs, error: queryError } = await supabase
       .from("subscriptions")
       .select("user_id, plan, expires_at")
       .eq("is_active", true)
-      .eq("plan", "free")
       .gte("expires_at", dayStart.toISOString())
       .lte("expires_at", dayEnd.toISOString());
 
@@ -125,21 +124,35 @@ serve(async (req) => {
           })
         : "—";
 
+      const planLabel = sub?.plan === "free" ? "FREE 10 GIORNI" : (sub?.plan?.toUpperCase() ?? "—");
+
       const html = `
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
 <body style="font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; padding: 32px;">
   <div style="max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 32px;">
-    <h1 style="color: #818cf8; font-size: 22px; margin-bottom: 8px;">⏳ Il tuo piano sta per scadere</h1>
+    <h1 style="color: #818cf8; font-size: 22px; margin-bottom: 8px;">🔄 Rinnovo automatico in arrivo</h1>
     <p>Ciao <strong>${name}</strong>,</p>
-    <p>Il tuo piano <strong>FREE 10 GIORNI</strong> su <strong>Eterny Twin</strong> scadrà il <strong>${expiryDate}</strong>.</p>
+    <p>Il tuo piano <strong>${planLabel}</strong> su <strong>Eterny Twin</strong> scadrà il <strong>${expiryDate}</strong>.</p>
+    ${sub?.plan === "free" ? `
     <p>Dopo la scadenza il tuo account verrà congelato e non potrai più accedere ai tuoi dati fino all'acquisto di un piano.</p>
+    ` : `
     <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
-      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 Passa a un piano premium</p>
-      <p style="margin: 0; font-size: 14px;">Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre.</p>
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🔄 Rinnovo automatico</p>
+      <p style="margin: 0; font-size: 14px;">Il tuo abbonamento si rinnoverà automaticamente con il metodo di pagamento predefinito del tuo store (App Store o Google Play).</p>
+      <p style="margin: 8px 0 0 0; font-size: 14px;">Se non desideri rinnovare, puoi disattivare il rinnovo automatico prima della scadenza dalle <strong>Impostazioni</strong> del tuo store:</p>
+      <ul style="font-size: 13px; color: #94a3b8; margin: 8px 0 0 0; padding-left: 20px;">
+        <li><strong>iPhone/iPad:</strong> Impostazioni → [tuo nome] → Abbonamenti</li>
+        <li><strong>Android:</strong> Google Play → Menu → Abbonamenti</li>
+      </ul>
     </div>
-    <p style="font-size: 13px; color: #94a3b8;">Apri l'app Eterny Twin e vai nella sezione Abbonamento per scegliere il piano più adatto a te.</p>
+    `}
+    <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 ${sub?.plan === "free" ? "Passa a un piano premium" : "Gestisci il tuo piano"}</p>
+      <p style="margin: 0; font-size: 14px;">${sub?.plan === "free" ? "Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre." : "Apri l'app per visualizzare i dettagli del tuo abbonamento o cambiare piano."}</p>
+    </div>
+    <p style="font-size: 13px; color: #94a3b8;">Apri l'app Eterny Twin e vai nella sezione Abbonamento per maggiori dettagli.</p>
     <hr style="border: none; border-top: 1px solid #334155; margin: 24px 0;">
     <p style="font-size: 12px; color: #64748b; text-align: center;">Eterny Twin — I tuoi ricordi, per sempre.</p>
   </div>
@@ -150,7 +163,9 @@ serve(async (req) => {
         await transporter.sendMail({
           from: smtpFrom,
           to: profile.email,
-          subject: "⏳ Il tuo piano Eterny Twin scade tra 3 giorni",
+          subject: sub?.plan === "free"
+            ? "⏳ Il tuo piano Eterny Twin scade tra 10 giorni"
+            : `🔄 Rinnovo automatico del piano ${planLabel} tra 10 giorni`,
           html,
         });
         sent++;
