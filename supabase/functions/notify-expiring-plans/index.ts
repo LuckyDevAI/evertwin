@@ -132,13 +132,13 @@ serve(async (req) => {
 <head><meta charset="utf-8"></head>
 <body style="font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; padding: 32px;">
   <div style="max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 32px;">
-    <h1 style="color: #818cf8; font-size: 22px; margin-bottom: 8px;">🔄 Rinnovo automatico in arrivo</h1>
+    <h1 style="color: rgb(255,5,3); font-size: 22px; margin-bottom: 8px;">🔄 Rinnovo automatico in arrivo</h1>
     <p>Ciao <strong>${name}</strong>,</p>
     ${sub?.plan === "free" ? `
     <p>Il tuo piano <strong>${planLabel}</strong> su <strong>Gemello Eterno</strong> scadrà il <strong>${expiryDate}</strong>.</p>
     <p>Dopo la scadenza il tuo account verrà congelato e non potrai più accedere ai tuoi dati fino all'acquisto di un piano.</p>
     <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
-      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 Passa a un piano premium</p>
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: rgb(255,5,3);">🚀 Passa a un piano premium</p>
       <p style="margin: 0; font-size: 14px;">Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre.</p>
     </div>
     ` : `
@@ -146,14 +146,14 @@ serve(async (req) => {
     <p>L'abbonamento si rinnoverà automaticamente tra 10 giorni, alla stessa quota annuale. Per evitare addebiti, devi annullarlo almeno un giorno prima di ogni data di rinnovo. Per scoprire di più o per annullare, controlla il tuo abbonamento.</p>
     <p>Non sono necessarie altre azioni per mantenere il tuo abbonamento.</p>
     <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
-      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">📱 Come gestire il rinnovo</p>
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: rgb(255,5,3);">📱 Come gestire il rinnovo</p>
       <ul style="font-size: 13px; color: #94a3b8; margin: 8px 0 0 0; padding-left: 20px;">
         <li><strong>iPhone/iPad:</strong> Impostazioni → [tuo nome] → Abbonamenti</li>
         <li><strong>Android:</strong> Google Play → Menu → Abbonamenti</li>
       </ul>
     </div>
     `}
-    <p style="margin-top: 24px;">Cordiali saluti,<br/><strong style="color: #818cf8;">Gemini Forever Team</strong></p>
+    <p style="margin-top: 24px;">Cordiali saluti,<br/><strong style="color: rgb(255,5,3);">Gemini Forever Team</strong></p>
     <hr style="border: none; border-top: 1px solid #334155; margin: 24px 0;">
     <p style="font-size: 12px; color: #64748b; text-align: center;">Gemello Eterno — I tuoi ricordi, per sempre.</p>
   </div>
