@@ -134,27 +134,28 @@ serve(async (req) => {
   <div style="max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 32px;">
     <h1 style="color: #818cf8; font-size: 22px; margin-bottom: 8px;">🔄 Rinnovo automatico in arrivo</h1>
     <p>Ciao <strong>${name}</strong>,</p>
-    <p>Il tuo piano <strong>${planLabel}</strong> su <strong>Eterny Twin</strong> scadrà il <strong>${expiryDate}</strong>.</p>
     ${sub?.plan === "free" ? `
+    <p>Il tuo piano <strong>${planLabel}</strong> su <strong>Gemello Eterno</strong> scadrà il <strong>${expiryDate}</strong>.</p>
     <p>Dopo la scadenza il tuo account verrà congelato e non potrai più accedere ai tuoi dati fino all'acquisto di un piano.</p>
-    ` : `
     <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
-      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🔄 Rinnovo automatico</p>
-      <p style="margin: 0; font-size: 14px;">Il tuo abbonamento si rinnoverà automaticamente con il metodo di pagamento predefinito del tuo store (App Store o Google Play).</p>
-      <p style="margin: 8px 0 0 0; font-size: 14px;">Se non desideri rinnovare, puoi disattivare il rinnovo automatico prima della scadenza dalle <strong>Impostazioni</strong> del tuo store:</p>
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 Passa a un piano premium</p>
+      <p style="margin: 0; font-size: 14px;">Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre.</p>
+    </div>
+    ` : `
+    <p>Ci auguriamo che tu abbia apprezzato il tuo <strong>GEMELLO ETERNO</strong> e tutte le funzioni.</p>
+    <p>L'abbonamento si rinnoverà automaticamente tra 10 giorni, alla stessa quota annuale. Per evitare addebiti, devi annullarlo almeno un giorno prima di ogni data di rinnovo. Per scoprire di più o per annullare, controlla il tuo abbonamento.</p>
+    <p>Non sono necessarie altre azioni per mantenere il tuo abbonamento.</p>
+    <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
+      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">📱 Come gestire il rinnovo</p>
       <ul style="font-size: 13px; color: #94a3b8; margin: 8px 0 0 0; padding-left: 20px;">
         <li><strong>iPhone/iPad:</strong> Impostazioni → [tuo nome] → Abbonamenti</li>
         <li><strong>Android:</strong> Google Play → Menu → Abbonamenti</li>
       </ul>
     </div>
     `}
-    <div style="background: #334155; border-radius: 8px; padding: 16px; margin: 20px 0;">
-      <p style="margin: 0 0 8px 0; font-weight: bold; color: #818cf8;">🚀 ${sub?.plan === "free" ? "Passa a un piano premium" : "Gestisci il tuo piano"}</p>
-      <p style="margin: 0; font-size: 14px;">${sub?.plan === "free" ? "Sblocca più spazio, funzionalità avanzate e conserva i tuoi ricordi per sempre." : "Apri l'app per visualizzare i dettagli del tuo abbonamento o cambiare piano."}</p>
-    </div>
-    <p style="font-size: 13px; color: #94a3b8;">Apri l'app Eterny Twin e vai nella sezione Abbonamento per maggiori dettagli.</p>
+    <p style="margin-top: 24px;">Cordiali saluti,<br/><strong style="color: #818cf8;">Gemini Forever Team</strong></p>
     <hr style="border: none; border-top: 1px solid #334155; margin: 24px 0;">
-    <p style="font-size: 12px; color: #64748b; text-align: center;">Eterny Twin — I tuoi ricordi, per sempre.</p>
+    <p style="font-size: 12px; color: #64748b; text-align: center;">Gemello Eterno — I tuoi ricordi, per sempre.</p>
   </div>
 </body>
 </html>`;
