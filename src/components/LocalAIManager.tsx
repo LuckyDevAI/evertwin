@@ -29,26 +29,6 @@ interface CustomModelConfig {
 
 const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
   {
-    id: "Nicos-Gemma3",
-    name: "Gemma 3 4B",
-    size: "~2.5 GB",
-    description: "Google Gemma 3 — potente, multilingue, ottimo per italiano",
-    custom: {
-      model: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/",
-      model_lib: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/lib/gemma-3-4b-it-q4f16_1-webgpu.wasm",
-    },
-  },
-  {
-    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-    name: "DeepSeek R1 1.5B",
-    size: "~1.1 GB",
-    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
     size: "~700 MB",
@@ -59,13 +39,13 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     },
   },
   {
-    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
-    name: "Phi 3.5 Mini",
-    size: "~2.2 GB",
-    description: "Modello Microsoft avanzato, eccellente qualità",
+    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+    name: "DeepSeek R1 1.5B",
+    size: "~1.1 GB",
+    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
     custom: {
-      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
 ];
@@ -431,6 +411,14 @@ const LocalAIManager = () => {
           {/* Model selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare. <Satellite className="inline-block w-4 h-4" /> Nessun dato inviato ai cloud. Privacy totale.</label>
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-accent/50 border border-accent">
+              <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground">
+                <strong>Attenzione:</strong> I modelli AI occupano da 700 MB a 1.1 GB di spazio. 
+                Assicurati di avere una connessione Wi-Fi stabile e sufficiente memoria disponibile sul dispositivo. 
+                Una volta scaricato, il modello resta in cache e funziona offline.
+              </p>
+            </div>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
