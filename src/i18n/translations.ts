@@ -212,7 +212,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.subscription': 'Abbonamento',
     'tab.timer': 'Timer',
     'tab.uazap': 'VideoChiama con Uazap',
-    'tab.localai': '3AI in Local',
+    'tab.localai': 'AI in locale',
     'tab.agenda': 'Agenda AI',
     'tab.avvocato': 'Avvocato AI',
     'tab.calendar': 'Mio Calendario',

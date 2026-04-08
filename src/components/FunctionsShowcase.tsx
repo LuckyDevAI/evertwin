@@ -12,7 +12,7 @@ import {
 
 const functions = [
   { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
-  { icon: <Bot className="h-4 w-4" />, label: "3AI in Local" },
+  { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
   { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
   { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
   { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
