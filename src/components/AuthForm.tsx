@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
-import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
@@ -32,6 +32,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
   const isNative = useIsNativeApp();
+  const isNativeIOS = useIsNativeIOS();
   useEffect(() => {
     setBiometricSupported(browserSupportsWebAuthn());
   }, []);
@@ -347,6 +348,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
       {/* Social Login Buttons */}
       <div className="space-y-3 mb-6">
+        {/* Google Login — hidden inside native iOS WebView (OAuth popup blocked) */}
+        {!isNativeIOS && (
         <Button
           type="button"
           variant="outline"
@@ -366,6 +369,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           )}
           Continua con Google
         </Button>
+        )}
 
         <Button
           type="button"
