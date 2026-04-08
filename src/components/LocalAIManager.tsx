@@ -411,6 +411,14 @@ const LocalAIManager = () => {
           {/* Model selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare. <Satellite className="inline-block w-4 h-4" /> Nessun dato inviato ai cloud. Privacy totale.</label>
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-accent/50 border border-accent">
+              <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground">
+                <strong>Attenzione:</strong> I modelli AI occupano da 700 MB a 1.1 GB di spazio. 
+                Assicurati di avere una connessione Wi-Fi stabile e sufficiente memoria disponibile sul dispositivo. 
+                Una volta scaricato, il modello resta in cache e funziona offline.
+              </p>
+            </div>
             <div className="grid gap-2">
               {[...AVAILABLE_MODELS].sort((a, b) => {
                 const aCached = cachedModels.has(a.id) ? 1 : 0;
