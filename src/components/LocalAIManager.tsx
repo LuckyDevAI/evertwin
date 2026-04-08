@@ -29,26 +29,6 @@ interface CustomModelConfig {
 
 const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
   {
-    id: "Nicos-Gemma3",
-    name: "Gemma 3 4B",
-    size: "~2.5 GB",
-    description: "Google Gemma 3 — potente, multilingue, ottimo per italiano",
-    custom: {
-      model: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/",
-      model_lib: "https://uploads.nico.dev/mlc-llm-libs/gemma-3-4b-it-q4f16_1-MLC/lib/gemma-3-4b-it-q4f16_1-webgpu.wasm",
-    },
-  },
-  {
-    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-    name: "DeepSeek R1 1.5B",
-    size: "~1.1 GB",
-    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
     size: "~700 MB",
@@ -59,13 +39,13 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     },
   },
   {
-    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
-    name: "Phi 3.5 Mini",
-    size: "~2.2 GB",
-    description: "Modello Microsoft avanzato, eccellente qualità",
+    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+    name: "DeepSeek R1 1.5B",
+    size: "~1.1 GB",
+    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
     custom: {
-      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
 ];
