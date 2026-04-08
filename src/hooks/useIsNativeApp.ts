@@ -7,40 +7,63 @@ import { useEffect, useState } from "react";
 
 function detectNativeApp(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
   // Debug override via ?native=true
   if (new URLSearchParams(window.location.search).get('native') === 'true') return true;
+
   // Persisted native flag (set once, survives page reloads)
   if (localStorage.getItem('eterny_is_native') === '1') return true;
-  // Direct WebToNative UA check
-  if (/WebToNative/i.test(navigator.userAgent)) {
+
+  const ua = navigator.userAgent || '';
+
+  // WebToNative injection check (iOS messageHandlers + JS bridge)
+  const hasWebToNative =
+    (window as any).webkit?.messageHandlers?.webtonative !== undefined ||
+    (window as any).WebToNative !== undefined ||
+    (window as any).w2n !== undefined ||
+    (window as any).nativeApp !== undefined;
+
+  if (hasWebToNative) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
-  // WebToNative JS bridge objects
-  if ((window as any).WebToNative || (window as any).w2n || (window as any).nativeApp) {
+
+  // iOS WebView: has AppleWebKit but NOT "Safari" in UA
+  if (/(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua)) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
+
+  // Direct WebToNative UA string
+  if (/WebToNative/i.test(ua)) {
+    localStorage.setItem('eterny_is_native', '1');
+    return true;
+  }
+
   // iOS standalone (added to home screen or wrapped in native shell)
   if ((navigator as any).standalone === true) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
-  // Some Android wrappers expose the bridge a little later, but still identify as app/webview
-  if (/\bwv\b|Android.*Version\/|; wv\)/i.test(navigator.userAgent)) {
+
+  // Android WebView detection
+  if (/\bwv\b|Android.*Version\/|; wv\)/i.test(ua)) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
+
   // Android / general standalone display-mode (PWA installed or TWA)
   if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
+
   // Android TWA detection
   if (document.referrer.includes('android-app://')) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
   }
+
   return false;
 }
 
