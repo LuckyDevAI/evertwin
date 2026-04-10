@@ -36,8 +36,11 @@ serve(async (req) => {
       });
     }
 
-    // Check admin role
-    const { data: isAdmin } = await supabase.rpc("has_role", {
+    // Check admin role using user-context client so auth.uid() is set
+    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: isAdmin } = await userClient.rpc("has_role", {
       _user_id: user.id,
       _role: "admin",
     });
