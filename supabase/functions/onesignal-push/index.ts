@@ -32,13 +32,17 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify admin
+    // Verify admin using user-context client so auth.uid() is set
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Auth required" }, 401);
     const token = authHeader.replace("Bearer ", "");
     const { data: claims, error: claimsErr } = await supabase.auth.getUser(token);
     if (claimsErr || !claims.user) return json({ error: "Invalid token" }, 401);
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: claims.user.id, _role: "admin" });
+
+    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: isAdmin } = await userClient.rpc("has_role", { _user_id: claims.user.id, _role: "admin" });
     if (!isAdmin) return json({ error: "Admin access required" }, 403);
 
     const body = await req.json();
