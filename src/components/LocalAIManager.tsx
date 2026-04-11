@@ -48,6 +48,16 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
       model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
+  {
+    id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+    name: "SmolLM2 1.7B",
+    size: "~1.0 GB",
+    description: "Modello HuggingFace ultraleggero, veloce e versatile",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-1.7B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
 ];
 
 type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
