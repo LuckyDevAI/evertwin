@@ -40,7 +40,7 @@ const PLAN_LABELS: Record<string, string> = {
   plutonio: "PLUTONIO",
   uranio: "URANIO",
   einstenio: "EINSTENIO",
-  americio: "AMERICIO",
+  
 };
 
 const AdminSettings = () => {

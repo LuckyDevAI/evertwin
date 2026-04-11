@@ -19,7 +19,6 @@ const plans = [
   { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false, isLifetime: false },
   { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false, isLifetime: false },
   { nameKey: "pricing.plan.einsteinium", storage: "300 GB", price: "991", highlight: false, isLifetime: true },
-  { nameKey: "pricing.plan.americium", storage: "1 TB", price: "1.999", highlight: false, isLifetime: true },
 ];
 
 const giftPlans = [
@@ -30,7 +29,6 @@ const giftPlans = [
   { label: "URANIO", value: "uranio" },
   { label: "PLUTONIO", value: "plutonio" },
   { label: "EINSTENIO", value: "einstenio" },
-  { label: "AMERICIO", value: "americio" },
 ];
 
 const PricingSection = () => {
