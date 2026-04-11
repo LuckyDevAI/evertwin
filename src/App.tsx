@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useCallback } from "react"; // force rebuild
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -39,6 +39,9 @@ const AppInner = () => {
   return null;
 };
 
+/** Routes that should never show onboarding/splash overlays */
+const PUBLIC_ROUTES = ["/plans", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer"];
+
 const AnimatedRoutes = () => {
   return (
     <Routes>
@@ -70,16 +73,34 @@ const AnimatedRoutes = () => {
   );
 };
 
-const App = () => {
+const OnboardingGate = ({ children }: { children: React.ReactNode }) => {
+  const { pathname } = useLocation();
   const [showOnboarding, setShowOnboarding] = useState(
     () => !localStorage.getItem(ONBOARDING_KEY)
   );
 
   const showSplash = isNativeApp() && !sessionStorage.getItem(SPLASH_KEY);
   const [splashDone, setSplashDone] = useState(!showSplash);
-
   const handleSplashComplete = useCallback(() => setSplashDone(true), []);
 
+  const isPublicRoute = PUBLIC_ROUTES.some(r => pathname === r || pathname.startsWith(r + "/") || pathname.startsWith(r + "#"));
+
+  if (isPublicRoute) return <>{children}</>;
+
+  return (
+    <>
+      {!splashDone && (
+        <NativeSplashScreen onComplete={handleSplashComplete} />
+      )}
+      {splashDone && showOnboarding && (
+        <OnboardingScreen onComplete={() => setShowOnboarding(false)} />
+      )}
+      {children}
+    </>
+  );
+};
+
+const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -87,21 +108,13 @@ const App = () => {
         <Toaster />
         <Sonner />
 
-        {/* Native splash screen (once per session) */}
-        {!splashDone && (
-          <NativeSplashScreen onComplete={handleSplashComplete} />
-        )}
-
-        {/* Onboarding (once ever) */}
-        {splashDone && showOnboarding && (
-          <OnboardingScreen onComplete={() => setShowOnboarding(false)} />
-        )}
-
         <BrowserRouter>
-          <NativeBottomNav />
-          <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
-            <AnimatedRoutes />
-          </Suspense>
+          <OnboardingGate>
+            <NativeBottomNav />
+            <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+              <AnimatedRoutes />
+            </Suspense>
+          </OnboardingGate>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
