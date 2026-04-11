@@ -23,6 +23,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const Install = lazy(() => import("./pages/Install"));
 const Store = lazy(() => import("./pages/Store"));
 const Plans = lazy(() => import("./pages/Plans"));
+const MyPlan = lazy(() => import("./pages/MyPlan"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const Backups = lazy(() => import("./pages/Backups"));
 const Contact = lazy(() => import("./pages/Contact"));
