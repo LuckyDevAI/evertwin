@@ -47,7 +47,7 @@ const functions = [
   { icon: <Video className="h-4 w-4" />, label: "Video" },
   { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
   { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
-  { icon: <Newspaper className="h-4 w-4" />, label: "Notizie" },
+  { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
 ];
 
 const upcomingFunctions = [
