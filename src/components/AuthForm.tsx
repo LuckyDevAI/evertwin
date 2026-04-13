@@ -33,8 +33,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [captchaChecked, setCaptchaChecked] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
+
+  // Restore last used email for biometric convenience
   useEffect(() => {
     setBiometricSupported(browserSupportsWebAuthn());
+    const savedEmail = localStorage.getItem("eterny_last_email");
+    if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -78,6 +82,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         });
         if (error) throw error;
         recordSessionStart(true);
+        localStorage.setItem("eterny_last_email", email.trim());
         toast.success("Accesso effettuato!");
         onSuccess?.();
       } else {
@@ -182,13 +187,16 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     setSocialLoading(provider);
     try {
       // Always use Lovable managed OAuth for correct credentials
-      console.log(`[OAuth] Starting ${provider} login, isNative=${isNative}`);
+      console.log(`[OAuth] Starting ${provider} login, isNative=${isNative}, isNativeIOS=${isNativeIOS}`);
       
       // Store OAuth pending flag so Index/Login pages can poll after redirect
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
 
+      // Use origin only (not /login) to avoid redirect loops on iOS WebView
+      const redirectUri = window.location.origin;
+
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/login`,
+        redirect_uri: redirectUri,
       });
 
       if (error) throw error;
@@ -242,33 +250,70 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   };
 
   const handleBiometricLogin = async () => {
-    if (!email.trim()) {
+    // Try to use saved email if field is empty
+    const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
+    if (!biometricEmail) {
       toast.error("Inserisci la tua email per l'accesso biometrico");
       return;
     }
 
+    // Populate field if it was empty
+    if (!email.trim()) setEmail(biometricEmail);
+
     setBiometricLoading(true);
     try {
-      const actionLink = await authenticateWithBiometric(email.trim());
+      const actionLink = await authenticateWithBiometric(biometricEmail);
       if (actionLink) {
-        // Extract token from action link and verify with Supabase
+        // Parse the action link to extract verification parameters
         const url = new URL(actionLink);
-        const token_hash = url.searchParams.get("token") || url.hash?.split("token=")[1];
         
-        // Use the action link to sign in
-        const { error } = await supabase.auth.verifyOtp({
-          token_hash: token_hash || "",
-          type: "magiclink",
-        });
+        // Try token_hash from query params first, then from hash fragment
+        let tokenHash = url.searchParams.get("token_hash") || url.searchParams.get("token");
+        let type = url.searchParams.get("type") || "magiclink";
         
-        if (error) {
-          // Try direct redirect
-          window.location.href = actionLink;
-          return;
+        // Check hash fragment (Supabase sometimes puts params there)
+        if (!tokenHash && url.hash) {
+          const hashParams = new URLSearchParams(url.hash.substring(1));
+          tokenHash = hashParams.get("token_hash") || hashParams.get("token") || hashParams.get("access_token");
+          type = hashParams.get("type") || type;
+          
+          // If we got access_token + refresh_token directly, set session
+          const accessToken = hashParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token");
+          if (accessToken && refreshToken) {
+            const { error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            if (!error) {
+              localStorage.setItem("eterny_last_email", biometricEmail);
+              recordSessionStart(true);
+              toast.success("Accesso biometrico riuscito!");
+              onSuccess?.();
+              return;
+            }
+          }
         }
         
-        toast.success("Accesso biometrico riuscito!");
-        onSuccess?.();
+        if (tokenHash) {
+          const { error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: type as any,
+          });
+          
+          if (!error) {
+            localStorage.setItem("eterny_last_email", biometricEmail);
+            recordSessionStart(true);
+            toast.success("Accesso biometrico riuscito!");
+            onSuccess?.();
+            return;
+          }
+          console.warn("verifyOtp failed, trying direct redirect:", error.message);
+        }
+        
+        // Fallback: redirect to the action link directly
+        console.log("[Biometric] Falling back to direct redirect:", actionLink);
+        window.location.href = actionLink;
       }
     } catch (error: any) {
       console.error("Biometric login error:", error);
@@ -389,8 +434,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Native only */}
-      {isLogin && isNative && (
+      {/* Biometric Login - Native only (show even if email empty, will use saved email) */}
+      {isLogin && isNative && biometricSupported && (
         <Button
           type="button"
           variant="outline"
