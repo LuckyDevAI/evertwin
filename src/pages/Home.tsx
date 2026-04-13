@@ -921,7 +921,7 @@ const Home = () => {
                   { icon: "📖", label: "Diario pubblico" }, { icon: "🎬", label: "Film preferiti" },
                   { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "CV ATS Lavoro" }, { icon: "📧", label: "Lettere future" },
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
-                  { icon: "📺", label: "Mia Serie" }, { icon: "📰", label: "Notizie" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
+                  { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "World Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
                   { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
                   { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" }, { icon: "🎟️", label: "Tickets" },
                   { icon: "✈️", label: "Viaggi" },
