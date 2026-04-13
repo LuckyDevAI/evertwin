@@ -367,6 +367,7 @@ const Home = () => {
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
       { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
+      { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -580,6 +581,7 @@ const Home = () => {
                 : activeTab === "calendar" ? <CalendarManager />
                 : activeTab === "blog" ? <BlogManager />
                 : activeTab === "news" ? <NewsManager />
+                : activeTab === "indispensabili" ? <IndispensabiliManager />
                 : null
               }
             </div>
@@ -859,6 +861,7 @@ const Home = () => {
             : activeTab === "calendar" ? <CalendarManager />
             : activeTab === "blog" ? <BlogManager />
             : activeTab === "news" ? <NewsManager />
+            : activeTab === "indispensabili" ? <IndispensabiliManager />
             : null
           }
         </div>
