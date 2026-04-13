@@ -180,6 +180,15 @@ body.keyboard-open {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Marquee animation for live ticker */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
 /* Disable user-select on native for more app-like feel */
 @supports (-webkit-touch-callout: none) {
   body {
