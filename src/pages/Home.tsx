@@ -152,7 +152,7 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme",
+    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news",
   ]);
   
 
@@ -365,7 +365,7 @@ const Home = () => {
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
-      { id: "news" as TabId, icon: Newspaper, label: "Notizie" },
+      { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
