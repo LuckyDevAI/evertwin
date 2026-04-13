@@ -434,8 +434,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Native only */}
-      {isLogin && isNative && (
+      {/* Biometric Login - Native only (show even if email empty, will use saved email) */}
+      {isLogin && isNative && biometricSupported && (
         <Button
           type="button"
           variant="outline"
