@@ -584,6 +584,7 @@ const Home = () => {
                 : activeTab === "blog" ? <BlogManager />
                 : activeTab === "news" ? <NewsManager />
                 : activeTab === "indispensabili" ? <IndispensabiliManager />
+                : activeTab === "diet" ? <DietPlanner />
                 : null
               }
             </div>
@@ -864,6 +865,7 @@ const Home = () => {
             : activeTab === "blog" ? <BlogManager />
             : activeTab === "news" ? <NewsManager />
             : activeTab === "indispensabili" ? <IndispensabiliManager />
+            : activeTab === "diet" ? <DietPlanner />
             : null
           }
         </div>
