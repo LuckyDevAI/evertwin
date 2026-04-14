@@ -177,7 +177,7 @@ function totalMeal(foods: FoodItem[]): Pick<FoodItem, "calories"|"protein"|"carb
 function buildDay(day: string, meals: Meal[]): DayPlan {
   const all = meals.flatMap(m => m.foods);
   const tot = totalMeal(all);
-  return { day, meals, ...tot };
+  return { day, meals, totalCalories: tot.calories, totalProtein: tot.protein, totalCarbs: tot.carbs, totalFat: tot.fat };
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -359,7 +359,7 @@ function buildWeek(goal: DietGoal, s: number): DayPlan[] {
       meals = [
         { name: "Primo pasto (break-fast)", time: "12:00", foods: [...pranzoFoods, extraCarb], notes: "Finestra alimentare aperta — abbina acqua o tè fino alle 12:00" },
         { name: "Spuntino", time: "15:30", foods: SP_POM[i % 7] },
-        { name: "Pasto serale", time: "19:30", foods: goal === "high_protein" ? CENE_HP[i % 7](s) : CENE[i % 7](s), notes: "Ultimo pasto — chiudi la finestra alimentare entro le 20:00" },
+        { name: "Pasto serale", time: "19:30", foods: CENE[i % 7](s), notes: "Ultimo pasto — chiudi la finestra alimentare entro le 20:00" },
       ];
     } else if (goal === "vegan") {
       meals = [
@@ -932,12 +932,12 @@ export default function DietPlanner() {
     setIsSaving(true);
     setSavedMsg("");
     const { data: { user } } = await supabase.auth.getUser();
-    const { error } = await supabase.from("saved_diets").insert({
-      user_id:      user?.id ?? null,
+    const { error } = await supabase.from("saved_diets").insert([{
+      user_id:      user?.id ?? "",
       profile_name: plan.profileName,
-      profile:      plan.profile,
-      plan,
-    });
+      profile:      plan.profile as unknown as import("@/integrations/supabase/types").Json,
+      plan:         plan as unknown as import("@/integrations/supabase/types").Json,
+    }]);
     setIsSaving(false);
     setSavedMsg(error ? "❌ Errore nel salvataggio." : "✅ Dieta salvata con successo!");
     setTimeout(() => setSavedMsg(""), 3000);
