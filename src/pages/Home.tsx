@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -72,6 +72,7 @@ const BlogManager = lazy(() => import("@/components/BlogManager"));
 const TrashManager = lazy(() => import("@/components/TrashManager"));
 const NewsManager = lazy(() => import("@/components/NewsManager"));
 const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliManager"));
+const DietPlanner = lazy(() => import("@/components/DietPlanner"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
@@ -101,7 +102,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet";
 
 interface ProfileData {
   first_name: string | null;
@@ -368,6 +369,7 @@ const Home = () => {
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
       { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
+      { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -582,6 +584,7 @@ const Home = () => {
                 : activeTab === "blog" ? <BlogManager />
                 : activeTab === "news" ? <NewsManager />
                 : activeTab === "indispensabili" ? <IndispensabiliManager />
+                : activeTab === "diet" ? <DietPlanner />
                 : null
               }
             </div>
@@ -862,6 +865,7 @@ const Home = () => {
             : activeTab === "blog" ? <BlogManager />
             : activeTab === "news" ? <NewsManager />
             : activeTab === "indispensabili" ? <IndispensabiliManager />
+            : activeTab === "diet" ? <DietPlanner />
             : null
           }
         </div>

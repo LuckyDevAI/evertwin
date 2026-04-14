@@ -1365,6 +1365,33 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_diets: {
+        Row: {
+          created_at: string | null
+          id: string
+          plan: Json
+          profile: Json
+          profile_name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          plan: Json
+          profile: Json
+          profile_name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          plan?: Json
+          profile?: Json
+          profile_name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       social_content: {
         Row: {
           content_text: string | null
