@@ -749,7 +749,7 @@ function SavedDietsList({ onLoad }: { onLoad: (plan: DietPlan) => void }) {
       .select("*")
       .order("created_at", { ascending: false });
     if (data) {
-      setDiets(data.map((r: { id: string; profile_name: string; profile: DietProfile; plan: DietPlan; created_at: string }) => ({
+      setDiets(data.map((r: any) => ({
         ...r.plan, id: r.id, profileName: r.profile_name,
         profile: r.profile, createdAt: r.created_at,
       })));
