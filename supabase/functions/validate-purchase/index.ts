@@ -341,7 +341,21 @@ serve(async (req) => {
 
       console.log(`Apple verification OK: product=${appleResult.productId}`);
     }
-    // TODO: Add Google Play verification when credentials are available
+    } else if (platform === "android") {
+      // Android sends purchaseToken as transactionId
+      const googleResult = await verifyGoogleSubscription(productId, transactionId);
+      if (!googleResult.valid) {
+        console.error(`[AUDIT] Google verification FAILED: user=${userId}, tx=${transactionId}, reason=${googleResult.reason}`);
+        return new Response(
+          JSON.stringify({ error: "Verifica Google Play fallita. Contatta il supporto." }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (googleResult.expiresDate) {
+        expiresAt.setTime(googleResult.expiresDate);
+      }
+      console.log(`Google verification OK: product=${productId}, expires=${expiresAt.toISOString()}`);
+    
 
     // Prevent duplicate active subscriptions for same plan
     const { data: existingSub } = await adminClient
