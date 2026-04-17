@@ -86,9 +86,14 @@ function pemToBinary(pem: string): Uint8Array {
 }
 
 async function createGoogleAccessToken(): Promise<string> {
-  const saJson = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
-  if (!saJson) throw new Error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not configured");
-  const sa = JSON.parse(saJson);
+  const saJson = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT");
+  if (!saJson) throw new Error("GOOGLE_PLAY_SERVICE_ACCOUNT not configured");
+  let sa: { client_email: string; private_key: string };
+  try {
+    sa = JSON.parse(saJson);
+  } catch {
+    throw new Error("GOOGLE_PLAY_SERVICE_ACCOUNT is not valid JSON");
+  }
 
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT" };
