@@ -340,7 +340,6 @@ serve(async (req) => {
       }
 
       console.log(`Apple verification OK: product=${appleResult.productId}`);
-    }
     } else if (platform === "android") {
       // Android sends purchaseToken as transactionId
       const googleResult = await verifyGoogleSubscription(productId, transactionId);
@@ -355,7 +354,7 @@ serve(async (req) => {
         expiresAt.setTime(googleResult.expiresDate);
       }
       console.log(`Google verification OK: product=${productId}, expires=${expiresAt.toISOString()}`);
-    
+    }
 
     // Prevent duplicate active subscriptions for same plan
     const { data: existingSub } = await adminClient
