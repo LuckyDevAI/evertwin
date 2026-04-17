@@ -75,6 +75,133 @@ async function createAppleJWT(): Promise<string> {
   return `${signingInput}.${sigB64}`;
 }
 
+// ── Google Play Android Publisher API v3 ────────────────────────
+
+function pemToBinary(pem: string): Uint8Array {
+  const stripped = pem
+    .replace(/-----BEGIN PRIVATE KEY-----/, "")
+    .replace(/-----END PRIVATE KEY-----/, "")
+    .replace(/\s/g, "");
+  return Uint8Array.from(atob(stripped), (c) => c.charCodeAt(0));
+}
+
+async function createGoogleAccessToken(): Promise<string> {
+  const saJson = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
+  if (!saJson) throw new Error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not configured");
+  const sa = JSON.parse(saJson);
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const payload = {
+    iss: sa.client_email,
+    scope: "https://www.googleapis.com/auth/androidpublisher",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600,
+  };
+
+  const enc = new TextEncoder();
+  const headerB64 = base64url(enc.encode(JSON.stringify(header)));
+  const payloadB64 = base64url(enc.encode(JSON.stringify(payload)));
+  const signingInput = `${headerB64}.${payloadB64}`;
+
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToBinary(sa.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    enc.encode(signingInput)
+  );
+
+  const jwt = `${signingInput}.${base64url(new Uint8Array(signature))}`;
+
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+
+  if (!tokenRes.ok) {
+    throw new Error(`Google OAuth failed: ${tokenRes.status} ${await tokenRes.text()}`);
+  }
+  const { access_token } = await tokenRes.json();
+  return access_token;
+}
+
+async function verifyGoogleSubscription(
+  productId: string,
+  purchaseToken: string
+): Promise<{ valid: boolean; expiresDate?: number; reason?: string }> {
+  try {
+    const packageName = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME");
+    if (!packageName) {
+      console.error("GOOGLE_PLAY_PACKAGE_NAME not configured");
+      return { valid: false, reason: "config_missing" };
+    }
+
+    const accessToken = await createGoogleAccessToken();
+
+    const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    const bodyText = await res.text();
+    console.log("Google Play API response:", res.status, bodyText);
+
+    if (!res.ok) {
+      return { valid: false, reason: `http_${res.status}` };
+    }
+
+    const data = JSON.parse(bodyText);
+
+    // paymentState: 0 = pending, 1 = received, 2 = free trial, 3 = pending deferred upgrade/downgrade
+    if (data.paymentState !== 1 && data.paymentState !== 2) {
+      return { valid: false, reason: `paymentState_${data.paymentState}` };
+    }
+
+    // cancelReason: 0 = user cancelled, 1 = system, 2 = replaced, 3 = developer cancelled
+    // We accept active even if user cancelled (still valid until expiry)
+
+    const expiresDate = data.expiryTimeMillis ? Number(data.expiryTimeMillis) : undefined;
+    if (expiresDate && expiresDate < Date.now()) {
+      return { valid: false, reason: "expired" };
+    }
+
+    // Acknowledge the purchase if not already acknowledged
+    if (data.acknowledgementState === 0) {
+      const ackUrl = `${url}:acknowledge`;
+      const ackRes = await fetch(ackUrl, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      });
+      if (!ackRes.ok) {
+        console.warn("Acknowledge failed:", ackRes.status, await ackRes.text());
+      } else {
+        console.log("Purchase acknowledged");
+      }
+    }
+
+    return { valid: true, expiresDate };
+  } catch (err) {
+    console.error("Google verification error:", err);
+    return { valid: false, reason: "exception" };
+  }
+}
+
 async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number }> {
   try {
     const jwt = await createAppleJWT();
