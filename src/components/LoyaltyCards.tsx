@@ -248,7 +248,7 @@ function BarcodeCanvas({
 // Modal Component
 // ─────────────────────────────────────────────────────────────────────────────
 const EMPTY_CARD: Omit<LoyaltyCard, "id"|"createdAt"|"updatedAt"> = {
-  name: "", cardNumber: "", format: "CODE128",
+  name: "", cardNumber: "", format: "EAN13",
   category: "supermercato", gradient: GRADIENTS[0].value, textColor: "light",
   points: null, expiry: null, notes: "",
 };
