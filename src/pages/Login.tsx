@@ -1,11 +1,16 @@
 import { useEffect } from "react";
 import AuthForm from "@/components/AuthForm";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect = redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+    ? redirectParam
+    : "/home";
 
   // If returning from OAuth redirect, check for existing session immediately
   useEffect(() => {
