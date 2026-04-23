@@ -53,6 +53,7 @@ const AnimatedRoutes = () => {
       <Route path="/viewer" element={<HeirViewer />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
+      <Route path="/admin-check" element={<AdminCheck />} />
       <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
       <Route path="/install" element={<Install />} />
