@@ -17,6 +17,7 @@ const Home = lazy(() => import("./pages/Home"));
 const HeirViewer = lazy(() => import("./pages/HeirViewer"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminCheck = lazy(() => import("./pages/AdminCheck"));
 const ManagerDashboard = lazy(() => import("./pages/ManagerDashboard"));
 const SubscriptionsDashboard = lazy(() => import("./pages/SubscriptionsDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
