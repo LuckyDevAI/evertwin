@@ -23,7 +23,7 @@ const Login = () => {
         recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
         if (pollTimer) clearInterval(pollTimer);
-        navigate("/home", { replace: true });
+        navigate(safeRedirect, { replace: true });
         return true;
       }
       return false;
@@ -37,7 +37,7 @@ const Login = () => {
         recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
         if (pollTimer) clearInterval(pollTimer);
-        navigate("/home", { replace: true });
+        navigate(safeRedirect, { replace: true });
       }
     });
 
