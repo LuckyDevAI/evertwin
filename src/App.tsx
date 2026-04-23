@@ -17,6 +17,7 @@ const Home = lazy(() => import("./pages/Home"));
 const HeirViewer = lazy(() => import("./pages/HeirViewer"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminCheck = lazy(() => import("./pages/AdminCheck"));
 const ManagerDashboard = lazy(() => import("./pages/ManagerDashboard"));
 const SubscriptionsDashboard = lazy(() => import("./pages/SubscriptionsDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -41,7 +42,7 @@ const AppInner = () => {
 };
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer"];
+const PUBLIC_ROUTES = ["/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
 
 const AnimatedRoutes = () => {
   return (
@@ -52,6 +53,7 @@ const AnimatedRoutes = () => {
       <Route path="/viewer" element={<HeirViewer />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
+      <Route path="/admin-check" element={<AdminCheck />} />
       <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
       <Route path="/install" element={<Install />} />
