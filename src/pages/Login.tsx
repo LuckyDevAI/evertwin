@@ -59,7 +59,7 @@ const Login = () => {
       subscription.unsubscribe();
       if (pollTimer) clearInterval(pollTimer);
     };
-  }, [navigate]);
+  }, [navigate, safeRedirect]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
@@ -68,7 +68,7 @@ const Login = () => {
           <h1 className="font-display text-3xl font-bold text-foreground">Gemello Digitale</h1>
           <p className="text-muted-foreground mt-2">La tua eredità digitale</p>
         </div>
-        <AuthForm onSuccess={() => navigate("/home")} />
+        <AuthForm onSuccess={() => navigate(safeRedirect)} />
       </div>
     </div>
   );
