@@ -174,6 +174,34 @@ export async function authenticateWithBiometric(email: string): Promise<string |
     throw new Error(challengeData.error);
   }
 
+  // 1b. Native bridge path
+  if (useNative) {
+    const nativeAuth = await nativeAuthenticatePasskey({
+      challenge: challengeData.challenge,
+      rpId: RP_ID,
+      allowCredentials: challengeData.allowCredentials || [],
+    });
+
+    const verifyResp = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webauthn-authenticate`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({
+          action: "verify-authentication",
+          email,
+          credentialId: nativeAuth.credentialId,
+        }),
+      }
+    );
+    const verifyJson = await verifyResp.json();
+    if (verifyJson.error) throw new Error(verifyJson.error);
+    return verifyJson.actionLink || null;
+  }
+
   // 2. Create authentication options
   const options: PublicKeyCredentialRequestOptionsJSON = {
     challenge: base64ToBase64url(challengeData.challenge),
