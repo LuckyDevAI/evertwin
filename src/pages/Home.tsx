@@ -597,8 +597,12 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-background relative">
       {/* Gemini AI Banner */}
-      <div className="w-full">
-        <img src={gemelloDigitaleBanner} alt="Gemello Digitale – Sei tu la tua AI per sempre" className="w-full h-auto object-cover" />
+      <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden">
+        <img
+          src={gemelloDigitaleBanner}
+          alt="Gemello Digitale – Sei tu la tua AI per sempre"
+          className="w-full h-auto object-cover max-h-[40vh] sm:max-h-[35vh]"
+        />
       </div>
       {/* Pull-to-refresh indicator */}
       {(pulling || refreshing) && (
