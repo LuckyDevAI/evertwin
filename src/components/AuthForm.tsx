@@ -400,8 +400,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
       {/* Social Login Buttons */}
       <div className="space-y-3 mb-6">
-        {/* Google Login — hidden inside native iOS WebView (OAuth popup blocked) */}
-        {!isNativeIOS && (
+        {/* Google Login — hidden on any iOS device (Google blocks OAuth in iOS WebViews) */}
+        {!hideGoogleSignIn && (
         <Button
           type="button"
           variant="outline"
