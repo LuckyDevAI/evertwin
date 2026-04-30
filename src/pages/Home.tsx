@@ -635,7 +635,15 @@ const Home = () => {
           }}
         />
       </Suspense>
-      <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+      <div
+        className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6"
+        style={{
+          paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))',
+          paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
+          paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
+        }}
+      >
         {/* User Header */}
         <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-3">
