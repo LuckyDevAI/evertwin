@@ -33,6 +33,13 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [captchaChecked, setCaptchaChecked] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
+  // Hide Google sign-in on any iOS device — Google blocks OAuth in iOS WebViews
+  // (disallowed_useragent error) and Apple App Review flagged this on iPad Air.
+  // Apple Sign-In is the preferred flow on iOS per App Store guidelines.
+  const isIOS = typeof navigator !== 'undefined'
+    && (/iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1));
+  const hideGoogleSignIn = isNativeIOS || isIOS;
 
   // Restore last used email for biometric convenience
   useEffect(() => {
