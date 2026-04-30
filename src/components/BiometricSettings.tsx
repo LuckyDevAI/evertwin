@@ -1,22 +1,26 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Fingerprint, Loader2, Trash2, Plus, Smartphone } from "lucide-react";
+import { Fingerprint, Loader2, Trash2, Plus, Smartphone, Cloud } from "lucide-react";
 import {
   browserSupportsWebAuthn,
   registerBiometric,
   getBiometricCredentials,
   deleteBiometricCredential,
 } from "@/lib/webauthn";
+import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 
 const BiometricSettings = () => {
   const [supported, setSupported] = useState(false);
+  const [nativePasskey, setNativePasskey] = useState(false);
   const [credentials, setCredentials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
 
   useEffect(() => {
-    setSupported(browserSupportsWebAuthn());
+    const native = hasNativePasskeySupport();
+    setNativePasskey(native);
+    setSupported(native || browserSupportsWebAuthn());
     loadCredentials();
   }, []);
 
@@ -78,6 +82,12 @@ const BiometricSettings = () => {
         <p className="text-sm text-muted-foreground mt-1">
           Usa impronta digitale o Face ID per accedere rapidamente
         </p>
+        {nativePasskey && (
+          <div className="mt-2 inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-md bg-primary/10 text-primary border border-primary/20">
+            <Cloud className="h-3 w-3" />
+            Sync automatico iCloud Keychain / Google Password Manager
+          </div>
+        )}
       </div>
 
       {loading ? (

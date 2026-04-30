@@ -8,6 +8,12 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  hasNativePasskeySupport,
+  nativeRegisterPasskey,
+  nativeAuthenticatePasskey,
+  getNativeDeviceLabel,
+} from "@/lib/nativePasskey";
 
 // Re-export for convenience
 export { browserSupportsWebAuthn };
@@ -41,7 +47,8 @@ const RP_ID = typeof window !== "undefined" ? window.location.hostname : "localh
  * Register a new biometric credential for the authenticated user
  */
 export async function registerBiometric(): Promise<boolean> {
-  if (!browserSupportsWebAuthn()) {
+  const useNative = hasNativePasskeySupport();
+  if (!useNative && !browserSupportsWebAuthn()) {
     throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
   }
 
@@ -53,6 +60,36 @@ export async function registerBiometric(): Promise<boolean> {
 
   if (challengeError || challengeData?.error) {
     throw new Error(challengeData?.error || "Errore nella generazione della challenge");
+  }
+
+  // 1b. Native bridge path (iCloud Keychain / Google Password Manager sync)
+  if (useNative) {
+    const nativeResult = await nativeRegisterPasskey({
+      challenge: challengeData.challenge,
+      rpId: RP_ID,
+      rpName: RP_NAME,
+      userId: challengeData.userId,
+      userName: challengeData.userName,
+    });
+
+    const { data: nativeVerify, error: nativeVerifyErr } = await supabase.functions.invoke(
+      "webauthn-register",
+      {
+        body: {
+          action: "verify-registration",
+          credential: {
+            credentialId: nativeResult.credentialId,
+            publicKey: nativeResult.publicKey,
+            counter: 0,
+            deviceName: getNativeDeviceLabel(),
+          },
+        },
+      }
+    );
+    if (nativeVerifyErr || nativeVerify?.error) {
+      throw new Error(nativeVerify?.error || "Errore nella registrazione passkey");
+    }
+    return true;
   }
 
   // 2. Create registration options
@@ -114,7 +151,8 @@ export async function registerBiometric(): Promise<boolean> {
  * Authenticate with biometrics for login
  */
 export async function authenticateWithBiometric(email: string): Promise<string | null> {
-  if (!browserSupportsWebAuthn()) {
+  const useNative = hasNativePasskeySupport();
+  if (!useNative && !browserSupportsWebAuthn()) {
     throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
   }
 
@@ -134,6 +172,34 @@ export async function authenticateWithBiometric(email: string): Promise<string |
   const challengeData = await response.json();
   if (challengeData.error) {
     throw new Error(challengeData.error);
+  }
+
+  // 1b. Native bridge path
+  if (useNative) {
+    const nativeAuth = await nativeAuthenticatePasskey({
+      challenge: challengeData.challenge,
+      rpId: RP_ID,
+      allowCredentials: challengeData.allowCredentials || [],
+    });
+
+    const verifyResp = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webauthn-authenticate`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({
+          action: "verify-authentication",
+          email,
+          credentialId: nativeAuth.credentialId,
+        }),
+      }
+    );
+    const verifyJson = await verifyResp.json();
+    if (verifyJson.error) throw new Error(verifyJson.error);
+    return verifyJson.actionLink || null;
   }
 
   // 2. Create authentication options
