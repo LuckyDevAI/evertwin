@@ -17,8 +17,14 @@ function detectNativeApp(): boolean {
   const ua = navigator.userAgent || '';
 
   // WebToNative injection check (iOS messageHandlers + JS bridge)
+  // On iPadOS 26 the UA may include "Safari", so the bridge presence is the
+  // most reliable signal that we're inside a WebToNative wrapper.
+  const webkitHandlers = (window as any).webkit?.messageHandlers;
   const hasWebToNative =
-    (window as any).webkit?.messageHandlers?.webtonative !== undefined ||
+    webkitHandlers?.webtonative !== undefined ||
+    webkitHandlers?.WebToNative !== undefined ||
+    webkitHandlers?.nativeApp !== undefined ||
+    webkitHandlers?.w2n !== undefined ||
     (window as any).WebToNative !== undefined ||
     (window as any).w2n !== undefined ||
     (window as any).nativeApp !== undefined;
@@ -28,7 +34,7 @@ function detectNativeApp(): boolean {
     return true;
   }
 
-  // iOS WebView: has AppleWebKit but NOT "Safari" in UA
+  // iOS WebView: has AppleWebKit but NOT "Safari" in UA (legacy iOS <26)
   if (/(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua)) {
     localStorage.setItem('eterny_is_native', '1');
     return true;
