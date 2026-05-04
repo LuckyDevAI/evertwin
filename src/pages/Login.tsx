@@ -8,9 +8,19 @@ const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectParam = searchParams.get("redirect");
-  const safeRedirect = redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
-    ? redirectParam
-    : "/home";
+  const isSafeRedirect = (value: string | null): value is string => {
+    if (!value) return false;
+    // Must be a relative path starting with a single "/"
+    if (!value.startsWith("/")) return false;
+    // Block protocol-relative ("//evil.com") and backslash tricks ("/\evil.com")
+    if (value.startsWith("//") || value.startsWith("/\\")) return false;
+    // Block any embedded scheme (e.g. "/http://...", "/javascript:...")
+    if (/^\/[a-z][a-z0-9+.-]*:/i.test(value)) return false;
+    // Block control characters / whitespace that some browsers normalize
+    if (/[\s\x00-\x1f]/.test(value)) return false;
+    return true;
+  };
+  const safeRedirect = isSafeRedirect(redirectParam) ? redirectParam : "/home";
 
   // If returning from OAuth redirect, check for existing session immediately
   useEffect(() => {
