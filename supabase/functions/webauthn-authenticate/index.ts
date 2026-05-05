@@ -1,10 +1,21 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAuthenticationResponse } from "npm:@simplewebauthn/server@10.0.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+// Derive RP ID and origin from request
+function getRpInfo(req: Request) {
+  const origin = req.headers.get("origin") || "";
+  let rpID = "localhost";
+  try {
+    rpID = new URL(origin).hostname;
+  } catch { /* ignore */ }
+  return { origin, rpID };
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -16,16 +27,14 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { action, email, credentialId } = await req.json();
+    const { action, email, credentialId, assertion } = await req.json();
 
     if (action === "generate-challenge") {
       if (!email) throw new Error("Email is required");
 
-      // Find user by email
       const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
       if (userError || !targetUser) throw new Error("User not found");
 
-      // Get user's credentials
       const { data: credentials } = await supabase
         .from("webauthn_credentials")
         .select("credential_id")
@@ -35,10 +44,11 @@ serve(async (req) => {
         throw new Error("No biometric credentials registered");
       }
 
-      // Generate challenge
       const challengeBytes = new Uint8Array(32);
       crypto.getRandomValues(challengeBytes);
-      const challenge = btoa(String.fromCharCode(...challengeBytes));
+      // base64url
+      const challenge = btoa(String.fromCharCode(...challengeBytes))
+        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
       await supabase.from("webauthn_challenges").insert({
@@ -56,13 +66,11 @@ serve(async (req) => {
     }
 
     if (action === "verify-authentication") {
-      if (!email || !credentialId) throw new Error("Missing fields");
+      if (!email || !credentialId || !assertion) throw new Error("Missing fields");
 
-      // Find user
       const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
       if (userError || !targetUser) throw new Error("User not found");
 
-      // Verify challenge exists
       const { data: challenges } = await supabase
         .from("webauthn_challenges")
         .select("*")
@@ -75,8 +83,8 @@ serve(async (req) => {
       if (!challenges || challenges.length === 0) {
         throw new Error("Challenge expired");
       }
+      const challengeRecord = challenges[0];
 
-      // Verify credential belongs to user
       const { data: cred } = await supabase
         .from("webauthn_credentials")
         .select("*")
@@ -84,21 +92,44 @@ serve(async (req) => {
         .eq("credential_id", credentialId)
         .single();
 
-      if (!cred) throw new Error("Credential not found");
+      if (!cred || !cred.public_key) throw new Error("Credential not found");
 
-      // Update counter
+      const { origin, rpID } = getRpInfo(req);
+
+      // Cryptographically verify the WebAuthn assertion
+      let verification;
+      try {
+        verification = await verifyAuthenticationResponse({
+          response: assertion,
+          expectedChallenge: challengeRecord.challenge,
+          expectedOrigin: origin,
+          expectedRPID: rpID,
+          authenticator: {
+            credentialID: cred.credential_id,
+            credentialPublicKey: Uint8Array.from(atob(cred.public_key), c => c.charCodeAt(0)),
+            counter: cred.counter || 0,
+          },
+          requireUserVerification: true,
+        });
+      } catch (e) {
+        console.error("WebAuthn verification failed:", e);
+        throw new Error("Signature verification failed");
+      }
+
+      if (!verification.verified) {
+        throw new Error("Signature verification failed");
+      }
+
       await supabase
         .from("webauthn_credentials")
-        .update({ counter: (cred.counter || 0) + 1 })
+        .update({ counter: verification.authenticationInfo.newCounter })
         .eq("id", cred.id);
 
-      // Clean up challenge
       await supabase
         .from("webauthn_challenges")
         .delete()
-        .eq("id", challenges[0].id);
+        .eq("id", challengeRecord.id);
 
-      // Generate a magic link / sign in token for the user
       const { data: signInData, error: signInError } = await supabase.auth.admin.generateLink({
         type: "magiclink",
         email: targetUser.email!,
@@ -126,6 +157,7 @@ serve(async (req) => {
       "Credential not found": "Credenziale non trovata",
       "Missing fields": "Campi mancanti",
       "Invalid action": "Azione non valida",
+      "Signature verification failed": "Verifica firma fallita",
     };
     const msg = error instanceof Error ? (safeMessages[error.message] || "Errore di autenticazione") : "Errore di autenticazione";
     return new Response(JSON.stringify({ error: msg }), {
