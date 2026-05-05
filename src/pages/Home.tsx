@@ -728,8 +728,12 @@ const Home = () => {
           <span className="font-semibold text-primary">20+ Funzioni AI</span> e tante altre in arrivo. Abbonati subito per avere tutte le novità.
         </p>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center" ref={tabsContainerRef}>
+        {/* Tabs - horizontal scroll fallback to avoid clipping on iPad/Safari */}
+        <div
+          className="flex flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          ref={tabsContainerRef}
+        >
           {/* Mini avatar */}
           <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0 bg-gradient-primary flex items-center justify-center">
             {profileData.avatar_url ? (
