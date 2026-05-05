@@ -58,12 +58,21 @@ serve(async (req) => {
       });
     }
 
-    const { userId, email } = await req.json();
+    const { userId } = await req.json();
 
     // Ensure the requesting user matches the target userId
     if (user.id !== userId) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Always send to the authenticated user's verified email — never trust client-supplied address
+    const email = user.email;
+    if (!email) {
+      return new Response(JSON.stringify({ error: "No email on account" }), {
+        status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -115,7 +124,6 @@ serve(async (req) => {
       greetingTimeout: 15000,
       socketTimeout: 30000,
       pool: false,
-      tls: { rejectUnauthorized: false },
     });
 
     await transporter.sendMail({

@@ -80,6 +80,17 @@ serve(async (req) => {
 
     // === ACTION: load conversation messages ===
     if (action === "load" && conversationId) {
+      // Verify conversation ownership before returning messages
+      const { data: conv, error: convErr } = await supabase
+        .from("twin_conversations")
+        .select("user_id")
+        .eq("id", conversationId)
+        .maybeSingle();
+      if (convErr || !conv || conv.user_id !== user.id) {
+        return new Response(JSON.stringify({ error: "Conversazione non trovata" }),
+          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
       const { data, error } = await supabase
         .from("twin_messages")
         .select("id, role, content, created_at")

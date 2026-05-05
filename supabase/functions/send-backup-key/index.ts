@@ -81,7 +81,6 @@ serve(async (req) => {
       greetingTimeout: 15000,
       socketTimeout: 30000,
       pool: false,
-      tls: { rejectUnauthorized: false },
     });
 
     const htmlBody = `
