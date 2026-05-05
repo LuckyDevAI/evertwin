@@ -9,6 +9,10 @@ verify_jwt = false
 [functions.broadcast-push]
 verify_jwt = false
 
+[functions.scheduled-reminder-push]
+verify_jwt = false
+
+
 [functions.twin-chat]
 verify_jwt = false
 
