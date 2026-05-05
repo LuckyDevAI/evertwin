@@ -33,13 +33,23 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [captchaChecked, setCaptchaChecked] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
-  // Hide Google sign-in on any iOS device — Google blocks OAuth in iOS WebViews
-  // (disallowed_useragent error) and Apple App Review flagged this on iPad Air.
+  // Hide Google sign-in on any iOS/iPadOS device and inside native wrappers —
+  // Google blocks OAuth in iOS WebViews (disallowed_useragent / redirect_uri_mismatch)
+  // and Apple App Review flagged this on iPad Air iPadOS 26.4.1.
   // Apple Sign-In is the preferred flow on iOS per App Store guidelines.
-  const isIOS = typeof navigator !== 'undefined'
-    && (/iPad|iPhone|iPod/.test(navigator.userAgent)
-      || (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1));
-  const hideGoogleSignIn = isNativeIOS || isIOS;
+  const isIOS = typeof navigator !== 'undefined' && (() => {
+    const ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/i.test(ua)) return true;
+    // iPadOS 13+ reports as Mac; detect via touch support
+    const hasTouch = (navigator as any).maxTouchPoints > 1 || 'ontouchend' in document;
+    if (hasTouch && /Mac|Macintosh/i.test(ua)) return true;
+    // iPadOS 26 may report platform differently — check UA-CH
+    const platform = (navigator as any).userAgentData?.platform;
+    if (hasTouch && (platform === 'macOS' || platform === 'iOS' || platform === 'iPadOS')) return true;
+    return false;
+  })();
+  // Hide Google on ALL native wrappers (Android WebView also blocks Google OAuth)
+  const hideGoogleSignIn = isNative || isNativeIOS || isIOS;
 
   // Restore last used email for biometric convenience
   useEffect(() => {
