@@ -49,11 +49,18 @@ const getNativeBridge = (): NativePurchaseBridge | null => {
 };
 
 const detectPlatform = (): "android" | "ios" | "web" => {
-  if (!isNativeApp()) return "web";
+  if (typeof navigator === 'undefined') return "web";
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const isIPadOS = navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1;
+  const isIOSUA = /iphone|ipad|ipod/.test(ua) || isIPadOS
+    || ((navigator as any).userAgentData?.platform === 'iOS');
+  const isAndroidUA = /android/.test(ua);
 
-  const ua = navigator.userAgent.toLowerCase();
-  if (ua.includes("android")) return "android";
-  if (ua.includes("iphone") || ua.includes("ipad") || ua.includes("ipod")) return "ios";
+  // Apple's review sandbox loads the page before WebToNative injects the JS
+  // bridge, so isNativeApp() can be false on the first render. We must still
+  // expose the IAP UI on iOS so reviewers can see and trigger purchases.
+  if (isIOSUA) return "ios";
+  if (isAndroidUA && isNativeApp()) return "android";
   return "web";
 };
 
