@@ -46,7 +46,7 @@ const NativeSplashScreen = ({ onComplete }: NativeSplashScreenProps) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.4 }}
           >
-            Gemello AI
+            Gemello 3AI
           </motion.h1>
 
           {/* Tagline */}
