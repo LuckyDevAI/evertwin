@@ -56,7 +56,7 @@ async function createAppleJWT(): Promise<string> {
     iat: now,
     exp: now + 3600, // 1 hour
     aud: "appstoreconnect-v1",
-    bid: "com.eterny.app", // Your app bundle ID
+    bid: "com.lucadev3ai.gemellodigitale", // App bundle ID
   };
 
   const enc = new TextEncoder();
