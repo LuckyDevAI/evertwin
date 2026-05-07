@@ -814,7 +814,8 @@ const AdminDashboard = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="settings">
+          <TabsContent value="settings" className="space-y-6">
+            <SearchConsoleStatus />
             <AdminSettings />
           </TabsContent>
         </Tabs>
