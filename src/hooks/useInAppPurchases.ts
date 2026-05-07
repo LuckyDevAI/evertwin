@@ -8,8 +8,8 @@ const SUBSCRIPTION_PRODUCTS = [
   { id: "eterny_oro", plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20 },
   { id: "eterny_platino", plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30 },
   { id: "eterny_palladio", plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50 },
-  { id: "eterny_plutonio", plan: "plutonio", label: "PLUTONIO", storageGb: 120, priceYearly: 70 },
-  { id: "eterny_uranio", plan: "uranio", label: "URANIO", storageGb: 200, priceYearly: 100 },
+  { id: "eterny_uranio", plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70 },
+  { id: "eterny_plutonio", plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100 },
 ];
 
 export type IAPProduct = {
