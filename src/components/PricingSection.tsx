@@ -149,7 +149,8 @@ const PricingSection = () => {
             </div>
           ))}
 
-          {/* Casella REGALA interattiva */}
+          {/* Casella REGALA — nascosta su iOS native (Apple 3.1.1: solo IAP) */}
+          {!isNativeIOS && (
           <div className="relative rounded-2xl p-5 flex flex-col items-center justify-start text-center transition-all duration-300 bg-card border border-border shadow-lg">
             {!giftOpen ? (
               <button
@@ -209,6 +210,7 @@ const PricingSection = () => {
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Store-only notice + badges */}
