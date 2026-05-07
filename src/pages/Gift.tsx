@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SEOHead from "@/components/SEOHead";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -10,6 +10,7 @@ import { Gift as GiftIcon, Send, Loader2, Check, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
+import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 
 const GIFT_PLANS = [
