@@ -25,10 +25,17 @@ const GIFT_PLANS = [
 
 const Gift = () => {
   const navigate = useNavigate();
+  const isNativeIOS = useIsNativeIOS();
   const [email, setEmail] = useState("");
   const [selectedPlan, setSelectedPlan] = useState("oro");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+
+  // Apple 3.1.1: i regali (acquisti esterni a IAP) non sono ammessi nell'app iOS
+  useEffect(() => {
+    if (isNativeIOS) navigate("/my-plan", { replace: true });
+  }, [isNativeIOS, navigate]);
+  if (isNativeIOS) return null;
 
   const handleSendGift = async () => {
     if (!email || !email.includes("@") || !email.includes(".")) {
