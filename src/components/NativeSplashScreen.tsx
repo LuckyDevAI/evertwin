@@ -32,7 +32,7 @@ const NativeSplashScreen = ({ onComplete }: NativeSplashScreenProps) => {
           {/* App Icon */}
           <motion.img
             src="/pwa-icon-512.png"
-            alt="Gemello AI"
+            alt="Gemello 3AI"
             className="w-28 h-28 rounded-3xl shadow-2xl"
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
