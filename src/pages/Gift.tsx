@@ -125,19 +125,6 @@ const Gift = () => {
       <div className="relative z-10 pt-24 pb-20 px-4">
         <div className="max-w-2xl mx-auto space-y-8">
 
-          {/* Header */}
-          <div className="text-center space-y-3">
-            <div className="mx-auto w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center">
-              <GiftIcon className="h-7 w-7 text-primary" />
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-bold">
-              REGALA un abbonamento Gemello 3AI
-            </h1>
-            <p className="text-muted-foreground text-lg max-w-md mx-auto">
-              Un dono unico e innovativo per chi ami.
-            </p>
-          </div>
-
           {/* Plan selection */}
           <div className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground text-center">
