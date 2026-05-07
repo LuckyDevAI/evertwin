@@ -166,8 +166,8 @@ const Plans = () => {
           </Card>
         )}
 
-        {/* Upgrade Plans */}
-        {sub && (() => {
+        {/* Upgrade Plans — su iOS native usiamo direttamente SubscriptionManager (IAP) sotto */}
+        {!isNativeIOS && sub && (() => {
           const upgradePlans = ALL_PLANS.filter(p => p.storageGb > sub.storage_limit_gb);
           if (upgradePlans.length === 0) return null;
           return (
