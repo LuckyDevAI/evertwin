@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import AdminSettings from "@/components/AdminSettings";
+import SearchConsoleStatus from "@/components/SearchConsoleStatus";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
@@ -814,7 +815,8 @@ const AdminDashboard = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="settings">
+          <TabsContent value="settings" className="space-y-6">
+            <SearchConsoleStatus />
             <AdminSettings />
           </TabsContent>
         </Tabs>
