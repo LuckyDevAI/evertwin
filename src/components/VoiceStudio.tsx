@@ -11,7 +11,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Mic, Square, Play, Pause, Save, Trash2, Loader2, Star, StarOff, Plus } from 'lucide-react';
+import { Mic, Square, Play, Pause, Save, Trash2, Loader2, Star, StarOff, Plus, Copy, FilePlus2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const NEW_PROFILE_VALUE = '__new__';
