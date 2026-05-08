@@ -11,13 +11,13 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Mic, Square, Play, Pause, Save, Trash2, Loader2, Star, StarOff, Plus } from 'lucide-react';
+import { Mic, Square, Play, Pause, Save, Trash2, Loader2, Star, StarOff, Plus, Copy, FilePlus2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const NEW_PROFILE_VALUE = '__new__';
 
 const emptyProfile = (): VoiceProfile => ({
-  name: 'Nuovo Profilo',
+  name: 'Nuovo Preset',
   voiceURI: '',
   lang: 'it-IT',
   rate: 1.0,
@@ -144,8 +144,43 @@ export default function VoiceStudio() {
     }
   };
 
+  const handleSaveAsNew = async () => {
+    if (!session?.user || !profile.voiceURI) {
+      toast.error('Seleziona una voce prima di salvare');
+      return;
+    }
+    const suggested = profile.id ? `${profile.name} (copia)` : (profile.name || 'Nuovo Preset');
+    const name = window.prompt('Nome del nuovo preset:', suggested);
+    if (!name) return;
+    setSaving(true);
+    try {
+      const { data, error } = await (supabase as any)
+        .from('voice_profiles')
+        .insert([{
+          user_id: session.user.id,
+          name,
+          voice_uri: profile.voiceURI,
+          lang: profile.lang,
+          rate: profile.rate,
+          pitch: profile.pitch,
+          volume: profile.volume,
+        }])
+        .select()
+        .single();
+      if (error) throw error;
+      if (data) setProfile(mapRow(data));
+      await loadProfiles(session.user.id);
+      toast.success('Preset salvato!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Salvataggio non riuscito');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDeleteProfile = async (profileId: string) => {
-    if (!confirm('Eliminare questo profilo?')) return;
+    if (!confirm('Eliminare questo preset?')) return;
     const { error } = await (supabase as any)
       .from('voice_profiles')
       .delete()
@@ -236,7 +271,7 @@ export default function VoiceStudio() {
         {session?.user && (
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
-              📚 Profilo
+              📚 Preset Studio
               {savedProfiles.length > 0 && (
                 <Badge variant="outline" className="text-xs">{savedProfiles.length}</Badge>
               )}
@@ -399,7 +434,12 @@ export default function VoiceStudio() {
 
           <Button variant="secondary" onClick={handleSaveProfile} disabled={saving || !profile.voiceURI}>
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            {profile.id ? 'Aggiorna' : 'Salva'} Profilo
+            {profile.id ? 'Aggiorna' : 'Salva'} Preset
+          </Button>
+
+          <Button variant="outline" onClick={handleSaveAsNew} disabled={saving || !profile.voiceURI || !session?.user}>
+            {profile.id ? <Copy className="w-4 h-4 mr-2" /> : <FilePlus2 className="w-4 h-4 mr-2" />}
+            Salva come nuovo
           </Button>
         </div>
 
