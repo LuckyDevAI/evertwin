@@ -86,6 +86,12 @@ serve(async (req: Request) => {
   const body: ChatRequest = await req.json();
   const baseUrl = body.lmstudio_url ?? await getLmStudioUrl(supabase, user.id);
 
+  if (!isSafeUrl(baseUrl)) {
+    return new Response(JSON.stringify({ error: "URL LM Studio non valido. Usa un host pubblico (http/https), non IP privati o loopback." }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   // List available models
   if (body.action === "models") {
     try {
