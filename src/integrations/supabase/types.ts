@@ -2008,6 +2008,48 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_profiles: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_default: boolean | null
+          lang: string | null
+          name: string
+          pitch: number | null
+          rate: number | null
+          updated_at: string | null
+          user_id: string
+          voice_uri: string
+          volume: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          lang?: string | null
+          name: string
+          pitch?: number | null
+          rate?: number | null
+          updated_at?: string | null
+          user_id: string
+          voice_uri: string
+          volume?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          lang?: string | null
+          name?: string
+          pitch?: number | null
+          rate?: number | null
+          updated_at?: string | null
+          user_id?: string
+          voice_uri?: string
+          volume?: number | null
+        }
+        Relationships: []
+      }
       voice_samples: {
         Row: {
           created_at: string
