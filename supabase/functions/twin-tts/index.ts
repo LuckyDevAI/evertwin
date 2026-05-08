@@ -1,4 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Allowlist of valid ElevenLabs voice IDs (20-char alphanumeric)
+const VOICE_ID_REGEX = /^[A-Za-z0-9]{20}$/;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
