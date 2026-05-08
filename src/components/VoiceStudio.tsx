@@ -271,7 +271,7 @@ export default function VoiceStudio() {
         {session?.user && (
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
-              📚 Profilo
+              📚 Preset Studio
               {savedProfiles.length > 0 && (
                 <Badge variant="outline" className="text-xs">{savedProfiles.length}</Badge>
               )}
