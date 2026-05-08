@@ -49,13 +49,13 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     },
   },
   {
-    id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
-    name: "SmolLM2 1.7B",
-    size: "~1.0 GB",
-    description: "Modello HuggingFace ultraleggero, veloce e versatile",
+    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
+    name: "Phi-3.5 Mini",
+    size: "~2.2 GB",
+    description: "Microsoft Phi-3.5 Mini, ottimo bilanciamento qualità/dimensione",
     custom: {
-      model: "https://huggingface.co/mlc-ai/SmolLM2-1.7B-Instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-1.7B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
 ];
