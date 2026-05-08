@@ -434,7 +434,12 @@ export default function VoiceStudio() {
 
           <Button variant="secondary" onClick={handleSaveProfile} disabled={saving || !profile.voiceURI}>
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            {profile.id ? 'Aggiorna' : 'Salva'} Profilo
+            {profile.id ? 'Aggiorna' : 'Salva'} Preset
+          </Button>
+
+          <Button variant="outline" onClick={handleSaveAsNew} disabled={saving || !profile.voiceURI || !session?.user}>
+            {profile.id ? <Copy className="w-4 h-4 mr-2" /> : <FilePlus2 className="w-4 h-4 mr-2" />}
+            Salva come nuovo
           </Button>
         </div>
 
