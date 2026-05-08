@@ -144,7 +144,40 @@ export default function VoiceStudio() {
     }
   };
 
-  const handleDeleteProfile = async (profileId: string) => {
+  const handleSaveAsNew = async () => {
+    if (!session?.user || !profile.voiceURI) {
+      toast.error('Seleziona una voce prima di salvare');
+      return;
+    }
+    const suggested = profile.id ? `${profile.name} (copia)` : (profile.name || 'Nuovo Preset');
+    const name = window.prompt('Nome del nuovo preset:', suggested);
+    if (!name) return;
+    setSaving(true);
+    try {
+      const { data, error } = await (supabase as any)
+        .from('voice_profiles')
+        .insert([{
+          user_id: session.user.id,
+          name,
+          voice_uri: profile.voiceURI,
+          lang: profile.lang,
+          rate: profile.rate,
+          pitch: profile.pitch,
+          volume: profile.volume,
+        }])
+        .select()
+        .single();
+      if (error) throw error;
+      if (data) setProfile(mapRow(data));
+      await loadProfiles(session.user.id);
+      toast.success('Preset salvato!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Salvataggio non riuscito');
+    } finally {
+      setSaving(false);
+    }
+  };
     if (!confirm('Eliminare questo profilo?')) return;
     const { error } = await (supabase as any)
       .from('voice_profiles')
