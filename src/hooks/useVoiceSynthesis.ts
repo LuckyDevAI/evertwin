@@ -8,6 +8,7 @@ export interface VoiceProfile {
   rate: number;
   pitch: number;
   volume: number;
+  is_default?: boolean;
 }
 
 export function useVoiceSynthesis() {
