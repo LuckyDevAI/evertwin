@@ -3,10 +3,11 @@ import Transcriber from '@/components/Transcriber';
 import TTSPlayer from '@/components/TTSPlayer';
 import VoiceClonePanel from '@/components/VoiceClonePanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mic, Volume2, Copy, AudioLines, Upload } from 'lucide-react';
+import { Mic, Volume2, Copy, AudioLines, Upload, SlidersHorizontal } from 'lucide-react';
 
 const STTAgent = lazy(() => import('@/components/STTAgent'));
 const VoiceSamplesUploader = lazy(() => import('@/components/VoiceSamplesUploader'));
+const VoiceStudio = lazy(() => import('@/components/VoiceStudio'));
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
@@ -20,12 +21,12 @@ const VoiceSuiteDashboard = () => {
       <div className="text-center space-y-1">
         <h2 className="text-lg font-display font-bold">🎙️ VoiceSuite</h2>
         <p className="text-xs text-muted-foreground">
-          STT · TTS · Voice Clone · Agent · Campioni Vocali
+          STT · TTS · Studio · Voice Clone · Agent · Campioni Vocali
         </p>
       </div>
 
       <Tabs defaultValue="stt" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="stt" className="gap-1 text-xs">
             <Mic className="h-3 w-3" />
             STT
@@ -33,6 +34,10 @@ const VoiceSuiteDashboard = () => {
           <TabsTrigger value="tts" className="gap-1 text-xs">
             <Volume2 className="h-3 w-3" />
             TTS
+          </TabsTrigger>
+          <TabsTrigger value="studio" className="gap-1 text-xs">
+            <SlidersHorizontal className="h-3 w-3" />
+            Studio
           </TabsTrigger>
           <TabsTrigger value="clone" className="gap-1 text-xs">
             <Copy className="h-3 w-3" />
@@ -54,6 +59,12 @@ const VoiceSuiteDashboard = () => {
 
         <TabsContent value="tts" className="mt-4">
           <TTSPlayer />
+        </TabsContent>
+
+        <TabsContent value="studio" className="mt-4">
+          <Suspense fallback={<LazyFallback />}>
+            <VoiceStudio />
+          </Suspense>
         </TabsContent>
 
         <TabsContent value="clone" className="mt-4">
