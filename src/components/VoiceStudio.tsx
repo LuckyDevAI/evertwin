@@ -178,7 +178,9 @@ export default function VoiceStudio() {
       setSaving(false);
     }
   };
-    if (!confirm('Eliminare questo profilo?')) return;
+
+  const handleDeleteProfile = async (profileId: string) => {
+    if (!confirm('Eliminare questo preset?')) return;
     const { error } = await (supabase as any)
       .from('voice_profiles')
       .delete()
