@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 const NEW_PROFILE_VALUE = '__new__';
 
 const emptyProfile = (): VoiceProfile => ({
-  name: 'Nuovo Profilo',
+  name: 'Nuovo Preset',
   voiceURI: '',
   lang: 'it-IT',
   rate: 1.0,
