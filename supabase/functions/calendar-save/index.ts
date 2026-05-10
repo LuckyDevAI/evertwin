@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
     const { data, error } = await adminClient.from("calendar_connections").insert({
       user_id: user.id,
       label: (label?.trim()) || "Il mio calendario",
-      calendar_url: calendar_url.trim(),
+      calendar_url: normalizedUrl,
       username: encUsername,
       password: encPassword,
     }).select().single();
