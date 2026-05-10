@@ -195,6 +195,14 @@ serve(async (req) => {
       });
     }
 
+    // SSRF protection — block private/loopback/cloud-metadata destinations
+    if (!isSafeUrl(url)) {
+      return new Response(JSON.stringify({ error: "URL calendario non consentito" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Fetch the iCal feed
     const fetchHeaders: Record<string, string> = {
       "Accept": "text/calendar, text/plain, */*",
