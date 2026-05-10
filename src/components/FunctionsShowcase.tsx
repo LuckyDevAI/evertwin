@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
   Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
@@ -118,7 +118,22 @@ const upcomingFunctions = [
 ];
 
 const FunctionsShowcase = () => {
-  const [openCat, setOpenCat] = useState<string | null>(null);
+  const [openCat, setOpenCat] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("functionsOpenCategory");
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      if (openCat) localStorage.setItem("functionsOpenCategory", openCat);
+      else localStorage.removeItem("functionsOpenCategory");
+    } catch {
+      // ignore
+    }
+  }, [openCat]);
 
   return (
     <section className="py-20 relative">
