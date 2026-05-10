@@ -77,6 +77,27 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Validate URL + SSRF protection
+    let normalizedUrl = calendar_url.trim();
+    try {
+      const parsed = new URL(normalizedUrl);
+      if (!["http:", "https:", "webcal:"].includes(parsed.protocol)) {
+        throw new Error("proto");
+      }
+      if (parsed.protocol === "webcal:") {
+        normalizedUrl = normalizedUrl.replace("webcal://", "https://");
+      }
+    } catch {
+      return new Response(JSON.stringify({ error: "URL non valido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!isSafeUrl(normalizedUrl)) {
+      return new Response(JSON.stringify({ error: "URL calendario non consentito" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Encrypt credentials
     const encUsername = username?.trim() ? await encryptText(username.trim(), cryptoKey) : null;
     const encPassword = password ? await encryptText(password, cryptoKey) : null;
