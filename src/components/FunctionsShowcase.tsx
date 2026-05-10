@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
   Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
