@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
   Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
@@ -7,47 +8,84 @@ import {
   PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
-  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2
+  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2,
+  ChevronDown, Sun, Wrench, Sparkles, Settings
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const functions = [
-  { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
-  { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
-  { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
-  { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
-  { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
-  { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
-  { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
-  { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
-  { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
-  { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
-  { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
-  { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
-  { icon: <Camera className="h-4 w-4" />, label: "Foto" },
-  { icon: <Briefcase className="h-4 w-4" />, label: "Lavora con noi" },
-  { icon: <Globe className="h-4 w-4" />, label: "Lingua" },
-  { icon: <CloudSun className="h-4 w-4" />, label: "Meteo" },
-  { icon: <Calendar className="h-4 w-4" />, label: "Mio Calendario" },
-  { icon: <Music className="h-4 w-4" />, label: "Musica" },
-  { icon: <User className="h-4 w-4" />, label: "Profilo" },
-  { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
-  { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
-  { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
-  
-  { icon: <Users className="h-4 w-4" />, label: "Socials" },
-  { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
-  { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
-  { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
-  { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
-  
-  { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
-  { icon: <Palette className="h-4 w-4" />, label: "Tema" },
-  { icon: <Timer className="h-4 w-4" />, label: "Timer" },
-  { icon: <Languages className="h-4 w-4" />, label: "Traduttore" },
-  { icon: <Video className="h-4 w-4" />, label: "Video" },
-  { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
-  { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
-  { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
+type Fn = { icon: JSX.Element; label: string };
+
+const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
+  {
+    id: "ogni-giorno",
+    title: "Ogni giorno",
+    icon: <Sun className="h-4 w-4" />,
+    items: [
+      { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
+      { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
+      { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
+      { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
+      { icon: <CloudSun className="h-4 w-4" />, label: "Meteo" },
+      { icon: <Calendar className="h-4 w-4" />, label: "Mio Calendario" },
+      { icon: <Music className="h-4 w-4" />, label: "Musica" },
+      { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
+      { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
+      { icon: <Timer className="h-4 w-4" />, label: "Timer" },
+      { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
+      { icon: <Camera className="h-4 w-4" />, label: "Foto" },
+      { icon: <Video className="h-4 w-4" />, label: "Video" },
+      { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
+    ],
+  },
+  {
+    id: "attrezzi",
+    title: "Attrezzi",
+    icon: <Wrench className="h-4 w-4" />,
+    items: [
+      { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
+      { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
+      { icon: <Languages className="h-4 w-4" />, label: "Traduttore" },
+      { icon: <Users className="h-4 w-4" />, label: "Socials" },
+      { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
+      { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
+    ],
+  },
+  {
+    id: "ai",
+    title: "Funzioni A.I.",
+    icon: <Sparkles className="h-4 w-4" />,
+    items: [
+      { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
+      { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
+      { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
+      { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
+      { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
+      { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
+      { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
+    ],
+  },
+  {
+    id: "giochi",
+    title: "Giochi",
+    icon: <Gamepad2 className="h-4 w-4" />,
+    items: [
+      { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
+    ],
+  },
+  {
+    id: "impostazioni",
+    title: "Impostazioni",
+    icon: <Settings className="h-4 w-4" />,
+    items: [
+      { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
+      { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
+      { icon: <Briefcase className="h-4 w-4" />, label: "Lavora con noi" },
+      { icon: <Globe className="h-4 w-4" />, label: "Lingua" },
+      { icon: <User className="h-4 w-4" />, label: "Profilo" },
+      { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
+      { icon: <Palette className="h-4 w-4" />, label: "Tema" },
+    ],
+  },
 ];
 
 const upcomingFunctions = [
@@ -71,7 +109,6 @@ const upcomingFunctions = [
   { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Ricette di famiglia" },
   { icon: <CalendarHeart className="h-4 w-4" />, label: "Ricorrenze" },
   { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
-  
   { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
   { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
   { icon: <Ticket className="h-4 w-4" />, label: "Tickets" },
@@ -81,6 +118,7 @@ const upcomingFunctions = [
 ];
 
 const FunctionsShowcase = () => {
+  const [openCat, setOpenCat] = useState<string | null>(null);
 
   return (
     <section className="py-20 relative">
@@ -94,20 +132,42 @@ const FunctionsShowcase = () => {
             Le Funzioni del tuo<br />Gemello Digitale
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Oltre 35 funzionalità integrate per gestire ogni aspetto della tua vita digitale.
+            Oltre 35 funzionalità integrate, organizzate per categoria.
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
-          {functions.map((fn, i) => (
-            <span
-              key={i}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-foreground/20 bg-foreground/10 text-sm font-medium select-none text-foreground shadow-sm hover:bg-foreground/15 transition-colors"
-            >
-              <span className="text-primary">{fn.icon}</span>
-              {fn.label}
-            </span>
-          ))}
+        <div className="max-w-2xl mx-auto space-y-3">
+          {categories.map((cat) => {
+            const isOpen = openCat === cat.id;
+            return (
+              <div key={cat.id} className="rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden">
+                <button
+                  onClick={() => setOpenCat(isOpen ? null : cat.id)}
+                  className="w-full flex items-center justify-between gap-3 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                >
+                  <span className="flex items-center gap-2 font-medium">
+                    {cat.icon}
+                    {cat.title}
+                    <span className="opacity-70 text-xs">({cat.items.length})</span>
+                  </span>
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                </button>
+                {isOpen && (
+                  <div className="p-4 flex flex-wrap gap-2 justify-center">
+                    {cat.items.map((fn, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground"
+                      >
+                        <span className="text-primary">{fn.icon}</span>
+                        {fn.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Funzioni in arrivo */}
@@ -116,20 +176,16 @@ const FunctionsShowcase = () => {
             e tantissime altre<br />Funzioni in arrivo
           </div>
 
-          <div className="grid grid-rows-[1fr] opacity-100">
-            <div className="overflow-hidden">
-              <div className="flex flex-wrap justify-center gap-3">
-                {upcomingFunctions.map((fn, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-foreground/15 bg-foreground/5 text-sm font-medium select-none text-muted-foreground shadow-sm hover:bg-foreground/10 transition-colors"
-                  >
-                    <span className="text-accent opacity-70">{fn.icon}</span>
-                    {fn.label}
-                  </span>
-                ))}
-              </div>
-            </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            {upcomingFunctions.map((fn, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-foreground/15 bg-foreground/5 text-sm font-medium select-none text-muted-foreground shadow-sm hover:bg-foreground/10 transition-colors"
+              >
+                <span className="text-accent opacity-70">{fn.icon}</span>
+                {fn.label}
+              </span>
+            ))}
           </div>
         </div>
       </div>
