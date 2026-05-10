@@ -26,7 +26,7 @@ import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
-import FunctionsShowcase from "@/components/FunctionsShowcase";
+
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -127,6 +127,16 @@ const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoStartVoice, setAutoStartVoice] = useState(false);
   const [selectedUpcoming, setSelectedUpcoming] = useState<string | null>(null);
+  const [openHomeCategory, setOpenHomeCategoryState] = useState<string | null>(() => {
+    try { return localStorage.getItem("homeOpenCategory"); } catch { return null; }
+  });
+  const setOpenHomeCategory = (v: string | null) => {
+    setOpenHomeCategoryState(v);
+    try {
+      if (v) localStorage.setItem("homeOpenCategory", v);
+      else localStorage.removeItem("homeOpenCategory");
+    } catch {}
+  };
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const [tabRowMap, setTabRowMap] = useState<Record<number, number>>({});
   useReminderNotifications();
@@ -729,42 +739,73 @@ const Home = () => {
           <span className="font-semibold text-primary">20+ Funzioni AI</span> e tante altre in arrivo. Abbonati subito per avere tutte le novità.
         </p>
 
-        {/* Tabs - horizontal scroll fallback to avoid clipping on iPad/Safari */}
-        <div
-          className="flex flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0"
-          style={{ WebkitOverflowScrolling: 'touch' }}
-          ref={tabsContainerRef}
-        >
-          {/* Mini avatar */}
-          <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0 bg-gradient-primary flex items-center justify-center">
-            {profileData.avatar_url ? (
-              <img src={profileData.avatar_url} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-primary-foreground text-[10px] font-bold">
-                {(profileData.first_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
-              </span>
-            )}
-          </div>
-          {(() => {
-            return tabs.map(({ id, icon: Icon, label }, index) => {
-              return (
-                <button
-                  key={id}
-                  onClick={() => handleTabSelect(id)}
-                  data-tab-index={index}
-                  className={`inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-medium rounded-full border transition-all duration-200 select-none flex-shrink-0 whitespace-nowrap ${
-                    activeTab === id 
-                      ? "bg-primary/15 border-primary/40 text-primary shadow-sm" 
-                      : "bg-foreground/5 border-foreground/15 text-primary/70 hover:bg-primary/10"
-                  }`}
-                >
-                  <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                  {label}
-                </button>
-              );
-            });
-          })()}
-        </div>
+        {/* Categorie collassabili (sostituiscono la riga piatta di pill) */}
+        {(() => {
+          const CATEGORY_MAP: Record<string, { title: string; emoji: string; ids: string[] }> = {
+            "ogni-giorno": {
+              title: "Ogni giorno", emoji: "☀️",
+              ids: ["reminders","alarms","cuckoo","routines","weather","calendar","music","grocery","stories","timer","news","photo","video","loyalty","diet","blog"],
+            },
+            "attrezzi": {
+              title: "Attrezzi", emoji: "🔧",
+              ids: ["call","uazap","translator","social","sport","storage","indispensabili"],
+            },
+            "ai": {
+              title: "Funzioni A.I.", emoji: "✨",
+              ids: ["chat","localai","agenda","avvocato","tips","faq","voicesuite"],
+            },
+            "giochi": { title: "Giochi", emoji: "🎮", ids: ["games"] },
+            "impostazioni": {
+              title: "Impostazioni", emoji: "⚙️",
+              ids: ["subscription","heirs","careers","language","profile","settings","theme","trash"],
+            },
+          };
+          const order = ["ogni-giorno","attrezzi","ai","giochi","impostazioni"];
+          const byId = new Map(tabs.map(t => [t.id, t]));
+          return (
+            <div className="space-y-3">
+              {order.map((catId) => {
+                const cat = CATEGORY_MAP[catId];
+                const items = cat.ids.map(id => byId.get(id as any)).filter(Boolean) as typeof tabs;
+                if (items.length === 0) return null;
+                const isOpen = openHomeCategory === catId;
+                return (
+                  <div key={catId} className="rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden">
+                    <button
+                      onClick={() => setOpenHomeCategory(isOpen ? null : catId)}
+                      className="w-full flex items-center justify-between gap-3 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <span>{cat.emoji}</span>
+                        {cat.title}
+                        <span className="opacity-70 text-xs">({items.length})</span>
+                      </span>
+                      <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {isOpen && (
+                      <div className="p-3 flex flex-wrap gap-2 justify-center">
+                        {items.map(({ id, icon: Icon, label }) => (
+                          <button
+                            key={id}
+                            onClick={() => handleTabSelect(id)}
+                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs sm:text-sm font-medium transition-colors ${
+                              activeTab === id
+                                ? "bg-primary/20 border-primary/60 text-primary shadow-sm"
+                                : "bg-background/60 border-primary/40 text-foreground hover:bg-primary/10"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4 text-primary" />
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
 
         {/* Storage Quota moved to Profile tab */}
@@ -977,7 +1018,7 @@ const Home = () => {
           )}
         </details>
       </div>
-      <FunctionsShowcase />
+      
       <AppFooter />
     </div>
   );
