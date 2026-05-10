@@ -56,22 +56,26 @@ serve(async (req) => {
       });
     }
 
-    const { heirId, heirEmail, heirName, anniversaryYear } = await req.json();
+    const { heirId, anniversaryYear } = await req.json();
 
-    // Ensure the requesting user owns this heir
+    // Ensure the requesting user owns this heir, and use the DB-stored email/name
+    // (never trust client-supplied email — prevents email relay abuse)
     const { data: heir, error: heirError } = await supabase
       .from("heirs")
-      .select("id, owner_id")
+      .select("id, owner_id, heir_email, heir_name")
       .eq("id", heirId)
       .eq("owner_id", user.id)
       .single();
 
-    if (heirError || !heir) {
+    if (heirError || !heir || !heir.heir_email) {
       return new Response(JSON.stringify({ error: "Heir not found or unauthorized" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const heirEmail = heir.heir_email;
+    const heirName = heir.heir_name;
 
     // Rate limiting: max 3 tokens per heir per day
     const { data: recentTokens } = await supabase
