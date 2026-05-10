@@ -26,6 +26,7 @@ import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
 import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
+import FunctionsShowcase from "@/components/FunctionsShowcase";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -976,6 +977,7 @@ const Home = () => {
           )}
         </details>
       </div>
+      <FunctionsShowcase />
       <AppFooter />
     </div>
   );
