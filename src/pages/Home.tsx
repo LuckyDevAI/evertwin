@@ -127,6 +127,16 @@ const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoStartVoice, setAutoStartVoice] = useState(false);
   const [selectedUpcoming, setSelectedUpcoming] = useState<string | null>(null);
+  const [openHomeCategory, setOpenHomeCategoryState] = useState<string | null>(() => {
+    try { return localStorage.getItem("homeOpenCategory"); } catch { return null; }
+  });
+  const setOpenHomeCategory = (v: string | null) => {
+    setOpenHomeCategoryState(v);
+    try {
+      if (v) localStorage.setItem("homeOpenCategory", v);
+      else localStorage.removeItem("homeOpenCategory");
+    } catch {}
+  };
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const [tabRowMap, setTabRowMap] = useState<Record<number, number>>({});
   useReminderNotifications();
