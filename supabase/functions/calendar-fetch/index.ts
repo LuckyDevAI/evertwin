@@ -32,6 +32,30 @@ async function decryptText(encoded: string, keyHex: string): Promise<string> {
   }
 }
 
+// SSRF protection: reject private/loopback/link-local hosts
+function isSafeUrl(rawUrl: string): boolean {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+    const host = u.hostname.toLowerCase();
+    if (host === "localhost" || host === "" || host.endsWith(".local") || host.endsWith(".internal")) return false;
+    if (host === "::1" || host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")) return false;
+    const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (m) {
+      const [a, b] = [parseInt(m[1]), parseInt(m[2])];
+      if (a === 10 || a === 127 || a === 0) return false;
+      if (a === 169 && b === 254) return false;
+      if (a === 172 && b >= 16 && b <= 31) return false;
+      if (a === 192 && b === 168) return false;
+      if (a === 100 && b >= 64 && b <= 127) return false;
+      if (a >= 224) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Simple iCal parser
 function parseICalEvents(icalText: string) {
   const events: any[] = [];
