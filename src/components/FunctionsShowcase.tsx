@@ -14,7 +14,46 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Fn = { icon: JSX.Element; label: string };
+
+type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
+
+const labelToTab: Record<string, string> = {
+  "Promemoria": "reminders",
+  "Sveglie": "alarms",
+  "Cucù": "cuckoo",
+  "Routine": "routines",
+  "Meteo": "weather",
+  "Mio Calendario": "calendar",
+  "Musica": "music",
+  "Spesa": "grocery",
+  "Storie": "stories",
+  "Timer": "timer",
+  "World Alert": "news",
+  "Foto": "photo",
+  "Video": "video",
+  "Carte Fedeltà": "loyalty",
+  "Chiama": "call",
+  "VideoChiama con Uazap": "uazap",
+  "Traduttore": "translator",
+  "Socials": "social",
+  "Sport": "sport",
+  "Spazio e Backup": "storage",
+  "Parla con me": "chat",
+  "AI in locale": "localai",
+  "Agenda AI": "agenda",
+  "Avvocato AI": "avvocato",
+  "Consigli": "tips",
+  "F.A.Q.": "faq",
+  "VoiceSuite": "voicesuite",
+  "Giochi": "games",
+  "Abbonamento": "subscription",
+  "Eredi": "heirs",
+  "Lavora con noi": "careers",
+  "Lingua": "language",
+  "Profilo": "profile",
+  "Rilascio": "settings",
+  "Tema": "theme",
+};
 
 const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
   {
