@@ -210,7 +210,7 @@ const FunctionsShowcase = () => {
           {categories.map((cat) => {
             const isOpen = openCat === cat.id;
             return (
-              <div key={cat.id} className="rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden">
+              <div key={cat.id} className={cn("rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
                 <button
                   onClick={() => setOpenCat(isOpen ? null : cat.id)}
                   className="w-full flex items-center justify-between gap-3 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
