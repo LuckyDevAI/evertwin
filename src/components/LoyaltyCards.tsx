@@ -21,6 +21,7 @@ export interface LoyaltyCard {
   notes:      string;
   createdAt:  string;
   updatedAt:  string;
+  lastUsedAt?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
