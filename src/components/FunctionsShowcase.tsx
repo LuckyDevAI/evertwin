@@ -248,13 +248,6 @@ const FunctionsShowcase = () => {
             );
           })}
         </div>
-
-        {/* Funzioni in arrivo */}
-        <div className="mt-16 max-w-3xl mx-auto">
-          <div className="text-center mb-8 text-xl font-display font-bold text-accent">
-            e tantissime altre<br />Funzioni in arrivo
-          </div>
-
           <div className="flex flex-wrap justify-center gap-3">
             {upcomingFunctions.map((fn, i) => (
               <span
