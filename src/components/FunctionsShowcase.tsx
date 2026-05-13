@@ -55,80 +55,7 @@ const labelToTab: Record<string, string> = {
   "Tema": "theme",
 };
 
-const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
-  {
-    id: "ogni-giorno",
-    title: "Ogni giorno",
-    icon: <Sun className="h-4 w-4" />,
-    items: [
-      { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
-      { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
-      { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
-      { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
-      { icon: <CloudSun className="h-4 w-4" />, label: "Meteo" },
-      { icon: <Calendar className="h-4 w-4" />, label: "Mio Calendario" },
-      { icon: <Music className="h-4 w-4" />, label: "Musica" },
-      { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
-      { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
-      { icon: <Timer className="h-4 w-4" />, label: "Timer" },
-      { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
-      { icon: <Camera className="h-4 w-4" />, label: "Foto" },
-      { icon: <Video className="h-4 w-4" />, label: "Video" },
-      { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
-    ],
-  },
-  {
-    id: "attrezzi",
-    title: "Attrezzi",
-    icon: <Wrench className="h-4 w-4" />,
-    items: [
-      { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
-      { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
-      { icon: <Languages className="h-4 w-4" />, label: "Traduttore" },
-      { icon: <Users className="h-4 w-4" />, label: "Socials" },
-      { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
-      { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
-    ],
-  },
-  {
-    id: "ai",
-    title: "Funzioni A.I.",
-    icon: <Sparkles className="h-4 w-4" />,
-    items: [
-      { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
-      { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
-      { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
-      { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
-      { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
-      { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
-      { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
-    ],
-  },
-  {
-    id: "giochi",
-    title: "Giochi",
-    icon: <Gamepad2 className="h-4 w-4" />,
-    items: [
-      { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
-    ],
-  },
-  {
-    id: "impostazioni",
-    title: "Impostazioni",
-    icon: <Settings className="h-4 w-4" />,
-    items: [
-      { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
-      { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
-      { icon: <Briefcase className="h-4 w-4" />, label: "Lavora con noi" },
-      { icon: <Globe className="h-4 w-4" />, label: "Lingua" },
-      { icon: <User className="h-4 w-4" />, label: "Profilo" },
-      { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
-      { icon: <Palette className="h-4 w-4" />, label: "Tema" },
-    ],
-  },
-];
-
-const upcomingFunctions = [
+const upcomingFunctions: Fn[] = [
   { icon: <TreePine className="h-4 w-4" />, label: "Albero genealogico" },
   { icon: <Images className="h-4 w-4" />, label: "Album condiviso" },
   { icon: <PawPrint className="h-4 w-4" />, label: "Animali domestici" },
@@ -156,6 +83,86 @@ const upcomingFunctions = [
   { icon: <Plane className="h-4 w-4" />, label: "Viaggi" },
   { icon: <Printer className="h-4 w-4" />, label: "3D Print" },
 ];
+
+const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
+  {
+    id: "giochi",
+    title: "Giochi",
+    icon: <Gamepad2 className="h-4 w-4" />,
+    items: [
+      { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
+    ],
+  },
+  {
+    id: "ogni-giorno",
+    title: "Ogni giorno",
+    icon: <Sun className="h-4 w-4" />,
+    items: [
+      { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
+      { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
+      { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
+      { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
+      { icon: <CloudSun className="h-4 w-4" />, label: "Meteo" },
+      { icon: <Calendar className="h-4 w-4" />, label: "Mio Calendario" },
+      { icon: <Music className="h-4 w-4" />, label: "Musica" },
+      { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
+      { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
+      { icon: <Timer className="h-4 w-4" />, label: "Timer" },
+      { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
+      { icon: <Camera className="h-4 w-4" />, label: "Foto" },
+      { icon: <Video className="h-4 w-4" />, label: "Video" },
+      { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
+    ],
+  },
+  {
+    id: "ai",
+    title: "Funzioni A.I.",
+    icon: <Sparkles className="h-4 w-4" />,
+    items: [
+      { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
+      { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
+      { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
+      { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
+      { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
+      { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
+      { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
+    ],
+  },
+  {
+    id: "attrezzi",
+    title: "Attrezzi",
+    icon: <Wrench className="h-4 w-4" />,
+    items: [
+      { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
+      { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
+      { icon: <Languages className="h-4 w-4" />, label: "Traduttore" },
+      { icon: <Users className="h-4 w-4" />, label: "Socials" },
+      { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
+      { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
+    ],
+  },
+  {
+    id: "in-arrivo",
+    title: "In arrivo",
+    icon: <Rocket className="h-4 w-4" />,
+    items: upcomingFunctions,
+  },
+  {
+    id: "impostazioni",
+    title: "Impostazioni",
+    icon: <Settings className="h-4 w-4" />,
+    items: [
+      { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
+      { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
+      { icon: <Briefcase className="h-4 w-4" />, label: "Lavora con noi" },
+      { icon: <Globe className="h-4 w-4" />, label: "Lingua" },
+      { icon: <User className="h-4 w-4" />, label: "Profilo" },
+      { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
+      { icon: <Palette className="h-4 w-4" />, label: "Tema" },
+    ],
+  },
+];
+
 
 const FunctionsShowcase = () => {
   const navigate = useNavigate();
