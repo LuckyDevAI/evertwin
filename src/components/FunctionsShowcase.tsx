@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
   Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
@@ -13,7 +14,46 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Fn = { icon: JSX.Element; label: string };
+
+type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
+
+const labelToTab: Record<string, string> = {
+  "Promemoria": "reminders",
+  "Sveglie": "alarms",
+  "Cucù": "cuckoo",
+  "Routine": "routines",
+  "Meteo": "weather",
+  "Mio Calendario": "calendar",
+  "Musica": "music",
+  "Spesa": "grocery",
+  "Storie": "stories",
+  "Timer": "timer",
+  "World Alert": "news",
+  "Foto": "photo",
+  "Video": "video",
+  "Carte Fedeltà": "loyalty",
+  "Chiama": "call",
+  "VideoChiama con Uazap": "uazap",
+  "Traduttore": "translator",
+  "Socials": "social",
+  "Sport": "sport",
+  "Spazio e Backup": "storage",
+  "Parla con me": "chat",
+  "AI in locale": "localai",
+  "Agenda AI": "agenda",
+  "Avvocato AI": "avvocato",
+  "Consigli": "tips",
+  "F.A.Q.": "faq",
+  "VoiceSuite": "voicesuite",
+  "Giochi": "games",
+  "Abbonamento": "subscription",
+  "Eredi": "heirs",
+  "Lavora con noi": "careers",
+  "Lingua": "language",
+  "Profilo": "profile",
+  "Rilascio": "settings",
+  "Tema": "theme",
+};
 
 const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
   {
@@ -118,6 +158,14 @@ const upcomingFunctions = [
 ];
 
 const FunctionsShowcase = () => {
+  const navigate = useNavigate();
+  const handleItemClick = (label: string) => {
+    const tab = labelToTab[label];
+    if (!tab) return;
+    navigate(`/home?tab=${tab}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const [openCat, setOpenCat] = useState<string | null>(() => {
     try {
       return localStorage.getItem("functionsOpenCategory");
@@ -169,15 +217,24 @@ const FunctionsShowcase = () => {
                 </button>
                 {isOpen && (
                   <div className="p-4 flex flex-wrap gap-2 justify-center">
-                    {cat.items.map((fn, i) => (
-                      <span
-                        key={i}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground"
-                      >
-                        <span className="text-primary">{fn.icon}</span>
-                        {fn.label}
-                      </span>
-                    ))}
+                    {cat.items.map((fn, i) => {
+                      const hasTab = !!labelToTab[fn.label];
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleItemClick(fn.label)}
+                          disabled={!hasTab}
+                          className={cn(
+                            "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground transition-colors",
+                            hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default"
+                          )}
+                        >
+                          <span className="text-primary">{fn.icon}</span>
+                          {fn.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
