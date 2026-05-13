@@ -1348,7 +1348,7 @@ export default function LoyaltyCards() {
               <CardItem
                 key={card.id}
                 card={card}
-                onOpen={() => setFullCard(card)}
+                onOpen={() => { markUsed(card.id); setFullCard(card); }}
                 onEdit={() => setModalCard(card)}
                 onDelete={() => deleteCard(card.id)}
               />
