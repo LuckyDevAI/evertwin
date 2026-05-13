@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
   Phone, Lightbulb, Bird, Shield, HelpCircle, Camera,
