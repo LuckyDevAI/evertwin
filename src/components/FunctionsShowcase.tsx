@@ -199,7 +199,7 @@ const FunctionsShowcase = () => {
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto space-y-3">
+        <div className="max-w-2xl mx-auto grid grid-cols-2 gap-3">
           {categories.map((cat) => {
             const isOpen = openCat === cat.id;
             return (
