@@ -213,14 +213,16 @@ const FunctionsShowcase = () => {
               <div key={cat.id} className={cn("rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
                 <button
                   onClick={() => setOpenCat(isOpen ? null : cat.id)}
-                  className="w-full flex items-center justify-between gap-3 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  className="w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  <span className="flex items-center gap-2 font-medium">
-                    {cat.icon}
-                    {cat.title}
-                    <span className="opacity-70 text-xs">({cat.items.length})</span>
+                  <span className="flex flex-col items-start leading-tight min-w-0">
+                    <span className="flex items-center gap-1.5 font-medium text-sm whitespace-nowrap">
+                      {cat.icon}
+                      <span className="truncate">{cat.title}</span>
+                    </span>
+                    <span className="opacity-70 text-[10px] mt-0.5">({cat.items.length})</span>
                   </span>
-                  <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", isOpen && "rotate-180")} />
                 </button>
                 {isOpen && (
                   <div className="p-4 flex flex-wrap gap-2 justify-center">
