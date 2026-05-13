@@ -158,6 +158,14 @@ const upcomingFunctions = [
 ];
 
 const FunctionsShowcase = () => {
+  const navigate = useNavigate();
+  const handleItemClick = (label: string) => {
+    const tab = labelToTab[label];
+    if (!tab) return;
+    navigate(`/home?tab=${tab}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const [openCat, setOpenCat] = useState<string | null>(() => {
     try {
       return localStorage.getItem("functionsOpenCategory");
