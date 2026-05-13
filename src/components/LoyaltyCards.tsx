@@ -617,7 +617,16 @@ export default function LoyaltyCards() {
     const matchSearch = !q || c.name.toLowerCase().includes(q) || c.cardNumber.toLowerCase().includes(q);
     const matchCat = catFilter === "all" || c.category === catFilter;
     return matchSearch && matchCat;
+  }).sort((a, b) => {
+    const ta = new Date(a.lastUsedAt || a.updatedAt || a.createdAt || 0).getTime();
+    const tb = new Date(b.lastUsedAt || b.updatedAt || b.createdAt || 0).getTime();
+    return tb - ta;
   });
+
+  const markUsed = useCallback((id: string) => {
+    const now = new Date().toISOString();
+    setCards(cs => cs.map(c => c.id === id ? { ...c, lastUsedAt: now } : c));
+  }, []);
 
   const saveCard = useCallback((card: LoyaltyCard) => {
     setCards(cs => {
