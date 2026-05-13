@@ -33,7 +33,6 @@ const Sitemap = lazy(() => import("./pages/Sitemap"));
 const Login = lazy(() => import("./pages/Login"));
 const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 const Gift = lazy(() => import("./pages/Gift"));
-const QrGenerator = lazy(() => import("./pages/QrGenerator"));
 
 const queryClient = new QueryClient();
 
@@ -43,7 +42,7 @@ const AppInner = () => {
 };
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/qr-generator"];
+const PUBLIC_ROUTES = ["/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
 
 const AnimatedRoutes = () => {
   return (
@@ -73,7 +72,6 @@ const AnimatedRoutes = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/csae-policy" element={<CsaePolicy />} />
       <Route path="/gift" element={<Gift />} />
-      <Route path="/qr-generator" element={<QrGenerator />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
