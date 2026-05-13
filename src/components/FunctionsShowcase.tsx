@@ -217,15 +217,24 @@ const FunctionsShowcase = () => {
                 </button>
                 {isOpen && (
                   <div className="p-4 flex flex-wrap gap-2 justify-center">
-                    {cat.items.map((fn, i) => (
-                      <span
-                        key={i}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground"
-                      >
-                        <span className="text-primary">{fn.icon}</span>
-                        {fn.label}
-                      </span>
-                    ))}
+                    {cat.items.map((fn, i) => {
+                      const hasTab = !!labelToTab[fn.label];
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleItemClick(fn.label)}
+                          disabled={!hasTab}
+                          className={cn(
+                            "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground transition-colors",
+                            hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default"
+                          )}
+                        >
+                          <span className="text-primary">{fn.icon}</span>
+                          {fn.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
