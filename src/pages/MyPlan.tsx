@@ -274,7 +274,7 @@ const Plans = () => {
                 <a
                   href={GOOGLE_PLAY_URL}
                   onClick={openGooglePlay}
-                  target="_blank"
+                  target="_top"
                   rel="noopener noreferrer"
                   className="transition-opacity hover:opacity-80"
                 >
