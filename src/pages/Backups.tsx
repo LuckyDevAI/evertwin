@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, HardDrive } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
+import SEOHead from "@/components/SEOHead";
 
 const StorageQuotaDisplay = lazy(() => import("@/components/StorageQuotaDisplay"));
 const EncryptedExport = lazy(() => import("@/components/EncryptedExport"));
