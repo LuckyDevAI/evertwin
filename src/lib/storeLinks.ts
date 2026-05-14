@@ -50,7 +50,19 @@ const openStoreLink = (event: MouseEvent<HTMLAnchorElement> | undefined, url: st
   // intercepts to open Safari instead of the embedded WebView.
   if (nativeWebView && iOS) {
     event?.preventDefault();
-    window.location.href = externalUrl;
+    let opened: Window | null = null;
+    try {
+      opened = window.open(externalUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      opened = null;
+    }
+    if (!opened) {
+      // Some WTN iOS builds block window.open: fall back to top-level navigation
+      // which the bridge intercepts thanks to loadIn=defaultBrowser.
+      window.setTimeout(() => {
+        if (!document.hidden) window.location.href = externalUrl;
+      }, 50);
+    }
     return;
   }
 
