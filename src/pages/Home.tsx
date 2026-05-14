@@ -20,6 +20,7 @@ import { useGemelloCompletion } from "@/hooks/useGemelloCompletion";
 import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
+import SEOHead from "@/components/SEOHead";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
