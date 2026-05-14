@@ -16,6 +16,7 @@ import { it, enUS, es, fr, de } from "date-fns/locale";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
+import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
@@ -271,7 +272,8 @@ const Plans = () => {
               </a>
               {!isNativeIOS && (
                 <a
-                  href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219"
+                  href={GOOGLE_PLAY_URL}
+                  onClick={openGooglePlay}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-opacity hover:opacity-80"
