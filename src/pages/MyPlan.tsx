@@ -271,7 +271,7 @@ const Plans = () => {
               </a>
               {!isNativeIOS && (
                 <a
-                  href="https://play.google.com"
+                  href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-opacity hover:opacity-80"
