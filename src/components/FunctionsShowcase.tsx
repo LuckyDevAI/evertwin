@@ -95,7 +95,10 @@ const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[
     title: "Giochi",
     icon: <Gamepad2 className="h-4 w-4" />,
     items: [
-      { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
+      { icon: <Search className="h-4 w-4" />, label: "Word Hunt" },
+      { icon: <Grid3X3 className="h-4 w-4" />, label: "Cruciverba" },
+      { icon: <Hash className="h-4 w-4" />, label: "Sudoku" },
+      { icon: <Crown className="h-4 w-4" />, label: "Scacchi" },
     ],
   },
   {
