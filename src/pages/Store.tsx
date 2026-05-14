@@ -8,7 +8,7 @@ import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
+import { APP_STORE_URL, GOOGLE_PLAY_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 /* ── countdown target ── */
 const LAUNCH_DATE = new Date("2026-04-01T00:00:00");
@@ -111,7 +111,7 @@ const Store = () => {
 
           {/* ── Store badges ── */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+            <a href={APP_STORE_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
             {!isNativeIOS && (
@@ -220,7 +220,7 @@ const Store = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-            <a href="#" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+            <a href={APP_STORE_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
             {!isNativeIOS && (
