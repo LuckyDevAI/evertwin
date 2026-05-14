@@ -1,0 +1,20 @@
+# Gemello 3AI
+
+> Gemello 3AI è il tuo gemello digitale: archivia memorie, clona la voce, gestisci agenda, salute ed eredità digitale per le generazioni future. Disponibile come web app e app native iOS/Android.
+
+## Pages
+
+- [Home](/): Panoramica del prodotto, funzionalità principali e onboarding.
+- [Piani](/plans): Piani gratuito, Argento, Oro, Platino, Palladio, Uranio, Plutonio ed Einstenio (lifetime).
+- [F.A.Q.](/faq): Domande frequenti su funzionalità, sicurezza, abbonamenti.
+- [Store](/store): Download dell'app per iOS e Android.
+- [Installa](/install): Guida all'installazione PWA su desktop e mobile.
+- [Contatti](/contact): Come contattare il team.
+- [Privacy & EULA](/privacy-eula): Informativa privacy, termini di servizio e EULA.
+- [CSAE Policy](/csae-policy): Politica di tolleranza zero per la sicurezza dei minori.
+- [Gift](/gift): Regala un abbonamento Gemello 3AI a una persona cara.
+- [Sitemap](/sitemap): Mappa completa delle pagine del sito.
+
+## Optional
+
+- [EULA](/eula): End User License Agreement.
