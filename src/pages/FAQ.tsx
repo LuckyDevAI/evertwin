@@ -8,12 +8,60 @@ import SEOHead from "@/components/SEOHead";
 const FAQ = () => {
   const navigate = useNavigate();
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Cos'è Gemello 3AI?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Gemello 3AI è il tuo gemello digitale: archivia memorie, clona la voce e gestisce la tua eredità digitale per le generazioni future.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Come funziona la clonazione vocale?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Carichi alcuni campioni della tua voce e l'AI crea un modello che può leggere testi e ricordi con il tuo timbro.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "I miei dati sono al sicuro?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Sì: i backup vengono esportati in file .gdtwin crittografati AES-256-GCM e i dati sensibili sono protetti da Row-Level Security.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Quanto costa Gemello 3AI?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "C'è un piano gratuito e diversi piani a pagamento — dal piano Argento ai piani lifetime — descritti nella pagina Piani.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Come gestisco gli eredi digitali?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Aggiungi eredi autorizzati nelle impostazioni: riceveranno un codice OTP o un file .gdtwin per accedere ai contenuti tramite il portale /viewer.",
+        },
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
         title="F.A.Q."
-        description="Domande frequenti su Gemello AI: assistenza, funzionalità, piani e supporto tecnico."
+        description="Domande frequenti su Gemello 3AI: assistenza, funzionalità, piani e supporto tecnico."
         path="/faq"
+        jsonLd={faqJsonLd}
       />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Header */}
