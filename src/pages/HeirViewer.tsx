@@ -20,6 +20,7 @@ import {
   KeyRound
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import SEOHead from "@/components/SEOHead";
 
 interface DecryptedData {
   version: string;
