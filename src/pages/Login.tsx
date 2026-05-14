@@ -3,6 +3,7 @@ import AuthForm from "@/components/AuthForm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
+import SEOHead from "@/components/SEOHead";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -97,6 +98,12 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
+      <SEOHead
+        title="Accedi"
+        description="Accedi al tuo account Gemello 3AI per gestire memorie, voce ed eredità digitale."
+        path="/login"
+        noindex
+      />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold text-foreground">Gemello Digitale</h1>

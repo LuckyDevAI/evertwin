@@ -6,7 +6,7 @@
 
     <!-- Primary SEO -->
   <title>Gemello 3AI – Preserva la Tua Identità per Sempre</title>
-    <meta name="description" content="Gemello 3AI: il tuo gemello digitale intelligente. Archivia memorie, clona la tua voce, gestisci la tua eredità digitale e lascia un segno eterno alle generazioni future." />
+    <meta name="description" content="Gemello 3AI: il tuo gemello digitale. Archivia memorie, clona la voce e lascia un'eredità eterna alle generazioni future." />
     <meta name="keywords" content="gemello ai, gemello digitale, eredità digitale, clonazione voce, memorie digitali, testamento digitale, immortalità digitale" />
     <meta name="author" content="Gemello 3AI" />
     <meta name="robots" content="index, follow" />
@@ -26,7 +26,7 @@
 
     <!-- Open Graph -->
     <meta property="og:title" content="Gemello 3AI – Preserva la Tua Identità per Sempre" />
-    <meta property="og:description" content="Archivia memorie, clona la tua voce e lascia un'eredità digitale eterna. Il tuo gemello AI personale." />
+    <meta property="og:description" content="Archivia memorie, clona la voce e lascia un'eredità digitale eterna. Il tuo gemello AI personale." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://gemellodigitale.io/" />
     <meta property="og:image" content="https://gemellodigitale.io/og-image.jpg" />
@@ -46,24 +46,45 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Gemello 3AI",
-      "url": "https://gemellodigitale.io",
-      "description": "Il tuo gemello AI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web, iOS, Android",
-      "inLanguage": "it",
-      "offers": {
-        "@type": "Offer",
-        "priceCurrency": "EUR",
-        "price": "0",
-        "availability": "https://schema.org/InStock"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Gemello 3AI",
-        "url": "https://gemellodigitale.io"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://gemellodigitale.io/#organization",
+          "name": "Gemello 3AI",
+          "url": "https://gemellodigitale.io",
+          "logo": "https://gemellodigitale.io/pwa-icon-512.png",
+          "sameAs": ["https://evertwin.ai"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://gemellodigitale.io/#website",
+          "url": "https://gemellodigitale.io",
+          "name": "Gemello 3AI",
+          "inLanguage": "it",
+          "publisher": { "@id": "https://gemellodigitale.io/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://gemellodigitale.io/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Gemello 3AI",
+          "url": "https://gemellodigitale.io",
+          "description": "Il tuo gemello AI personale. Archivia memorie, clona la voce e gestisci l'eredità digitale.",
+          "applicationCategory": "LifestyleApplication",
+          "operatingSystem": "Web, iOS, Android",
+          "inLanguage": "it",
+          "offers": {
+            "@type": "Offer",
+            "priceCurrency": "EUR",
+            "price": "0",
+            "availability": "https://schema.org/InStock"
+          },
+          "publisher": { "@id": "https://gemellodigitale.io/#organization" }
+        }
+      ]
     }
     </script>
   </head>

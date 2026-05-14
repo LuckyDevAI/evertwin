@@ -1,9 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const CsaePolicy = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEOHead
+        title="CSAE Policy"
+        description="Politica di tolleranza zero contro l'abuso e lo sfruttamento sessuale di minori (CSAE) su Gemello 3AI."
+        path="/csae-policy"
+      />
       <div className="max-w-3xl mx-auto px-4 py-12">
         <Link
           to="/landing"
