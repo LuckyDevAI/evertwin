@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Grid3X3, Search, Hash, ArrowLeft, Crown } from "lucide-react";
 import CrosswordGame from "./CrosswordGame";
@@ -15,8 +16,18 @@ const games = [
   { id: "chess" as const, icon: Crown, label: "Scacchi", desc: "Partita contro il computer" },
 ];
 
+const VALID: GameId[] = ["menu", "crossword", "wordhunt", "sudoku", "chess"];
+
 const GamesSection = () => {
-  const [activeGame, setActiveGame] = useState<GameId>("menu");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initial = (searchParams.get("game") as GameId) || "menu";
+  const [activeGame, setActiveGame] = useState<GameId>(VALID.includes(initial) ? initial : "menu");
+
+  useEffect(() => {
+    const g = (searchParams.get("game") as GameId) || "menu";
+    if (VALID.includes(g) && g !== activeGame) setActiveGame(g);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   if (activeGame === "menu") {
     return (
@@ -45,7 +56,12 @@ const GamesSection = () => {
 
   return (
     <div className="space-y-3">
-      <Button variant="ghost" size="sm" onClick={() => setActiveGame("menu")}>
+      <Button variant="ghost" size="sm" onClick={() => {
+        const next = new URLSearchParams(searchParams);
+        next.delete("game");
+        setSearchParams(next, { replace: true });
+        setActiveGame("menu");
+      }}>
         <ArrowLeft className="h-4 w-4 mr-1" />
         Giochi
       </Button>
