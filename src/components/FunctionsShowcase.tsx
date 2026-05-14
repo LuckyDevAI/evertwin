@@ -174,10 +174,17 @@ const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[
 
 const FunctionsShowcase = () => {
   const navigate = useNavigate();
+  const labelToGame: Record<string, string> = {
+    "Word Hunt": "wordhunt",
+    "Cruciverba": "crossword",
+    "Sudoku": "sudoku",
+    "Scacchi": "chess",
+  };
   const handleItemClick = (label: string) => {
     const tab = labelToTab[label];
     if (!tab) return;
-    navigate(`/home?tab=${tab}`);
+    const game = labelToGame[label];
+    navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
