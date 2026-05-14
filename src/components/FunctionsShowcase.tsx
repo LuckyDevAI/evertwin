@@ -10,7 +10,8 @@ import {
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2,
-  ChevronDown, Sun, Wrench, Sparkles, Settings
+  ChevronDown, Sun, Wrench, Sparkles, Settings,
+  Search, Grid3X3, Hash
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,10 @@ const labelToTab: Record<string, string> = {
   "F.A.Q.": "faq",
   "VoiceSuite": "voicesuite",
   "Giochi": "games",
+  "Word Hunt": "games",
+  "Cruciverba": "games",
+  "Sudoku": "games",
+  "Scacchi": "games",
   "Abbonamento": "subscription",
   "Eredi": "heirs",
   "Lavora con noi": "careers",
@@ -90,7 +95,10 @@ const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[
     title: "Giochi",
     icon: <Gamepad2 className="h-4 w-4" />,
     items: [
-      { icon: <Gamepad2 className="h-4 w-4" />, label: "Giochi" },
+      { icon: <Search className="h-4 w-4" />, label: "Word Hunt" },
+      { icon: <Grid3X3 className="h-4 w-4" />, label: "Cruciverba" },
+      { icon: <Hash className="h-4 w-4" />, label: "Sudoku" },
+      { icon: <Crown className="h-4 w-4" />, label: "Scacchi" },
     ],
   },
   {
