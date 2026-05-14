@@ -310,6 +310,12 @@ const HeirViewer = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Visualizzatore Eredi"
+        description="Portale sicuro per gli eredi: accedi ai ricordi tramite file .gdtwin o codice OTP."
+        path="/viewer"
+        noindex
+      />
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-md">
         <div className="container mx-auto px-6 py-4">
