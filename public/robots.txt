@@ -1,10 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /home
-Disallow: /admin
-Disallow: /manager
-Disallow: /abbonamenti
-Disallow: /viewer
-Disallow: /reset-password
+
+# Le pagine private (dashboard, admin, viewer eredi, reset password, abbonamenti)
+# usano <meta name="robots" content="noindex, nofollow"> direttamente nell'HTML.
+# NON le blocchiamo qui: Google deve poterle scansionare per leggere il noindex
+# e rimuoverle correttamente dall'indice.
 
 Sitemap: https://gemellodigitale.io/sitemap.xml
