@@ -42,32 +42,41 @@ const openStoreLink = (event: MouseEvent<HTMLAnchorElement> | undefined, url: st
   if (typeof window === "undefined") return;
 
   const externalUrl = withDefaultBrowser(url);
+  const nativeWebView = isNativeWebView();
+  const iOS = isIOSDevice();
 
-  // If the user clicked a real <a>, do not intercept it: native browser/WebView
-  // handling of href+target is the most reliable path. Interception was causing
-  // direct taps to fail while "open in another tab" worked.
-  if (event) return;
-
-  if (isNativeWebView()) {
+  // iOS native WebView (WebToNative): target="_blank" is unreliable / blocked.
+  // Force an in-page navigation with the loadIn=defaultBrowser hint that WTN
+  // intercepts to open Safari instead of the embedded WebView.
+  if (nativeWebView && iOS) {
+    event?.preventDefault();
     window.location.href = externalUrl;
     return;
   }
 
-  if (androidIntentUrl && isAndroidDevice()) {
-    window.location.href = androidIntentUrl;
-    window.setTimeout(() => {
-      if (!document.hidden) window.location.href = externalUrl;
-    }, 900);
+  // Android native WebView: same reasoning, prefer intent:// to hop to the Play app.
+  if (nativeWebView && isAndroidDevice()) {
+    event?.preventDefault();
+    if (androidIntentUrl) {
+      window.location.href = androidIntentUrl;
+      window.setTimeout(() => {
+        if (!document.hidden) window.location.href = externalUrl;
+      }, 900);
+    } else {
+      window.location.href = externalUrl;
+    }
     return;
   }
 
-  if (!event) {
-    try {
-      const opened = window.open(externalUrl, "_blank", "noopener,noreferrer");
-      if (!opened) window.location.href = externalUrl;
-    } catch {
-      window.location.href = externalUrl;
-    }
+  // Real <a target="_blank"> click in a regular browser: let it through.
+  if (event) return;
+
+  // Programmatic call (no event): open in a new tab, fall back to same tab.
+  try {
+    const opened = window.open(externalUrl, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = externalUrl;
+  } catch {
+    window.location.href = externalUrl;
   }
 };
 
