@@ -46,24 +46,45 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Gemello 3AI",
-      "url": "https://gemellodigitale.io",
-      "description": "Il tuo gemello AI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web, iOS, Android",
-      "inLanguage": "it",
-      "offers": {
-        "@type": "Offer",
-        "priceCurrency": "EUR",
-        "price": "0",
-        "availability": "https://schema.org/InStock"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Gemello 3AI",
-        "url": "https://gemellodigitale.io"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://gemellodigitale.io/#organization",
+          "name": "Gemello 3AI",
+          "url": "https://gemellodigitale.io",
+          "logo": "https://gemellodigitale.io/pwa-icon-512.png",
+          "sameAs": ["https://evertwin.ai"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://gemellodigitale.io/#website",
+          "url": "https://gemellodigitale.io",
+          "name": "Gemello 3AI",
+          "inLanguage": "it",
+          "publisher": { "@id": "https://gemellodigitale.io/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://gemellodigitale.io/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Gemello 3AI",
+          "url": "https://gemellodigitale.io",
+          "description": "Il tuo gemello AI personale. Archivia memorie, clona la voce e gestisci l'eredità digitale.",
+          "applicationCategory": "LifestyleApplication",
+          "operatingSystem": "Web, iOS, Android",
+          "inLanguage": "it",
+          "offers": {
+            "@type": "Offer",
+            "priceCurrency": "EUR",
+            "price": "0",
+            "availability": "https://schema.org/InStock"
+          },
+          "publisher": { "@id": "https://gemellodigitale.io/#organization" }
+        }
+      ]
     }
     </script>
   </head>
