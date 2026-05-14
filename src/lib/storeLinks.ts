@@ -1,15 +1,17 @@
 import type { MouseEvent } from "react";
 
+const withDefaultBrowser = (url: string) => {
+  const separator = url.includes("?") ? "&" : "?";
+  return url.includes("loadIn=defaultBrowser") ? url : `${url}${separator}loadIn=defaultBrowser`;
+};
+
 export const GOOGLE_PLAY_PACKAGE_ID = "com.wnapp.id1771341379219";
 export const GOOGLE_PLAY_URL = `https://play.google.com/store/apps/details?id=${GOOGLE_PLAY_PACKAGE_ID}`;
 export const GOOGLE_PLAY_INTENT_URL = `intent://details?id=${GOOGLE_PLAY_PACKAGE_ID}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(GOOGLE_PLAY_URL)};end`;
 export const APP_STORE_SEARCH_TERM = "Gemello 3AI";
 export const APP_STORE_URL = `https://apps.apple.com/it/search?term=${encodeURIComponent(APP_STORE_SEARCH_TERM)}`;
-
-const withDefaultBrowser = (url: string) => {
-  const separator = url.includes("?") ? "&" : "?";
-  return url.includes("loadIn=defaultBrowser") ? url : `${url}${separator}loadIn=defaultBrowser`;
-};
+export const GOOGLE_PLAY_EXTERNAL_URL = withDefaultBrowser(GOOGLE_PLAY_URL);
+export const APP_STORE_EXTERNAL_URL = withDefaultBrowser(APP_STORE_URL);
 
 const isAndroidDevice = () =>
   typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "");
@@ -37,26 +39,32 @@ const isNativeWebView = () => {
 };
 
 const openStoreLink = (event: MouseEvent<HTMLAnchorElement> | undefined, url: string, androidIntentUrl?: string) => {
-  event?.preventDefault();
-
   if (typeof window === "undefined") return;
 
-  const destination = isNativeWebView()
-    ? withDefaultBrowser(url)
-    : androidIntentUrl && isAndroidDevice()
-      ? androidIntentUrl
-      : url;
+  const externalUrl = withDefaultBrowser(url);
 
-  if (isNativeWebView() || isAndroidDevice() || isIOSDevice()) {
-    window.location.href = destination;
+  if (isNativeWebView()) {
+    event?.preventDefault();
+    window.location.href = externalUrl;
     return;
   }
 
-  try {
-    const opened = window.open(destination, "_blank", "noopener,noreferrer");
-    if (!opened) window.location.href = destination;
-  } catch {
-    window.location.href = destination;
+  if (androidIntentUrl && isAndroidDevice()) {
+    event?.preventDefault();
+    window.location.href = androidIntentUrl;
+    window.setTimeout(() => {
+      if (!document.hidden) window.location.href = externalUrl;
+    }, 900);
+    return;
+  }
+
+  if (!event) {
+    try {
+      const opened = window.open(externalUrl, "_blank", "noopener,noreferrer");
+      if (!opened) window.location.href = externalUrl;
+    } catch {
+      window.location.href = externalUrl;
+    }
   }
 };
 
