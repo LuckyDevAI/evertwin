@@ -12,17 +12,11 @@ export const openGooglePlay = (event?: MouseEvent<HTMLAnchorElement>) => {
 
   if (typeof window === "undefined") return;
 
-  if (isAndroidDevice()) {
-    window.location.href = GOOGLE_PLAY_INTENT_URL;
-    return;
-  }
-
-  const opened = window.open(GOOGLE_PLAY_URL, "_blank", "noopener,noreferrer");
-  if (opened) return;
+  const destination = isAndroidDevice() ? GOOGLE_PLAY_INTENT_URL : GOOGLE_PLAY_URL;
 
   try {
-    (window.top ?? window).location.href = GOOGLE_PLAY_URL;
+    (window.top ?? window).location.href = destination;
   } catch {
-    window.location.href = GOOGLE_PLAY_URL;
+    window.location.href = destination;
   }
 };
