@@ -8,7 +8,7 @@ import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { APP_STORE_URL, GOOGLE_PLAY_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
+import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 /* ── countdown target ── */
 const LAUNCH_DATE = new Date("2026-04-01T00:00:00");
@@ -111,11 +111,11 @@ const Store = () => {
 
           {/* ── Store badges ── */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-            <a href={APP_STORE_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
             {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
               </a>
             )}
@@ -220,11 +220,11 @@ const Store = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-            <a href={APP_STORE_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
             {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
               </a>
             )}
