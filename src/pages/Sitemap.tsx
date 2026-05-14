@@ -23,6 +23,11 @@ const Sitemap = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Sitemap"
+        description="Mappa completa delle pagine pubbliche e private di Gemello 3AI."
+        path="/sitemap"
+      />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
