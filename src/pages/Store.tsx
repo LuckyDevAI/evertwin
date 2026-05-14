@@ -115,7 +115,7 @@ const Store = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
             {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
               </a>
             )}
@@ -224,7 +224,7 @@ const Store = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
             {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
               </a>
             )}
