@@ -223,7 +223,7 @@ const PricingSection = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
             </a>
             {!isNativeIOS && (
-              <a href="#" className="transition-opacity hover:opacity-80">
+              <a href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
               </a>
             )}
