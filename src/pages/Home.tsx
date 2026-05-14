@@ -606,6 +606,12 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
+      <SEOHead
+        title="Dashboard"
+        description="Dashboard personale Gemello 3AI: memorie, voce, agenda, salute ed eredità digitale."
+        path="/home"
+        noindex
+      />
       {/* Gemini AI Banner */}
       <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden">
         <img
