@@ -43,14 +43,17 @@ const openStoreLink = (event: MouseEvent<HTMLAnchorElement> | undefined, url: st
 
   const externalUrl = withDefaultBrowser(url);
 
+  // If the user clicked a real <a>, do not intercept it: native browser/WebView
+  // handling of href+target is the most reliable path. Interception was causing
+  // direct taps to fail while "open in another tab" worked.
+  if (event) return;
+
   if (isNativeWebView()) {
-    event?.preventDefault();
     window.location.href = externalUrl;
     return;
   }
 
   if (androidIntentUrl && isAndroidDevice()) {
-    event?.preventDefault();
     window.location.href = androidIntentUrl;
     window.setTimeout(() => {
       if (!document.hidden) window.location.href = externalUrl;
