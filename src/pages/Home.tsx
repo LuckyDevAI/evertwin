@@ -163,7 +163,7 @@ const Home = () => {
   // Deep link: /home?tab=xxx, /home?voice=true
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice", "native", "tab"]);
+    const allowedParams = new Set(["voice", "native", "tab", "game"]);
     const sanitizedParams = new URLSearchParams();
 
     for (const [key, value] of searchParams.entries()) {
@@ -186,6 +186,7 @@ const Home = () => {
       setActiveTab(tabParam);
       if (isNative) setNativeFullscreen(true);
       sanitizedParams.delete("tab");
+      // Preserve ?game= so GamesSection can deep-link directly into a game
       setSearchParams(sanitizedParams, { replace: true });
     }
 
