@@ -3,20 +3,67 @@ import type { MouseEvent } from "react";
 export const GOOGLE_PLAY_PACKAGE_ID = "com.wnapp.id1771341379219";
 export const GOOGLE_PLAY_URL = `https://play.google.com/store/apps/details?id=${GOOGLE_PLAY_PACKAGE_ID}`;
 export const GOOGLE_PLAY_INTENT_URL = `intent://details?id=${GOOGLE_PLAY_PACKAGE_ID}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(GOOGLE_PLAY_URL)};end`;
+export const APP_STORE_SEARCH_TERM = "Gemello 3AI";
+export const APP_STORE_URL = `https://apps.apple.com/it/search?term=${encodeURIComponent(APP_STORE_SEARCH_TERM)}`;
+
+const withDefaultBrowser = (url: string) => {
+  const separator = url.includes("?") ? "&" : "?";
+  return url.includes("loadIn=defaultBrowser") ? url : `${url}${separator}loadIn=defaultBrowser`;
+};
 
 const isAndroidDevice = () =>
   typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "");
 
-export const openGooglePlay = (event?: MouseEvent<HTMLAnchorElement>) => {
+const isIOSDevice = () =>
+  typeof navigator !== "undefined" &&
+  (/iPad|iPhone|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
+const isNativeWebView = () => {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+
+  const webkitHandlers = (window as any).webkit?.messageHandlers;
+  return Boolean(
+    localStorage.getItem("eterny_is_native") === "1" ||
+      webkitHandlers?.webtonative ||
+      webkitHandlers?.WebToNative ||
+      webkitHandlers?.nativeApp ||
+      webkitHandlers?.w2n ||
+      (window as any).WTN ||
+      (window as any).w2n ||
+      (window as any).WebToNative ||
+      (window as any).nativeApp ||
+      /WebToNative|\bwv\b|Android.*Version\/|; wv\)/i.test(navigator.userAgent || "")
+  );
+};
+
+const openStoreLink = (event: MouseEvent<HTMLAnchorElement> | undefined, url: string, androidIntentUrl?: string) => {
   event?.preventDefault();
 
   if (typeof window === "undefined") return;
 
-  const destination = isAndroidDevice() ? GOOGLE_PLAY_INTENT_URL : GOOGLE_PLAY_URL;
+  const destination = isNativeWebView()
+    ? withDefaultBrowser(url)
+    : androidIntentUrl && isAndroidDevice()
+      ? androidIntentUrl
+      : url;
+
+  if (isNativeWebView() || isAndroidDevice() || isIOSDevice()) {
+    window.location.href = destination;
+    return;
+  }
 
   try {
-    (window.top ?? window).location.href = destination;
+    const opened = window.open(destination, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = destination;
   } catch {
     window.location.href = destination;
   }
+};
+
+export const openGooglePlay = (event?: MouseEvent<HTMLAnchorElement>) => {
+  openStoreLink(event, GOOGLE_PLAY_URL, GOOGLE_PLAY_INTENT_URL);
+};
+
+export const openAppStore = (event?: MouseEvent<HTMLAnchorElement>) => {
+  openStoreLink(event, APP_STORE_URL);
 };

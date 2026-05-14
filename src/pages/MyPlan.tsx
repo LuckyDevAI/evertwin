@@ -16,7 +16,7 @@ import { it, enUS, es, fr, de } from "date-fns/locale";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
-import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
+import { APP_STORE_URL, GOOGLE_PLAY_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
@@ -259,7 +259,8 @@ const Plans = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a
-                href="https://apps.apple.com"
+                href={APP_STORE_URL}
+                onClick={openAppStore}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-opacity hover:opacity-80"

@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
+import { APP_STORE_URL, GOOGLE_PLAY_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
@@ -220,7 +220,7 @@ const PricingSection = () => {
             I piani sono acquistabili esclusivamente tramite gli Store ufficiali
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <a href="#" className="transition-opacity hover:opacity-80">
+            <a href={APP_STORE_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
             </a>
             {!isNativeIOS && (
