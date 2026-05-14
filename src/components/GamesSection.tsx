@@ -56,7 +56,12 @@ const GamesSection = () => {
 
   return (
     <div className="space-y-3">
-      <Button variant="ghost" size="sm" onClick={() => setActiveGame("menu")}>
+      <Button variant="ghost" size="sm" onClick={() => {
+        const next = new URLSearchParams(searchParams);
+        next.delete("game");
+        setSearchParams(next, { replace: true });
+        setActiveGame("menu");
+      }}>
         <ArrowLeft className="h-4 w-4 mr-1" />
         Giochi
       </Button>
