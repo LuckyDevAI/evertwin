@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
@@ -223,7 +224,7 @@ const PricingSection = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
             </a>
             {!isNativeIOS && (
-              <a href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
               </a>
             )}

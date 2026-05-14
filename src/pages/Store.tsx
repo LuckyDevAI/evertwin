@@ -8,6 +8,7 @@ import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
+import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
 
 /* ── countdown target ── */
 const LAUNCH_DATE = new Date("2026-04-01T00:00:00");
@@ -114,7 +115,7 @@ const Store = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
             {!isNativeIOS && (
-              <a href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
               </a>
             )}
@@ -223,7 +224,7 @@ const Store = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
             {!isNativeIOS && (
-              <a href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219" target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+              <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-transform hover:scale-105">
                 <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
               </a>
             )}

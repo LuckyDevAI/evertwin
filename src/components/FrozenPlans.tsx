@@ -7,6 +7,7 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { toast } from "sonner";
+import { GOOGLE_PLAY_URL, openGooglePlay } from "@/lib/storeLinks";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argento" },
@@ -123,7 +124,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                 <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
               </a>
               {!isNativeIOS && (
-                <a href="https://play.google.com/store/apps/details?id=com.wnapp.id1771341379219" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                <a href={GOOGLE_PLAY_URL} onClick={openGooglePlay} target="_top" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                   <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
                 </a>
               )}
