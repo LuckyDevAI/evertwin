@@ -206,17 +206,14 @@ const FunctionsShowcase = () => {
   }, [openCat]);
 
   return (
-    <section className="py-20 relative">
+    <section className="py-8 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
       <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center mb-12">
-          <span className="text-primary text-sm font-medium tracking-wider uppercase">
-            Tutto in un'App
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl font-bold mt-4 mb-4">
-            Le Funzioni del tuo<br />Gemello Digitale
+        <div className="text-center mb-6">
+          <h2 className="font-display text-2xl md:text-3xl font-bold mb-2 leading-tight">
+            Le Funzioni del tuo Gemello Digitale
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-sm max-w-2xl mx-auto">
             Oltre 35 funzionalità integrate, organizzate per categoria.
           </p>
         </div>
