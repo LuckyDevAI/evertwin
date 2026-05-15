@@ -11,7 +11,8 @@ type Action =
   | "delete_session"
   | "save_message"
   | "list_messages"
-  | "get_models";
+  | "get_models"
+  | "tts";
 
 interface RequestBody {
   action: Action;
