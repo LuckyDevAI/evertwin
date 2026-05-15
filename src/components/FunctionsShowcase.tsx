@@ -206,38 +206,36 @@ const FunctionsShowcase = () => {
   }, [openCat]);
 
   return (
-    <section className="py-8 relative">
+    <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center mb-6">
-          <h2 className="font-display text-2xl md:text-3xl font-bold mb-2 leading-tight">
+      <div className="container mx-auto px-3 relative z-10">
+        <div className="text-center mb-3">
+          <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
             Le Funzioni del tuo Gemello Digitale
           </h2>
-          <p className="text-muted-foreground text-sm max-w-2xl mx-auto">
-            Oltre 35 funzionalità integrate, organizzate per categoria.
+          <p className="text-muted-foreground text-xs max-w-2xl mx-auto">
+            Oltre 35 funzionalità, organizzate per categoria.
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto grid grid-cols-2 gap-3">
+        <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
           {categories.map((cat) => {
             const isOpen = openCat === cat.id;
             return (
-              <div key={cat.id} className={cn("rounded-2xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
+              <div key={cat.id} className={cn("rounded-xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
                 <button
                   onClick={() => setOpenCat(isOpen ? null : cat.id)}
-                  className="w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  className="w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  <span className="flex flex-col items-start leading-tight min-w-0">
-                    <span className="flex items-center gap-1.5 font-medium text-sm whitespace-nowrap">
-                      {cat.icon}
-                      <span className="truncate">{cat.title}</span>
-                    </span>
-                    <span className="opacity-70 text-[10px] mt-0.5">({cat.items.length})</span>
+                  <span className="flex items-center gap-1.5 font-medium text-xs whitespace-nowrap min-w-0">
+                    {cat.icon}
+                    <span className="truncate">{cat.title}</span>
+                    <span className="opacity-70 text-[10px]">({cat.items.length})</span>
                   </span>
-                  <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", isOpen && "rotate-180")} />
                 </button>
                 {isOpen && (
-                  <div className="p-4 flex flex-wrap gap-2 justify-center">
+                  <div className="p-2 flex flex-wrap gap-1.5 justify-center">
                     {cat.items.map((fn, i) => {
                       const hasTab = !!labelToTab[fn.label];
                       return (
@@ -247,7 +245,7 @@ const FunctionsShowcase = () => {
                           onClick={() => handleItemClick(fn.label)}
                           disabled={!hasTab}
                           className={cn(
-                            "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/40 bg-background/60 text-xs sm:text-sm font-medium text-foreground transition-colors",
+                            "inline-flex items-center gap-1.5 px-2 py-1 rounded-full border border-primary/40 bg-background/60 text-[11px] sm:text-xs font-medium text-foreground transition-colors",
                             hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default"
                           )}
                         >
