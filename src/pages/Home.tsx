@@ -987,7 +987,6 @@ const Home = () => {
           )}
         </details>
       </div>
-      <FunctionsShowcase />
       <AppFooter />
     </div>
   );
