@@ -206,6 +206,71 @@ serve(async (req: Request) => {
       return json({ messages: data });
     }
 
+    case "tts": {
+      const {
+        text,
+        voice_id = "JBFqnCBsd6RMkjVDRZzb", // George — voce italiana di default (VoiceSuite)
+        model_id = "eleven_multilingual_v2",
+        format = "mp3_44100_128",
+        stability = 0.5,
+        similarity_boost = 0.75,
+        style = 0.0,
+        use_speaker_boost = true,
+      } = body as Record<string, unknown>;
+
+      if (typeof text !== "string" || !text.trim()) {
+        return json({ error: "Parametro 'text' mancante o vuoto" }, 400);
+      }
+      if (text.length > 5000) {
+        return json({ error: "Testo troppo lungo (max 5000 caratteri)" }, 400);
+      }
+
+      const ELEVEN_KEY = Deno.env.get("ELEVENLABS_API_KEY");
+      if (!ELEVEN_KEY) return json({ error: "ELEVENLABS_API_KEY non configurata" }, 500);
+
+      const elevenRes = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${voice_id}?output_format=${format}`,
+        {
+          method: "POST",
+          headers: {
+            "xi-api-key": ELEVEN_KEY,
+            "Content-Type": "application/json",
+            Accept: "audio/mpeg",
+          },
+          body: JSON.stringify({
+            text,
+            model_id,
+            voice_settings: { stability, similarity_boost, style, use_speaker_boost },
+          }),
+        },
+      );
+
+      if (!elevenRes.ok) {
+        const errText = await elevenRes.text().catch(() => "");
+        console.error("[qwen3:tts] ElevenLabs error", elevenRes.status, errText);
+        if (elevenRes.status === 401) return json({ error: "Chiave ElevenLabs non valida" }, 502);
+        if (elevenRes.status === 429) return json({ error: "Limite ElevenLabs raggiunto" }, 429);
+        return json({ error: `TTS fallito: ${elevenRes.status}` }, 502);
+      }
+
+      const audioBuf = new Uint8Array(await elevenRes.arrayBuffer());
+      // Base64 encoding a chunk per evitare stack overflow su buffer grandi
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < audioBuf.length; i += chunkSize) {
+        binary += String.fromCharCode(...audioBuf.subarray(i, i + chunkSize));
+      }
+      const audioBase64 = btoa(binary);
+
+      return json({
+        audio: audioBase64,
+        mime: "audio/mpeg",
+        voice_id,
+        model_id,
+        bytes: audioBuf.length,
+      });
+    }
+
     default:
       return json({ error: `Action sconosciuta: ${body.action}` }, 400);
   }
