@@ -727,6 +727,8 @@ const Home = () => {
           )}
         </div>
 
+        <FunctionsShowcase />
+
         {/* Backup suggestion banner */}
         <Suspense fallback={null}>
           <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
