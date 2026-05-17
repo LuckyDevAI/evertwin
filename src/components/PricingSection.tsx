@@ -99,7 +99,10 @@ const PricingSection = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {plans.map((plan) => (
+          {plans
+            // Apple 3.1.1: su iOS native nascondi i piani lifetime (no IAP equivalente)
+            .filter((plan) => (isNativeIOS ? !plan.isLifetime : true))
+            .map((plan) => (
             <div
               key={plan.nameKey}
               className={`relative rounded-2xl p-5 flex flex-col items-center text-center transition-all duration-300 hover:scale-105 ${
