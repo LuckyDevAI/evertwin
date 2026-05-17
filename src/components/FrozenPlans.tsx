@@ -50,7 +50,10 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {ALL_PLANS.map((plan) => {
+          {ALL_PLANS
+            // Apple 3.1.1: su iOS native nascondi qualsiasi piano senza IAP equivalente
+            .filter((plan) => (isNativeIOS ? !!plan.iapId : true))
+            .map((plan) => {
             const iapProduct = products.find(p => p.id === plan.iapId);
             const canBuy = isNative && plan.iapId && (iapProduct?.canPurchase || ready);
             const isPurchasing = purchasing === plan.iapId;
