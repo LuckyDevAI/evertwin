@@ -425,6 +425,129 @@ const Home = () => {
   const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
   const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
 
+  // Renders the content of a given tab. Used both in the main tab area and inside FunctionsShowcase (inline expansion).
+  const renderTabContent = (tab: TabId) => (
+    tab === "photo" ? <ProfilePhotoUploader />
+    : tab === "video" ? <VideoUploader onSave={() => {}} />
+    : tab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
+    : tab === "stories" ? <StoriesManager onSave={() => {}} />
+    : tab === "reminders" ? <RemindersManager onSave={() => {}} />
+    : tab === "alarms" ? <AlarmsManager onSave={() => {}} />
+    : tab === "routines" ? <RoutinesManager onSave={() => {}} />
+    : tab === "heirs" ? (
+      <div className="space-y-6">
+        <FamilyTreeVisualization />
+        <HeirsManager onSave={() => {}} />
+      </div>
+    )
+    : tab === "social" ? <SocialTimelineUnified />
+    : tab === "weather" ? <WeatherManager />
+    : tab === "timeline" ? null
+    : tab === "call" ? <CallManager />
+    : tab === "uazap" ? <WhatsAppManager />
+    : tab === "grocery" ? <GroceryManager itemToAdd={groceryAdd} itemToRemove={groceryRemove} onVoiceHandled={() => { setGroceryAdd(null); setGroceryRemove(null); }} />
+    : tab === "timer" ? <TimerManager preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
+    : tab === "sport" ? <SportManager />
+    : tab === "health" ? <HealthManager />
+    : tab === "work" ? <WorkManager />
+    : tab === "music" ? <MusicManager />
+    : tab === "cuckoo" ? <CuckooClock />
+    : tab === "localai" ? <LazyErrorBoundary><LocalAIManager /></LazyErrorBoundary>
+    : tab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
+    : tab === "trash" ? <TrashManager />
+    : tab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
+    : tab === "subscription" ? <SubscriptionManager userId={user!.id} />
+    : tab === "settings" ? <ProfileSettings onSave={() => {}} />
+    : tab === "theme" ? (
+      <div className="space-y-2">
+        {themes.map((theme) => (
+          <button
+            key={theme.id}
+            onClick={() => setTheme(theme.id)}
+            className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${
+              currentTheme === theme.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'
+            }`}
+          >
+            <div
+              className="h-6 w-6 rounded-full flex-shrink-0"
+              style={{
+                background: `linear-gradient(135deg, hsl(${theme.colors.gradientStart}), hsl(${theme.colors.gradientEnd}))`,
+              }}
+            />
+            <span className="flex-1 text-left">{theme.name}</span>
+            <span>{theme.emoji}</span>
+          </button>
+        ))}
+      </div>
+    )
+    : tab === "language" ? (
+      <div className="space-y-2">
+        {languages.map((lang) => (
+          <button
+            key={lang.id}
+            onClick={() => setLanguage(lang.id as any)}
+            className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${
+              currentLanguage === lang.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'
+            }`}
+          >
+            <span className="text-lg">{lang.flag}</span>
+            <span>{lang.name}</span>
+          </button>
+        ))}
+      </div>
+    )
+    : tab === "profile" ? (
+      <div className="space-y-6">
+        <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Nome</label>
+            <Input placeholder="Nome" value={profileData.first_name || ''} onChange={(e) => handleProfileUpdate('first_name', e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Cognome <span className="text-xs font-normal opacity-70">(ma basta il Nome)</span></label>
+            <Input placeholder="Opzionale" value={profileData.last_name || ''} onChange={(e) => handleProfileUpdate('last_name', e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Parentela</label>
+            <Select value={profileData.relationship || 'titolare'} onValueChange={(value) => handleProfileUpdate('relationship', value)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {RELATIONSHIP_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <ProfilePhotoUploader />
+          <BiometricSettings />
+          <StorageQuotaDisplay />
+          <div className="pt-4 border-t border-border space-y-4">
+            <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
+              <LogOut className="h-5 w-5" />
+              Esci dall'account
+            </Button>
+            <DeleteAccountButton />
+          </div>
+        </div>
+      </div>
+    )
+    : tab === "faq" ? <FAQChatbot />
+    : tab === "tips" ? <TipsManager />
+    : tab === "careers" ? <CareersManager />
+    : tab === "translator" ? <TranslatorManager />
+    : tab === "agenda" ? <AgendaManager />
+    : tab === "avvocato" ? <AvvocatoAI />
+    : tab === "games" ? <GamesSection />
+    : tab === "loyalty" ? <LoyaltyCards />
+    : tab === "calendar" ? <CalendarManager />
+    : tab === "blog" ? <BlogManager />
+    : tab === "news" ? <NewsManager />
+    : tab === "indispensabili" ? <IndispensabiliManager />
+    : tab === "diet" ? <DietPlanner />
+    : null
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
