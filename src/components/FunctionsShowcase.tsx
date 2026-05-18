@@ -172,7 +172,13 @@ const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[
 ];
 
 
-const FunctionsShowcase = () => {
+interface FunctionsShowcaseProps {
+  activeTab?: string | null;
+  onSelectTab?: (tab: string) => void;
+  renderContent?: (tab: string) => React.ReactNode;
+}
+
+const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsShowcaseProps = {}) => {
   const navigate = useNavigate();
   const labelToGame: Record<string, string> = {
     "Word Hunt": "wordhunt",
@@ -184,6 +190,12 @@ const FunctionsShowcase = () => {
     const tab = labelToTab[label];
     if (!tab) return;
     const game = labelToGame[label];
+    // Controlled mode: render inline below the pills via parent
+    if (onSelectTab && !game) {
+      onSelectTab(tab);
+      return;
+    }
+    // Uncontrolled fallback (e.g. landing page) — navigate as before
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -205,6 +217,11 @@ const FunctionsShowcase = () => {
     }
   }, [openCat]);
 
+  // Determine which category contains the currently active tab so we render inline content there
+  const activeFnLabel = activeTab
+    ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
+    : null;
+
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
@@ -221,6 +238,8 @@ const FunctionsShowcase = () => {
         <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
           {categories.map((cat) => {
             const isOpen = openCat === cat.id;
+            const categoryHasActive = !!activeFnLabel && cat.items.some(f => f.label === activeFnLabel);
+            const showInlineContent = isOpen && categoryHasActive && !!renderContent && !!activeTab;
             return (
               <div key={cat.id} className={cn("rounded-xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
                 <button
@@ -238,6 +257,7 @@ const FunctionsShowcase = () => {
                   <div className="p-2 flex flex-wrap gap-1.5 justify-center">
                     {cat.items.map((fn, i) => {
                       const hasTab = !!labelToTab[fn.label];
+                      const isActiveFn = fn.label === activeFnLabel;
                       return (
                         <button
                           key={i}
@@ -245,8 +265,11 @@ const FunctionsShowcase = () => {
                           onClick={() => handleItemClick(fn.label)}
                           disabled={!hasTab}
                           className={cn(
-                            "inline-flex items-center gap-1.5 px-2 py-1 rounded-full border border-primary/40 bg-background/60 text-[11px] sm:text-xs font-medium text-foreground transition-colors",
-                            hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default"
+                            "inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[11px] sm:text-xs font-medium transition-colors",
+                            hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default",
+                            isActiveFn
+                              ? "bg-primary/20 border-primary text-primary ring-1 ring-primary"
+                              : "border-primary/40 bg-background/60 text-foreground"
                           )}
                         >
                           <span className="text-primary">{fn.icon}</span>
@@ -254,6 +277,11 @@ const FunctionsShowcase = () => {
                         </button>
                       );
                     })}
+                  </div>
+                )}
+                {showInlineContent && (
+                  <div className="border-t border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                    {renderContent!(activeTab!)}
                   </div>
                 )}
               </div>
