@@ -263,6 +263,13 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     es: ['#AA151B', '#F1BF00', '#AA151B'],
                     fr: ['#002395', '#ffffff', '#ED2939'],
                     de: ['#000000', '#DD0000', '#FFCC00'],
+                    pt: ['#006600', '#ffffff', '#FF0000'],
+                    nl: ['#AE1C28', '#ffffff', '#21468B'],
+                    pl: ['#ffffff', '#ffffff', '#DC143C'],
+                    sv: ['#006AA7', '#FECC00', '#006AA7'],
+                    da: ['#C60C30', '#ffffff', '#C60C30'],
+                    no: ['#EF2B2D', '#ffffff', '#002868'],
+                    fi: ['#ffffff', '#003580', '#ffffff'],
                   };
                   const colors = FLAG_COLORS[currentLanguage] || FLAG_COLORS.it;
 
