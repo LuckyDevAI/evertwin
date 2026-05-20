@@ -171,6 +171,11 @@ const LocalAIManager = () => {
   }, [isIOSDevice]);
 
   const loadModel = useCallback(async () => {
+    if (!hasLocalAIConsent()) {
+      pendingLoadRef.current = true;
+      setConsentOpen(true);
+      return;
+    }
     setErrorMsg(null);
     const gpuReady = await checkWebGPU();
     if (!gpuReady) {
