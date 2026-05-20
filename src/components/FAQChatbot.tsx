@@ -55,6 +55,15 @@ const FAQChatbot = () => {
 
   const askQuestion = async (question: string) => {
     if (!question.trim()) return;
+
+    // Apple 5.1.1(i): explicit consent before sending data to third-party AI
+    const { ensureAIConsent } = await import("@/lib/aiConsent");
+    const consent = await ensureAIConsent();
+    if (!consent) {
+      toast.error("Consenso AI necessario per ricevere risposte. Puoi attivarlo dalle impostazioni.");
+      return;
+    }
+
     setShowSuggestions(false);
     setInput("");
 

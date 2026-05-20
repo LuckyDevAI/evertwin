@@ -34,6 +34,12 @@ const AvvocatoAI = () => {
     const trimmed = text.trim();
     if (!trimmed || isLoading) return;
 
+    const { ensureAIConsent } = await import("@/lib/aiConsent");
+    if (!(await ensureAIConsent())) {
+      toast({ title: "Consenso AI necessario", description: "Attiva il consenso all'uso dell'AI per ricevere risposte." });
+      return;
+    }
+
     const userMsg: Message = { role: "user", content: trimmed };
     const allMessages = [...messages, userMsg];
     setMessages(allMessages);
