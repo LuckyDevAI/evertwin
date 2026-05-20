@@ -2,11 +2,23 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { 
-  Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Satellite
+import {
+  Cpu, Download, Trash2, MessageSquare, Send, Loader2,
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Satellite, ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { hasLocalAIConsent, setLocalAIConsent } from "@/lib/localAIConsent";
+
 
 
 interface ChatMessage {
@@ -74,6 +86,8 @@ const LocalAIManager = () => {
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const pendingLoadRef = useRef(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -157,6 +171,11 @@ const LocalAIManager = () => {
   }, [isIOSDevice]);
 
   const loadModel = useCallback(async () => {
+    if (!hasLocalAIConsent()) {
+      pendingLoadRef.current = true;
+      setConsentOpen(true);
+      return;
+    }
     setErrorMsg(null);
     const gpuReady = await checkWebGPU();
     if (!gpuReady) {
@@ -725,6 +744,86 @@ const LocalAIManager = () => {
         </div>
       )}
       </>)}
+
+      {/* Disclaimer obbligatorio prima del download del modello AI locale */}
+      <AlertDialog open={consentOpen} onOpenChange={(o) => {
+        if (!o) { pendingLoadRef.current = false; setConsentOpen(false); }
+      }}>
+        <AlertDialogContent className="max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              Disclaimer modello AI scaricabile
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-foreground leading-relaxed">
+                <p>
+                  Stai per scaricare un modello di intelligenza artificiale
+                  che verrà eseguito <strong>interamente sul tuo dispositivo</strong>.
+                  Prima di procedere leggi e accetta quanto segue.
+                </p>
+
+                <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-1">
+                  <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                    Cosa viene scaricato
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li>Pesi del modello (700 MB – 2,2 GB) e libreria WebGPU.</li>
+                    <li>File salvati nella cache del browser, non sui server di Gemello 3AI.</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-1">
+                  <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                    Da dove
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li><strong>Hugging Face</strong> e repository <strong>MLC-AI</strong> (pesi quantizzati).</li>
+                    <li>Librerie WebGPU pubbliche (GitHub).</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-1">
+                  <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                    Cosa NON viene inviato
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li>Le tue conversazioni: restano sul dispositivo, mai inviate al cloud.</li>
+                    <li>Nessun dato personale, sanitario o biometrico.</li>
+                  </ul>
+                </div>
+
+                <p className="text-xs text-muted-foreground">
+                  Il download usa la tua connessione e occupa spazio in cache.
+                  L'esecuzione richiede WebGPU e può consumare RAM, GPU e batteria
+                  in modo significativo. I modelli sono forniti "as is" dai rispettivi
+                  autori (Meta, Microsoft, DeepSeek, MLC-AI), senza alcuna garanzia
+                  da parte di Gemello 3AI. Puoi rimuovere il modello in qualsiasi
+                  momento svuotando la cache del browser.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => { pendingLoadRef.current = false; }}>
+              Annulla
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setLocalAIConsent(true);
+                setConsentOpen(false);
+                if (pendingLoadRef.current) {
+                  pendingLoadRef.current = false;
+                  // Retry the download with consent now granted
+                  setTimeout(() => loadModel(), 0);
+                }
+              }}
+            >
+              Accetto e scarica
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
