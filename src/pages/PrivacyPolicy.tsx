@@ -84,17 +84,43 @@ const PrivacyPolicy = () => {
         </section>
 
         <section className="mb-10 space-y-4">
-          <h2 className="text-2xl font-semibold border-b border-border pb-2">6. Destinatari dei Dati</h2>
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">6. Destinatari dei Dati e Fornitori AI di Terze Parti</h2>
           <p className="text-muted-foreground leading-relaxed">I dati possono essere comunicati a:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Fornitori di servizi cloud:</strong> per hosting e infrastruttura (server UE)</li>
-            <li><strong>Fornitori di servizi AI:</strong> per le funzionalità di intelligenza artificiale (dati anonimizzati/pseudonimizzati)</li>
-            <li><strong>Autorità competenti:</strong> quando richiesto dalla legge</li>
+            <li><strong>Lovable AI Gateway</strong> (E.T. – Eterny Twin / Lovable): inoltra le richieste AI al modello selezionato.</li>
+            <li><strong>Google LLC</strong> – modelli <em>Gemini</em> (Gemini 3 Flash, Gemini 2.5 Pro/Flash, Gemini 2.5 Flash Image).</li>
+            <li><strong>OpenAI, L.L.C.</strong> – modelli <em>GPT</em> (GPT-5, GPT-5.4, GPT-5.5 e varianti), quando esplicitamente selezionati.</li>
+            <li><strong>ElevenLabs Inc.</strong> – sintesi vocale (TTS) quando attivata dall'utente.</li>
+            <li><strong>Autorità competenti:</strong> quando richiesto dalla legge.</li>
           </ul>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>Quali dati vengono inviati ai fornitori AI:</strong> esclusivamente i
+            messaggi di testo, le domande, i prompt e le trascrizioni vocali che
+            l'utente sceglie volontariamente di sottoporre a una funzione AI
+            (Chat con il Gemello, F.A.Q. intelligente, Agenda AI, Avvocato AI,
+            Tips, Dieta Smart, Traduttore, assistenti vocali). Non vengono
+            inviati dati sanitari, campioni biometrici vocali, file personali o
+            metadati di account.
+          </p>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>Finalità:</strong> generare la risposta richiesta dall'utente.
+            I fornitori trattano i dati come <em>data processor</em>, applicano
+            standard di protezione equivalenti al GDPR (SCC ex Art. 46.2.c) e
+            non li utilizzano per addestrare modelli pubblici.
+          </p>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>Consenso:</strong> prima del primo invio di dati a un fornitore
+            AI di terze parti, l'app richiede un consenso esplicito tramite
+            apposita finestra di dialogo. Il consenso può essere revocato in
+            qualsiasi momento dalle impostazioni dell'app; in tal caso le
+            funzioni AI saranno disattivate.
+          </p>
           <p className="text-muted-foreground leading-relaxed font-medium">
             🔒 NON vendiamo, cediamo o condividiamo i dati personali con terze parti per finalità di marketing.
           </p>
         </section>
+
 
         <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">7. Trasferimento verso Paesi Terzi</h2>
