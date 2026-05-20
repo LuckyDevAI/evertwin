@@ -2,11 +2,23 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { 
-  Cpu, Download, Trash2, MessageSquare, Send, Loader2, 
-  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Satellite
+import {
+  Cpu, Download, Trash2, MessageSquare, Send, Loader2,
+  WifiOff, CheckCircle, AlertCircle, RefreshCw, Bot, Mic, MicOff, Satellite, ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { hasLocalAIConsent, setLocalAIConsent } from "@/lib/localAIConsent";
+
 
 
 interface ChatMessage {
