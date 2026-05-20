@@ -86,6 +86,8 @@ const LocalAIManager = () => {
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const pendingLoadRef = useRef(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
