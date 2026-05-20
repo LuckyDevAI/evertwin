@@ -550,18 +550,28 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
         {/* Simple CAPTCHA - Web only */}
         {!isNative && (
-          <div className="flex items-center space-x-3 p-3 rounded-lg border border-border bg-secondary/50">
+          <div
+            id="captcha-row"
+            className={`flex items-center space-x-3 p-3 rounded-lg border bg-secondary/50 transition-colors ${
+              captchaError ? "border-destructive ring-2 ring-destructive/40" : "border-border"
+            }`}
+          >
             <Checkbox
               id="captcha"
               checked={captchaChecked}
-              onCheckedChange={(checked) => setCaptchaChecked(checked === true)}
+              onCheckedChange={(checked) => {
+                const ok = checked === true;
+                setCaptchaChecked(ok);
+                if (ok) setCaptchaError(false);
+              }}
             />
             <label htmlFor="captcha" className="text-sm flex items-center gap-2 cursor-pointer select-none">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              Non sono un robot
+              <ShieldCheck className={`h-4 w-4 ${captchaError ? "text-destructive" : "text-primary"}`} />
+              {captchaError ? "Spunta questa casella per continuare" : "Non sono un robot"}
             </label>
           </div>
         )}
+
 
         <Button
           type="submit"
