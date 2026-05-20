@@ -112,6 +112,7 @@ const App = () => {
         <AppInner />
         <Toaster />
         <Sonner />
+        <AIConsentDialog />
 
         <BrowserRouter>
           <OnboardingGate>
