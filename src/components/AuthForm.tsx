@@ -31,6 +31,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
+  const [captchaError, setCaptchaError] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   // Hide Google sign-in on any iOS/iPadOS device and inside native wrappers —
