@@ -31,6 +31,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
+  const [captchaError, setCaptchaError] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   // Hide Google sign-in on any iOS/iPadOS device and inside native wrappers —
@@ -60,12 +61,19 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // CAPTCHA validation (web only) - show toast instead of disabling button
+
+    // CAPTCHA validation (web only) — show inline error AND toast so it's
+    // immediately visible (Apple App Review on iPad reported the button
+    // appearing inert because the toast scrolled off-screen).
     if (!isNative && !captchaChecked) {
       toast.error("Conferma di non essere un robot");
+      setCaptchaError(true);
+      const el = document.getElementById("captcha-row");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    setCaptchaError(false);
+
 
     if (!email.trim() || !password.trim()) {
       toast.error("Inserisci email e password");
@@ -542,18 +550,28 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
         {/* Simple CAPTCHA - Web only */}
         {!isNative && (
-          <div className="flex items-center space-x-3 p-3 rounded-lg border border-border bg-secondary/50">
+          <div
+            id="captcha-row"
+            className={`flex items-center space-x-3 p-3 rounded-lg border bg-secondary/50 transition-colors ${
+              captchaError ? "border-destructive ring-2 ring-destructive/40" : "border-border"
+            }`}
+          >
             <Checkbox
               id="captcha"
               checked={captchaChecked}
-              onCheckedChange={(checked) => setCaptchaChecked(checked === true)}
+              onCheckedChange={(checked) => {
+                const ok = checked === true;
+                setCaptchaChecked(ok);
+                if (ok) setCaptchaError(false);
+              }}
             />
             <label htmlFor="captcha" className="text-sm flex items-center gap-2 cursor-pointer select-none">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              Non sono un robot
+              <ShieldCheck className={`h-4 w-4 ${captchaError ? "text-destructive" : "text-primary"}`} />
+              {captchaError ? "Spunta questa casella per continuare" : "Non sono un robot"}
             </label>
           </div>
         )}
+
 
         <Button
           type="submit"
