@@ -10,29 +10,28 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Non autorizzato" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Non autenticato" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // Service client used for all reads/writes so the FAQ works for guests too
+    // (Apple App Review accesses the FAQ tab without logging in).
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    // Try to identify the user (optional). Guests get user_id = null.
+    let userId: string | null = null;
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader && !authHeader.includes(anonKey)) {
+      try {
+        const token = authHeader.replace("Bearer ", "");
+        const { data: { user } } = await createClient(supabaseUrl, anonKey).auth.getUser(token);
+        if (user) userId = user.id;
+      } catch {
+        // ignore – treat as guest
+      }
     }
 
-    const { action, question, answer, conversationId, wasHelpful, category } = await req.json();
+    const { action, question, conversationId, wasHelpful, category } = await req.json();
 
     // Action: ask - Ask a question to the FAQ chatbot
     if (action === "ask") {
@@ -45,7 +44,6 @@ serve(async (req) => {
 
       const sanitizedQuestion = question.trim().slice(0, 1000);
 
-      // Fetch existing FAQ entries for context
       const { data: faqEntries } = await supabase
         .from("faq_entries")
         .select("id, question, answer, category")
@@ -53,7 +51,6 @@ serve(async (req) => {
         .order("usage_count", { ascending: false })
         .limit(50);
 
-      // Fetch recent conversations for learning context
       const { data: recentConvos } = await supabase
         .from("faq_conversations")
         .select("question, answer, was_helpful")
@@ -137,38 +134,47 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
       const aiResult = await response.json();
       const aiAnswer = aiResult.choices?.[0]?.message?.content || "Mi dispiace, non ho una risposta al momento.";
 
-      // Save conversation for learning
-      const { data: convo } = await supabase.from("faq_conversations").insert({
-        user_id: user.id,
-        question: sanitizedQuestion,
-        answer: aiAnswer,
-      }).select("id").single();
+      // Save conversation for learning (only if user is logged in — table requires user_id)
+      let convoId: string | undefined;
+      if (userId) {
+        const { data: convo } = await supabase.from("faq_conversations").insert({
+          user_id: userId,
+          question: sanitizedQuestion,
+          answer: aiAnswer,
+        }).select("id").single();
+        convoId = convo?.id;
 
-      // Check if question matches an existing FAQ and increment usage
-      if (faqEntries?.length) {
-        const lowerQ = sanitizedQuestion.toLowerCase();
-        const match = faqEntries.find(f => 
-          lowerQ.includes(f.question.toLowerCase().slice(0, 20)) ||
-          f.question.toLowerCase().includes(lowerQ.slice(0, 20))
-        );
-        if (match) {
-          await supabase.rpc("increment_faq_counter", {
-            _entry_id: (match as any).id,
-            _counter: "usage_count",
-          });
+        if (faqEntries?.length) {
+          const lowerQ = sanitizedQuestion.toLowerCase();
+          const match = faqEntries.find(f =>
+            lowerQ.includes(f.question.toLowerCase().slice(0, 20)) ||
+            f.question.toLowerCase().includes(lowerQ.slice(0, 20))
+          );
+          if (match) {
+            await supabase.rpc("increment_faq_counter", {
+              _entry_id: (match as any).id,
+              _counter: "usage_count",
+            });
+          }
         }
       }
 
       return new Response(JSON.stringify({
         answer: aiAnswer,
-        conversationId: convo?.id,
+        conversationId: convoId,
       }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Action: feedback - Mark a conversation as helpful/not helpful
+    // Action: feedback - Mark a conversation as helpful/not helpful (login required)
     if (action === "feedback") {
+      if (!userId) {
+        return new Response(JSON.stringify({ error: "Login richiesto per inviare feedback" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       if (!conversationId) {
         return new Response(JSON.stringify({ error: "ID conversazione richiesto" }), {
           status: 400,
@@ -179,9 +185,8 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
       await supabase.from("faq_conversations")
         .update({ was_helpful: wasHelpful })
         .eq("id", conversationId)
-        .eq("user_id", user.id);
+        .eq("user_id", userId);
 
-      // If helpful, consider auto-learning: promote to FAQ entry
       if (wasHelpful) {
         const { data: convo } = await supabase
           .from("faq_conversations")
@@ -190,14 +195,12 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
           .single();
 
         if (convo) {
-          // Check how many times this question was asked with positive feedback
           const { count } = await supabase
             .from("faq_conversations")
             .select("*", { count: "exact", head: true })
             .ilike("question", `%${convo.question.slice(0, 30)}%`)
             .eq("was_helpful", true);
 
-          // Auto-learn after 3+ positive feedbacks on similar questions
           if (count && count >= 3) {
             const { data: existing } = await supabase
               .from("faq_entries")
@@ -206,12 +209,7 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
               .limit(1);
 
             if (!existing?.length) {
-              // Use service role to insert FAQ entry (bypasses admin-only RLS)
-              const serviceClient = createClient(
-                supabaseUrl,
-                Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-              );
-              await serviceClient.from("faq_entries").insert({
+              await supabase.from("faq_entries").insert({
                 question: convo.question,
                 answer: convo.answer,
                 source: "learned",
@@ -227,7 +225,7 @@ Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
       });
     }
 
-    // Action: list - Get FAQ entries
+    // Action: list - Get FAQ entries (public)
     if (action === "list") {
       const { data: entries } = await supabase
         .from("faq_entries")
