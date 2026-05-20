@@ -60,12 +60,19 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // CAPTCHA validation (web only) - show toast instead of disabling button
+
+    // CAPTCHA validation (web only) — show inline error AND toast so it's
+    // immediately visible (Apple App Review on iPad reported the button
+    // appearing inert because the toast scrolled off-screen).
     if (!isNative && !captchaChecked) {
       toast.error("Conferma di non essere un robot");
+      setCaptchaError(true);
+      const el = document.getElementById("captcha-row");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    setCaptchaError(false);
+
 
     if (!email.trim() || !password.trim()) {
       toast.error("Inserisci email e password");
