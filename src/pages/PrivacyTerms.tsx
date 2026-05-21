@@ -1,4 +1,5 @@
 import AppFooter from "@/components/AppFooter";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const PrivacyTerms = () => {
   return (
@@ -186,6 +187,8 @@ const PrivacyTerms = () => {
             <li>Sito web: <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a></li>
           </ul>
         </section>
+
+        <LegalAcceptanceButtons documentKey="privacy-terms" documentLabel="Privacy, Termini e Cookie Policy" />
 
         <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
           © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati

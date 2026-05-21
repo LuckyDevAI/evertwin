@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Shield } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const PrivacyEula = () => {
   const navigate = useNavigate();
@@ -228,6 +229,8 @@ const PrivacyEula = () => {
             </p>
           </section>
         </div>
+
+        <LegalAcceptanceButtons documentKey="privacy-eula" documentLabel="Privacy, EULA e Termini" />
 
         <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
           © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati

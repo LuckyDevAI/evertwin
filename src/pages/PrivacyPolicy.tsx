@@ -1,4 +1,5 @@
 import AppFooter from "@/components/AppFooter";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const PrivacyPolicy = () => {
   return (
@@ -172,6 +173,8 @@ const PrivacyPolicy = () => {
             Il Titolare si riserva il diritto di aggiornare la presente Informativa. Le modifiche sostanziali saranno comunicate via email e/o notifica in-app con almeno 15 giorni di preavviso. La versione aggiornata sarà sempre disponibile a questa pagina.
           </p>
         </section>
+
+        <LegalAcceptanceButtons documentKey="privacy-policy" documentLabel="Privacy Policy (GDPR)" />
 
         <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
           © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati

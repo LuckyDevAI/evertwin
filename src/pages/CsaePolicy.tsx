@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const CsaePolicy = () => {
   return (
@@ -102,6 +103,8 @@ const CsaePolicy = () => {
             </p>
           </section>
         </div>
+
+        <LegalAcceptanceButtons documentKey="csae-policy" documentLabel="CSAE Policy" />
 
         <div className="mt-12 pt-6 border-t border-border text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Eterny Twin — All rights reserved.
