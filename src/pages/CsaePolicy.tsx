@@ -104,6 +104,8 @@ const CsaePolicy = () => {
           </section>
         </div>
 
+        <LegalAcceptanceButtons documentKey="csae-policy" documentLabel="CSAE Policy" />
+
         <div className="mt-12 pt-6 border-t border-border text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Eterny Twin — All rights reserved.
         </div>
