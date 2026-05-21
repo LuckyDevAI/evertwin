@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Shield } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const PrivacyEula = () => {
   const navigate = useNavigate();

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const CsaePolicy = () => {
   return (

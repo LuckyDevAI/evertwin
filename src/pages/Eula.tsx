@@ -1,4 +1,5 @@
 import AppFooter from "@/components/AppFooter";
+import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
 
 const Eula = () => {
   return (
