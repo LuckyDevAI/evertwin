@@ -220,7 +220,50 @@ const SupermemoryManager = () => {
             {ingesting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salva su TeraMemory"}
           </Button>
         </div>
+
+        {/* Credenziali social (opzionali) */}
+        <div className="border-t border-border pt-3">
+          <button
+            type="button"
+            onClick={() => setShowCreds((v) => !v)}
+            className="text-xs flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+          >
+            <Lock className="h-3 w-3" />
+            Credenziali {platform} {credUser ? "(salvate)" : "(opzionali)"}
+            <span className="ml-1">{showCreds ? "▾" : "▸"}</span>
+          </button>
+          {showCreds && (
+            <div className="mt-2 space-y-2">
+              <p className="text-[10px] text-muted-foreground">
+                Necessarie solo se TeraMemory richiede l'accesso al tuo account social per leggere contenuti privati.
+                Salvate solo su questo dispositivo.
+              </p>
+              <Input
+                placeholder="Nome utente / email"
+                value={credUser}
+                onChange={(e) => setCredUser(e.target.value)}
+                autoComplete="off"
+              />
+              <div className="flex gap-2">
+                <Input
+                  type={showPass ? "text" : "password"}
+                  placeholder="Password"
+                  value={credPass}
+                  onChange={(e) => setCredPass(e.target.value)}
+                  autoComplete="off"
+                />
+                <Button type="button" variant="outline" size="icon" onClick={() => setShowPass((v) => !v)}>
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
+              <Button type="button" variant="secondary" size="sm" onClick={saveCreds}>
+                Salva credenziali {platform}
+              </Button>
+            </div>
+          )}
+        </div>
       </Card>
+
 
       {/* Search */}
       <Card className="p-4 space-y-3">
