@@ -57,8 +57,9 @@ Deno.serve(async (req) => {
     // Send to Supermemory
     const smPayload: Record<string, unknown> = {
       content: body.content ?? body.url,
+      endUserId: user.id,
+      containerTag: `user:${user.id}`,
       metadata: {
-        user_id: user.id,
         platform: body.platform ?? "unknown",
         source_url: body.url ?? null,
         privacy_tier: body.privacy_tier ?? "training",
