@@ -333,6 +333,57 @@ export type Database = {
         }
         Relationships: []
       }
+      external_memories: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          id: string
+          is_deleted: boolean
+          platform: string | null
+          privacy_tier: string
+          size_bytes: number | null
+          source_url: string | null
+          summary: string | null
+          supermemory_id: string
+          tags: string[] | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          platform?: string | null
+          privacy_tier?: string
+          size_bytes?: number | null
+          source_url?: string | null
+          summary?: string | null
+          supermemory_id: string
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          platform?: string | null
+          privacy_tier?: string
+          size_bytes?: number | null
+          source_url?: string | null
+          summary?: string | null
+          supermemory_id?: string
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       faq_conversations: {
         Row: {
           answer: string
