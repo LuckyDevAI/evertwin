@@ -39,6 +39,40 @@ const SupermemoryManager = () => {
   const [platform, setPlatform] = useState("instagram");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [credUser, setCredUser] = useState("");
+  const [credPass, setCredPass] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [showCreds, setShowCreds] = useState(false);
+
+  const credKey = (p: string) => `teramemory_cred_${p}`;
+
+  // Load saved credentials when platform changes
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(credKey(platform));
+      if (raw) {
+        const { u, p } = JSON.parse(raw);
+        setCredUser(u ?? "");
+        setCredPass(p ?? "");
+      } else {
+        setCredUser("");
+        setCredPass("");
+      }
+    } catch {
+      setCredUser("");
+      setCredPass("");
+    }
+  }, [platform]);
+
+  const saveCreds = () => {
+    if (!credUser && !credPass) {
+      localStorage.removeItem(credKey(platform));
+      toast.success("Credenziali rimosse");
+      return;
+    }
+    localStorage.setItem(credKey(platform), JSON.stringify({ u: credUser, p: credPass }));
+    toast.success(`Credenziali ${platform} salvate sul dispositivo`);
+  };
 
   const load = async () => {
     setLoading(true);
