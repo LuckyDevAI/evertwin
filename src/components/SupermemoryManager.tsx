@@ -157,7 +157,7 @@ const SupermemoryManager = () => {
       {/* Search */}
       <Card className="p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Search className="h-4 w-4" /> Cerca nella memoria
+          <Search className="h-4 w-4" /> Cerca nella iPerMemory
         </h3>
         <div className="flex gap-2">
           <Input
