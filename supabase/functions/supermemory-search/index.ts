@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ q: query, limit, containerTags }),
+      body: JSON.stringify({ q: query, limit, containerTags, endUserId: user.id }),
     });
 
     const smData = await smRes.json();
