@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -75,6 +75,7 @@ const TrashManager = lazy(() => import("@/components/TrashManager"));
 const NewsManager = lazy(() => import("@/components/NewsManager"));
 const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliManager"));
 const DietPlanner = lazy(() => import("@/components/DietPlanner"));
+const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
@@ -104,7 +105,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet";
+type TabId = "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory";
 
 interface ProfileData {
   first_name: string | null;
@@ -156,7 +157,7 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili",
+    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory",
   ]);
   
 
@@ -373,6 +374,7 @@ const Home = () => {
       { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
       { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
+      { id: "supermemory" as TabId, icon: BrainCircuit, label: "iPerMemory" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -545,6 +547,7 @@ const Home = () => {
     : tab === "news" ? <NewsManager />
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
+    : tab === "supermemory" ? <SupermemoryManager />
     : null
   );
 
