@@ -68,7 +68,7 @@ const SupermemoryManager = () => {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      toast.success("Ricordo salvato su Supermemory");
+      toast.success("Ricordo salvato su iPermemory");
       setUrl("");
       setContent("");
       load();
