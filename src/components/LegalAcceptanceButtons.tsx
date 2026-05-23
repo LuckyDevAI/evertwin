@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check, X, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,38 +6,64 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 interface Props {
-  /** Identifier of the document being accepted, e.g. "eula", "privacy", "csae" */
   documentKey: string;
-  /** Human-readable label shown in toasts, e.g. "EULA", "Privacy Policy" */
   documentLabel: string;
 }
 
 const STORAGE_PREFIX = "eterny_legal_accepted_";
 
-/**
- * Reusable acceptance footer for legal pages (EULA, Privacy, Terms, CSAE…).
- * - "Accetto"  → stores acceptance in localStorage, fires confirmation email
- *                if the user is authenticated, then returns to /home (or / for guests).
- * - "Non Accetto" → signs the user out (if logged in) and returns to landing.
- */
 const LegalAcceptanceButtons = ({ documentKey, documentLabel }: Props) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState<"accept" | "decline" | null>(null);
+  const [alreadyAccepted, setAlreadyAccepted] = useState<boolean>(
+    typeof window !== "undefined" &&
+      localStorage.getItem(`${STORAGE_PREFIX}${documentKey}`) === "1"
+  );
 
   const storageKey = `${STORAGE_PREFIX}${documentKey}`;
-  const alreadyAccepted =
-    typeof window !== "undefined" && localStorage.getItem(storageKey) === "1";
+
+  useEffect(() => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data } = await supabase
+        .from("legal_acceptances")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .eq("document_key", documentKey)
+        .maybeSingle();
+      if (data) {
+        setAlreadyAccepted(true);
+        localStorage.setItem(storageKey, "1");
+      }
+    })();
+  }, [documentKey, storageKey]);
 
   const handleAccept = async () => {
     setLoading("accept");
     try {
-      localStorage.setItem(storageKey, new Date().toISOString());
-      localStorage.setItem(storageKey + "_v", "1");
-      // legacy boolean flag for older code paths
       localStorage.setItem(storageKey, "1");
+      localStorage.setItem(storageKey + "_at", new Date().toISOString());
 
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        const { error } = await supabase
+          .from("legal_acceptances")
+          .upsert(
+            {
+              user_id: session.user.id,
+              document_key: documentKey,
+              document_label: documentLabel,
+              version: "1",
+              user_agent: navigator.userAgent,
+            },
+            { onConflict: "user_id,document_key" }
+          );
+        if (error) {
+          console.warn("legal_acceptances upsert failed:", error);
+          toast.error("Errore nel salvare l'accettazione. Riprova.");
+          return;
+        }
         try {
           await supabase.functions.invoke("send-terms-email", {
             body: { documentKey, documentLabel },
@@ -45,12 +71,13 @@ const LegalAcceptanceButtons = ({ documentKey, documentLabel }: Props) => {
         } catch (e) {
           console.warn("send-terms-email failed:", e);
         }
-        toast.success(`${documentLabel} accettato. Email di conferma inviata.`);
+        toast.success(`${documentLabel} accettato.`);
         navigate("/home");
       } else {
         toast.success(`${documentLabel} accettato.`);
         navigate("/");
       }
+      setAlreadyAccepted(true);
     } finally {
       setLoading(null);
     }
@@ -62,6 +89,11 @@ const LegalAcceptanceButtons = ({ documentKey, documentLabel }: Props) => {
       localStorage.removeItem(storageKey);
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        await supabase
+          .from("legal_acceptances")
+          .delete()
+          .eq("user_id", session.user.id)
+          .eq("document_key", documentKey);
         await supabase.auth.signOut().catch(() => {});
         toast.message(`${documentLabel} non accettato. Sei stato disconnesso.`);
       } else {
@@ -86,35 +118,11 @@ const LegalAcceptanceButtons = ({ documentKey, documentLabel }: Props) => {
         )}
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Button
-          variant="outline"
-          onClick={handleDecline}
-          disabled={loading !== null}
-          className="flex-1"
-        >
-          {loading === "decline" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <>
-              <X className="h-4 w-4 mr-2" />
-              Non Accetto
-            </>
-          )}
+        <Button variant="outline" onClick={handleDecline} disabled={loading !== null} className="flex-1">
+          {loading === "decline" ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><X className="h-4 w-4 mr-2" />Non Accetto</>)}
         </Button>
-        <Button
-          variant="glow"
-          onClick={handleAccept}
-          disabled={loading !== null}
-          className="flex-1"
-        >
-          {loading === "accept" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <>
-              <Check className="h-4 w-4 mr-2" />
-              Accetto
-            </>
-          )}
+        <Button variant="glow" onClick={handleAccept} disabled={loading !== null} className="flex-1">
+          {loading === "accept" ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><Check className="h-4 w-4 mr-2" />Accetto</>)}
         </Button>
       </div>
     </div>
