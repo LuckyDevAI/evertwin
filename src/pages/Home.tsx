@@ -75,6 +75,7 @@ const TrashManager = lazy(() => import("@/components/TrashManager"));
 const NewsManager = lazy(() => import("@/components/NewsManager"));
 const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliManager"));
 const DietPlanner = lazy(() => import("@/components/DietPlanner"));
+const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
