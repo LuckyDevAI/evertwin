@@ -97,9 +97,43 @@ const SupermemoryManager = () => {
     }
     setIngesting(true);
     try {
-      const { data, error } = await supabase.functions.invoke("supermemory-ingest", {
-        body: { url: url || undefined, content: content || undefined, platform, privacy_tier: "training" },
-      });
+      // Read fresh creds for the platform
+      let creds: { username?: string; password?: string } | undefined;
+      try {
+        const raw = localStorage.getItem(credKey(platform));
+        if (raw) {
+          const { u, p } = JSON.parse(raw);
+          if (u || p) creds = { username: u, password: p };
+        }
+      } catch { /* ignore */ }
+
+      const invokeIngest = (extraCreds?: { username: string; password: string }) =>
+        supabase.functions.invoke("supermemory-ingest", {
+          body: {
+            url: url || undefined,
+            content: content || undefined,
+            platform,
+            privacy_tier: "training",
+            metadata: extraCreds || creds ? { credentials: extraCreds ?? creds } : undefined,
+          },
+        });
+
+      let { data, error } = await invokeIngest();
+      const errMsg = (error as { message?: string } | null)?.message || data?.error || "";
+
+      // If the server signals that credentials are required, prompt the user inline
+      if (errMsg && /credenzial|credential|auth required|login required|401|unauthorized|private/i.test(errMsg)) {
+        const u = window.prompt(`TeraMemory richiede le credenziali per ${platform}.\nNome utente / email:`, credUser);
+        if (!u) throw new Error(errMsg);
+        const p = window.prompt(`Password per ${platform}:`, credPass);
+        if (!p) throw new Error(errMsg);
+        // persist and retry
+        localStorage.setItem(credKey(platform), JSON.stringify({ u, p }));
+        setCredUser(u);
+        setCredPass(p);
+        ({ data, error } = await invokeIngest({ username: u, password: p }));
+      }
+
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       toast.success("Ricordo salvato su TeraMemory");
