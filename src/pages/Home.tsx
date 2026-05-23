@@ -374,7 +374,7 @@ const Home = () => {
       { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
       { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
-      { id: "supermemory" as TabId, icon: BrainCircuit, label: "iPerMemory" },
+      { id: "supermemory" as TabId, icon: BrainCircuit, label: "TeraMemory" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
