@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Trash2, ExternalLink, Brain } from "lucide-react";
+import { Loader2, Plus, Search, Trash2, ExternalLink, Brain, Lock, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -39,6 +39,40 @@ const SupermemoryManager = () => {
   const [platform, setPlatform] = useState("instagram");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [credUser, setCredUser] = useState("");
+  const [credPass, setCredPass] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [showCreds, setShowCreds] = useState(false);
+
+  const credKey = (p: string) => `teramemory_cred_${p}`;
+
+  // Load saved credentials when platform changes
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(credKey(platform));
+      if (raw) {
+        const { u, p } = JSON.parse(raw);
+        setCredUser(u ?? "");
+        setCredPass(p ?? "");
+      } else {
+        setCredUser("");
+        setCredPass("");
+      }
+    } catch {
+      setCredUser("");
+      setCredPass("");
+    }
+  }, [platform]);
+
+  const saveCreds = () => {
+    if (!credUser && !credPass) {
+      localStorage.removeItem(credKey(platform));
+      toast.success("Credenziali rimosse");
+      return;
+    }
+    localStorage.setItem(credKey(platform), JSON.stringify({ u: credUser, p: credPass }));
+    toast.success(`Credenziali ${platform} salvate sul dispositivo`);
+  };
 
   const load = async () => {
     setLoading(true);
@@ -63,9 +97,43 @@ const SupermemoryManager = () => {
     }
     setIngesting(true);
     try {
-      const { data, error } = await supabase.functions.invoke("supermemory-ingest", {
-        body: { url: url || undefined, content: content || undefined, platform, privacy_tier: "training" },
-      });
+      // Read fresh creds for the platform
+      let creds: { username?: string; password?: string } | undefined;
+      try {
+        const raw = localStorage.getItem(credKey(platform));
+        if (raw) {
+          const { u, p } = JSON.parse(raw);
+          if (u || p) creds = { username: u, password: p };
+        }
+      } catch { /* ignore */ }
+
+      const invokeIngest = (extraCreds?: { username: string; password: string }) =>
+        supabase.functions.invoke("supermemory-ingest", {
+          body: {
+            url: url || undefined,
+            content: content || undefined,
+            platform,
+            privacy_tier: "training",
+            metadata: extraCreds || creds ? { credentials: extraCreds ?? creds } : undefined,
+          },
+        });
+
+      let { data, error } = await invokeIngest();
+      const errMsg = (error as { message?: string } | null)?.message || data?.error || "";
+
+      // If the server signals that credentials are required, prompt the user inline
+      if (errMsg && /credenzial|credential|auth required|login required|401|unauthorized|private/i.test(errMsg)) {
+        const u = window.prompt(`TeraMemory richiede le credenziali per ${platform}.\nNome utente / email:`, credUser);
+        if (!u) throw new Error(errMsg);
+        const p = window.prompt(`Password per ${platform}:`, credPass);
+        if (!p) throw new Error(errMsg);
+        // persist and retry
+        localStorage.setItem(credKey(platform), JSON.stringify({ u, p }));
+        setCredUser(u);
+        setCredPass(p);
+        ({ data, error } = await invokeIngest({ username: u, password: p }));
+      }
+
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       toast.success("Ricordo salvato su TeraMemory");
@@ -152,7 +220,50 @@ const SupermemoryManager = () => {
             {ingesting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salva su TeraMemory"}
           </Button>
         </div>
+
+        {/* Credenziali social (opzionali) */}
+        <div className="border-t border-border pt-3">
+          <button
+            type="button"
+            onClick={() => setShowCreds((v) => !v)}
+            className="text-xs flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+          >
+            <Lock className="h-3 w-3" />
+            Credenziali {platform} {credUser ? "(salvate)" : "(opzionali)"}
+            <span className="ml-1">{showCreds ? "▾" : "▸"}</span>
+          </button>
+          {showCreds && (
+            <div className="mt-2 space-y-2">
+              <p className="text-[10px] text-muted-foreground">
+                Necessarie solo se TeraMemory richiede l'accesso al tuo account social per leggere contenuti privati.
+                Salvate solo su questo dispositivo.
+              </p>
+              <Input
+                placeholder="Nome utente / email"
+                value={credUser}
+                onChange={(e) => setCredUser(e.target.value)}
+                autoComplete="off"
+              />
+              <div className="flex gap-2">
+                <Input
+                  type={showPass ? "text" : "password"}
+                  placeholder="Password"
+                  value={credPass}
+                  onChange={(e) => setCredPass(e.target.value)}
+                  autoComplete="off"
+                />
+                <Button type="button" variant="outline" size="icon" onClick={() => setShowPass((v) => !v)}>
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
+              <Button type="button" variant="secondary" size="sm" onClick={saveCreds}>
+                Salva credenziali {platform}
+              </Button>
+            </div>
+          )}
+        </div>
       </Card>
+
 
       {/* Search */}
       <Card className="p-4 space-y-3">
