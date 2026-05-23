@@ -547,6 +547,7 @@ const Home = () => {
     : tab === "news" ? <NewsManager />
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
+    : tab === "supermemory" ? <SupermemoryManager />
     : null
   );
 
