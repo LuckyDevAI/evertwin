@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RoleGuard from "./components/RoleGuard";
+import LegalGuard from "./components/LegalGuard";
 import { useOneSignal } from "./hooks/useOneSignal";
 import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
@@ -50,13 +51,13 @@ const AnimatedRoutes = () => {
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/landing" element={<Navigate to="/" replace />} />
-      <Route path="/home" element={<Home />} />
+      <Route path="/home" element={<LegalGuard><Home /></LegalGuard>} />
       <Route path="/viewer" element={<HeirViewer />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/admin" element={<RoleGuard requiredRole="admin"><AdminDashboard /></RoleGuard>} />
+      <Route path="/admin" element={<RoleGuard requiredRole="admin"><LegalGuard><AdminDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/admin-check" element={<AdminCheck />} />
-      <Route path="/manager" element={<RoleGuard requiredRole="manager"><ManagerDashboard /></RoleGuard>} />
-      <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><SubscriptionsDashboard /></RoleGuard>} />
+      <Route path="/manager" element={<RoleGuard requiredRole="manager"><LegalGuard><ManagerDashboard /></LegalGuard></RoleGuard>} />
+      <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><LegalGuard><SubscriptionsDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/install" element={<Install />} />
       <Route path="/store" element={<Store />} />
       <Route path="/plans" element={<Plans />} />
