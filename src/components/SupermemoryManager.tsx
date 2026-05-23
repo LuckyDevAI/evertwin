@@ -68,7 +68,7 @@ const SupermemoryManager = () => {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      toast.success("Ricordo salvato su iPermemory");
+      toast.success("Ricordo salvato su iPerMemory");
       setUrl("");
       setContent("");
       load();
@@ -117,10 +117,10 @@ const SupermemoryManager = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Brain className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-display font-bold">Memoria Estesa (iPermemory)</h2>
+        <h2 className="text-lg font-display font-bold">Memoria Estesa (iPerMemory)</h2>
       </div>
       <p className="text-xs text-muted-foreground">
-        Indicizza post social lunghi senza occupare spazio: il contenuto vive su iPermemory, qui salviamo solo il link.
+        Indicizza post social lunghi senza occupare spazio: il contenuto vive su iPerMemory, qui salviamo solo il link.
         Solo contenuti <strong>Training</strong>.
       </p>
 
@@ -149,7 +149,7 @@ const SupermemoryManager = () => {
             ))}
           </select>
           <Button onClick={handleIngest} disabled={ingesting} className="flex-1">
-            {ingesting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salva su iPermemory"}
+            {ingesting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salva su iPerMemory"}
           </Button>
         </div>
       </Card>
