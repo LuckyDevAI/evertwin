@@ -213,10 +213,35 @@ serve(async (req) => {
       fetchHeaders["Authorization"] = "Basic " + btoa(`${user_}:${pass_}`);
     }
 
-    const calResponse = await fetch(url, {
-      headers: fetchHeaders,
-      redirect: "follow",
-    });
+    // SSRF-safe redirect handling: follow up to 5 redirects, but re-validate each Location
+    let currentUrl = url;
+    let calResponse: Response | null = null;
+    for (let hop = 0; hop < 6; hop++) {
+      calResponse = await fetch(currentUrl, {
+        headers: fetchHeaders,
+        redirect: "manual",
+      });
+      if (calResponse.status >= 300 && calResponse.status < 400) {
+        const loc = calResponse.headers.get("location");
+        if (!loc) break;
+        const nextUrl = new URL(loc, currentUrl).toString();
+        if (!isSafeUrl(nextUrl)) {
+          return new Response(JSON.stringify({ error: "Redirect verso URL non consentito" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        currentUrl = nextUrl;
+        continue;
+      }
+      break;
+    }
+    if (!calResponse) {
+      return new Response(JSON.stringify({ error: "Errore nel recupero del calendario" }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (!calResponse.ok) {
       const status = calResponse.status;

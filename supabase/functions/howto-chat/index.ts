@@ -50,9 +50,21 @@ serve(async (req) => {
       });
     }
 
-    const { messages } = await req.json();
+    const { messages: rawMessages } = await req.json();
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!rawMessages || !Array.isArray(rawMessages) || rawMessages.length === 0) {
+      return new Response(JSON.stringify({ error: "Messaggi non validi" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Prevent prompt injection: strip system-role messages, only allow user/assistant
+    const messages = rawMessages
+      .filter((m: any) => m && typeof m === "object" && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(0, 50);
+
+    if (messages.length === 0) {
       return new Response(JSON.stringify({ error: "Messaggi non validi" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

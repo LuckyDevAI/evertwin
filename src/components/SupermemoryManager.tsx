@@ -46,10 +46,13 @@ const SupermemoryManager = () => {
 
   const credKey = (p: string) => `teramemory_cred_${p}`;
 
-  // Load saved credentials when platform changes
+  // Load saved credentials when platform changes (sessionStorage only — cleared on tab close)
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(credKey(platform));
+      // Migrate away from any legacy localStorage value
+      const legacy = localStorage.getItem(credKey(platform));
+      if (legacy) localStorage.removeItem(credKey(platform));
+      const raw = sessionStorage.getItem(credKey(platform));
       if (raw) {
         const { u, p } = JSON.parse(raw);
         setCredUser(u ?? "");
@@ -66,12 +69,12 @@ const SupermemoryManager = () => {
 
   const saveCreds = () => {
     if (!credUser && !credPass) {
-      localStorage.removeItem(credKey(platform));
+      sessionStorage.removeItem(credKey(platform));
       toast.success("Credenziali rimosse");
       return;
     }
-    localStorage.setItem(credKey(platform), JSON.stringify({ u: credUser, p: credPass }));
-    toast.success(`Credenziali ${platform} salvate sul dispositivo`);
+    sessionStorage.setItem(credKey(platform), JSON.stringify({ u: credUser, p: credPass }));
+    toast.success(`Credenziali ${platform} salvate per questa sessione`);
   };
 
   const load = async () => {
@@ -97,10 +100,10 @@ const SupermemoryManager = () => {
     }
     setIngesting(true);
     try {
-      // Read fresh creds for the platform
+      // Read fresh creds for the platform (session-only)
       let creds: { username?: string; password?: string } | undefined;
       try {
-        const raw = localStorage.getItem(credKey(platform));
+        const raw = sessionStorage.getItem(credKey(platform));
         if (raw) {
           const { u, p } = JSON.parse(raw);
           if (u || p) creds = { username: u, password: p };
@@ -127,8 +130,8 @@ const SupermemoryManager = () => {
         if (!u) throw new Error(errMsg);
         const p = window.prompt(`Password per ${platform}:`, credPass);
         if (!p) throw new Error(errMsg);
-        // persist and retry
-        localStorage.setItem(credKey(platform), JSON.stringify({ u, p }));
+        // persist for this session only and retry
+        sessionStorage.setItem(credKey(platform), JSON.stringify({ u, p }));
         setCredUser(u);
         setCredPass(p);
         ({ data, error } = await invokeIngest({ username: u, password: p }));
