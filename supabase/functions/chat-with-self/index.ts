@@ -77,6 +77,34 @@ serve(async (req) => {
     // targetUserId defaults to the authenticated user; ownerId only allowed for heir access
     const targetUserId = ownerId || authenticatedUserId;
 
+    // Validate ownerId format early (before any data access)
+    if (ownerId !== undefined && ownerId !== null && !validateUUID(ownerId)) {
+      return new Response(
+        JSON.stringify({ error: "ownerId non valido" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Heir security check — MUST run before any action that uses targetUserId (incl. checkUnread)
+    if (ownerId && ownerId !== authenticatedUserId) {
+      const heirUserEmail = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "";
+      const { data: heirCheck } = await supabase
+        .from("heirs").select("id")
+        .eq("owner_id", ownerId)
+        .eq("heir_email", heirUserEmail)
+        .eq("is_deleted", false)
+        .not("access_granted_at", "is", null)
+        .single();
+      if (!heirCheck) {
+        console.warn(`[AUDIT] Unauthorized heir access attempt: user=${authenticatedUserId} tried to access owner=${ownerId}`);
+        return new Response(
+          JSON.stringify({ error: "Accesso non autorizzato" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      console.info(`[AUDIT] Heir access granted: heir=${authenticatedUserId} (${heirUserEmail}) accessing owner=${ownerId}`);
+    }
+
     // === CHECK UNREAD action: detect new data since last learning ===
     if (checkUnread) {
       const { data: checkpoints } = await supabase

@@ -33,8 +33,14 @@ serve(async (req) => {
 
     const { action, question, conversationId, wasHelpful, category } = await req.json();
 
-    // Action: ask - Ask a question to the FAQ chatbot
+    // Action: ask - Ask a question to the FAQ chatbot (auth required to prevent credit abuse)
     if (action === "ask") {
+      if (!userId) {
+        return new Response(JSON.stringify({ error: "Login richiesto per usare l'assistente FAQ" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       if (!question || typeof question !== "string" || question.trim().length === 0) {
         return new Response(JSON.stringify({ error: "Domanda richiesta" }), {
           status: 400,
