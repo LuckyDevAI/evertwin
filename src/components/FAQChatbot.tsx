@@ -253,6 +253,7 @@ const FAQChatbot = () => {
         Auto-apprendimento attivo — miglioro con ogni feedback
       </div>
     </div>
+    </AIConsentGate>
   );
 };
 
