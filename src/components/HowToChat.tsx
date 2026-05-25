@@ -3,6 +3,7 @@ import { Send, Loader2, BookOpenCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import AIConsentGate from "@/components/AIConsentGate";
 
 interface Message {
   role: "user" | "assistant";
