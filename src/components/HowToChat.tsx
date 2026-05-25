@@ -102,6 +102,7 @@ const HowToChat = () => {
   };
 
   return (
+    <AIConsentGate featureName="Come fare per...">
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <BookOpenCheck className="h-6 w-6" style={{ color: "rgb(5, 255, 3)" }} />
