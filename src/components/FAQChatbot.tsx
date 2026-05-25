@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { HelpCircle, Send, Loader2, ThumbsUp, ThumbsDown, Sparkles, MessageCircle, ChevronDown } from "lucide-react";
+import { HelpCircle, Send, Loader2, ThumbsUp, ThumbsDown, Sparkles, MessageCircle, ChevronDown, Check } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import AIConsentGate from "@/components/AIConsentGate";
 
@@ -145,7 +145,13 @@ const FAQChatbot = () => {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-primary glow-primary mb-3">
           <HelpCircle className="h-7 w-7 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-xl font-semibold mb-1">F.A.Q. Intelligente</h3>
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <h3 className="font-display text-xl font-semibold">F.A.Q. Intelligente</h3>
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+            <Check className="h-3 w-3" />
+            AI attiva
+          </span>
+        </div>
         <p className="text-sm text-muted-foreground">
           Dimmi cosa devo fare e io lo faccio...
         </p>

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Loader2, BookOpenCheck, Trash2 } from "lucide-react";
+import { Send, Loader2, BookOpenCheck, Trash2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
@@ -104,9 +104,13 @@ const HowToChat = () => {
   return (
     <AIConsentGate featureName="Come fare per...">
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <BookOpenCheck className="h-6 w-6" style={{ color: "rgb(5, 255, 3)" }} />
         <h2 className="text-xl font-bold">Come fare per...</h2>
+        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+          <Check className="h-3 w-3" />
+          AI attiva
+        </span>
       </div>
       <p className="text-sm text-muted-foreground">
         Chiedi come fare qualsiasi cosa! Guide pratiche da wikiHow, Aranzulla e altri siti di riferimento.
