@@ -173,6 +173,7 @@ const HowToChat = () => {
         )}
       </div>
     </div>
+    </AIConsentGate>
   );
 };
 
