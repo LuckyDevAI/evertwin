@@ -7,6 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Calendar, Loader2, Save, AlertCircle, LogOut } from "lucide-react";
 import DeleteAccountButton from "@/components/DeleteAccountButton";
+import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface ProfileData {
