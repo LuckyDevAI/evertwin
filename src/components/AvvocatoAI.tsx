@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import AIConsentGate from "@/components/AIConsentGate";
 
 interface Message {
   role: "user" | "assistant";
@@ -142,6 +143,7 @@ const AvvocatoAI = () => {
   };
 
   return (
+    <AIConsentGate featureName="Avvocato AI">
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center gap-3">
@@ -244,6 +246,7 @@ const AvvocatoAI = () => {
         </Button>
       </div>
     </div>
+    </AIConsentGate>
   );
 };
 
