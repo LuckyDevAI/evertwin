@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Scale, Send, Loader2, Trash2, User } from "lucide-react";
+import { Scale, Send, Loader2, Trash2, User, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
@@ -150,8 +150,14 @@ const AvvocatoAI = () => {
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center">
           <Scale className="h-5 w-5 text-white" />
         </div>
-        <div>
-          <h2 className="text-lg font-bold">Avvocato AI</h2>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold">Avvocato AI</h2>
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+              <Check className="h-3 w-3" />
+              AI attiva
+            </span>
+          </div>
           <p className="text-xs text-muted-foreground">Ricerca leggi italiane, sentenze e normativa</p>
         </div>
         {messages.length > 0 && (
