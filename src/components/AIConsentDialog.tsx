@@ -22,14 +22,12 @@ const AIConsentDialog = () => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const requestOpen = () => {
-      if (getAIConsent() === "unset") setOpen(true);
-    };
+    // Explicit request from ensureAIConsent() — always reopen, even if previously denied.
+    const requestOpen = () => setOpen(true);
     window.addEventListener("eterny:ai-consent-request", requestOpen);
     // Show on first load too, so users see the disclosure before they
     // even try an AI feature.
     if (getAIConsent() === "unset") {
-      // Defer to avoid clashing with the splash/onboarding overlays.
       const t = window.setTimeout(() => {
         if (!localStorage.getItem(AI_CONSENT_KEY)) setOpen(true);
       }, 1500);

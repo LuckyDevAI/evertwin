@@ -33,8 +33,9 @@ export function setAIConsent(granted: boolean) {
 export function ensureAIConsent(): Promise<boolean> {
   const current = getAIConsent();
   if (current === "granted") return Promise.resolve(true);
-  if (current === "denied") return Promise.resolve(false);
 
+  // If unset OR previously denied, re-open the consent dialog so the user
+  // always has a clear path to enable AI features (Apple App Review).
   return new Promise<boolean>((resolve) => {
     const onChanged = (e: Event) => {
       window.removeEventListener("eterny:ai-consent-changed", onChanged);
