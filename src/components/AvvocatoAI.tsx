@@ -246,6 +246,7 @@ const AvvocatoAI = () => {
         </Button>
       </div>
     </div>
+    </AIConsentGate>
   );
 };
 
