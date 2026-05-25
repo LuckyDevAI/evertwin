@@ -138,6 +138,7 @@ const FAQChatbot = () => {
     : defaultSuggestions;
 
   return (
+    <AIConsentGate featureName="F.A.Q. intelligente">
     <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
       {/* Header */}
       <div className="text-center">
