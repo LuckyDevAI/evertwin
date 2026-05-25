@@ -14,6 +14,7 @@ import {
   Search, Grid3X3, Hash
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
@@ -180,6 +181,13 @@ interface FunctionsShowcaseProps {
 
 const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsShowcaseProps = {}) => {
   const navigate = useNavigate();
+  const isNativeIOS = useIsNativeIOS();
+  // iOS native: nascondi "AI in locale" (WebGPU non supportato — Apple Review)
+  const visibleCategories = categories.map(cat =>
+    isNativeIOS
+      ? { ...cat, items: cat.items.filter(it => it.label !== "AI in locale") }
+      : cat
+  );
   const labelToGame: Record<string, string> = {
     "Word Hunt": "wordhunt",
     "Cruciverba": "crossword",
@@ -236,7 +244,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         </div>
 
         <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
-          {categories.map((cat) => {
+          {visibleCategories.map((cat) => {
             const isOpen = openCat === cat.id;
             const categoryHasActive = !!activeFnLabel && cat.items.some(f => f.label === activeFnLabel);
             const showInlineContent = isOpen && categoryHasActive && !!renderContent && !!activeTab;
