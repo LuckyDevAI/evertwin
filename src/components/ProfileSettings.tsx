@@ -197,8 +197,12 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         {t('settings.save')}
       </Button>
 
+      {/* AI Consent Toggle — always reachable (Apple App Review) */}
+      <AIConsentToggle />
+
       {/* Esci dall'account + Cancella Account */}
       <div id="delete-account" className="pt-8 space-y-4">
+
         {/* Esci dall'account — sfondo giallo */}
         <Button
           variant="outline"
