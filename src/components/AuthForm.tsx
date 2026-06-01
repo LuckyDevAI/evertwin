@@ -276,6 +276,29 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setSocialLoading("google");
+    try {
+      localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/`,
+          queryParams: {
+            prompt: "select_account",
+            access_type: "offline",
+          },
+        },
+      });
+      if (error) throw error;
+    } catch (error: any) {
+      console.error("Google auth error:", error);
+      localStorage.removeItem(OAUTH_PENDING_KEY);
+      toast.error("Errore accesso Google");
+      setSocialLoading(null);
+    }
+  };
+
   const handleBiometricLogin = async () => {
     // Try to use saved email if field is empty
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
