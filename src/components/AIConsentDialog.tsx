@@ -25,17 +25,8 @@ const AIConsentDialog = () => {
     // Explicit request from ensureAIConsent() — always reopen, even if previously denied.
     const requestOpen = () => setOpen(true);
     window.addEventListener("eterny:ai-consent-request", requestOpen);
-    // Show on first load too, so users see the disclosure before they
-    // even try an AI feature.
-    if (getAIConsent() === "unset") {
-      const t = window.setTimeout(() => {
-        if (!localStorage.getItem(AI_CONSENT_KEY)) setOpen(true);
-      }, 1500);
-      return () => {
-        window.clearTimeout(t);
-        window.removeEventListener("eterny:ai-consent-request", requestOpen);
-      };
-    }
+    // Do not auto-open on landing/login: it blocked onboarding and Google login.
+    // AI feature components still call ensureAIConsent() before sending data.
     return () => window.removeEventListener("eterny:ai-consent-request", requestOpen);
   }, []);
 
