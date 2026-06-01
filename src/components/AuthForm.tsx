@@ -49,8 +49,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (hasTouch && (platform === 'macOS' || platform === 'iOS' || platform === 'iPadOS')) return true;
     return false;
   })();
-  // Hide Google on ALL native wrappers (Android WebView also blocks Google OAuth)
-  const hideGoogleSignIn = isNative || isNativeIOS || isIOS;
+  // Hide Google only on iOS/iPadOS native wrappers: Google blocks OAuth there.
+  // Android must keep Google visible for Play review and Samsung devices.
+  const hideGoogleSignIn = isNativeIOS || isIOS;
 
   // Restore last used email for biometric convenience
   useEffect(() => {
@@ -222,6 +223,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: redirectUri,
+        ...(provider === "google" ? { extraParams: { prompt: "select_account" } } : {}),
       });
 
       if (error) throw error;

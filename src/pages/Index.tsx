@@ -24,15 +24,19 @@ const Index = () => {
   // Redirect authenticated users to /home
   useEffect(() => {
     let oauthPollTimer: ReturnType<typeof setInterval> | null = null;
-    const oauthPending = localStorage.getItem(OAUTH_PENDING_KEY);
+    const pendingStartedAt = Number(localStorage.getItem(OAUTH_PENDING_KEY) || 0);
+    const oauthPending = pendingStartedAt > 0 && Date.now() - pendingStartedAt < 120_000;
+    if (pendingStartedAt && !oauthPending) localStorage.removeItem(OAUTH_PENDING_KEY);
+    const landingFallbackTimer = window.setTimeout(() => setChecked(true), 2500);
 
-    const handleSession = (session: any) => {
+    const handleSession = (session: { user?: unknown } | null) => {
       if (session?.user) {
         recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
+        window.clearTimeout(landingFallbackTimer);
         if (oauthPollTimer) clearInterval(oauthPollTimer);
         navigate("/home", { replace: true });
-      } else if (!oauthPending) {
+      } else {
         setChecked(true);
       }
     };
@@ -41,9 +45,9 @@ const Index = () => {
       handleSession(session);
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      handleSession(session);
-    });
+    supabase.auth.getSession()
+      .then(({ data: { session } }) => handleSession(session))
+      .catch(() => setChecked(true));
 
     // If returning from OAuth on native, poll for session aggressively
     if (oauthPending) {
@@ -67,6 +71,7 @@ const Index = () => {
 
     return () => {
       subscription.unsubscribe();
+      window.clearTimeout(landingFallbackTimer);
       if (oauthPollTimer) clearInterval(oauthPollTimer);
     };
   }, [navigate]);
