@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Sparkles } from "lucide-react";
-import { AI_CONSENT_KEY, getAIConsent, setAIConsent } from "@/lib/aiConsent";
+import { setAIConsent } from "@/lib/aiConsent";
 
 /**
  * Global one-time AI data-sharing consent dialog.
