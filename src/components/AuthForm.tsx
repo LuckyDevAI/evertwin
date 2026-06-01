@@ -280,17 +280,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     setSocialLoading("google");
     try {
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/`,
-          queryParams: {
-            prompt: "select_account",
-            access_type: "offline",
-          },
-        },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+        extraParams: { prompt: "select_account" },
       });
-      if (error) throw error;
+      if (result.error) throw result.error;
+      // If redirected, browser is leaving the page; otherwise session set.
     } catch (error: any) {
       console.error("Google auth error:", error);
       localStorage.removeItem(OAUTH_PENDING_KEY);
