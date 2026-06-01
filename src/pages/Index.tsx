@@ -29,7 +29,7 @@ const Index = () => {
     if (pendingStartedAt && !oauthPending) localStorage.removeItem(OAUTH_PENDING_KEY);
     const landingFallbackTimer = window.setTimeout(() => setChecked(true), 2500);
 
-    const handleSession = (session: any) => {
+    const handleSession = (session: { user?: unknown } | null) => {
       if (session?.user) {
         recordSessionStart();
         localStorage.removeItem(OAUTH_PENDING_KEY);
