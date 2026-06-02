@@ -26,7 +26,7 @@ interface FrozenPlansProps {
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
-  const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
+  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
     if (!ready && !products.some(p => p.canPurchase)) {
@@ -37,6 +37,19 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
       await purchase(iapId);
     } catch {
       toast.error("Errore nell'acquisto. Riprova.");
+    }
+  };
+
+  const handleRestore = async () => {
+    const toastId = toast.loading("Ripristino acquisti in corso...");
+    try {
+      const ok = await restorePurchases();
+      toast.dismiss(toastId);
+      if (ok) toast.success("Acquisti ripristinati con successo");
+      else toast.info("Nessun acquisto da ripristinare trovato");
+    } catch {
+      toast.dismiss(toastId);
+      toast.error("Errore nel ripristino degli acquisti");
     }
   };
 
