@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Crown, Loader2, Check } from "lucide-react";
+import { Crown, Loader2, Check, RotateCcw } from "lucide-react";
 import { useInAppPurchases } from "@/hooks/useInAppPurchases";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
