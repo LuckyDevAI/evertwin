@@ -230,7 +230,7 @@ export const useInAppPurchases = (userId?: string) => {
 
         // Android requires productType and isConsumable
         if (platform === "android") {
-          purchaseParams.productType = "SUBS";
+          purchaseParams.productType = product.isLifetime ? "INAPP" : "SUBS";
           purchaseParams.isConsumable = false;
         }
 
