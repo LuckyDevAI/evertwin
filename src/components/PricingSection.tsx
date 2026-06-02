@@ -12,14 +12,14 @@ import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 const plans = [
-  { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true, isLifetime: false },
-  { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false, isLifetime: false },
-  { nameKey: "pricing.plan.einsteinium", storage: "300 GB", price: "991", highlight: false, isLifetime: true },
+  { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false, iapId: null },
+  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false, iapId: "eterny_argento" },
+  { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true, isLifetime: false, iapId: "eterny_oro" },
+  { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false, isLifetime: false, iapId: "eterny_platino" },
+  { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false, isLifetime: false, iapId: "eterny_palladio" },
+  { nameKey: "pricing.plan.uranium", storage: "120 GB", price: "70", highlight: false, isLifetime: false, iapId: "eterny_uranio" },
+  { nameKey: "pricing.plan.plutonium", storage: "200 GB", price: "100", highlight: false, isLifetime: false, iapId: "eterny_plutonio" },
+  { nameKey: "pricing.plan.einsteinium", storage: "300 GB", price: "991", highlight: false, isLifetime: true, iapId: "eterny_einstenio_lifetime" },
 ];
 
 const giftPlans = [
@@ -100,8 +100,8 @@ const PricingSection = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {plans
-            // Apple 3.1.1: su iOS native nascondi i piani lifetime (no IAP equivalente)
-            .filter((plan) => (isNativeIOS ? !plan.isLifetime : true))
+            // Apple 3.1.1: su iOS native nascondi i piani senza IAP equivalente
+            .filter((plan) => (isNativeIOS ? !!plan.iapId : true))
             .map((plan) => (
             <div
               key={plan.nameKey}
