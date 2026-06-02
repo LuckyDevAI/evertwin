@@ -128,6 +128,23 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         </CardContent>
       </Card>
 
+      {/* Ripristina acquisti — richiesto da Apple App Store per acquisti non consumabili */}
+      {isNative && (
+        <Button
+          variant="outline"
+          onClick={handleRestore}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <RotateCcw className="h-4 w-4 mr-2" />
+          )}
+          Ripristina acquisti
+        </Button>
+      )}
+
       {/* Download badges - only on web */}
       {!isNative && (
         <Card>
