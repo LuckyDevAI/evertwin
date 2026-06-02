@@ -16,7 +16,7 @@ const ALL_PLANS = [
   { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null, iapId: "eterny_palladio" },
   { plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70, isLifetime: false, lifetimePrice: null, iapId: "eterny_uranio" },
   { plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100, isLifetime: false, lifetimePrice: null, iapId: "eterny_plutonio" },
-  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, isLifetime: true, priceYearly: 0, lifetimePrice: 991, iapId: null },
+  { plan: "einstenio", label: "EINSTENIO", storageGb: 300, isLifetime: true, priceYearly: 0, lifetimePrice: 991, iapId: "eterny_einstenio_lifetime" },
 ];
 
 interface FrozenPlansProps {
