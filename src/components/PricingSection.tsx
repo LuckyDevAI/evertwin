@@ -100,8 +100,8 @@ const PricingSection = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {plans
-            // Apple 3.1.1: su iOS native nascondi i piani lifetime (no IAP equivalente)
-            .filter((plan) => (isNativeIOS ? !plan.isLifetime : true))
+            // Apple 3.1.1: su iOS native nascondi i piani senza IAP equivalente
+            .filter((plan) => (isNativeIOS ? !!plan.iapId : true))
             .map((plan) => (
             <div
               key={plan.nameKey}
