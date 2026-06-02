@@ -4,12 +4,13 @@ import { isNativeApp } from "@/hooks/useIsNativeApp";
 
 // Product IDs - must match App Store Connect / Google Play Console
 const SUBSCRIPTION_PRODUCTS = [
-  { id: "eterny_argento", plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10 },
-  { id: "eterny_oro", plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20 },
-  { id: "eterny_platino", plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30 },
-  { id: "eterny_palladio", plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50 },
-  { id: "eterny_uranio", plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70 },
-  { id: "eterny_plutonio", plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100 },
+  { id: "eterny_argento", plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
+  { id: "eterny_oro", plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false },
+  { id: "eterny_platino", plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false },
+  { id: "eterny_palladio", plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false },
+  { id: "eterny_uranio", plan: "uranio", label: "URANIO", storageGb: 120, priceYearly: 70, isLifetime: false },
+  { id: "eterny_plutonio", plan: "plutonio", label: "PLUTONIO", storageGb: 200, priceYearly: 100, isLifetime: false },
+  { id: "eterny_einstenio_lifetime", plan: "einstenio", label: "EINSTENIO", storageGb: 300, priceYearly: 991, isLifetime: true },
 ];
 
 export type IAPProduct = {
@@ -18,6 +19,7 @@ export type IAPProduct = {
   label: string;
   storageGb: number;
   priceYearly: number;
+  isLifetime: boolean;
   storePrice?: string;
   canPurchase: boolean;
   owned: boolean;
@@ -228,7 +230,7 @@ export const useInAppPurchases = (userId?: string) => {
 
         // Android requires productType and isConsumable
         if (platform === "android") {
-          purchaseParams.productType = "SUBS";
+          purchaseParams.productType = product.isLifetime ? "INAPP" : "SUBS";
           purchaseParams.isConsumable = false;
         }
 

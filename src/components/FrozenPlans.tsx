@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Crown, Loader2, Check } from "lucide-react";
+import { Crown, Loader2, Check, RotateCcw } from "lucide-react";
 import { useInAppPurchases } from "@/hooks/useInAppPurchases";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
@@ -26,7 +26,7 @@ interface FrozenPlansProps {
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
-  const { products, purchasing, purchase, currentPlan, ready } = useInAppPurchases(userId);
+  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
     if (!ready && !products.some(p => p.canPurchase)) {
@@ -37,6 +37,19 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
       await purchase(iapId);
     } catch {
       toast.error("Errore nell'acquisto. Riprova.");
+    }
+  };
+
+  const handleRestore = async () => {
+    const toastId = toast.loading("Ripristino acquisti in corso...");
+    try {
+      const ok = await restorePurchases();
+      toast.dismiss(toastId);
+      if (ok) toast.success("Acquisti ripristinati con successo");
+      else toast.info("Nessun acquisto da ripristinare trovato");
+    } catch {
+      toast.dismiss(toastId);
+      toast.error("Errore nel ripristino degli acquisti");
     }
   };
 
@@ -114,6 +127,23 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
           })}
         </CardContent>
       </Card>
+
+      {/* Ripristina acquisti — richiesto da Apple App Store per acquisti non consumabili */}
+      {isNative && (
+        <Button
+          variant="outline"
+          onClick={handleRestore}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          ) : (
+            <RotateCcw className="h-4 w-4 mr-2" />
+          )}
+          Ripristina acquisti
+        </Button>
+      )}
 
       {/* Download badges - only on web */}
       {!isNative && (
