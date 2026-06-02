@@ -19,6 +19,7 @@ export type IAPProduct = {
   label: string;
   storageGb: number;
   priceYearly: number;
+  isLifetime: boolean;
   storePrice?: string;
   canPurchase: boolean;
   owned: boolean;
