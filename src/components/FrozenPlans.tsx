@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argento" },
+  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argent" },
   { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null, iapId: "eterny_oro" },
   { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null, iapId: "eterny_platino" },
   { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null, iapId: "eterny_palladio" },

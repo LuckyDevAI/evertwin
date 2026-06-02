@@ -4,7 +4,7 @@ import { isNativeApp } from "@/hooks/useIsNativeApp";
 
 // Product IDs - must match App Store Connect / Google Play Console
 const SUBSCRIPTION_PRODUCTS = [
-  { id: "eterny_argento", plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
+  { id: "eterny_argent", plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
   { id: "eterny_oro", plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false },
   { id: "eterny_platino", plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false },
   { id: "eterny_palladio", plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false },

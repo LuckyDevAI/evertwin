@@ -9,7 +9,7 @@ const corsHeaders = {
 
 // Map store product IDs to plan details
 const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly: number }> = {
-  eterny_argento: { plan: "argento", storageGb: 5, priceYearly: 10 },
+  eterny_argent: { plan: "argento", storageGb: 5, priceYearly: 10 },
   eterny_oro: { plan: "oro", storageGb: 15, priceYearly: 20 },
   eterny_platino: { plan: "platino", storageGb: 30, priceYearly: 30 },
   eterny_palladio: { plan: "palladio", storageGb: 70, priceYearly: 50 },
