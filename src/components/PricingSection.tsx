@@ -13,7 +13,7 @@ import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGoo
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false, iapId: null },
-  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false, iapId: "eterny_argento" },
+  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false, iapId: "eterny_argent" },
   { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true, isLifetime: false, iapId: "eterny_oro" },
   { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false, isLifetime: false, iapId: "eterny_platino" },
   { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false, isLifetime: false, iapId: "eterny_palladio" },

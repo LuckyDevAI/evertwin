@@ -5,7 +5,7 @@ import { isNativeApp } from "@/hooks/useIsNativeApp";
 
 // I product ID configurati in App Store Connect / Google Play Console
 export const IAP_PRODUCTS = {
-  ARGENTO: "eterny_argento",
+  ARGENTO: "eterny_argent",
   ORO: "eterny_oro",
   PLATINO: "eterny_platino",
   PALLADIO: "eterny_palladio",
