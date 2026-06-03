@@ -127,13 +127,84 @@ const Eula = () => {
           </p>
         </section>
 
-        <section className="mb-8 space-y-4">
+        <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">12. Contatti</h2>
           <p className="text-muted-foreground leading-relaxed">Per qualsiasi domanda relativa al presente EULA:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
             <li>Email: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a></li>
             <li>Sito web: <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a></li>
+            <li>Indirizzo: E.T. – Eterny Twin, Italia (indirizzo postale completo disponibile su richiesta a info@eternytwin.com)</li>
           </ul>
+        </section>
+
+        <section className="mb-8 space-y-4">
+          <h2 className="text-2xl font-semibold border-b border-border pb-2">13. Termini Specifici Apple App Store / Apple App Store Specific Terms</h2>
+          <p className="text-xs text-muted-foreground italic">Applicabile solo agli utenti che scaricano l'Applicazione tramite Apple App Store. / Applies only to users who download the Application via the Apple App Store.</p>
+
+          <h3 className="text-lg font-medium mt-4">13.1 Riconoscimento / Acknowledgement</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> Il presente EULA è stipulato esclusivamente tra l'Utente e il Licenziante (E.T. – Eterny Twin), e non con Apple Inc. Apple non è responsabile dell'Applicazione né dei suoi contenuti.<br/>
+            <strong>EN:</strong> This EULA is concluded solely between the User and the Licensor (E.T. – Eterny Twin), and not with Apple Inc. Apple is not responsible for the Application or its content.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.2 Ambito della Licenza / Scope of License</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> La licenza è limitata a un uso non trasferibile dell'Applicazione su qualsiasi dispositivo Apple-branded di proprietà o controllato dall'Utente, in conformità alle Usage Rules definite nei Termini di Servizio dell'App Store, incluso il Family Sharing.<br/>
+            <strong>EN:</strong> The license is limited to a non-transferable use of the Application on any Apple-branded device owned or controlled by the User, in accordance with the Usage Rules set forth in the Apple App Store Terms of Service, including Family Sharing.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.3 Manutenzione e Supporto / Maintenance and Support</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> Il Licenziante è l'unico responsabile della manutenzione e dell'assistenza all'Applicazione. Apple non ha alcun obbligo di fornire servizi di manutenzione o supporto.<br/>
+            <strong>EN:</strong> The Licensor is solely responsible for any maintenance and support of the Application. Apple has no obligation whatsoever to furnish any maintenance or support services.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.4 Garanzia / Warranty</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> Il Licenziante è l'unico responsabile di eventuali garanzie sull'Applicazione, esplicite o implicite per legge, nei limiti non efficacemente esclusi. In caso di mancata conformità dell'Applicazione a qualsiasi garanzia applicabile, l'Utente può notificarlo ad Apple, che potrà rimborsare il prezzo d'acquisto; nella misura massima consentita dalla legge applicabile, Apple non avrà alcun altro obbligo di garanzia.<br/>
+            <strong>EN:</strong> The Licensor is solely responsible for any product warranties, whether express or implied by law, to the extent not effectively disclaimed. In the event of any failure of the Application to conform to any applicable warranty, the User may notify Apple, and Apple may refund the purchase price; to the maximum extent permitted by applicable law, Apple will have no other warranty obligation.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.5 Reclami sul Prodotto / Product Claims</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> Il Licenziante, e non Apple, è responsabile per qualsiasi reclamo dell'Utente o di terze parti relativo all'Applicazione, incluse a titolo esemplificativo responsabilità da prodotto, mancata conformità a requisiti di legge o normative, reclami ai sensi della normativa a tutela dei consumatori e della privacy.<br/>
+            <strong>EN:</strong> The Licensor, not Apple, is responsible for addressing any claims by the User or any third party relating to the Application, including (without limitation) product liability claims, claims that the Application fails to conform to any applicable legal or regulatory requirement, and claims arising under consumer protection or privacy legislation.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.6 Diritti di Proprietà Intellettuale / Intellectual Property Rights</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> In caso di reclamo di terzi secondo cui l'Applicazione o il suo utilizzo violi diritti di proprietà intellettuale, il Licenziante (non Apple) sarà l'unico responsabile dell'indagine, difesa, risoluzione e soddisfacimento del reclamo.<br/>
+            <strong>EN:</strong> In the event of a third party claim that the Application or the User's use of it infringes intellectual property rights, the Licensor (not Apple) will be solely responsible for the investigation, defense, settlement and discharge of such claim.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.7 Conformità Legale / Legal Compliance</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> L'Utente dichiara e garantisce di: (i) non trovarsi in un Paese soggetto a embargo del Governo degli Stati Uniti o designato come Paese che supporta il terrorismo; (ii) non essere incluso in alcuna lista governativa USA di soggetti proibiti o sottoposti a restrizioni (es. SDN List).<br/>
+            <strong>EN:</strong> The User represents and warrants that: (i) they are not located in a country subject to a U.S. Government embargo or designated as a "terrorist supporting" country; (ii) they are not listed on any U.S. Government list of prohibited or restricted parties (e.g. SDN List).
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.8 Nome e Indirizzo dello Sviluppatore / Developer Name & Address</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT/EN:</strong> Per domande, reclami o richieste di supporto: E.T. – Eterny Twin — Email: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a> — Web: <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo disponibile su richiesta.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.9 Termini di Terze Parti / Third Party Terms of Agreement</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> L'Utente si impegna a rispettare i termini applicabili di eventuali accordi con terze parti (es. contratti con il proprio operatore di telefonia mobile o piani dati) durante l'uso dell'Applicazione.<br/>
+            <strong>EN:</strong> The User must comply with applicable third party terms of agreement (e.g. wireless data service or carrier agreements) when using the Application.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.10 Beneficiario Terzo / Third Party Beneficiary</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> L'Utente riconosce e accetta che Apple Inc. e le sue controllate sono <strong>beneficiari terzi</strong> del presente EULA e che, una volta accettato l'EULA dall'Utente, Apple avrà diritto (e si considererà aver accettato il diritto) di far valere il presente EULA nei confronti dell'Utente in qualità di beneficiario terzo.<br/>
+            <strong>EN:</strong> The User acknowledges and agrees that Apple Inc. and its subsidiaries are <strong>third party beneficiaries</strong> of this EULA, and that, upon the User's acceptance of this EULA, Apple will have the right (and will be deemed to have accepted the right) to enforce this EULA against the User as a third party beneficiary thereof.
+          </p>
+
+          <h3 className="text-lg font-medium mt-4">13.11 Abbonamenti via Apple ID / Subscriptions via Apple ID</h3>
+          <p className="text-muted-foreground leading-relaxed">
+            <strong>IT:</strong> Sui dispositivi Apple, gli abbonamenti sono gestiti tramite il proprio Apple ID. Rinnovo, modifica e cancellazione avvengono esclusivamente dalle Impostazioni dell'Apple ID. I rimborsi sono soggetti alle policy di Apple Media Services.<br/>
+            <strong>EN:</strong> On Apple devices, subscriptions are managed through your Apple ID. Auto-renewal, changes and cancellation occur exclusively via your Apple ID Settings. Refunds are subject to the Apple Media Services policies.
+          </p>
         </section>
 
         <LegalAcceptanceButtons documentKey="eula" documentLabel="EULA – Contratto di Licenza" />
