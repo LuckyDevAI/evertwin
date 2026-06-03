@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { LanguageId, languages, translations } from '@/i18n/translations';
 
 const STORAGE_KEY = 'gemello-language';
+const EVENT_NAME = 'gemello-language-change';
 
 /** Detect default language from domain: evertwin.ai → 'en', else 'it' */
 function getDefaultLanguageFromDomain(): LanguageId {
@@ -14,29 +15,42 @@ function getDefaultLanguageFromDomain(): LanguageId {
   return 'it';
 }
 
-export function useLanguage() {
-  const [currentLanguage, setCurrentLanguage] = useState<LanguageId>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved && languages.some(l => l.id === saved)) {
-        return saved as LanguageId;
-      }
-      // Domain-based detection first
-      const domainDefault = getDefaultLanguageFromDomain();
-      if (domainDefault !== 'it') return domainDefault;
+function getInitialLanguage(): LanguageId {
+  if (typeof window === 'undefined') return 'it';
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved && languages.some(l => l.id === saved)) return saved as LanguageId;
+  const domainDefault = getDefaultLanguageFromDomain();
+  if (domainDefault !== 'it') return domainDefault;
+  const browserLocale = (navigator.language || '').toLowerCase();
+  if (languages.some(l => l.id === browserLocale)) return browserLocale as LanguageId;
+  const browserLang = browserLocale.split('-')[0];
+  if (languages.some(l => l.id === browserLang)) return browserLang as LanguageId;
+  return getDefaultLanguageFromDomain();
+}
 
-      // Then browser language
-      const browserLocale = navigator.language.toLowerCase();
-      if (languages.some(l => l.id === browserLocale)) {
-        return browserLocale as LanguageId;
+export function useLanguage() {
+  const [currentLanguage, setCurrentLanguage] = useState<LanguageId>(getInitialLanguage);
+
+  // Subscribe to global language changes (other components / other tabs)
+  useEffect(() => {
+    const handleCustom = (e: Event) => {
+      const detail = (e as CustomEvent<LanguageId>).detail;
+      if (detail && languages.some(l => l.id === detail)) {
+        setCurrentLanguage(detail);
       }
-      const browserLang = browserLocale.split('-')[0];
-      if (languages.some(l => l.id === browserLang)) {
-        return browserLang as LanguageId;
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue && languages.some(l => l.id === e.newValue)) {
+        setCurrentLanguage(e.newValue as LanguageId);
       }
-    }
-    return getDefaultLanguageFromDomain();
-  });
+    };
+    window.addEventListener(EVENT_NAME, handleCustom as EventListener);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(EVENT_NAME, handleCustom as EventListener);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, currentLanguage);
@@ -69,9 +83,13 @@ export function useLanguage() {
     }
   }, [currentLanguage]);
 
-  const setLanguage = (langId: LanguageId) => {
+  const setLanguage = useCallback((langId: LanguageId) => {
+    if (!languages.some(l => l.id === langId)) return;
+    localStorage.setItem(STORAGE_KEY, langId);
     setCurrentLanguage(langId);
-  };
+    // Broadcast to every other useLanguage consumer in the app
+    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: langId }));
+  }, []);
 
   const t = useCallback((key: string): string => {
     return translations[currentLanguage]?.[key] || translations['it']?.[key] || key;
