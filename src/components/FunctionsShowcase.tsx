@@ -289,7 +289,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 )}
                 {showInlineContent && (
                   <div className="border-t border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                    {renderContent!(activeTab!)}
+                    <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
+                      {renderContent!(activeTab!)}
+                    </Suspense>
                   </div>
                 )}
               </div>
