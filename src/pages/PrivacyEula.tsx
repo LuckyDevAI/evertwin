@@ -227,6 +227,74 @@ const PrivacyEula = () => {
             <p className="text-muted-foreground leading-relaxed">
               Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dall'assistente AI, (3) scaricare documenti sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
             </p>
+
+            <h3 className="text-lg font-medium mt-8 pt-4 border-t border-border">13. Termini Specifici Apple App Store / Apple App Store Specific Terms</h3>
+            <p className="text-xs text-muted-foreground italic">Applicabile solo agli utenti che scaricano l'Applicazione tramite Apple App Store. / Applies only to users who download the Application via the Apple App Store.</p>
+
+            <h4 className="text-base font-medium mt-3">13.1 Riconoscimento / Acknowledgement</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Il presente EULA è stipulato esclusivamente tra l'Utente e E.T. – Eterny Twin, e non con Apple Inc. Apple non è responsabile dell'Applicazione né dei suoi contenuti.<br/>
+              <strong>EN:</strong> This EULA is concluded solely between the User and E.T. – Eterny Twin, and not with Apple Inc. Apple is not responsible for the Application or its content.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.2 Ambito della Licenza / Scope of License</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Licenza non trasferibile, limitata all'uso su dispositivi Apple-branded di proprietà o controllati dall'Utente, conforme alle Usage Rules dell'App Store (incluso Family Sharing).<br/>
+              <strong>EN:</strong> Non-transferable license, limited to use on Apple-branded devices owned or controlled by the User, in accordance with the App Store Usage Rules (including Family Sharing).
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.3 Manutenzione e Supporto / Maintenance & Support</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Il Licenziante è l'unico responsabile di manutenzione e assistenza. Apple non ha alcun obbligo in merito.<br/>
+              <strong>EN:</strong> The Licensor is solely responsible for maintenance and support. Apple has no obligation whatsoever in this regard.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.4 Garanzia / Warranty</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> In caso di mancata conformità a una garanzia applicabile, l'Utente può notificarlo ad Apple, che potrà rimborsare il prezzo d'acquisto. Nessun altro obbligo di garanzia grava su Apple.<br/>
+              <strong>EN:</strong> In the event of any failure of the Application to conform to any applicable warranty, the User may notify Apple, which may refund the purchase price. Apple has no other warranty obligation.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.5 Reclami sul Prodotto / Product Claims</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Il Licenziante (non Apple) è responsabile di reclami su responsabilità da prodotto, conformità normativa, consumatori e privacy.<br/>
+              <strong>EN:</strong> The Licensor (not Apple) is responsible for product liability, regulatory compliance, consumer protection and privacy claims.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.6 Proprietà Intellettuale / Intellectual Property</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> In caso di reclamo di terzi per violazione IP, il Licenziante (non Apple) è l'unico responsabile della difesa.<br/>
+              <strong>EN:</strong> In the event of a third party IP infringement claim, the Licensor (not Apple) is solely responsible for the defense.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.7 Conformità Legale / Legal Compliance</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> L'Utente dichiara di non risiedere in paesi soggetti a embargo USA e di non essere incluso in liste governative di soggetti proibiti (SDN List).<br/>
+              <strong>EN:</strong> The User represents not residing in U.S. embargoed countries and not being listed on any U.S. Government prohibited parties list (SDN List).
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.8 Sviluppatore / Developer</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              E.T. – Eterny Twin — <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.9 Termini di Terze Parti / Third Party Terms</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> L'Utente si impegna a rispettare i termini di terze parti applicabili (es. operatore mobile, piani dati).<br/>
+              <strong>EN:</strong> The User must comply with applicable third party terms (e.g. wireless carrier, data plans).
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.10 Beneficiario Terzo / Third Party Beneficiary</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Apple Inc. e le sue controllate sono <strong>beneficiari terzi</strong> del presente EULA e avranno diritto di farlo valere nei confronti dell'Utente.<br/>
+              <strong>EN:</strong> Apple Inc. and its subsidiaries are <strong>third party beneficiaries</strong> of this EULA and shall have the right to enforce it against the User.
+            </p>
+
+            <h4 className="text-base font-medium mt-3">13.11 Abbonamenti via Apple ID / Subscriptions via Apple ID</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">
+              <strong>IT:</strong> Sui dispositivi Apple, rinnovo, modifica e cancellazione degli abbonamenti avvengono dalle Impostazioni dell'Apple ID. Rimborsi soggetti alle policy Apple Media Services.<br/>
+              <strong>EN:</strong> On Apple devices, subscription auto-renewal, changes and cancellation occur via Apple ID Settings. Refunds subject to Apple Media Services policies.
+            </p>
           </section>
         </div>
 
