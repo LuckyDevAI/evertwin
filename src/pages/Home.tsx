@@ -489,7 +489,8 @@ const Home = () => {
             key={lang.id}
             onClick={() => {
               setLanguage(lang.id as any);
-              toast.success(`${lang.flag} ${lang.name}`, { description: t('language.changed') || 'Lingua aggiornata' });
+              toast.success(`${lang.flag} ${lang.name}`, { duration: 1500 });
+              setActiveTab(null);
             }}
             className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors ${
               currentLanguage === lang.id ? 'bg-primary/20 text-primary' : 'hover:bg-secondary text-foreground'
