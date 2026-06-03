@@ -818,12 +818,7 @@ const Home = () => {
 
         {/* Storage Quota moved to Profile tab */}
 
-        {/* Tab Content */}
-        <Suspense fallback={<LazyFallback />}>
-        <div>
-          {renderTabContent(activeTab)}
-        </div>
-        </Suspense>
+        {/* Tab content is rendered inside FunctionsShowcase via renderContent prop — no duplicate render here */}
 
         {/* Funzioni in arrivo */}
         <details className="border-t border-border/50 pt-3">
