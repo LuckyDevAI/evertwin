@@ -80,7 +80,7 @@ describe("iOS nativo — nascondere riferimenti Google Play / evertwin.ai", () =
     it("su iOS nativo NON mostra badge/immagini Google Play", () => {
       mockedIOS.mockReturnValue(true);
       const { container } = renderWith(<PricingSection />);
-      const imgs = Array.from(container.querySelectorAll("img"))
+      const imgs = Array.from(container.querySelectorAll<HTMLImageElement>("img"))
         .map((i) => `${i.getAttribute("alt") || ""} ${i.getAttribute("src") || ""}`)
         .join(" ");
       expect(imgs).not.toMatch(/google.?play/i);
@@ -106,7 +106,7 @@ describe("iOS nativo — nascondere riferimenti Google Play / evertwin.ai", () =
       mockedIOS.mockReturnValue(true);
       mockedNative.mockReturnValue(true);
       const { container } = renderWith(<FrozenPlans userId="test" />);
-      const imgs = Array.from(container.querySelectorAll("img"))
+      const imgs = Array.from(container.querySelectorAll<HTMLImageElement>("img"))
         .map((i) => `${i.getAttribute("alt") || ""} ${i.getAttribute("src") || ""}`)
         .join(" ");
       expect(imgs).not.toMatch(/google.?play/i);
@@ -117,7 +117,7 @@ describe("iOS nativo — nascondere riferimenti Google Play / evertwin.ai", () =
       mockedIOS.mockReturnValue(false);
       mockedNative.mockReturnValue(false);
       const { container } = renderWith(<FrozenPlans userId="test" />);
-      const imgs = Array.from(container.querySelectorAll("img"))
+      const imgs = Array.from(container.querySelectorAll<HTMLImageElement>("img"))
         .map((i) => i.getAttribute("alt") || "")
         .join(" ");
       expect(imgs).toMatch(/App Store/i);
