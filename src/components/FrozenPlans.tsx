@@ -156,11 +156,6 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
               <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
                 <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
               </a>
-              {!isNativeIOS && (
-                <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-                  <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
-                </a>
-              )}
             </div>
           </CardContent>
         </Card>
