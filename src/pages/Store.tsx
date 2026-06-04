@@ -114,11 +114,6 @@ const Store = () => {
             <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
             </a>
-            {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-14" />
-              </a>
-            )}
           </div>
 
           {!isNativeIOS && (
@@ -226,11 +221,6 @@ const Store = () => {
             <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
             </a>
-            {!isNativeIOS && (
-              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-                <img src={googlePlayBadge} alt="Disponibile su Google Play" className="h-16" />
-              </a>
-            )}
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => navigate("/")}>

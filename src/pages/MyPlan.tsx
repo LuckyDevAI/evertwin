@@ -271,21 +271,6 @@ const Plans = () => {
                   className="h-12"
                 />
               </a>
-              {!isNativeIOS && (
-                <a
-                  href={GOOGLE_PLAY_EXTERNAL_URL}
-                  onClick={openGooglePlay}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-opacity hover:opacity-80"
-                >
-                  <img
-                    src={googlePlayBadge}
-                    alt="Scarica su Google Play"
-                    className="h-12"
-                  />
-                </a>
-              )}
             </div>
           </CardContent>
         </Card>
