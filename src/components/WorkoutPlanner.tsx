@@ -186,6 +186,10 @@ const WorkoutPlanner = () => {
           <h2 className="text-2xl font-black">Generatore <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-destructive">Schede</span></h2>
         </div>
 
+        <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
+          ⚠️ <strong>Solo a scopo informativo.</strong> Non è consulenza medica né un programma di riabilitazione. Consulta un medico prima di iniziare qualsiasi attività fisica, soprattutto in caso di patologie, gravidanza o infortuni. Interrompi l'esercizio se avverti dolore.
+        </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm text-muted-foreground block mb-1">👤 Età</label>
