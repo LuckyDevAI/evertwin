@@ -351,6 +351,16 @@ const AdminDashboard = () => {
           </Card>
         </Collapsible>
 
+        <div className="mb-4 flex justify-end">
+          <a
+            href="/admin/banners"
+            className="inline-flex items-center gap-2 text-sm px-3 py-2 rounded-md border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+          >
+            <Camera className="h-4 w-4" /> Banner Promozionali
+          </a>
+        </div>
+
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="flex flex-wrap gap-1 relative z-10 w-full sm:w-auto">
             <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Utenti e Ruoli</TabsTrigger>
