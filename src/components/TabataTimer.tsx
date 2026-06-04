@@ -606,6 +606,10 @@ const TabataTimer = () => {
           )}
         </div>
 
+        <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
+          ⚠️ <strong>Solo a scopo informativo.</strong> Allenamento ad alta intensità: consulta un medico prima dell'uso, specialmente in caso di patologie cardiache, pressione alta, gravidanza o infortuni. Non è consulenza medica.
+        </div>
+
         {/* Save / Load / History buttons */}
         <div className="grid grid-cols-3 gap-2">
           <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => { setSaveName(currentPresetName || ""); setShowSaveDialog(true); }}>
