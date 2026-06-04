@@ -22,7 +22,7 @@ import { useTheme, themes } from "@/hooks/useTheme";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
@@ -141,6 +141,7 @@ const Home = () => {
   const { isFrozen, status: accountStatus } = useAccountStatus(user?.id);
   const { pulling, pullDistance, refreshing, threshold } = usePullToRefresh();
   const isNative = useIsNativeApp();
+  const isNativeIOS = useIsNativeIOS();
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
   const { isAdmin } = useUserRole();
 
@@ -584,7 +585,7 @@ const Home = () => {
               <Snowflake className="h-10 w-10 text-destructive" />
             </div>
             <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
-            <p className="text-muted-foreground text-sm">{t('frozen.message')}</p>
+            <p className="text-muted-foreground text-sm">{isNativeIOS ? "La tua prova gratuita di 10 giorni è terminata. Per continuare a usare Gemello 3AI, attiva un abbonamento tramite l'App Store." : t('frozen.message')}</p>
           </div>
 
           {/* Plans inline */}
