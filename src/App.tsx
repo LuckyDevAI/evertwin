@@ -35,6 +35,7 @@ const Sitemap = lazy(() => import("./pages/Sitemap"));
 const Login = lazy(() => import("./pages/Login"));
 const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 const Gift = lazy(() => import("./pages/Gift"));
+const AdminBanners = lazy(() => import("./pages/AdminBanners"));
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const AnimatedRoutes = () => {
       <Route path="/viewer" element={<HeirViewer />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/admin" element={<RoleGuard requiredRole="admin"><LegalGuard><AdminDashboard /></LegalGuard></RoleGuard>} />
+      <Route path="/admin/banners" element={<RoleGuard requiredRole="admin"><LegalGuard><AdminBanners /></LegalGuard></RoleGuard>} />
       <Route path="/admin-check" element={<AdminCheck />} />
       <Route path="/manager" element={<RoleGuard requiredRole="manager"><LegalGuard><ManagerDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><LegalGuard><SubscriptionsDashboard /></LegalGuard></RoleGuard>} />
