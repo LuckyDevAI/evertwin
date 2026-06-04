@@ -121,12 +121,15 @@ const Store = () => {
             )}
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Puoi anche installare la versione web dalla pagina{" "}
-            <button onClick={() => navigate("/install")} className="text-primary underline">
-              Installa
-            </button>
-          </p>
+          {!isNativeIOS && (
+            <p className="text-xs text-muted-foreground">
+              Puoi anche installare la versione web dalla pagina{" "}
+              <button onClick={() => navigate("/install")} className="text-primary underline">
+                Installa
+              </button>
+            </p>
+          )}
+
         </div>
 
         {/* Scroll indicator */}

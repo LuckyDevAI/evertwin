@@ -220,7 +220,9 @@ const PricingSection = () => {
         {/* Store-only notice + badges */}
         <div className="mt-10 flex flex-col items-center gap-4">
           <p className="text-sm text-muted-foreground text-center font-medium">
-            I piani sono acquistabili esclusivamente tramite gli Store ufficiali
+            {isNativeIOS
+              ? "I piani sono acquistabili esclusivamente tramite l'App Store"
+              : "I piani sono acquistabili esclusivamente tramite gli Store ufficiali"}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
@@ -233,6 +235,7 @@ const PricingSection = () => {
             )}
           </div>
         </div>
+
       </div>
     </section>
   );
