@@ -952,6 +952,10 @@ export default function DietPlanner() {
         <p className="text-gray-500 text-sm mt-1">Piani alimentari personalizzati con alimenti semplici e naturali.</p>
       </div>
 
+      <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
+        ⚠️ <strong>Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi o terapie. Consulta un professionista sanitario prima di modificare la tua alimentazione.
+      </div>
+
       <SavedDietsList onLoad={d => { setPlan(d); setSavedMsg(""); }} />
 
       {savedMsg && (
