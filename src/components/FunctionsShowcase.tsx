@@ -197,6 +197,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     const tab = labelToTab[label];
     if (!tab) return;
     const game = labelToGame[label];
+    pushRecent(label);
     // Controlled mode: render inline below the pills via parent
     if (onSelectTab && !game) {
       onSelectTab(tab);
@@ -206,6 +207,30 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  // Flatten all functions for recents lookup
+  const allFunctions: Fn[] = visibleCategories.flatMap(c => c.items).filter(f => !!labelToTab[f.label]);
+
+  const [recentLabels, setRecentLabels] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("functionsRecent");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const pushRecent = (label: string) => {
+    setRecentLabels(prev => {
+      const next = [label, ...prev.filter(l => l !== label)].slice(0, 4);
+      try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  const recentItems: Fn[] = recentLabels
+    .map(l => allFunctions.find(f => f.label === l))
+    .filter((f): f is Fn => !!f);
 
   const [openCat, setOpenCat] = useState<string | null>(() => {
     try {
@@ -241,6 +266,34 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
             Oltre 35 funzionalità, organizzate per categoria.
           </p>
         </div>
+
+        {recentItems.length > 0 && (
+          <div className="max-w-2xl mx-auto mb-2">
+            <div className="flex flex-wrap gap-1.5 justify-center mb-1.5">
+              {recentItems.map((fn, i) => (
+                <button
+                  key={`recent-${i}`}
+                  type="button"
+                  onClick={() => handleItemClick(fn.label)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/60 bg-primary/10 text-foreground text-[11px] sm:text-xs font-medium hover:bg-primary/20 transition-colors"
+                >
+                  <span className="text-primary">{fn.icon}</span>
+                  {fn.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between px-1 text-[9px] uppercase tracking-wide text-muted-foreground/80">
+              <span className="flex items-center gap-1">
+                <ChevronDown className="h-2.5 w-2.5 rotate-180" />
+                Recenti
+              </span>
+              <span className="flex items-center gap-1">
+                Tutte le funzioni
+                <ChevronDown className="h-2.5 w-2.5" />
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
           {visibleCategories.map((cat) => {
