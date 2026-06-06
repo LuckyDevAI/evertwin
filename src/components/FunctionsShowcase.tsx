@@ -289,14 +289,14 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               </span>
             </div>
           )}
-          <div className="flex items-center justify-between px-1 text-[13px] uppercase tracking-wide text-muted-foreground/80 whitespace-nowrap">
-            <span className="flex items-center gap-1.5">
-              <ChevronDown className="h-3.5 w-3.5 rotate-180" />
+          <div className="flex items-center justify-between px-1 text-[10px] uppercase tracking-wide whitespace-nowrap" style={{ color: "rgb(210,180,60)" }}>
+            <span className="flex items-center gap-1">
+              <ChevronDown className="h-2.5 w-2.5 rotate-180" />
               Recenti / Preferite
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-1">
               Tutte le funzioni
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-2.5 w-2.5" />
             </span>
           </div>
         </div>
