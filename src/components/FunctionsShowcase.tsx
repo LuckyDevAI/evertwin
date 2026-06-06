@@ -207,6 +207,30 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Flatten all functions for recents lookup
+  const allFunctions: Fn[] = visibleCategories.flatMap(c => c.items).filter(f => !!labelToTab[f.label]);
+
+  const [recentLabels, setRecentLabels] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("functionsRecent");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const pushRecent = (label: string) => {
+    setRecentLabels(prev => {
+      const next = [label, ...prev.filter(l => l !== label)].slice(0, 4);
+      try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  const recentItems: Fn[] = recentLabels
+    .map(l => allFunctions.find(f => f.label === l))
+    .filter((f): f is Fn => !!f);
+
   const [openCat, setOpenCat] = useState<string | null>(() => {
     try {
       return localStorage.getItem("functionsOpenCategory");
