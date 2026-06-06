@@ -222,17 +222,13 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   const pushRecent = (label: string) => {
     setRecentLabels(prev => {
-      const next = [label, ...prev.filter(l => l !== label)].slice(0, 4);
+      const next = [label, ...prev.filter(l => l !== label)].slice(0, 6);
       try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
 
-  const defaultRecentLabels = ["Promemoria", "Sveglie", "Mio Calendario", "Musica"];
-  const effectiveRecentLabels = recentLabels.length > 0
-    ? recentLabels
-    : defaultRecentLabels;
-  const recentItems: Fn[] = effectiveRecentLabels
+  const recentItems: Fn[] = recentLabels
     .map(l => allFunctions.find(f => f.label === l))
     .filter((f): f is Fn => !!f);
 
