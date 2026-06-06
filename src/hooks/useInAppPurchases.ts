@@ -162,8 +162,11 @@ export const useInAppPurchases = (userId?: string) => {
     async (productId: string) => {
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
-        // Don't set error state — just return silently, caller handles toast
-        return;
+        // Apple Guideline 2.1(b): button must never feel unresponsive.
+        // Throw so the caller's catch block surfaces a toast immediately.
+        console.warn("[IAP] purchase() called but WebToNative bridge missing");
+        setState((s) => ({ ...s, error: "Store non disponibile. Riapri l'app e riprova." }));
+        throw new Error("WTN_BRIDGE_UNAVAILABLE");
       }
 
       setState((s) => ({ ...s, purchasing: productId, error: null }));
