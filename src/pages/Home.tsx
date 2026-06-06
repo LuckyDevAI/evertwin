@@ -852,7 +852,6 @@ const Home = () => {
               { icon: "🏋️", label: "Sport" },
               { icon: "📊", label: "Statistiche" },
               { icon: "📜", label: "Testamento digitale" },
-              { icon: "🎟️", label: "Tickets" },
               { icon: "✈️", label: "Viaggi" },
               { icon: "🖨️", label: "3D Print" },
             ].map(({ icon, label }) => (
@@ -881,7 +880,7 @@ const Home = () => {
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
                   { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "World Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
                   { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
-                  { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" }, { icon: "🎟️", label: "Tickets" },
+                  { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" },
                   { icon: "✈️", label: "Viaggi" },
                 ].find(i => i.label === selectedUpcoming); return item ? `${item.icon} ${item.label}` : selectedUpcoming; })()}
               </p>
