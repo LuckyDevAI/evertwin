@@ -205,6 +205,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // Uncontrolled fallback (e.g. landing page) — navigate as before
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    pushRecent(label);
   };
 
   // Flatten all functions for recents lookup
