@@ -197,6 +197,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     const tab = labelToTab[label];
     if (!tab) return;
     const game = labelToGame[label];
+    pushRecent(label);
     // Controlled mode: render inline below the pills via parent
     if (onSelectTab && !game) {
       onSelectTab(tab);
@@ -205,7 +206,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // Uncontrolled fallback (e.g. landing page) — navigate as before
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    pushRecent(label);
   };
 
   // Flatten all functions for recents lookup
