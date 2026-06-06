@@ -953,7 +953,19 @@ export default function DietPlanner() {
       </div>
 
       <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
-        ⚠️ <strong>Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi o terapie. Consulta un professionista sanitario prima di modificare la tua alimentazione.
+        ⚠️ <strong>Disclaimer medico — Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. I valori calorici sono stimati con la formula Mifflin-St Jeor (BMR) e i fattori di attività PAL standard. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
+      </div>
+
+      <div className="rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-3 leading-relaxed space-y-2">
+        <p className="font-semibold">📚 Fonti scientifiche delle raccomandazioni</p>
+        <ul className="list-disc pl-4 space-y-1">
+          <li><a href="https://www.who.int/health-topics/nutrition" target="_blank" rel="noopener noreferrer" className="underline">WHO — World Health Organization, Nutrition</a></li>
+          <li><a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener noreferrer" className="underline">NIH — Office of Dietary Supplements Fact Sheets</a></li>
+          <li><a href="https://www.cdc.gov/nutrition/index.html" target="_blank" rel="noopener noreferrer" className="underline">CDC — Nutrition</a></li>
+          <li><a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA — Dietary Reference Values (EU)</a></li>
+          <li><a href="https://nutritionsource.hsph.harvard.edu/" target="_blank" rel="noopener noreferrer" className="underline">Harvard T.H. Chan — The Nutrition Source</a></li>
+          <li>Mifflin MD, St Jeor ST, et al. <em>A new predictive equation for resting energy expenditure in healthy individuals.</em> Am J Clin Nutr. 1990;51(2):241-7.</li>
+        </ul>
       </div>
 
       <SavedDietsList onLoad={d => { setPlan(d); setSavedMsg(""); }} />

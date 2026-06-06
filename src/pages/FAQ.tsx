@@ -80,6 +80,30 @@ const FAQ = () => {
 
         {/* FAQ Chatbot */}
         <FAQChatbot />
+
+        {/* Fonti scientifiche — richiesto da Apple Guideline 1.4.1 per info su salute/nutrizione */}
+        <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            📚 Fonti scientifiche (Salute &amp; Nutrizione)
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Le raccomandazioni nutrizionali, di apporto calorico, macronutrienti e integratori
+            presenti nella sezione <strong>Dieta Smart</strong> si basano su linee guida ufficiali
+            di enti sanitari internazionali. Consulta sempre un professionista sanitario prima
+            di modificare la tua alimentazione.
+          </p>
+          <ul className="text-sm space-y-2 list-disc pl-5">
+            <li><a href="https://www.who.int/health-topics/nutrition" target="_blank" rel="noopener noreferrer" className="text-primary underline">WHO — World Health Organization, Nutrition</a></li>
+            <li><a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener noreferrer" className="text-primary underline">NIH — Office of Dietary Supplements</a></li>
+            <li><a href="https://www.cdc.gov/nutrition/index.html" target="_blank" rel="noopener noreferrer" className="text-primary underline">CDC — Nutrition</a></li>
+            <li><a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="text-primary underline">EFSA — Dietary Reference Values (EU)</a></li>
+            <li><a href="https://nutritionsource.hsph.harvard.edu/" target="_blank" rel="noopener noreferrer" className="text-primary underline">Harvard T.H. Chan — The Nutrition Source</a></li>
+            <li>Mifflin MD, St Jeor ST, et al. <em>A new predictive equation for resting energy expenditure in healthy individuals.</em> Am J Clin Nutr. 1990;51(2):241-7 (formula BMR utilizzata).</li>
+          </ul>
+          <p className="text-xs text-muted-foreground italic">
+            ⚠️ Solo a scopo informativo. Non sostituisce il parere medico professionale.
+          </p>
+        </section>
       </div>
 
       <AppFooter />
