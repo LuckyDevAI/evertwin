@@ -228,7 +228,11 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     });
   };
 
-  const recentItems: Fn[] = recentLabels
+  const defaultRecentLabels = ["Promemoria", "Sveglie", "Mio Calendario", "Musica"];
+  const effectiveRecentLabels = recentLabels.length > 0
+    ? recentLabels
+    : defaultRecentLabels;
+  const recentItems: Fn[] = effectiveRecentLabels
     .map(l => allFunctions.find(f => f.label === l))
     .filter((f): f is Fn => !!f);
 
