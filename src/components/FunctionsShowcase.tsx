@@ -9,7 +9,7 @@ import {
   PhoneCall, Mic, TreePine, Images, PawPrint, Headphones, Home,
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
-  Dumbbell, CalendarHeart, Heart, Ticket, Plane, Printer, Gamepad2,
+  Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
   ChevronDown, Sun, Wrench, Sparkles, Settings,
   Search, Grid3X3, Hash
 } from "lucide-react";
@@ -84,7 +84,6 @@ const upcomingFunctions: Fn[] = [
   { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
   { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
   { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
-  { icon: <Ticket className="h-4 w-4" />, label: "Tickets" },
   { icon: <Briefcase className="h-4 w-4" />, label: "Twins For Business" },
   { icon: <Plane className="h-4 w-4" />, label: "Viaggi" },
   { icon: <Printer className="h-4 w-4" />, label: "3D Print" },
