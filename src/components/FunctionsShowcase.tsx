@@ -267,8 +267,8 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           </p>
         </div>
 
-        {recentItems.length > 0 && (
-          <div className="max-w-2xl mx-auto mb-2">
+        <div className="max-w-2xl mx-auto mb-2">
+          {recentItems.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 justify-center mb-1.5">
               {recentItems.map((fn, i) => (
                 <button
@@ -282,18 +282,24 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 </button>
               ))}
             </div>
-            <div className="flex items-center justify-between px-1 text-[9px] uppercase tracking-wide text-muted-foreground/80">
-              <span className="flex items-center gap-1">
-                <ChevronDown className="h-2.5 w-2.5 rotate-180" />
-                Recenti
-              </span>
-              <span className="flex items-center gap-1">
-                Tutte le funzioni
-                <ChevronDown className="h-2.5 w-2.5" />
+          ) : (
+            <div className="flex justify-center mb-1.5">
+              <span className="text-[10px] text-muted-foreground/70 italic px-3 py-1 rounded-full border border-dashed border-primary/30">
+                Le tue 6 funzioni più usate appariranno qui
               </span>
             </div>
+          )}
+          <div className="flex items-center justify-between px-1 text-[9px] uppercase tracking-wide text-muted-foreground/80">
+            <span className="flex items-center gap-1">
+              <ChevronDown className="h-2.5 w-2.5 rotate-180" />
+              Recenti / Preferite
+            </span>
+            <span className="flex items-center gap-1">
+              Tutte le funzioni
+              <ChevronDown className="h-2.5 w-2.5" />
+            </span>
           </div>
-        )}
+        </div>
 
         <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
           {visibleCategories.map((cat) => {
