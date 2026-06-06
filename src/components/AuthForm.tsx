@@ -86,10 +86,13 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         toast.error("Nome e cognome sono obbligatori");
         return;
       }
-      const phoneValidation = validatePhone(phone);
-      if (!phoneValidation.valid) {
-        toast.error(phoneValidation.message || "Numero di telefono non valido");
-        return;
+      // Phone is optional (Apple Guideline 5.1.1(v) compliance)
+      if (phone.trim()) {
+        const phoneValidation = validatePhone(phone);
+        if (!phoneValidation.valid) {
+          toast.error(phoneValidation.message || "Numero di telefono non valido");
+          return;
+        }
       }
     }
 
@@ -537,8 +540,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             <PhoneInput
               value={phone}
               onChange={setPhone}
-              placeholder="Cellulare (per OTP 2FA) Solo"
-              required
+              placeholder="Cellulare (opzionale, per OTP 2FA)"
               showValidation
             />
           </>
