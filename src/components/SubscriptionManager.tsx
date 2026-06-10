@@ -120,6 +120,9 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
         </Button>
       </div>
 
+      {/* Checklist diagnostica IAP — Apple Guideline 2.1(b) */}
+      <IAPDiagnosticsChecklist ready={ready} productsCount={products.length} platform={platform} error={error} />
+
       {/* Apple Guideline 3.1.2(c) — Required subscription disclosures */}
       <Card>
         <CardContent className="pt-4 pb-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
