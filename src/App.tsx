@@ -36,6 +36,7 @@ const Login = lazy(() => import("./pages/Login"));
 const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 const Gift = lazy(() => import("./pages/Gift"));
 const AdminBanners = lazy(() => import("./pages/AdminBanners"));
+const Explore = lazy(() => import("./pages/Explore"));
 
 const queryClient = new QueryClient();
 
@@ -45,7 +46,7 @@ const AppInner = () => {
 };
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
+const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
 
 const AnimatedRoutes = () => {
   return (
@@ -62,6 +63,7 @@ const AnimatedRoutes = () => {
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><LegalGuard><SubscriptionsDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/install" element={<Install />} />
       <Route path="/store" element={<Store />} />
+      <Route path="/explore" element={<Explore />} />
       <Route path="/plans" element={<Plans />} />
       <Route path="/my-plan" element={<MyPlan />} />
       <Route path="/faq" element={<FAQ />} />

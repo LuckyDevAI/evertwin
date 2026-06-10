@@ -42,6 +42,10 @@ const HeroSection = () => {
                 {t('hero.cta.demo')}
                 <ArrowRight className="h-5 w-5" />
               </Button>
+              <Button variant="outline" size="xl" onClick={() => navigate("/explore")}>
+                <Play className="h-5 w-5" />
+                Prova senza account
+              </Button>
             </div>
 
             <p className="text-sm text-muted-foreground mt-4 text-center lg:text-left">

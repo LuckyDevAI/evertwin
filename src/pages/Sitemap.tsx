@@ -6,6 +6,7 @@ import SEOHead from "@/components/SEOHead";
 
 const pages = [
   { path: "/", label: "Landing Page", description: "Pagina di atterraggio principale", public: true },
+  { path: "/explore", label: "Esplora (senza account)", description: "Giochi, timer, workout e assistenti AI senza registrazione", public: true },
   { path: "/home", label: "Dashboard", description: "Dashboard personale del gemello digitale", public: false },
   { path: "/faq", label: "F.A.Q.", description: "Domande frequenti e assistenza", public: true },
   { path: "/plans", label: "Piani", description: "Piani di abbonamento disponibili", public: true },
