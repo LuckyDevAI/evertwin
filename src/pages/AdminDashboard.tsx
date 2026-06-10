@@ -85,7 +85,7 @@ const AdminDashboard = () => {
   const [editExpirySub, setEditExpirySub] = useState<SubRow | null>(null);
   const [editExpiryDate, setEditExpiryDate] = useState("");
   const [savingExpiry, setSavingExpiry] = useState(false);
-  const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "", phone: "" });
+  const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "" });
   const [savingUser, setSavingUser] = useState(false);
   useEffect(() => {
     fetchData();
@@ -205,13 +205,12 @@ const AdminDashboard = () => {
       first_name: p.first_name || "",
       last_name: p.last_name || "",
       display_name: p.display_name || "",
-      phone: (p as any).phone || "",
     });
   };
 
   const cancelEditing = () => {
     setEditingUserId(null);
-    setEditForm({ first_name: "", last_name: "", display_name: "", phone: "" });
+    setEditForm({ first_name: "", last_name: "", display_name: "" });
   };
 
   const saveUser = async () => {
@@ -221,7 +220,6 @@ const AdminDashboard = () => {
       first_name: editForm.first_name || null,
       last_name: editForm.last_name || null,
       display_name: editForm.display_name || null,
-      phone: editForm.phone || null,
     }).eq("user_id", editingUserId);
     if (error) {
       toast.error("Errore nel salvataggio");
