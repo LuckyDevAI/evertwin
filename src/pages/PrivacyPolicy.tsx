@@ -21,7 +21,7 @@ const PrivacyPolicy = () => {
           <h2 className="text-2xl font-semibold border-b border-border pb-2">2. Categorie di Dati Personali</h2>
           <p className="text-muted-foreground leading-relaxed">Il Titolare raccoglie e tratta le seguenti categorie di dati:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
-            <li><strong>Dati identificativi:</strong> nome, cognome, indirizzo email, numero di telefono (opzionale), data di nascita</li>
+            <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente indirizzo email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
             <li><strong>Contenuti generati dall'utente:</strong> memorie testuali, fotografie, video, registrazioni audio, storie personali</li>
             <li><strong>Dati biometrici vocali:</strong> campioni vocali forniti volontariamente per la funzionalità di clonazione vocale AI (trattati previo consenso esplicito ai sensi dell'Art. 9.2.a GDPR)</li>
             <li><strong>Dati relativi alla salute:</strong> metriche sanitarie, prescrizioni mediche, promemoria farmaci – tutti crittografati end-to-end con chiave derivata dall'utente</li>
