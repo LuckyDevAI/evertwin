@@ -160,6 +160,7 @@ export const useInAppPurchases = (userId?: string) => {
 
   const purchase = useCallback(
     async (productId: string) => {
+      console.log("[IAP] purchase() invoked for", productId, "platform:", platform);
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
         // Apple Guideline 2.1(b): button must never feel unresponsive.
@@ -171,19 +172,37 @@ export const useInAppPurchases = (userId?: string) => {
 
       setState((s) => ({ ...s, purchasing: productId, error: null }));
 
-      try {
-        const product = SUBSCRIPTION_PRODUCTS.find((p) => p.id === productId);
-        if (!product) {
-          setState((s) => ({ ...s, purchasing: null, error: "Prodotto non trovato" }));
-          return;
-        }
+      const product = SUBSCRIPTION_PRODUCTS.find((p) => p.id === productId);
+      if (!product) {
+        setState((s) => ({ ...s, purchasing: null, error: "Prodotto non trovato" }));
+        return;
+      }
 
+      // Apple Guideline 2.1(b): safety timeout — if native callback never fires
+      // (e.g. product not configured in sandbox, network stall), reset state
+      // so the button doesn't appear stuck/unresponsive to the reviewer.
+      let settled = false;
+      const safetyTimeout = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        console.warn("[IAP] Purchase callback timeout for", productId);
+        setState((s) =>
+          s.purchasing === productId
+            ? { ...s, purchasing: null, error: "Lo store non ha risposto. Verifica la connessione e riprova." }
+            : s,
+        );
+      }, 60000);
+
+      try {
         const purchaseParams: any = {
           productId,
           callback: async (data: any) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(safetyTimeout);
             console.log("[IAP] Purchase callback:", data);
 
-            if (data.isSuccess) {
+            if (data?.isSuccess) {
               // Validate receipt on server
               try {
                 const { error: valError } = await supabase.functions.invoke("validate-purchase", {
@@ -225,7 +244,7 @@ export const useInAppPurchases = (userId?: string) => {
               setState((s) => ({
                 ...s,
                 purchasing: null,
-                error: data.error || "Acquisto annullato",
+                error: data?.error || data?.message || "Acquisto annullato",
               }));
             }
           },
@@ -237,8 +256,11 @@ export const useInAppPurchases = (userId?: string) => {
           purchaseParams.isConsumable = false;
         }
 
+        console.log("[IAP] Calling bridge.inAppPurchase with", { productId, platform });
         bridge.inAppPurchase(purchaseParams);
       } catch (err: any) {
+        settled = true;
+        window.clearTimeout(safetyTimeout);
         console.error("[IAP] Purchase error:", err);
         setState((s) => ({
           ...s,
