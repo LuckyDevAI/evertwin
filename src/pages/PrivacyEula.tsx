@@ -96,7 +96,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Categorie di Dati Personali</h3>
             <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
-              <li><strong>Dati identificativi:</strong> nome, cognome, email, telefono, data di nascita</li>
+              <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
               <li><strong>Contenuti generati:</strong> memorie, foto, video, audio, storie</li>
               <li><strong>Dati biometrici vocali:</strong> campioni vocali (consenso esplicito Art. 9.2.a GDPR)</li>
               <li><strong>Dati sanitari:</strong> crittografati end-to-end AES-256-GCM</li>
