@@ -438,7 +438,7 @@ const AdminDashboard = () => {
                         <TableRow>
                           <TableHead>Email</TableHead>
                           <TableHead>Nome</TableHead>
-                          <TableHead>Telefono</TableHead>
+                          
                           <TableHead>Ruoli</TableHead>
                           <TableHead>Piano</TableHead>
                           <TableHead>Registrato</TableHead>
@@ -456,7 +456,7 @@ const AdminDashboard = () => {
                                 <TableCell>
                                   {[p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"}
                                 </TableCell>
-                                <TableCell className="text-sm">{p.phone || "—"}</TableCell>
+                                
                                 <TableCell>
                                   <div className="flex gap-1 flex-wrap">
                                     {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
@@ -546,14 +546,6 @@ const AdminDashboard = () => {
                                             placeholder="Display Name"
                                             value={editForm.display_name}
                                             onChange={(e) => setEditForm(f => ({ ...f, display_name: e.target.value }))}
-                                          />
-                                        </div>
-                                        <div>
-                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Telefono</label>
-                                          <PhoneInput
-                                            value={editForm.phone}
-                                            onChange={(val) => setEditForm(f => ({ ...f, phone: val }))}
-                                            placeholder="Numero di telefono"
                                           />
                                         </div>
                                       </div>
