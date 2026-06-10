@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
-import PhoneInput from "@/components/PhoneInput";
+
 
 interface UserProfile {
   user_id: string;
@@ -85,7 +85,7 @@ const AdminDashboard = () => {
   const [editExpirySub, setEditExpirySub] = useState<SubRow | null>(null);
   const [editExpiryDate, setEditExpiryDate] = useState("");
   const [savingExpiry, setSavingExpiry] = useState(false);
-  const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "", phone: "" });
+  const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "" });
   const [savingUser, setSavingUser] = useState(false);
   useEffect(() => {
     fetchData();
@@ -205,13 +205,12 @@ const AdminDashboard = () => {
       first_name: p.first_name || "",
       last_name: p.last_name || "",
       display_name: p.display_name || "",
-      phone: (p as any).phone || "",
     });
   };
 
   const cancelEditing = () => {
     setEditingUserId(null);
-    setEditForm({ first_name: "", last_name: "", display_name: "", phone: "" });
+    setEditForm({ first_name: "", last_name: "", display_name: "" });
   };
 
   const saveUser = async () => {
@@ -221,7 +220,6 @@ const AdminDashboard = () => {
       first_name: editForm.first_name || null,
       last_name: editForm.last_name || null,
       display_name: editForm.display_name || null,
-      phone: editForm.phone || null,
     }).eq("user_id", editingUserId);
     if (error) {
       toast.error("Errore nel salvataggio");
@@ -438,7 +436,7 @@ const AdminDashboard = () => {
                         <TableRow>
                           <TableHead>Email</TableHead>
                           <TableHead>Nome</TableHead>
-                          <TableHead>Telefono</TableHead>
+                          
                           <TableHead>Ruoli</TableHead>
                           <TableHead>Piano</TableHead>
                           <TableHead>Registrato</TableHead>
@@ -456,7 +454,7 @@ const AdminDashboard = () => {
                                 <TableCell>
                                   {[p.first_name, p.last_name].filter(Boolean).join(" ") || p.display_name || "—"}
                                 </TableCell>
-                                <TableCell className="text-sm">{p.phone || "—"}</TableCell>
+                                
                                 <TableCell>
                                   <div className="flex gap-1 flex-wrap">
                                     {roles.length === 0 && <Badge variant="secondary">Utente</Badge>}
@@ -546,14 +544,6 @@ const AdminDashboard = () => {
                                             placeholder="Display Name"
                                             value={editForm.display_name}
                                             onChange={(e) => setEditForm(f => ({ ...f, display_name: e.target.value }))}
-                                          />
-                                        </div>
-                                        <div>
-                                          <label className="text-xs font-medium text-muted-foreground mb-1 block">Telefono</label>
-                                          <PhoneInput
-                                            value={editForm.phone}
-                                            onChange={(val) => setEditForm(f => ({ ...f, phone: val }))}
-                                            placeholder="Numero di telefono"
                                           />
                                         </div>
                                       </div>
