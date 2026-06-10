@@ -234,4 +234,140 @@ const ProductCard = ({
   );
 };
 
+type ChecklistStatus = "ok" | "warn" | "fail";
+
+const StatusIcon = ({ status }: { status: ChecklistStatus }) => {
+  if (status === "ok") return <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />;
+  if (status === "warn") return <AlertCircle className="h-4 w-4 text-yellow-500 shrink-0 mt-0.5" />;
+  return <XCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />;
+};
+
+const IAPDiagnosticsChecklist = ({
+  ready,
+  productsCount,
+  platform,
+  error,
+}: {
+  ready: boolean;
+  productsCount: number;
+  platform: "android" | "ios" | "web";
+  error: string | null;
+}) => {
+  const bridgeStatus: ChecklistStatus = ready ? "ok" : "fail";
+  const productsStatus: ChecklistStatus = productsCount > 0 ? "ok" : "fail";
+  const platformStatus: ChecklistStatus = platform === "web" ? "warn" : "ok";
+
+  const items: { status: ChecklistStatus; title: string; desc: string }[] = [
+    {
+      status: platformStatus,
+      title: `Piattaforma rilevata: ${platform.toUpperCase()}`,
+      desc:
+        platform === "web"
+          ? "Gli acquisti in-app sono disponibili solo nell'app nativa iOS/Android."
+          : "Ambiente nativo corretto per gli acquisti in-app.",
+    },
+    {
+      status: bridgeStatus,
+      title: ready ? "Bridge store collegato" : "Bridge store non disponibile",
+      desc: ready
+        ? "Comunicazione con App Store / Play Store attiva."
+        : "Riapri l'app. Se il problema persiste, verifica la connessione internet.",
+    },
+    {
+      status: productsStatus,
+      title: `Prodotti IAP caricati: ${productsCount}/7`,
+      desc:
+        productsCount >= 7
+          ? "Tutti i piani di abbonamento sono visibili."
+          : "Alcuni prodotti non sono visibili. Verifica lo stato in App Store Connect.",
+    },
+  ];
+
+  return (
+    <Card className="border-dashed">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-primary" />
+          Verifica configurazione acquisti
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Controlli automatici per diagnosticare eventuali problemi con gli IAP.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <ul className="space-y-2">
+          {items.map((item, i) => (
+            <li key={i} className="flex items-start gap-2 text-xs">
+              <StatusIcon status={item.status} />
+              <div>
+                <p className="font-medium leading-tight">{item.title}</p>
+                <p className="text-muted-foreground leading-tight mt-0.5">{item.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {error && (
+          <div className="text-xs bg-destructive/10 text-destructive rounded-md p-2 border border-destructive/20">
+            <strong>Ultimo errore:</strong> {error}
+          </div>
+        )}
+
+        <details className="text-xs">
+          <summary className="cursor-pointer font-medium text-foreground hover:text-primary transition-colors">
+            📋 Checklist per lo sviluppatore (App Store Connect)
+          </summary>
+          <ul className="mt-2 space-y-1.5 pl-2 text-muted-foreground">
+            <li className="flex items-start gap-1.5">
+              <span className="text-primary font-bold">1.</span>
+              <span>
+                <strong className="text-foreground">Paid Apps Agreement</strong> attivo in{" "}
+                <em>Accordi, tasse e banking</em>. Stato deve essere "Attivo".
+              </span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-primary font-bold">2.</span>
+              <span>
+                <strong className="text-foreground">Tasse e banking</strong> compilati (IBAN, tax info IT/EU).
+              </span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-primary font-bold">3.</span>
+              <span>
+                Tutti i <strong className="text-foreground">7 IAP</strong> in stato{" "}
+                <em>"Pronto per l'invio"</em> o <em>"Approvato"</em>:
+                <code className="block mt-1 text-[10px] bg-muted px-1.5 py-1 rounded">
+                  eterny_argent, eterny_oro, eterny_platino,<br />
+                  eterny_palladio, eterny_uranio, eterny_plutonio,<br />
+                  eterny_einstenio_lifetime
+                </code>
+              </span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-primary font-bold">4.</span>
+              <span>
+                <strong className="text-foreground">Sandbox Tester</strong> creato in <em>Utenti e accesso → Sandbox</em>.
+              </span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-primary font-bold">5.</span>
+              <span>
+                IAP collegati alla build corrente nella sezione <em>In-App Purchases</em> della versione app.
+              </span>
+            </li>
+          </ul>
+          <a
+            href="https://appstoreconnect.apple.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-primary underline mt-2 text-xs"
+          >
+            Apri App Store Connect <ExternalLink className="h-3 w-3" />
+          </a>
+        </details>
+      </CardContent>
+    </Card>
+  );
+};
+
 export default SubscriptionManager;
