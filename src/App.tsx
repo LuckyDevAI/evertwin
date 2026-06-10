@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RoleGuard from "./components/RoleGuard";
 import LegalGuard from "./components/LegalGuard";
+import PublicRoute from "./components/PublicRoute";
 import { useOneSignal } from "./hooks/useOneSignal";
 import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
@@ -51,33 +52,33 @@ const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "
 const AnimatedRoutes = () => {
   return (
     <Routes>
-      <Route path="/" element={<Index />} />
+      <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
       <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/home" element={<LegalGuard><Home /></LegalGuard>} />
-      <Route path="/viewer" element={<HeirViewer />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/viewer" element={<PublicRoute><HeirViewer /></PublicRoute>} />
+      <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
       <Route path="/admin" element={<RoleGuard requiredRole="admin"><LegalGuard><AdminDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/admin/banners" element={<RoleGuard requiredRole="admin"><LegalGuard><AdminBanners /></LegalGuard></RoleGuard>} />
-      <Route path="/admin-check" element={<AdminCheck />} />
+      <Route path="/admin-check" element={<PublicRoute><AdminCheck /></PublicRoute>} />
       <Route path="/manager" element={<RoleGuard requiredRole="manager"><LegalGuard><ManagerDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><LegalGuard><SubscriptionsDashboard /></LegalGuard></RoleGuard>} />
-      <Route path="/install" element={<Install />} />
-      <Route path="/store" element={<Store />} />
-      <Route path="/explore" element={<Explore />} />
-      <Route path="/plans" element={<Plans />} />
+      <Route path="/install" element={<PublicRoute><Install /></PublicRoute>} />
+      <Route path="/store" element={<PublicRoute><Store /></PublicRoute>} />
+      <Route path="/explore" element={<PublicRoute><Explore /></PublicRoute>} />
+      <Route path="/plans" element={<PublicRoute><Plans /></PublicRoute>} />
       <Route path="/my-plan" element={<MyPlan />} />
-      <Route path="/faq" element={<FAQ />} />
+      <Route path="/faq" element={<PublicRoute><FAQ /></PublicRoute>} />
       <Route path="/backups" element={<Backups />} />
-      <Route path="/contact" element={<Contact />} />
-      <Route path="/privacy-eula" element={<PrivacyEula />} />
+      <Route path="/contact" element={<PublicRoute><Contact /></PublicRoute>} />
+      <Route path="/privacy-eula" element={<PublicRoute><PrivacyEula /></PublicRoute>} />
       <Route path="/privacy" element={<Navigate to="/privacy-eula" replace />} />
       <Route path="/privacy-terms" element={<Navigate to="/privacy-eula#terms" replace />} />
       <Route path="/privacy-policy" element={<Navigate to="/privacy-eula#privacy" replace />} />
       <Route path="/eula" element={<Navigate to="/privacy-eula#eula" replace />} />
-      <Route path="/sitemap" element={<Sitemap />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/csae-policy" element={<CsaePolicy />} />
-      <Route path="/gift" element={<Gift />} />
+      <Route path="/sitemap" element={<PublicRoute><Sitemap /></PublicRoute>} />
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/csae-policy" element={<PublicRoute><CsaePolicy /></PublicRoute>} />
+      <Route path="/gift" element={<PublicRoute><Gift /></PublicRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
