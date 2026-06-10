@@ -46,7 +46,7 @@ const AppInner = () => {
 };
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
+const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check"];
 
 const AnimatedRoutes = () => {
   return (
