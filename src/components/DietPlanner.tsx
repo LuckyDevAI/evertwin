@@ -798,6 +798,7 @@ function SavedDietsList({ onLoad }: { onLoad: (plan: DietPlan) => void }) {
 
 // ── MedicalSourcesPanel ──────────────────────────────────────────────
 function MedicalSourcesPanel() {
+  const [open, setOpen] = useState(false);
   const sources = [
     { label: "WHO — Healthy diet (Fact sheet & guidelines)", url: "https://www.who.int/publications/i/item/9789241549028" },
     { label: "WHO — Nutrition topic page", url: "https://www.who.int/health-topics/nutrition" },
@@ -809,15 +810,25 @@ function MedicalSourcesPanel() {
     { label: "Mifflin MD, St Jeor ST, et al. — Predictive equation for REE (Am J Clin Nutr, 1990)", url: "https://pubmed.ncbi.nlm.nih.gov/2305711/" },
   ];
   return (
-    <div className="rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-4 leading-relaxed space-y-2">
-      <p className="font-semibold text-sm">📚 Fonti</p>
-      <ul className="list-disc pl-4 space-y-1">
-        {sources.map((s, i) => (
-          <li key={i}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
-          </li>
-        ))}
-      </ul>
+    <div className="sticky top-0 z-20 rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-3 leading-relaxed shadow-sm">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center justify-between w-full text-left font-semibold text-sm"
+        aria-expanded={open}
+      >
+        <span>📚 Fonti scientifiche</span>
+        {open ? <ChevronUp className="w-4 h-4"/> : <ChevronDown className="w-4 h-4"/>}
+      </button>
+      {open && (
+        <ul className="list-disc pl-4 mt-2 space-y-1">
+          {sources.map((s, i) => (
+            <li key={i}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
