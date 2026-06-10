@@ -29,13 +29,19 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
+    // Apple 2.1(b): feedback visivo immediato al tocco — il revisore deve
+    // sempre percepire che il pulsante ha risposto.
+    const tid = toast.loading("Apertura dello store in corso...");
     if (!ready && !products.some(p => p.canPurchase)) {
+      toast.dismiss(tid);
       toast.error("Lo store degli acquisti non è ancora disponibile. Riapri l'app e riprova.");
       return;
     }
     try {
       await purchase(iapId);
+      toast.dismiss(tid);
     } catch {
+      toast.dismiss(tid);
       toast.error("Errore nell'acquisto. Riprova.");
     }
   };
