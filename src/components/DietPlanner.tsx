@@ -796,6 +796,32 @@ function SavedDietsList({ onLoad }: { onLoad: (plan: DietPlan) => void }) {
   );
 }
 
+// ── MedicalSourcesPanel ──────────────────────────────────────────────
+function MedicalSourcesPanel() {
+  const sources = [
+    { label: "WHO — Healthy diet (Fact sheet & guidelines)", url: "https://www.who.int/publications/i/item/9789241549028" },
+    { label: "WHO — Nutrition topic page", url: "https://www.who.int/health-topics/nutrition" },
+    { label: "EFSA — Dietary Reference Values (EU)", url: "https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" },
+    { label: "NIH — Office of Dietary Supplements Fact Sheets", url: "https://ods.od.nih.gov/factsheets/list-all/" },
+    { label: "CDC — Nutrition", url: "https://www.cdc.gov/nutrition/index.html" },
+    { label: "Harvard T.H. Chan School of Public Health — The Nutrition Source", url: "https://nutritionsource.hsph.harvard.edu/" },
+    { label: "FAO/WHO/UNU — Human energy requirements (PAL factors)", url: "https://www.fao.org/4/y5686e/y5686e07.htm" },
+    { label: "Mifflin MD, St Jeor ST, et al. — Predictive equation for REE (Am J Clin Nutr, 1990)", url: "https://pubmed.ncbi.nlm.nih.gov/2305711/" },
+  ];
+  return (
+    <div className="rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-4 leading-relaxed space-y-2">
+      <p className="font-semibold text-sm">📚 Fonti</p>
+      <ul className="list-disc pl-4 space-y-1">
+        {sources.map((s, i) => (
+          <li key={i}>
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // ── DietForm ─────────────────────────────────────────────────────────
 const GOAL_OPTIONS: { value: DietGoal; label: string; desc: string }[] = [
   { value: "lose_weight",  label: "🏃 Dimagrimento",        desc: "Deficit calorico moderato (−500 kcal/die)" },
