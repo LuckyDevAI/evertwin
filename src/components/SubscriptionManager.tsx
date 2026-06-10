@@ -2,7 +2,7 @@ import { useInAppPurchases, IAPProduct } from "@/hooks/useInAppPurchases";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, Crown, RefreshCw, Smartphone, Zap } from "lucide-react";
+import { Loader2, Check, Crown, RefreshCw, Smartphone, Zap, CheckCircle2, XCircle, AlertCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/useLanguage";
 
