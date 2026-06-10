@@ -36,6 +36,7 @@ const Login = lazy(() => import("./pages/Login"));
 const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 const Gift = lazy(() => import("./pages/Gift"));
 const AdminBanners = lazy(() => import("./pages/AdminBanners"));
+const Explore = lazy(() => import("./pages/Explore"));
 
 const queryClient = new QueryClient();
 
