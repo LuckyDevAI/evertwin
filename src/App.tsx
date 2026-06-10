@@ -63,6 +63,7 @@ const AnimatedRoutes = () => {
       <Route path="/abbonamenti" element={<RoleGuard requiredRole="admin"><LegalGuard><SubscriptionsDashboard /></LegalGuard></RoleGuard>} />
       <Route path="/install" element={<Install />} />
       <Route path="/store" element={<Store />} />
+      <Route path="/explore" element={<Explore />} />
       <Route path="/plans" element={<Plans />} />
       <Route path="/my-plan" element={<MyPlan />} />
       <Route path="/faq" element={<FAQ />} />
