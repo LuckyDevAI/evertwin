@@ -707,7 +707,11 @@ function DietPlanDisplay({ plan, onSave, isSaving }: { plan: DietPlan; onSave: (
         </div>
         <div className="mt-4">
           <MacroBar macros={plan.macros} calories={plan.dailyCalories} />
+          <p className="text-[11px] text-green-100 mt-2 leading-snug">
+            Calorie stimate con formula <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline">Mifflin-St Jeor (Am J Clin Nutr, 1990)</a> e fattori PAL <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline">FAO/WHO/UNU</a>. Macronutrienti basati su <a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA DRV</a> e <a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer" className="underline">linee guida WHO</a>. Solo a scopo informativo — non sostituisce un medico.
+          </p>
         </div>
+
       </div>
 
       {plan.notes.length > 0 && (
