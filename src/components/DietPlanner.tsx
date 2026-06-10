@@ -960,19 +960,7 @@ export default function DietPlanner() {
         ⚠️ <strong>Disclaimer medico — Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. Il fabbisogno calorico è stimato con la formula <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Mifflin-St Jeor (Am J Clin Nutr, 1990;51(2):241-7)</a> e i fattori di attività PAL <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline font-semibold">FAO/WHO/UNU 2001</a>. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
       </div>
 
-      <div className="rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-3 leading-relaxed space-y-2">
-        <p className="font-semibold">📚 Fonti scientifiche delle raccomandazioni nutrizionali</p>
-        <ul className="list-disc pl-4 space-y-1">
-          <li><a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer" className="underline">WHO — Healthy diet (Fact sheet & guidelines)</a></li>
-          <li><a href="https://www.who.int/health-topics/nutrition" target="_blank" rel="noopener noreferrer" className="underline">WHO — Nutrition topic page</a></li>
-          <li><a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA — Dietary Reference Values (EU)</a></li>
-          <li><a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener noreferrer" className="underline">NIH — Office of Dietary Supplements Fact Sheets</a></li>
-          <li><a href="https://www.cdc.gov/nutrition/index.html" target="_blank" rel="noopener noreferrer" className="underline">CDC — Nutrition</a></li>
-          <li><a href="https://nutritionsource.hsph.harvard.edu/" target="_blank" rel="noopener noreferrer" className="underline">Harvard T.H. Chan School of Public Health — The Nutrition Source</a></li>
-          <li><a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline">FAO/WHO/UNU — Human energy requirements (PAL factors)</a></li>
-          <li><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline">Mifflin MD, St Jeor ST, et al. — Predictive equation for REE (Am J Clin Nutr, 1990)</a></li>
-        </ul>
-      </div>
+      <MedicalSourcesPanel />
 
 
       <SavedDietsList onLoad={d => { setPlan(d); setSavedMsg(""); }} />
