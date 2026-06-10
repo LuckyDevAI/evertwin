@@ -707,7 +707,11 @@ function DietPlanDisplay({ plan, onSave, isSaving }: { plan: DietPlan; onSave: (
         </div>
         <div className="mt-4">
           <MacroBar macros={plan.macros} calories={plan.dailyCalories} />
+          <p className="text-[11px] text-green-100 mt-2 leading-snug">
+            Calorie stimate con formula <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline">Mifflin-St Jeor (Am J Clin Nutr, 1990)</a> e fattori PAL <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline">FAO/WHO/UNU</a>. Macronutrienti basati su <a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA DRV</a> e <a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer" className="underline">linee guida WHO</a>. Solo a scopo informativo — non sostituisce un medico.
+          </p>
         </div>
+
       </div>
 
       {plan.notes.length > 0 && (
@@ -953,20 +957,23 @@ export default function DietPlanner() {
       </div>
 
       <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
-        ⚠️ <strong>Disclaimer medico — Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. I valori calorici sono stimati con la formula Mifflin-St Jeor (BMR) e i fattori di attività PAL standard. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
+        ⚠️ <strong>Disclaimer medico — Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. Il fabbisogno calorico è stimato con la formula <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Mifflin-St Jeor (Am J Clin Nutr, 1990;51(2):241-7)</a> e i fattori di attività PAL <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline font-semibold">FAO/WHO/UNU 2001</a>. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
       </div>
 
       <div className="rounded-xl border border-blue-300 bg-blue-50 text-blue-900 text-xs p-3 leading-relaxed space-y-2">
-        <p className="font-semibold">📚 Fonti scientifiche delle raccomandazioni</p>
+        <p className="font-semibold">📚 Fonti scientifiche delle raccomandazioni nutrizionali</p>
         <ul className="list-disc pl-4 space-y-1">
-          <li><a href="https://www.who.int/health-topics/nutrition" target="_blank" rel="noopener noreferrer" className="underline">WHO — World Health Organization, Nutrition</a></li>
+          <li><a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer" className="underline">WHO — Healthy diet (Fact sheet & guidelines)</a></li>
+          <li><a href="https://www.who.int/health-topics/nutrition" target="_blank" rel="noopener noreferrer" className="underline">WHO — Nutrition topic page</a></li>
+          <li><a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA — Dietary Reference Values (EU)</a></li>
           <li><a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener noreferrer" className="underline">NIH — Office of Dietary Supplements Fact Sheets</a></li>
           <li><a href="https://www.cdc.gov/nutrition/index.html" target="_blank" rel="noopener noreferrer" className="underline">CDC — Nutrition</a></li>
-          <li><a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline">EFSA — Dietary Reference Values (EU)</a></li>
-          <li><a href="https://nutritionsource.hsph.harvard.edu/" target="_blank" rel="noopener noreferrer" className="underline">Harvard T.H. Chan — The Nutrition Source</a></li>
-          <li>Mifflin MD, St Jeor ST, et al. <em>A new predictive equation for resting energy expenditure in healthy individuals.</em> Am J Clin Nutr. 1990;51(2):241-7.</li>
+          <li><a href="https://nutritionsource.hsph.harvard.edu/" target="_blank" rel="noopener noreferrer" className="underline">Harvard T.H. Chan School of Public Health — The Nutrition Source</a></li>
+          <li><a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline">FAO/WHO/UNU — Human energy requirements (PAL factors)</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline">Mifflin MD, St Jeor ST, et al. — Predictive equation for REE (Am J Clin Nutr, 1990)</a></li>
         </ul>
       </div>
+
 
       <SavedDietsList onLoad={d => { setPlan(d); setSavedMsg(""); }} />
 
