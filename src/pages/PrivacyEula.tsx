@@ -44,7 +44,7 @@ const PrivacyEula = () => {
         <div className="flex flex-wrap gap-2 mb-8">
           <a href="#terms" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Termini di Servizio</a>
           <a href="#privacy" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Privacy Policy</a>
-          <a href="#ios-app" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">App iOS</a>
+          <a href="#ios-app" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Apple App Store Terms</a>
           <a href="#eula" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">EULA</a>
         </div>
 
@@ -161,7 +161,7 @@ const PrivacyEula = () => {
         {/* ── App iOS ── */}
         <div id="ios-app" className="scroll-mt-20">
           <section className="mb-12 space-y-4">
-            <h2 className="text-2xl font-semibold border-b border-border pb-2">App iOS – Informazioni Specifiche</h2>
+            <h2 className="text-2xl font-semibold border-b border-border pb-2">Apple App Store Terms</h2>
 
             <p className="text-muted-foreground leading-relaxed">
               Questa sezione descrive il comportamento dell'applicazione <strong>Gemello 3AI</strong> distribuita tramite Apple App Store, in conformità con le linee guida Apple (Guideline 5.1.1, 3.1.1, 1.4.1).
