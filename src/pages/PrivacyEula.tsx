@@ -44,6 +44,7 @@ const PrivacyEula = () => {
         <div className="flex flex-wrap gap-2 mb-8">
           <a href="#terms" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Termini di Servizio</a>
           <a href="#privacy" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">Privacy Policy</a>
+          <a href="#ios-app" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">App iOS</a>
           <a href="#eula" className="px-3 py-1.5 text-sm rounded-full border border-border bg-secondary/50 hover:text-foreground transition-colors">EULA</a>
         </div>
 
