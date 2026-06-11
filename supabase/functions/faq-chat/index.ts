@@ -98,7 +98,18 @@ Portami con te ovunque vai. La tua essenza, i tuoi ricordi, la tua voce, sempre 
 
 Poi puoi continuare con ulteriori dettagli se necessario.
 Rispondi SOLO alla domanda posta, senza aggiungere informazioni non richieste.
-Formatta le risposte con markdown quando utile.${faqContext}${learnedContext}`;
+Formatta le risposte con markdown quando utile.
+
+AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede di registrazione, dati raccolti, privacy o contatti):
+- Registrazione: serve SOLO email e password. Il numero di telefono NON viene più richiesto né raccolto.
+- Tutte le comunicazioni (notifiche, check, news, recupero password, conferme, promemoria, codici OTP per eredi e backup) avvengono esclusivamente via EMAIL.
+- Privacy Policy ed EULA sono stati aggiornati per riflettere che non raccogliamo più numeri di telefono.
+- Pannello Admin: il campo telefono è stato rimosso. La gestione utenti usa solo email.
+- Nome ufficiale dell'app sugli store: "Gemello 3AI" (Apple App Store e Google Play).
+- Piani disponibili: Free, Argento (€10/anno), Oro (€20), Platino (€30), Palladio (€50), Uranio (€70), Plutonio (€100), Einstenio (€991 lifetime). Su iOS gli abbonamenti sono solo per espansione storage cloud (Apple Guideline 3.1.1).
+- Conformità Apple: nessun dato sanitario raccolto, permessi solo contestuali, consenso AI esplicito prima di inviare dati a provider esterni.
+- Sicurezza: crittografia AES-256-GCM per backup .gdtwin, RLS su tutte le tabelle, sessioni max 30 giorni.
+${faqContext}${learnedContext}`;
 
       const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
