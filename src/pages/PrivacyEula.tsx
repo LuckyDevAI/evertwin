@@ -158,6 +158,72 @@ const PrivacyEula = () => {
           </section>
         </div>
 
+        {/* ── App iOS ── */}
+        <div id="ios-app" className="scroll-mt-20">
+          <section className="mb-12 space-y-4">
+            <h2 className="text-2xl font-semibold border-b border-border pb-2">App iOS – Informazioni Specifiche</h2>
+
+            <p className="text-muted-foreground leading-relaxed">
+              Questa sezione descrive il comportamento dell'applicazione <strong>Gemello 3AI</strong> distribuita tramite Apple App Store, in conformità con le linee guida Apple (Guideline 5.1.1, 3.1.1, 1.4.1).
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">1. Dati raccolti in fase di registrazione</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              La registrazione richiede esclusivamente <strong>email</strong> e <strong>password</strong>. Non viene raccolto il numero di telefono né altri dati personali non strettamente necessari al funzionamento del Servizio.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">2. Comunicazioni</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Tutte le comunicazioni (conferma account, recupero password, promemoria, codici OTP per eredi e backup, newsletter opzionale) avvengono esclusivamente via <strong>email</strong>. Nessun SMS, nessuna telefonata.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">3. Acquisti in-app (IAP)</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Sull'app iOS gli acquisti in-app sono gestiti <strong>esclusivamente tramite Apple In-App Purchase</strong> e riguardano <strong>esclusivamente l'espansione dello spazio di archiviazione cloud</strong> (Apple Guideline 3.1.1). I metodi di pagamento esterni (Stripe, Google Play) sono nascosti sull'app iOS nativa.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">4. Permessi richiesti</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              I permessi (microfono, fotocamera, libreria foto, contatti, notifiche) vengono richiesti <strong>solo contestualmente</strong> al momento dell'uso effettivo della funzione, mai all'avvio dell'app. Ogni descrizione nel file <code>Info.plist</code> è in italiano e rimanda a questa pagina per chiarimenti.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">5. Intelligenza Artificiale e consenso esplicito</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Prima di inviare qualunque contenuto a provider AI di terze parti (Google Gemini, MiniMax via Lovable AI Gateway), l'app richiede un <strong>consenso esplicito</strong> dell'utente (Apple Guideline 5.1.1/i). Il consenso è revocabile in qualsiasi momento dalle impostazioni.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">6. Nessun dato sanitario</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              L'app <strong>non raccoglie, non elabora e non archivia dati sanitari o medici</strong>. Le funzioni di fitness importano dati esclusivamente da Apple Fitness/Google Fit su richiesta dell'utente e non vengono trasmesse a server esterni.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">7. Avvertenze su contenuti non medici (Guideline 1.4.1)</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Le funzioni Dieta Smart e Workout Planner forniscono solo informazioni generali con disclaimer medico esplicito e riferimenti a fonti scientifiche (WHO, NIH, CDC, EFSA, Harvard Nutrition Source, FAO/WHO/UNU, Mifflin-St Jeor). Non sostituiscono il parere di un medico.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">8. Sicurezza e crittografia</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              I backup esportabili <code>.gdtwin</code> sono crittografati con <strong>AES-256-GCM</strong>. Tutte le tabelle del database adottano Row-Level Security (RLS). Le sessioni hanno durata massima 30 giorni.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">9. Sicurezza dei minori (CSAE)</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Adottiamo una politica di <strong>tolleranza zero</strong> verso contenuti di abuso o sfruttamento minorile. Vedi la <a href="/csae-policy" className="text-primary hover:underline">CSAE Policy</a> per dettagli.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">10. Eliminazione account</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              L'utente può eliminare il proprio account in qualsiasi momento dalle impostazioni del profilo (pulsante rosso "Elimina Account"). L'eliminazione comporta la rimozione a cascata di tutti i dati associati. Non sono previsti rimborsi per abbonamenti già attivati.
+            </p>
+
+            <h3 className="text-lg font-medium mt-6">11. Contatti e supporto</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Per qualsiasi richiesta privacy, supporto tecnico o esercizio dei diritti GDPR scrivi a <strong>info@eternytwin.com</strong>.
+            </p>
+          </section>
+        </div>
+
         {/* ── EULA ── */}
         <div ref={eulaRef} id="eula" className="scroll-mt-20">
           <section className="mb-12 space-y-4">
