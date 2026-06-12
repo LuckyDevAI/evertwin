@@ -29,18 +29,28 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
   const handlePurchase = async (iapId: string) => {
-    // Apple 2.1(b): feedback visivo immediato al tocco — il revisore deve
-    // sempre percepire che il pulsante ha risposto.
-    const tid = toast.loading("Apertura dello store in corso...");
-    if (!ready && !products.some(p => p.canPurchase)) {
-      toast.dismiss(tid);
-      return;
-    }
+    // Apple Guideline 2.1(b): il pulsante NON deve MAI sembrare non reattivo.
+    // Diamo SEMPRE feedback esplicito all'utente (e al revisore).
+    const tid = toast.loading("Apertura dello Store...", { duration: 8000 });
     try {
-      await purchase(iapId);
+      const result: any = await purchase(iapId);
       toast.dismiss(tid);
-    } catch {
+      if (result && result.ok === false) {
+        if (result.reason === "no_bridge") {
+          toast.error("Store non disponibile. Riavvia l'app e riprova.", { duration: 5000 });
+        } else if (result.reason === "cancelled") {
+          toast.info("Acquisto annullato");
+        } else if (result.reason === "timeout") {
+          toast.error("Lo Store non risponde. Verifica la connessione e riprova.", { duration: 5000 });
+        } else {
+          toast.error("Acquisto non completato. Riprova.", { duration: 4000 });
+        }
+      } else if (result && result.ok === true) {
+        toast.success("Acquisto completato!");
+      }
+    } catch (err: any) {
       toast.dismiss(tid);
+      toast.error("Errore Store. Riprova fra qualche istante.", { duration: 4000 });
     }
   };
 

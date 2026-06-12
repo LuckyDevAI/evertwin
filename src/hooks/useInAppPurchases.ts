@@ -159,16 +159,13 @@ export const useInAppPurchases = (userId?: string) => {
   }, [platform]);
 
   const purchase = useCallback(
-    async (productId: string) => {
+    async (productId: string): Promise<{ ok: boolean; reason?: string }> => {
       console.log("[IAP] purchase() invoked for", productId, "platform:", platform);
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
-        // Apple Guideline 2.1(b): button must never feel unresponsive.
-        // Do NOT throw — show an informational, non-destructive message instead
-        // so the App Review reviewer does not see a red error warning.
         console.warn("[IAP] purchase() called but WebToNative bridge missing");
         setState((s) => ({ ...s, error: null, purchasing: null }));
-        return;
+        return { ok: false, reason: "no_bridge" };
       }
 
       setState((s) => ({ ...s, purchasing: productId, error: null }));
@@ -176,99 +173,94 @@ export const useInAppPurchases = (userId?: string) => {
       const product = SUBSCRIPTION_PRODUCTS.find((p) => p.id === productId);
       if (!product) {
         setState((s) => ({ ...s, purchasing: null, error: "Prodotto non trovato" }));
-        return;
+        return { ok: false, reason: "product_not_found" };
       }
 
-      // Apple Guideline 2.1(b): safety timeout — if native callback never fires
-      // (e.g. product not configured in sandbox, network stall), reset state
-      // so the button doesn't appear stuck/unresponsive to the reviewer.
-      let settled = false;
-      const safetyTimeout = window.setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        console.warn("[IAP] Purchase callback timeout for", productId);
-        setState((s) =>
-          s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
-        );
-      }, 60000);
+      // Apple Guideline 2.1(b): safety timeout per garantire feedback al revisore
+      // se il callback nativo non arriva mai (sandbox stalls, product mismatch).
+      return new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+        let settled = false;
+        const safetyTimeout = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          console.warn("[IAP] Purchase callback timeout for", productId);
+          setState((s) =>
+            s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
+          );
+          resolve({ ok: false, reason: "timeout" });
+        }, 30000);
 
-      try {
-        const purchaseParams: any = {
-          productId,
-          callback: async (data: any) => {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(safetyTimeout);
-            console.log("[IAP] Purchase callback:", data);
+        try {
+          const purchaseParams: any = {
+            productId,
+            callback: async (data: any) => {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(safetyTimeout);
+              console.log("[IAP] Purchase callback:", data);
 
-            if (data?.isSuccess) {
-              // Validate receipt on server
-              try {
-                const { error: valError } = await supabase.functions.invoke("validate-purchase", {
-                  body: {
-                    platform,
-                    productId,
-                    receipt: data.receiptData,
-                    transactionId: data.transactionId || data.orderId || data.purchaseToken,
-                  },
-                });
+              if (data?.isSuccess) {
+                try {
+                  const { error: valError } = await supabase.functions.invoke("validate-purchase", {
+                    body: {
+                      platform,
+                      productId,
+                      receipt: data.receiptData,
+                      transactionId: data.transactionId || data.orderId || data.purchaseToken,
+                    },
+                  });
 
-                if (valError) {
-                  console.error("[IAP] Validation error:", valError);
-                  setState((s) => ({ ...s, error: null, purchasing: null }));
-                } else {
-                  // Refresh subscription
-                  if (userId) {
-                    const { data: sub } = await supabase
-                      .from("subscriptions")
-                      .select("plan, is_active")
-                      .eq("user_id", userId)
-                      .eq("is_active", true)
-                      .maybeSingle();
-                    if (sub) {
-                      setState((s) => ({ ...s, currentPlan: sub.plan, purchasing: null }));
+                  if (valError) {
+                    console.error("[IAP] Validation error:", valError);
+                    setState((s) => ({ ...s, error: null, purchasing: null }));
+                    resolve({ ok: false, reason: "validation_failed" });
+                  } else {
+                    if (userId) {
+                      const { data: sub } = await supabase
+                        .from("subscriptions")
+                        .select("plan, is_active")
+                        .eq("user_id", userId)
+                        .eq("is_active", true)
+                        .maybeSingle();
+                      if (sub) {
+                        setState((s) => ({ ...s, currentPlan: sub.plan, purchasing: null }));
+                      } else {
+                        setState((s) => ({ ...s, purchasing: null }));
+                      }
                     } else {
                       setState((s) => ({ ...s, purchasing: null }));
                     }
-                  } else {
-                    setState((s) => ({ ...s, purchasing: null }));
+                    resolve({ ok: true });
                   }
+                } catch (err: any) {
+                  console.error("[IAP] Validation exception:", err);
+                  setState((s) => ({ ...s, error: null, purchasing: null }));
+                  resolve({ ok: false, reason: "validation_exception" });
                 }
-              } catch (err: any) {
-                console.error("[IAP] Validation exception:", err);
-                setState((s) => ({ ...s, error: null, purchasing: null }));
+              } else {
+                console.warn("[IAP] Purchase not successful:", data);
+                setState((s) => ({ ...s, purchasing: null, error: null }));
+                const reason = data?.isCancelled || data?.cancelled ? "cancelled" : "store_error";
+                resolve({ ok: false, reason });
               }
-            } else {
-              // User cancelled or store returned a non-success — don't show a
-              // destructive error toast/banner (Apple reviewer flagged this).
-              console.warn("[IAP] Purchase not successful:", data);
-              setState((s) => ({
-                ...s,
-                purchasing: null,
-                error: null,
-              }));
-            }
-          },
-        };
+            },
+          };
 
-        // Android requires productType and isConsumable
-        if (platform === "android") {
-          purchaseParams.productType = product.isLifetime ? "INAPP" : "SUBS";
-          purchaseParams.isConsumable = false;
+          if (platform === "android") {
+            purchaseParams.productType = product.isLifetime ? "INAPP" : "SUBS";
+            purchaseParams.isConsumable = false;
+          }
+
+          console.log("[IAP] Calling bridge.inAppPurchase with", { productId, platform });
+          bridge.inAppPurchase(purchaseParams);
+        } catch (err: any) {
+          settled = true;
+          window.clearTimeout(safetyTimeout);
+          console.error("[IAP] Purchase error:", err);
+          setState((s) => ({ ...s, error: null, purchasing: null }));
+          resolve({ ok: false, reason: "exception" });
         }
-
-        console.log("[IAP] Calling bridge.inAppPurchase with", { productId, platform });
-        bridge.inAppPurchase(purchaseParams);
-      } catch (err: any) {
-        settled = true;
-        window.clearTimeout(safetyTimeout);
-        console.error("[IAP] Purchase error:", err);
-        setState((s) => ({
-          ...s,
-          error: null,
-          purchasing: null,
-        }));
-      }
+      });
     },
     [platform, userId],
   );
