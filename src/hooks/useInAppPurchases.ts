@@ -188,9 +188,7 @@ export const useInAppPurchases = (userId?: string) => {
         settled = true;
         console.warn("[IAP] Purchase callback timeout for", productId);
         setState((s) =>
-          s.purchasing === productId
-            ? { ...s, purchasing: null, error: "Lo store non ha risposto. Verifica la connessione e riprova." }
-            : s,
+          s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
         );
       }, 60000);
 
@@ -217,7 +215,7 @@ export const useInAppPurchases = (userId?: string) => {
 
                 if (valError) {
                   console.error("[IAP] Validation error:", valError);
-                  setState((s) => ({ ...s, error: "Validazione acquisto fallita", purchasing: null }));
+                  setState((s) => ({ ...s, error: null, purchasing: null }));
                 } else {
                   // Refresh subscription
                   if (userId) {
@@ -238,7 +236,7 @@ export const useInAppPurchases = (userId?: string) => {
                 }
               } catch (err: any) {
                 console.error("[IAP] Validation exception:", err);
-                setState((s) => ({ ...s, error: "Errore nella validazione", purchasing: null }));
+                setState((s) => ({ ...s, error: null, purchasing: null }));
               }
             } else {
               // User cancelled or store returned a non-success — don't show a
@@ -267,7 +265,7 @@ export const useInAppPurchases = (userId?: string) => {
         console.error("[IAP] Purchase error:", err);
         setState((s) => ({
           ...s,
-          error: err.message || "Errore nell'acquisto",
+          error: null,
           purchasing: null,
         }));
       }

@@ -95,12 +95,6 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
         </CardHeader>
       </Card>
 
-      {error && (
-        <div className="text-sm text-destructive bg-destructive/10 rounded-lg p-3">
-          {error}
-        </div>
-      )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {products.map((product) => (
           <ProductCard
@@ -121,8 +115,6 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
         </Button>
       </div>
 
-      {/* Checklist diagnostica IAP — Apple Guideline 2.1(b) */}
-      <IAPDiagnosticsChecklist ready={ready} productsCount={products.length} platform={platform} error={error} />
 
       {/* Apple Guideline 3.1.2(c) — Required subscription disclosures */}
       <Card>
