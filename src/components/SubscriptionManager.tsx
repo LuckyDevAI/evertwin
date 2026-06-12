@@ -28,7 +28,8 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
     try {
       await purchase(productId);
     } catch {
-      toast.error(t('sub.purchaseError'));
+      // Do not surface a destructive error toast on tap — the IAP hook
+      // already manages user-facing feedback (Apple Guideline 2.1(b)).
     }
   };
 
