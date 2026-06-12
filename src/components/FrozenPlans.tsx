@@ -34,7 +34,6 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
     const tid = toast.loading("Apertura dello store in corso...");
     if (!ready && !products.some(p => p.canPurchase)) {
       toast.dismiss(tid);
-      toast.error("Lo store degli acquisti non è ancora disponibile. Riapri l'app e riprova.");
       return;
     }
     try {
@@ -42,7 +41,6 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
       toast.dismiss(tid);
     } catch {
       toast.dismiss(tid);
-      toast.error("Errore nell'acquisto. Riprova.");
     }
   };
 
@@ -93,7 +91,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                     return;
                   }
                   if (!canBuy) {
-                    toast.error("Lo store non è ancora pronto. Riapri l'app e riprova.");
+                    handlePurchase(plan.iapId);
                     return;
                   }
                   handlePurchase(plan.iapId);
