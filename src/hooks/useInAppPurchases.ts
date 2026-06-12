@@ -215,7 +215,7 @@ export const useInAppPurchases = (userId?: string) => {
 
                 if (valError) {
                   console.error("[IAP] Validation error:", valError);
-                  setState((s) => ({ ...s, error: "Validazione acquisto fallita", purchasing: null }));
+                  setState((s) => ({ ...s, error: null, purchasing: null }));
                 } else {
                   // Refresh subscription
                   if (userId) {
@@ -236,7 +236,7 @@ export const useInAppPurchases = (userId?: string) => {
                 }
               } catch (err: any) {
                 console.error("[IAP] Validation exception:", err);
-                setState((s) => ({ ...s, error: "Errore nella validazione", purchasing: null }));
+                setState((s) => ({ ...s, error: null, purchasing: null }));
               }
             } else {
               // User cancelled or store returned a non-success — don't show a
