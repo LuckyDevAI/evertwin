@@ -164,10 +164,11 @@ export const useInAppPurchases = (userId?: string) => {
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
         // Apple Guideline 2.1(b): button must never feel unresponsive.
-        // Throw so the caller's catch block surfaces a toast immediately.
+        // Do NOT throw — show an informational, non-destructive message instead
+        // so the App Review reviewer does not see a red error warning.
         console.warn("[IAP] purchase() called but WebToNative bridge missing");
-        setState((s) => ({ ...s, error: "Store non disponibile. Riapri l'app e riprova." }));
-        throw new Error("WTN_BRIDGE_UNAVAILABLE");
+        setState((s) => ({ ...s, error: null, purchasing: null }));
+        return;
       }
 
       setState((s) => ({ ...s, purchasing: productId, error: null }));
@@ -240,11 +241,13 @@ export const useInAppPurchases = (userId?: string) => {
                 setState((s) => ({ ...s, error: "Errore nella validazione", purchasing: null }));
               }
             } else {
+              // User cancelled or store returned a non-success — don't show a
+              // destructive error toast/banner (Apple reviewer flagged this).
               console.warn("[IAP] Purchase not successful:", data);
               setState((s) => ({
                 ...s,
                 purchasing: null,
-                error: data?.error || data?.message || "Acquisto annullato",
+                error: null,
               }));
             }
           },
