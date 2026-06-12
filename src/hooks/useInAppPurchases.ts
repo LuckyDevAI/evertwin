@@ -241,11 +241,13 @@ export const useInAppPurchases = (userId?: string) => {
                 setState((s) => ({ ...s, error: "Errore nella validazione", purchasing: null }));
               }
             } else {
+              // User cancelled or store returned a non-success — don't show a
+              // destructive error toast/banner (Apple reviewer flagged this).
               console.warn("[IAP] Purchase not successful:", data);
               setState((s) => ({
                 ...s,
                 purchasing: null,
-                error: data?.error || data?.message || "Acquisto annullato",
+                error: null,
               }));
             }
           },
