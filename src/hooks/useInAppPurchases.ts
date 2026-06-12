@@ -265,7 +265,7 @@ export const useInAppPurchases = (userId?: string) => {
         console.error("[IAP] Purchase error:", err);
         setState((s) => ({
           ...s,
-          error: err.message || "Errore nell'acquisto",
+          error: null,
           purchasing: null,
         }));
       }
