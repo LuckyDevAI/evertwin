@@ -188,9 +188,7 @@ export const useInAppPurchases = (userId?: string) => {
         settled = true;
         console.warn("[IAP] Purchase callback timeout for", productId);
         setState((s) =>
-          s.purchasing === productId
-            ? { ...s, purchasing: null, error: "Lo store non ha risposto. Verifica la connessione e riprova." }
-            : s,
+          s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
         );
       }, 60000);
 
