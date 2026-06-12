@@ -993,11 +993,24 @@ export default function DietPlanner() {
         <p className="text-gray-500 text-sm mt-1">Piani alimentari personalizzati con alimenti semplici e naturali.</p>
       </div>
 
-      <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 leading-relaxed">
-        ⚠️ <strong>Disclaimer medico — Solo a scopo informativo.</strong> Questo strumento non sostituisce il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. Il fabbisogno calorico è stimato con la formula <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Mifflin-St Jeor (Am J Clin Nutr, 1990;51(2):241-7)</a> e i fattori di attività PAL <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline font-semibold">FAO/WHO/UNU 2001</a>. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
+      <div className="rounded-xl border-2 border-red-400 bg-red-50 text-red-900 text-sm p-4 leading-relaxed">
+        <p className="font-bold text-base mb-2">⚠️ Disclaimer medico — Solo a scopo informativo</p>
+        <p className="mb-2">
+          Questo strumento <strong>non sostituisce</strong> il parere di un medico, nutrizionista o dietista. Non è un dispositivo medico e non fornisce diagnosi, cure o terapie. Consulta un professionista sanitario prima di modificare la tua alimentazione o assumere integratori.
+        </p>
+        <p className="font-semibold mt-3 mb-1">📚 Fonti scientifiche (Apple Guideline 1.4.1):</p>
+        <ul className="list-disc pl-5 space-y-1 text-xs">
+          <li>BMR — <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51(2):241-7</a></li>
+          <li>Attività fisica (PAL) — <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener noreferrer" className="underline font-semibold">FAO/WHO/UNU 2001 Expert Consultation</a></li>
+          <li>Macronutrienti — <a href="https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values" target="_blank" rel="noopener noreferrer" className="underline font-semibold">EFSA Dietary Reference Values</a></li>
+          <li>Linee guida nutrizionali — <a href="https://www.who.int/publications/i/item/9789241549028" target="_blank" rel="noopener noreferrer" className="underline font-semibold">WHO Healthy Diet 2018</a></li>
+          <li>LARN — <a href="https://sinu.it/larn/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Società Italiana di Nutrizione Umana (SINU)</a></li>
+        </ul>
       </div>
 
       <MedicalSourcesPanel />
+
+
 
 
       <SavedDietsList onLoad={d => { setPlan(d); setSavedMsg(""); }} />
