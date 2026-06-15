@@ -229,6 +229,18 @@ const PricingSection = () => {
               <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
             </a>
           </div>
+
+          {/* Apple-required subscription disclosure */}
+          <div className="mt-6 max-w-2xl text-center text-xs text-muted-foreground leading-relaxed space-y-2">
+            <p>
+              Il pagamento verrà addebitato sull'account App Store al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account App Store dopo l'acquisto.
+            </p>
+            <p>
+              <a href="/privacy-eula#eula" className="text-primary underline font-medium">Termini di Uso (EULA)</a>
+              {" · "}
+              <a href="/privacy-eula#privacy" className="text-primary underline font-medium">Informativa Privacy</a>
+            </p>
+          </div>
         </div>
 
       </div>
