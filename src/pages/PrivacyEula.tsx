@@ -14,9 +14,42 @@ const PrivacyEula = () => {
   const termsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const target = hash === "#eula" ? eulaRef : hash === "#privacy" ? privacyRef : hash === "#terms" ? termsRef : null;
-    target?.current?.scrollIntoView({ behavior: "smooth" });
+    // Fallback robusto: gli anchor #eula/#privacy/#terms devono sempre portare
+    // alla sezione corretta anche se il ref non è ancora montato o se il
+    // browser non gestisce nativamente il jump (es. SPA navigation interna).
+    if (!hash) return;
+    const key = hash.replace("#", "").toLowerCase();
+    const refMap: Record<string, React.RefObject<HTMLDivElement>> = {
+      eula: eulaRef,
+      privacy: privacyRef,
+      terms: termsRef,
+    };
+    const ref = refMap[key];
+
+    const tryScroll = (attempt = 0) => {
+      // 1) prova con il ref React
+      if (ref?.current) {
+        ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      // 2) fallback con getElementById (id presenti nel DOM)
+      const el = document.getElementById(key);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      // 3) retry fino a 1.5s (contenuti potrebbero non essere ancora montati)
+      if (attempt < 15) {
+        setTimeout(() => tryScroll(attempt + 1), 100);
+      } else {
+        // 4) ultimo fallback: torna in cima per evitare schermo vuoto
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    tryScroll();
   }, [hash]);
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
