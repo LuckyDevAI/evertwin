@@ -150,6 +150,32 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         </CardContent>
       </Card>
 
+      {/* Apple Guideline 3.1.2(c): disclosure obbligatoria per auto-renewable subscriptions */}
+      <Card>
+        <CardContent className="p-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
+          <p className="font-semibold text-foreground text-xs">Informazioni sull'abbonamento</p>
+          <p>
+            Il pagamento sarà addebitato sull'account Apple ID alla conferma dell'acquisto.
+            L'abbonamento si rinnova automaticamente alla stessa quota annuale a meno che il
+            rinnovo automatico non venga disattivato almeno 24 ore prima della fine del periodo
+            in corso. L'addebito per il rinnovo viene effettuato entro 24 ore dalla fine del
+            periodo corrente. Puoi gestire o annullare l'abbonamento in qualsiasi momento in
+            <strong> Impostazioni → [tuo nome] → Abbonamenti</strong> sul tuo dispositivo Apple.
+          </p>
+          <p className="pt-1">
+            Consulta i nostri{" "}
+            <a href="/privacy-eula#eula" className="text-primary underline font-medium">
+              Termini di Uso (EULA)
+            </a>{" "}
+            e la{" "}
+            <a href="/privacy-eula#privacy" className="text-primary underline font-medium">
+              Privacy Policy
+            </a>.
+          </p>
+        </CardContent>
+      </Card>
+
+
       {/* Ripristina acquisti — richiesto da Apple App Store per acquisti non consumabili */}
       {isNative && (
         <Button
