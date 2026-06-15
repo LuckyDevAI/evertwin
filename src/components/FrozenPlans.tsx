@@ -114,21 +114,28 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                     : "border-border bg-secondary/30 hover:bg-secondary/60"
                 } ${!isOwned ? "cursor-pointer active:scale-[0.98]" : ""}`}
               >
-                <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
-                    {plan.label}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
-                  </span>
-                  {plan.isLifetime && (
-                    <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
-                      Forever
+                <div className="flex flex-col items-start gap-1 flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
+                      {plan.label}
                     </Badge>
-                  )}
+                    <span className="text-sm text-muted-foreground">
+                      {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
+                    </span>
+                    {plan.isLifetime && (
+                      <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
+                        Forever
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground leading-tight text-left">
+                    {plan.isLifetime
+                      ? "Acquisto una tantum · Accesso a vita · Nessun rinnovo"
+                      : `Abbonamento 1 anno · Rinnovo automatico · ~€${(plan.priceYearly / 12).toFixed(2)}/mese`}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-sm font-semibold whitespace-nowrap">
                     {plan.isLifetime
                       ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime`
                       : iapProduct?.storePrice || `€ ${plan.priceYearly}/anno`}
@@ -137,10 +144,37 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                   {isOwned && <Check className="h-4 w-4 text-primary" />}
                 </div>
               </button>
+
             );
           })}
         </CardContent>
       </Card>
+
+      {/* Apple Guideline 3.1.2(c): disclosure obbligatoria per auto-renewable subscriptions */}
+      <Card>
+        <CardContent className="p-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
+          <p className="font-semibold text-foreground text-xs">Informazioni sull'abbonamento</p>
+          <p>
+            Il pagamento sarà addebitato sull'account Apple ID alla conferma dell'acquisto.
+            L'abbonamento si rinnova automaticamente alla stessa quota annuale a meno che il
+            rinnovo automatico non venga disattivato almeno 24 ore prima della fine del periodo
+            in corso. L'addebito per il rinnovo viene effettuato entro 24 ore dalla fine del
+            periodo corrente. Puoi gestire o annullare l'abbonamento in qualsiasi momento in
+            <strong> Impostazioni → [tuo nome] → Abbonamenti</strong> sul tuo dispositivo Apple.
+          </p>
+          <p className="pt-1">
+            Consulta i nostri{" "}
+            <a href="/privacy-eula#eula" className="text-primary underline font-medium">
+              Termini di Uso (EULA)
+            </a>{" "}
+            e la{" "}
+            <a href="/privacy-eula#privacy" className="text-primary underline font-medium">
+              Privacy Policy
+            </a>.
+          </p>
+        </CardContent>
+      </Card>
+
 
       {/* Ripristina acquisti — richiesto da Apple App Store per acquisti non consumabili */}
       {isNative && (
