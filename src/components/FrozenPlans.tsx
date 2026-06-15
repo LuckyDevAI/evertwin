@@ -114,21 +114,28 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                     : "border-border bg-secondary/30 hover:bg-secondary/60"
                 } ${!isOwned ? "cursor-pointer active:scale-[0.98]" : ""}`}
               >
-                <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
-                    {plan.label}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
-                  </span>
-                  {plan.isLifetime && (
-                    <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
-                      Forever
+                <div className="flex flex-col items-start gap-1 flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="uppercase font-bold text-primary border-primary/40">
+                      {plan.label}
                     </Badge>
-                  )}
+                    <span className="text-sm text-muted-foreground">
+                      {plan.storageGb >= 1000 ? `${plan.storageGb / 1000} TB` : `${plan.storageGb} GB`}
+                    </span>
+                    {plan.isLifetime && (
+                      <Badge className="text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground">
+                        Forever
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground leading-tight text-left">
+                    {plan.isLifetime
+                      ? "Acquisto una tantum · Accesso a vita · Nessun rinnovo"
+                      : `Abbonamento 1 anno · Rinnovo automatico · ~€${(plan.priceYearly / 12).toFixed(2)}/mese`}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-sm font-semibold whitespace-nowrap">
                     {plan.isLifetime
                       ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime`
                       : iapProduct?.storePrice || `€ ${plan.priceYearly}/anno`}
@@ -137,6 +144,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                   {isOwned && <Check className="h-4 w-4 text-primary" />}
                 </div>
               </button>
+
             );
           })}
         </CardContent>
