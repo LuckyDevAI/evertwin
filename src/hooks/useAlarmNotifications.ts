@@ -37,7 +37,7 @@ export function useAlarmNotifications() {
   });
 
   const checkAlarms = useCallback(() => {
-    if (!alarms?.length || !isSubscribed) return;
+    if (!alarms?.length) return;
 
     const now = new Date();
     const currentDay = now.getDay();
@@ -54,23 +54,23 @@ export function useAlarmNotifications() {
       if (triggeredRef.current.has(triggerId)) continue;
 
       triggeredRef.current.add(triggerId);
-      sendPush(`⏰ ${alarm.title}`, `Sveglia delle ${alarmTime}`);
 
-      // Browser notification fallback
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(`⏰ ${alarm.title}`, {
-          body: `Sveglia delle ${alarmTime}`,
-          icon: '/pwa-icon-192.png',
-          tag: triggerId,
-        });
-      }
+      if (isSubscribed) sendPush(`⏰ ${alarm.title}`, `Sveglia delle ${alarmTime}`);
+
+      // Notifica di sistema + suono + vibrazione (funzionano anche in background)
+      showSystemNotification(`⏰ ${alarm.title}`, `Sveglia delle ${alarmTime}`, {
+        tag: triggerId,
+        requireInteraction: true,
+      });
+      playBeep(880, 800);
+      vibrate([400, 200, 400, 200, 400]);
     }
   }, [alarms, isSubscribed, sendPush]);
 
   useEffect(() => {
-    if (!alarms?.length) return;
-    checkAlarms();
-    const interval = setInterval(checkAlarms, 10000);
-    return () => clearInterval(interval);
-  }, [alarms, checkAlarms]);
+    ensureNotificationPermission();
+  }, []);
+
+  useBackgroundTicker(checkAlarms, 10000, !!alarms?.length);
 }
+
