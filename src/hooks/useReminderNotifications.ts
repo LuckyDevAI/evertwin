@@ -3,6 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { usePushNotifications } from './usePushNotifications';
+import { useBackgroundTicker } from './useBackgroundTicker';
+import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
+
 
 interface Reminder {
   id: string;
@@ -133,64 +136,49 @@ export function useReminderNotifications() {
   }, [isPlaying]);
 
   // Check for due reminders
-  useEffect(() => {
+  const checkReminders = useCallback(() => {
     if (!reminders?.length) return;
+    const now = new Date();
 
-    const checkReminders = () => {
-      const now = new Date();
-      
-      for (const reminder of reminders) {
-        const remindAt = new Date(reminder.remind_at);
-        const lastTriggered = reminder.last_triggered_at 
-          ? new Date(reminder.last_triggered_at) 
-          : null;
+    for (const reminder of reminders) {
+      const remindAt = new Date(reminder.remind_at);
+      const lastTriggered = reminder.last_triggered_at
+        ? new Date(reminder.last_triggered_at)
+        : null;
 
-        // Skip if already checked in this session
-        if (checkedRemindersRef.current.has(reminder.id)) continue;
+      if (checkedRemindersRef.current.has(reminder.id)) continue;
 
-        // Check if reminder is due (within 1 minute window)
-        const timeDiff = now.getTime() - remindAt.getTime();
-        const isInWindow = timeDiff >= 0 && timeDiff < 60000;
+      const timeDiff = now.getTime() - remindAt.getTime();
+      const isInWindow = timeDiff >= 0 && timeDiff < 60000;
 
-        // For recurring reminders, check if it wasn't triggered today
-        const shouldTrigger = reminder.recurrence_type === 'once'
-          ? isInWindow && !lastTriggered
-          : isInWindow && (!lastTriggered || 
-              (now.getTime() - new Date(lastTriggered).getTime() > 60000));
+      const shouldTrigger = reminder.recurrence_type === 'once'
+        ? isInWindow && !lastTriggered
+        : isInWindow && (!lastTriggered ||
+            (now.getTime() - new Date(lastTriggered).getTime() > 60000));
 
-        if (shouldTrigger) {
-          checkedRemindersRef.current.add(reminder.id);
-          triggerMutation.mutate(reminder.id);
-          speakReminder(reminder);
+      if (shouldTrigger) {
+        checkedRemindersRef.current.add(reminder.id);
+        triggerMutation.mutate(reminder.id);
+        speakReminder(reminder);
 
-          // Send push notification if subscribed
-          if (isPushSubscribed) {
-            sendPush(
-              'EternyTwin – Promemoria',
-              reminder.description
-                ? `${reminder.title}: ${reminder.description}`
-                : reminder.title
-            );
-          }
+        const body = reminder.description
+          ? `${reminder.title}: ${reminder.description}`
+          : reminder.title;
 
-          // Fallback: browser notification API
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('Gemello Digitale - Promemoria', {
-              body: reminder.title,
-              icon: '/favicon.ico',
-              tag: reminder.id,
-            });
-          }
-        }
+        if (isPushSubscribed) sendPush('EternyTwin – Promemoria', body);
+
+        showSystemNotification('Gemello Digitale – Promemoria', body, {
+          tag: reminder.id,
+          requireInteraction: true,
+        });
+        playBeep(720, 500);
+        vibrate([200, 100, 200]);
       }
-    };
+    }
+  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush]);
 
-    // Check immediately and then every 10 seconds
-    checkReminders();
-    const interval = setInterval(checkReminders, 10000);
+  useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
 
-    return () => clearInterval(interval);
-  }, [reminders, speakReminder, triggerMutation]);
 
   // Request notification permission on mount
   useEffect(() => {
