@@ -46,8 +46,31 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
   const swAccum = useRef(0);
   const presetApplied = useRef(false);
 
+  // Notifica di sistema + suono quando il countdown termina (funziona anche in background)
+  const fireCountdownEnd = useCallback(() => {
+    playBeep(880, 800);
+    vibrate([400, 200, 400]);
+    showSystemNotification('⏰ Timer terminato', 'Il conto alla rovescia è finito.', {
+      tag: 'eterny-timer',
+      requireInteraction: true,
+    });
+  }, []);
+
+  const scheduleBg = useCallback((endMs: number) => {
+    if (cdCancelBg.current) cdCancelBg.current();
+    cdCancelBg.current = scheduleBackgroundFire(endMs, fireCountdownEnd);
+  }, [fireCountdownEnd]);
+
+  const cancelBg = useCallback(() => {
+    if (cdCancelBg.current) {
+      cdCancelBg.current();
+      cdCancelBg.current = null;
+    }
+  }, []);
+
   // Handle voice preset
   useEffect(() => {
+    ensureNotificationPermission();
     if (preset && !presetApplied.current) {
       presetApplied.current = true;
       setMode("countdown");
@@ -61,6 +84,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
           cdEnd.current = Date.now() + totalMs;
           setCdRemaining(totalMs);
           setCdRunning(true);
+          scheduleBg(cdEnd.current);
           cdInterval.current = setInterval(() => {
             const remaining = cdEnd.current - Date.now();
             if (remaining <= 0) {
@@ -68,14 +92,6 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
               setCdRunning(false);
               setCdFinished(true);
               if (cdInterval.current) clearInterval(cdInterval.current);
-              try {
-                const ctx = new AudioContext();
-                const osc = ctx.createOscillator();
-                osc.frequency.value = 880;
-                osc.connect(ctx.destination);
-                osc.start();
-                setTimeout(() => { osc.stop(); ctx.close(); }, 500);
-              } catch {}
             } else {
               setCdRemaining(remaining);
             }
@@ -85,7 +101,8 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
       }, 300);
     }
     if (!preset) presetApplied.current = false;
-  }, [preset, onPresetUsed]);
+  }, [preset, onPresetUsed, scheduleBg]);
+
 
   // Cleanup
   useEffect(() => {
