@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bird, Volume2 } from "lucide-react";
+import { Bird, Volume2, BellRing } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const CuckooClock = () => {
   const [enabled, setEnabled] = useState(false);
@@ -12,91 +14,122 @@ const CuckooClock = () => {
   const [startTime, setStartTime] = useState("08:00");
   const [endTime, setEndTime] = useState("22:00");
   const [currentTime, setCurrentTime] = useState(new Date());
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [notifPerm, setNotifPerm] = useState<NotificationPermission>(
+    typeof Notification !== "undefined" ? Notification.permission : "default"
+  );
+  const workerRef = useRef<Worker | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // Update clock display
   useEffect(() => {
     const tick = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(tick);
   }, []);
 
   const playCuckooSound = useCallback(() => {
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioContext();
+    try {
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioContext();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const vol = volume / 100;
+
+      const playNote = (freq: number, startSec: number, dur: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startSec);
+        gain.gain.setValueAtTime(vol * 0.4, ctx.currentTime + startSec);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startSec + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startSec);
+        osc.stop(ctx.currentTime + startSec + dur);
+      };
+
+      playNote(932, 0, 0.25);
+      playNote(698, 0.3, 0.35);
+      playNote(932, 0.8, 0.25);
+      playNote(698, 1.1, 0.35);
+    } catch (e) {
+      console.warn("[Cuckoo] audio playback failed:", e);
     }
-    const ctx = audioCtxRef.current;
-    const vol = volume / 100;
-
-    const playNote = (freq: number, startSec: number, dur: number) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + startSec);
-      gain.gain.setValueAtTime(vol * 0.4, ctx.currentTime + startSec);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startSec + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + startSec);
-      osc.stop(ctx.currentTime + startSec + dur);
-    };
-
-    // Classic cuckoo: two descending notes, repeated twice
-    playNote(932, 0, 0.25);      // Bb5
-    playNote(698, 0.3, 0.35);    // F5
-    playNote(932, 0.8, 0.25);    // Bb5
-    playNote(698, 1.1, 0.35);    // F5
   }, [volume]);
 
-  const isInTimeRange = useCallback(() => {
-    const now = new Date();
-    const [sh, sm] = startTime.split(":").map(Number);
-    const [eh, em] = endTime.split(":").map(Number);
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const startMin = sh * 60 + sm;
-    const endMin = eh * 60 + em;
-
-    if (startMin <= endMin) {
-      return nowMin >= startMin && nowMin < endMin;
+  const showNotification = useCallback((time: string) => {
+    if (typeof Notification === "undefined") return;
+    if (Notification.permission !== "granted") return;
+    try {
+      new Notification("🐦 Cucù", {
+        body: `Sono le ${time}`,
+        icon: "/pwa-icon-192.png",
+        tag: `cuckoo-${time}`,
+        silent: false,
+      });
+    } catch (e) {
+      console.warn("[Cuckoo] notification failed:", e);
     }
-    // Overnight range (e.g., 22:00 - 06:00)
-    return nowMin >= startMin || nowMin < endMin;
-  }, [startTime, endTime]);
+  }, []);
+
+  // Avvia/aggiorna/ferma il Web Worker (non viene throttled come setInterval del main thread)
+  useEffect(() => {
+    if (!enabled) {
+      if (workerRef.current) {
+        workerRef.current.postMessage({ type: "stop" });
+        workerRef.current.terminate();
+        workerRef.current = null;
+      }
+      return;
+    }
+
+    if (!workerRef.current) {
+      try {
+        workerRef.current = new Worker("/cuckoo-worker.js");
+      } catch (e) {
+        console.error("[Cuckoo] worker init failed:", e);
+        toast.error("Impossibile avviare il Cucù in background");
+        return;
+      }
+      workerRef.current.onmessage = (e) => {
+        if (e.data?.type === "chime") {
+          playCuckooSound();
+          showNotification(e.data.time);
+        }
+      };
+    }
+
+    workerRef.current.postMessage({
+      type: "start",
+      payload: { interval, startTime, endTime },
+    });
+  }, [enabled, interval, startTime, endTime, playCuckooSound, showNotification]);
 
   useEffect(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-
-    if (!enabled) return;
-
-    const intervalMs = parseInt(interval) * 60 * 1000;
-
-    const check = () => {
-      const now = new Date();
-      const minutes = now.getMinutes();
-      const shouldChime =
-        (interval === "15" && minutes % 15 === 0) ||
-        (interval === "30" && minutes % 30 === 0) ||
-        (interval === "60" && minutes === 0);
-
-      if (shouldChime && isInTimeRange()) {
-        playCuckooSound();
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.postMessage({ type: "stop" });
+        workerRef.current.terminate();
+        workerRef.current = null;
       }
     };
+  }, []);
 
-    // Check every 30 seconds to catch minute boundaries
-    timerRef.current = setInterval(check, 30000);
-    
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [enabled, interval, isInTimeRange, playCuckooSound]);
-
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const requestNotifPermission = async () => {
+    if (typeof Notification === "undefined") {
+      toast.error("Le notifiche non sono supportate da questo browser");
+      return;
+    }
+    const p = await Notification.requestPermission();
+    setNotifPerm(p);
+    if (p === "granted") {
+      toast.success("Notifiche attivate — il Cucù funzionerà anche in background");
+    } else {
+      toast.error("Senza notifiche il Cucù potrebbe non suonare quando l'app è ridotta");
+    }
   };
+
+  const formatTime = (date: Date) =>
+    date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   return (
     <div className="space-y-4">
@@ -108,20 +141,33 @@ const CuckooClock = () => {
         <p className="text-muted-foreground text-sm">Rintocchi sonori a intervalli regolari</p>
       </div>
 
-      {/* Current time display */}
       <div className="text-center">
         <p className="text-4xl font-mono font-bold tracking-wider text-primary">
           {formatTime(currentTime)}
         </p>
       </div>
 
-      {/* Enable/Disable */}
+      {/* Permessi notifiche per il funzionamento in background */}
+      {notifPerm !== "granted" && (
+        <div className="p-3 rounded-lg border border-primary/40 bg-primary/5 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <BellRing className="h-4 w-4 text-primary" />
+            Per il funzionamento in background
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Attiva le notifiche di sistema: il Cucù potrà suonare anche quando l'app è ridotta o non in primo piano.
+          </p>
+          <Button size="sm" onClick={requestNotifPermission} className="w-full">
+            Attiva notifiche
+          </Button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border">
         <Label className="text-sm font-medium">Attiva il Cucù</Label>
         <Switch checked={enabled} onCheckedChange={setEnabled} />
       </div>
 
-      {/* Interval */}
       <div className="space-y-2">
         <Label className="text-sm font-medium">Intervallo rintocchi</Label>
         <Select value={interval} onValueChange={(v) => setInterval_(v as "15" | "30" | "60")}>
@@ -136,7 +182,6 @@ const CuckooClock = () => {
         </Select>
       </div>
 
-      {/* Volume */}
       <div className="space-y-2">
         <Label className="text-sm font-medium flex items-center gap-2">
           <Volume2 className="h-4 w-4" />
@@ -159,7 +204,6 @@ const CuckooClock = () => {
         </div>
       </div>
 
-      {/* Start/End time */}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <Label className="text-xs">Orario inizio</Label>
@@ -171,7 +215,6 @@ const CuckooClock = () => {
         </div>
       </div>
 
-      {/* Test button */}
       <button
         onClick={playCuckooSound}
         className="w-full py-2 px-4 rounded-lg border border-border bg-secondary/30 text-sm font-medium hover:bg-secondary/50 transition-colors flex items-center justify-center gap-2"
@@ -179,11 +222,11 @@ const CuckooClock = () => {
         <Bird className="h-4 w-4" /> Prova il suono
       </button>
 
-      {/* Status */}
       <div className="text-center text-xs text-muted-foreground">
         {enabled ? (
           <span className="text-primary">
             🐦 Cucù attivo — rintocco ogni {interval} min ({startTime}–{endTime})
+            {notifPerm === "granted" && " · funziona anche in background"}
           </span>
         ) : (
           <span>Cucù disattivato</span>
