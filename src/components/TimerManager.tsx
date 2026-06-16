@@ -34,6 +34,8 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
   const [cdFinished, setCdFinished] = useState(false);
   const cdInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const cdEnd = useRef(0);
+  const cdCancelBg = useRef<(() => void) | null>(null);
+
 
   // Stopwatch state
   const [swElapsed, setSwElapsed] = useState(0);
