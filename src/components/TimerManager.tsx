@@ -162,10 +162,12 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
 
   const resetCountdown = useCallback(() => {
     if (cdInterval.current) clearInterval(cdInterval.current);
+    cancelBg();
     setCdRunning(false);
     setCdRemaining(0);
     setCdFinished(false);
-  }, []);
+  }, [cancelBg]);
+
 
   // --- Stopwatch ---
   const startStopwatch = useCallback(() => {
