@@ -2,6 +2,9 @@ import { useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { usePushNotifications } from './usePushNotifications';
+import { useBackgroundTicker } from './useBackgroundTicker';
+import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
+
 
 interface ActiveAlarm {
   id: string;
