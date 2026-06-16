@@ -109,6 +109,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
     return () => {
       if (cdInterval.current) clearInterval(cdInterval.current);
       if (swInterval.current) clearInterval(swInterval.current);
+      if (cdCancelBg.current) cdCancelBg.current();
     };
   }, []);
 
@@ -120,6 +121,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
     cdEnd.current = Date.now() + totalMs;
     setCdRemaining(totalMs);
     setCdRunning(true);
+    scheduleBg(cdEnd.current);
     cdInterval.current = setInterval(() => {
       const remaining = cdEnd.current - Date.now();
       if (remaining <= 0) {
@@ -127,29 +129,22 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
         setCdRunning(false);
         setCdFinished(true);
         if (cdInterval.current) clearInterval(cdInterval.current);
-        // Play sound
-        try {
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          osc.frequency.value = 880;
-          osc.connect(ctx.destination);
-          osc.start();
-          setTimeout(() => { osc.stop(); ctx.close(); }, 500);
-        } catch {}
       } else {
         setCdRemaining(remaining);
       }
     }, 50);
-  }, [cdMinutes, cdSeconds]);
+  }, [cdMinutes, cdSeconds, scheduleBg]);
 
   const pauseCountdown = useCallback(() => {
     if (cdInterval.current) clearInterval(cdInterval.current);
+    cancelBg();
     setCdRunning(false);
-  }, []);
+  }, [cancelBg]);
 
   const resumeCountdown = useCallback(() => {
     cdEnd.current = Date.now() + cdRemaining;
     setCdRunning(true);
+    scheduleBg(cdEnd.current);
     cdInterval.current = setInterval(() => {
       const remaining = cdEnd.current - Date.now();
       if (remaining <= 0) {
@@ -157,19 +152,13 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
         setCdRunning(false);
         setCdFinished(true);
         if (cdInterval.current) clearInterval(cdInterval.current);
-        try {
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          osc.frequency.value = 880;
-          osc.connect(ctx.destination);
-          osc.start();
-          setTimeout(() => { osc.stop(); ctx.close(); }, 500);
-        } catch {}
       } else {
         setCdRemaining(remaining);
       }
     }, 50);
-  }, [cdRemaining]);
+  }, [cdRemaining, scheduleBg]);
+
+
 
   const resetCountdown = useCallback(() => {
     if (cdInterval.current) clearInterval(cdInterval.current);
