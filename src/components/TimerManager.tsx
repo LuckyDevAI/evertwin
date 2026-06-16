@@ -2,6 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Play, Pause, RotateCcw, Flag, Timer, Clock } from "lucide-react";
+import { scheduleBackgroundFire } from "@/hooks/useBackgroundTicker";
+import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from "@/lib/backgroundNotify";
+
 
 type Mode = "countdown" | "stopwatch";
 
