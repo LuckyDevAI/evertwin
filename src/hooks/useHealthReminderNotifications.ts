@@ -29,7 +29,7 @@ export function useHealthReminderNotifications() {
   });
 
   const checkReminders = useCallback(() => {
-    if (!reminders?.length || !isSubscribed) return;
+    if (!reminders?.length) return;
 
     const now = new Date();
     const currentDay = now.getDay();
@@ -37,14 +37,10 @@ export function useHealthReminderNotifications() {
     const todayStr = now.toISOString().split('T')[0];
 
     for (const reminder of reminders) {
-      // Check day of week
       if (!reminder.days_of_week?.includes(currentDay)) continue;
-
-      // Check date range
       if (reminder.start_date && todayStr < reminder.start_date) continue;
       if (reminder.end_date && todayStr > reminder.end_date) continue;
 
-      // Check time match
       const remindTime = reminder.remind_time?.slice(0, 5);
       if (remindTime !== currentTime) continue;
 
@@ -57,21 +53,15 @@ export function useHealthReminderNotifications() {
         : reminder.reminder_type === 'injection' ? '💉 Iniezione'
         : '🏥 Controllo';
 
-      sendPush(
-        `${typeLabel} – Promemoria Salute`,
-        `Ora di prendere il farmaco (${remindTime})`
-      );
+      const title = `${typeLabel} – Promemoria Salute`;
+      const body = `Ora di prendere il farmaco (${remindTime})`;
 
-      // Browser notification fallback
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(`${typeLabel} – Promemoria Salute`, {
-          body: `Ora di prendere il farmaco (${remindTime})`,
-          icon: '/pwa-icon-192.png',
-          tag: triggerId,
-        });
-      }
+      if (isSubscribed) sendPush(title, body);
 
-      // Update last_triggered_at
+      showSystemNotification(title, body, { tag: triggerId, requireInteraction: true });
+      playBeep(660, 600);
+      vibrate([300, 150, 300]);
+
       supabase
         .from('health_reminders')
         .update({ last_triggered_at: new Date().toISOString() })
@@ -81,9 +71,9 @@ export function useHealthReminderNotifications() {
   }, [reminders, isSubscribed, sendPush]);
 
   useEffect(() => {
-    if (!reminders?.length) return;
-    checkReminders();
-    const interval = setInterval(checkReminders, 10000);
-    return () => clearInterval(interval);
-  }, [reminders, checkReminders]);
+    ensureNotificationPermission();
+  }, []);
+
+  useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
 }
+
