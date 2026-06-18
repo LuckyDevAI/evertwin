@@ -101,9 +101,10 @@ serve(async (req) => {
     <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(5,255,3,0.2);">
       <p style="font-size:13px;color:#94a3b8;margin:0 0 4px 0;text-transform:uppercase;letter-spacing:1px;">Piano regalo</p>
       <p style="font-size:26px;font-weight:bold;margin:0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-        Gemello 3AI – ${planLabel}
+        Gemello 3AI – ${safePlanLabel}
       </p>
     </div>
+
 
     <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">
       Scarica l'app Gemello AI e attiva il tuo piano regalo!
