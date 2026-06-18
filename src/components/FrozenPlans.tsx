@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
+import PurchaseUnavailableDialog, { PurchaseErrorInfo } from "@/components/PurchaseUnavailableDialog";
 
 const ALL_PLANS = [
   { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argent" },
@@ -28,29 +30,35 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNativeIOS = useIsNativeIOS();
   const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
+  const [errorDialog, setErrorDialog] = useState<PurchaseErrorInfo | null>(null);
+
   const handlePurchase = async (iapId: string) => {
-    // Apple Guideline 2.1(b): il pulsante NON deve MAI sembrare non reattivo.
-    // Diamo SEMPRE feedback esplicito all'utente (e al revisore).
     const tid = toast.loading("Apertura dello Store...", { duration: 8000 });
     try {
-      const result: any = await purchase(iapId);
+      const result = await purchase(iapId);
       toast.dismiss(tid);
-      if (result && result.ok === false) {
-        if (result.reason === "no_bridge") {
-          toast.error("Store non disponibile. Riavvia l'app e riprova.", { duration: 5000 });
-        } else if (result.reason === "cancelled") {
+      if (result.ok === false) {
+        if (result.reason === "cancelled") {
           toast.info("Acquisto annullato");
-        } else if (result.reason === "timeout") {
-          toast.error("Lo Store non risponde. Verifica la connessione e riprova.", { duration: 5000 });
         } else {
-          toast.error("Acquisto non completato. Riprova.", { duration: 4000 });
+          // Apple 2.1(b): dialog elegante con dettagli errore + Ripristina acquisti
+          setErrorDialog({
+            reason: result.reason,
+            errorCode: result.errorCode,
+            errorMessage: result.errorMessage,
+            productId: iapId,
+          });
         }
-      } else if (result && result.ok === true) {
+      } else if (result.ok === true) {
         toast.success("Acquisto completato!");
       }
     } catch (err: any) {
       toast.dismiss(tid);
-      toast.error("Errore Store. Riprova fra qualche istante.", { duration: 4000 });
+      setErrorDialog({
+        reason: "exception",
+        errorMessage: err?.message,
+        productId: iapId,
+      });
     }
   };
 
@@ -59,8 +67,12 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
     try {
       const ok = await restorePurchases();
       toast.dismiss(toastId);
-      if (ok) toast.success("Acquisti ripristinati con successo");
-      else toast.info("Nessun acquisto da ripristinare trovato");
+      if (ok) {
+        toast.success("Acquisti ripristinati con successo");
+        setErrorDialog(null);
+      } else {
+        toast.info("Nessun acquisto da ripristinare trovato");
+      }
     } catch {
       toast.dismiss(toastId);
       toast.error("Errore nel ripristino degli acquisti");
