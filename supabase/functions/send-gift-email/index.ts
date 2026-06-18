@@ -53,9 +53,33 @@ serve(async (req) => {
       });
     }
 
-    const fromName = senderName || "Un amico";
+    // Allowlist piani validi (case-insensitive)
+    const ALLOWED_PLANS = ["argento", "oro", "platino", "palladio", "uranio", "plutonio", "einstenio"];
+    const planNormalized = String(planLabel).trim().toLowerCase();
+    if (!ALLOWED_PLANS.includes(planNormalized)) {
+      return new Response(JSON.stringify({ error: "Piano non valido" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // HTML-escape per prevenire injection nei template email
+    const esc = (s: string) =>
+      String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const rawFromName = (senderName || "Un amico").toString().slice(0, 80);
+    const fromName = esc(rawFromName);
+    const safePlanLabel = esc(planNormalized.toUpperCase());
+    const safeSubjectName = rawFromName.replace(/[\r\n<>]/g, "").slice(0, 80);
+    const safeSubjectPlan = planNormalized.toUpperCase().replace(/[\r\n<>]/g, "");
 
     const logoUrl = "https://eternytwin.lovable.app/pwa-icon-192.png";
+
 
     const htmlBody = `
 <!DOCTYPE html>
