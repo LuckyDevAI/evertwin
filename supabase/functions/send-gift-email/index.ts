@@ -147,7 +147,7 @@ serve(async (req) => {
     await transporter.sendMail({
       from: Deno.env.get("SMTP_FROM")!,
       to: recipientEmail,
-      subject: `🎁 ${fromName} ti ha regalato un abbonamento Gemello 3AI – Piano ${planLabel}`,
+      subject: `🎁 ${safeSubjectName} ti ha regalato un abbonamento Gemello 3AI – Piano ${safeSubjectPlan}`,
       html: htmlBody,
     });
 
