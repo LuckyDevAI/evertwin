@@ -53,9 +53,33 @@ serve(async (req) => {
       });
     }
 
-    const fromName = senderName || "Un amico";
+    // Allowlist piani validi (case-insensitive)
+    const ALLOWED_PLANS = ["argento", "oro", "platino", "palladio", "uranio", "plutonio", "einstenio"];
+    const planNormalized = String(planLabel).trim().toLowerCase();
+    if (!ALLOWED_PLANS.includes(planNormalized)) {
+      return new Response(JSON.stringify({ error: "Piano non valido" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // HTML-escape per prevenire injection nei template email
+    const esc = (s: string) =>
+      String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const rawFromName = (senderName || "Un amico").toString().slice(0, 80);
+    const fromName = esc(rawFromName);
+    const safePlanLabel = esc(planNormalized.toUpperCase());
+    const safeSubjectName = rawFromName.replace(/[\r\n<>]/g, "").slice(0, 80);
+    const safeSubjectPlan = planNormalized.toUpperCase().replace(/[\r\n<>]/g, "");
 
     const logoUrl = "https://eternytwin.lovable.app/pwa-icon-192.png";
+
 
     const htmlBody = `
 <!DOCTYPE html>
@@ -77,9 +101,10 @@ serve(async (req) => {
     <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(5,255,3,0.2);">
       <p style="font-size:13px;color:#94a3b8;margin:0 0 4px 0;text-transform:uppercase;letter-spacing:1px;">Piano regalo</p>
       <p style="font-size:26px;font-weight:bold;margin:0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-        Gemello 3AI – ${planLabel}
+        Gemello 3AI – ${safePlanLabel}
       </p>
     </div>
+
 
     <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">
       Scarica l'app Gemello AI e attiva il tuo piano regalo!
@@ -122,7 +147,7 @@ serve(async (req) => {
     await transporter.sendMail({
       from: Deno.env.get("SMTP_FROM")!,
       to: recipientEmail,
-      subject: `🎁 ${fromName} ti ha regalato un abbonamento Gemello 3AI – Piano ${planLabel}`,
+      subject: `🎁 ${safeSubjectName} ti ha regalato un abbonamento Gemello 3AI – Piano ${safeSubjectPlan}`,
       html: htmlBody,
     });
 
