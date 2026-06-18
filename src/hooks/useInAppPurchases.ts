@@ -159,13 +159,22 @@ export const useInAppPurchases = (userId?: string) => {
   }, [platform]);
 
   const purchase = useCallback(
-    async (productId: string): Promise<{ ok: boolean; reason?: string }> => {
-      console.log("[IAP] purchase() invoked for", productId, "platform:", platform);
+    async (
+      productId: string,
+    ): Promise<{ ok: boolean; reason?: string; errorCode?: string | number; errorMessage?: string; raw?: any }> => {
+      const startTs = Date.now();
+      const log = (msg: string, extra?: any) => {
+        const elapsed = Date.now() - startTs;
+        // eslint-disable-next-line no-console
+        console.log(`[IAP ${platform} +${elapsed}ms] ${msg}`, extra ?? "");
+      };
+      log("purchase() invoked", { productId });
+
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
-        console.warn("[IAP] purchase() called but WebToNative bridge missing");
+        console.warn("[IAP] WebToNative bridge missing", { hasWindow: typeof window !== "undefined" });
         setState((s) => ({ ...s, error: null, purchasing: null }));
-        return { ok: false, reason: "no_bridge" };
+        return { ok: false, reason: "no_bridge", errorMessage: "Bridge WebToNative non disponibile" };
       }
 
       setState((s) => ({ ...s, purchasing: productId, error: null }));
@@ -173,21 +182,23 @@ export const useInAppPurchases = (userId?: string) => {
       const product = SUBSCRIPTION_PRODUCTS.find((p) => p.id === productId);
       if (!product) {
         setState((s) => ({ ...s, purchasing: null, error: "Prodotto non trovato" }));
-        return { ok: false, reason: "product_not_found" };
+        return { ok: false, reason: "product_not_found", errorMessage: `Product ID ${productId} non configurato` };
       }
 
-      // Apple Guideline 2.1(b): safety timeout per garantire feedback al revisore
-      // se il callback nativo non arriva mai (sandbox stalls, product mismatch).
-      return new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+      return new Promise((resolve) => {
         let settled = false;
         const safetyTimeout = window.setTimeout(() => {
           if (settled) return;
           settled = true;
-          console.warn("[IAP] Purchase callback timeout for", productId);
+          console.error("[IAP] Purchase callback TIMEOUT (30s)", { productId, platform });
           setState((s) =>
             s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
           );
-          resolve({ ok: false, reason: "timeout" });
+          resolve({
+            ok: false,
+            reason: "timeout",
+            errorMessage: "Lo Store non ha risposto entro 30 secondi",
+          });
         }, 30000);
 
         try {
@@ -197,7 +208,21 @@ export const useInAppPurchases = (userId?: string) => {
               if (settled) return;
               settled = true;
               window.clearTimeout(safetyTimeout);
-              console.log("[IAP] Purchase callback:", data);
+              log("Purchase callback received", data);
+
+              // Estrai informazioni dettagliate sull'errore dal payload nativo
+              const errorCode =
+                data?.errorCode ??
+                data?.code ??
+                data?.error?.code ??
+                data?.responseCode ??
+                undefined;
+              const errorMessage =
+                data?.errorMessage ??
+                data?.message ??
+                data?.error?.message ??
+                data?.debugMessage ??
+                undefined;
 
               if (data?.isSuccess) {
                 try {
@@ -211,10 +236,16 @@ export const useInAppPurchases = (userId?: string) => {
                   });
 
                   if (valError) {
-                    console.error("[IAP] Validation error:", valError);
+                    console.error("[IAP] Server validation FAILED", { valError, productId });
                     setState((s) => ({ ...s, error: null, purchasing: null }));
-                    resolve({ ok: false, reason: "validation_failed" });
+                    resolve({
+                      ok: false,
+                      reason: "validation_failed",
+                      errorMessage: valError.message || "Validazione server fallita",
+                      raw: valError,
+                    });
                   } else {
+                    log("Purchase + validation OK");
                     if (userId) {
                       const { data: sub } = await supabase
                         .from("subscriptions")
@@ -233,15 +264,27 @@ export const useInAppPurchases = (userId?: string) => {
                     resolve({ ok: true });
                   }
                 } catch (err: any) {
-                  console.error("[IAP] Validation exception:", err);
+                  console.error("[IAP] Validation exception", { err, productId });
                   setState((s) => ({ ...s, error: null, purchasing: null }));
-                  resolve({ ok: false, reason: "validation_exception" });
+                  resolve({
+                    ok: false,
+                    reason: "validation_exception",
+                    errorMessage: err?.message || "Eccezione durante la validazione",
+                    raw: err,
+                  });
                 }
               } else {
-                console.warn("[IAP] Purchase not successful:", data);
+                console.warn("[IAP] Purchase not successful", { data, errorCode, errorMessage });
                 setState((s) => ({ ...s, purchasing: null, error: null }));
-                const reason = data?.isCancelled || data?.cancelled ? "cancelled" : "store_error";
-                resolve({ ok: false, reason });
+                const isCancel = data?.isCancelled || data?.cancelled || errorCode === 2 || errorCode === "USER_CANCELED";
+                const reason = isCancel ? "cancelled" : "store_error";
+                resolve({
+                  ok: false,
+                  reason,
+                  errorCode,
+                  errorMessage: errorMessage || (isCancel ? "Acquisto annullato dall'utente" : "Errore Store sconosciuto"),
+                  raw: data,
+                });
               }
             },
           };
@@ -251,14 +294,19 @@ export const useInAppPurchases = (userId?: string) => {
             purchaseParams.isConsumable = false;
           }
 
-          console.log("[IAP] Calling bridge.inAppPurchase with", { productId, platform });
+          log("Calling bridge.inAppPurchase", { productId, platform, params: purchaseParams });
           bridge.inAppPurchase(purchaseParams);
         } catch (err: any) {
           settled = true;
           window.clearTimeout(safetyTimeout);
-          console.error("[IAP] Purchase error:", err);
+          console.error("[IAP] Exception calling bridge", { err, productId });
           setState((s) => ({ ...s, error: null, purchasing: null }));
-          resolve({ ok: false, reason: "exception" });
+          resolve({
+            ok: false,
+            reason: "exception",
+            errorMessage: err?.message || "Eccezione bridge nativo",
+            raw: err,
+          });
         }
       });
     },
