@@ -220,6 +220,14 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
           </CardContent>
         </Card>
       )}
+
+      <PurchaseUnavailableDialog
+        open={!!errorDialog}
+        onOpenChange={(o) => !o && setErrorDialog(null)}
+        error={errorDialog}
+        onRestore={handleRestore}
+        restoring={loading}
+      />
     </div>
   );
 };
