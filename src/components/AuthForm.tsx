@@ -627,6 +627,48 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             </button>
           </div>
         )}
+
+        {isLogin && (
+          <div className="pt-3 border-t border-border/50">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-11 text-sm"
+              disabled={loading || socialLoading !== null}
+              onClick={async () => {
+                const reviewerEmail = "review@eterny.demo";
+                const reviewerPassword = "AppleReview2026!";
+                setEmail(reviewerEmail);
+                setPassword(reviewerPassword);
+                setCaptchaChecked(true);
+                setCaptchaError(false);
+                setLoading(true);
+                try {
+                  const { error } = await supabase.auth.signInWithPassword({
+                    email: reviewerEmail,
+                    password: reviewerPassword,
+                  });
+                  if (error) throw error;
+                  recordSessionStart(true);
+                  localStorage.setItem("eterny_last_email", reviewerEmail);
+                  toast.success("Accesso revisore effettuato");
+                  onSuccess?.();
+                } catch (err: any) {
+                  console.error("[Reviewer login] failed:", err);
+                  toast.error(err?.message || "Accesso revisore non riuscito");
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            >
+              <KeyRound className="h-4 w-4 mr-2" />
+              Accedi come revisore
+            </Button>
+            <p className="text-[11px] text-muted-foreground text-center mt-2">
+              Solo per App Store / Play Store review — flusso Email + Password
+            </p>
+          </div>
+        )}
       </form>
 
       <div className="mt-6 text-center">
