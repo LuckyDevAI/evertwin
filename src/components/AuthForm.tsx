@@ -636,8 +636,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
               className="w-full h-11 text-sm"
               disabled={loading || socialLoading !== null}
               onClick={async () => {
-                const reviewerEmail = "review@eterny.demo";
-                const reviewerPassword = "AppleReview2026!";
+                const reviewerEmail = "all.in.servizi+utente@gmail.com";
+                const reviewerPassword = "6u7TjsAKECSj93imix3&";
                 setEmail(reviewerEmail);
                 setPassword(reviewerPassword);
                 setCaptchaChecked(true);
