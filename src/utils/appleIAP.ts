@@ -109,16 +109,27 @@ export const restorePurchases = async (): Promise<string[]> => {
 // Verifica receipt lato server tramite Edge Function validate-purchase
 export const verifyReceipt = async (receiptData: string, platform: "ios" | "android" = "ios"): Promise<boolean> => {
   try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) {
+      console.error("Receipt verification: no active session");
+      return false;
+    }
     const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/validate-purchase`;
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       },
       body: JSON.stringify({ receiptData, platform }),
     });
     const result = await response.json();
+    if (!response.ok) {
+      console.error("Receipt verification failed:", response.status, result);
+      return false;
+    }
     return result.valid === true;
   } catch (e) {
     console.error("Receipt verification error:", e);
