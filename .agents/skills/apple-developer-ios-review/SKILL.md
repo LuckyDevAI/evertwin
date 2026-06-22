@@ -21,6 +21,16 @@ description: Gestisce sottomissioni, risposte al Resolution Center, credenziali 
 
 ## Workflow: risposta a una rejection
 
+> **STEP 0 — OBBLIGATORIO, NON SALTARE.**
+> Prima di scrivere **qualsiasi** parola della risposta al Resolution Center, esegui il pre-check automatico dello stato del piano del reviewer. Se fallisce, **fermati**, applica la migration suggerita, poi riparti.
+>
+> ```bash
+> bash knowledge://skill/apple-developer-ios-review/scripts/check-reviewer-frozen.sh
+> ```
+> (Copialo prima con `code--copy` in `/tmp/` se serve eseguibilità.)
+>
+> Lo script verifica che `review@eterny.demo` abbia un abbonamento `plan = 'frozen'`, `is_active = true`, `expires_at < now()`. Senza questa condizione i pulsanti "Abbonati" sono nascosti e Apple rigetta automaticamente con Guideline 2.1(b) — lezione appresa dalla submission `43f15411`.
+
 1. **Identifica la guideline** citata nel messaggio di Apple.
 2. **Verifica se il problema è noto**: cerca in `references/common-rejections.md` la guideline corrispondente.
 3. **Riprodici il percorso reviewer**:
@@ -33,11 +43,13 @@ description: Gestisce sottomissioni, risposte al Resolution Center, credenziali 
 6. **Risottometti** e aggiorna questa skill se la rejection richiede una nuova procedura o nuova informazione.
 
 ## Validation
+- ✅ Lo script `check-reviewer-frozen.sh` è stato eseguito **in questa sessione** ed è uscito con codice 0 prima di redigere la risposta.
 - La risposta è in inglese, cortese, tecnica e risponde punto per punto alla guideline citata.
 - L'account recensione riesce a riprodurre il percorso descritto senza errori.
 - I prodotti IAP elencati in `references/iap-catalog.md` sono configurati in App Store Connect.
 
 ## References
+- `scripts/check-reviewer-frozen.sh` — pre-check obbligatorio stato reviewer FROZEN
 - `references/review-account.md` — credenziali e configurazione account recensione
 - `references/common-rejections.md` — errori Apple noti e soluzioni
 - `references/iap-catalog.md` — catalogo prodotti In-App Purchase
