@@ -4,12 +4,17 @@
 
 ## Guideline 2.1(b) — Incomplete / missing IAP demonstration
 **Sintomo:** Apple non trova o non riesce a testare gli In-App Purchase.
+**Causa frequente (verificata 22/06/2026):** l'account `review@eterny.demo` aveva un abbonamento attivo (es. Uranio fino al 2027) inserito durante test precedenti → la UI nascondeva i pulsanti "Abbonati" perché l'utente risultava già abbonato.
 **Soluzione:**
-- Conferma che l'account recensione sia su piano FROZEN (vedi `review-account.md`).
-- Descrivi il percorso: Home → ☰ → Il mio piano → Aggiorna il tuo piano → Abbonati.
+- **PRIMA di rispondere ad Apple, verifica lo stato del piano** con SQL:
+  `SELECT plan, is_active, expires_at FROM public.subscriptions WHERE user_id = '<reviewer_uid>' AND is_active = true;`
+- Se diverso da `frozen` scaduto: disattiva tutti i record (`UPDATE subscriptions SET is_active = false WHERE user_id = ...`) e inserisci una riga `plan='frozen', is_active=true, expires_at = now() - interval '1 day'`.
+- Conferma il percorso reviewer: launch app → `FrozenPlans` appare automaticamente → tap "Abbonati" → StoreKit sheet nativo.
+- Percorso alternativo: ☰ → Il mio piano → Aggiorna il tuo piano → Abbonati.
 - Specifica che su iOS nativo compaiono solo gli IAP Apple (Stripe/Google Play nascosti).
 - Menziona la validazione lato server via App Store Server API v2.
 - Usa il template 2.1(b) in `resolution-center-templates.md`.
+
 
 ## Guideline 3.1.1 — Business: Payments
 **Sintomo:** Apple richiede che gli upgrade su iOS avvengano esclusivamente tramite IAP.
