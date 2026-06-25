@@ -115,11 +115,11 @@ const Plans = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Clock className="h-6 w-6 text-yellow-600 shrink-0" />
               <div>
-                <p className="font-semibold text-yellow-700">Prova gratuita</p>
+                <p className="font-semibold text-yellow-700">Accesso gratuito</p>
                 <p className="text-sm text-muted-foreground">
                   {daysLeft > 0
-                    ? `Ti restano ${daysLeft} giorni di prova gratuita.`
-                    : "Ultimo giorno di prova gratuita!"}
+                    ? `Ti restano ${daysLeft} giorni di accesso gratuito.`
+                    : "Ultimo giorno di accesso gratuito!"}
                 </p>
               </div>
             </CardContent>

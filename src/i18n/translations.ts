@@ -38,7 +38,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Gemello Digitale',
     'hero.title.3': 'per Persone Smart',
     'hero.description': 'Crea repliche virtuali dei tuoi asset fisici e processi. Monitora, analizza e ottimizza in tempo reale con la potenza dell\'intelligenza artificiale.',
-    'hero.cta.demo': 'Prova per 10 Giorni',
+    'hero.cta.demo': 'Gratis per 10 Giorni',
     'hero.cta.video': 'Guarda il Video',
     'hero.stat.accuracy': 'Accuratezza',
     'hero.stat.clients': 'Clienti',
@@ -65,9 +65,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Pronto a Trasformare il Tuo',
     'cta.title.2': 'Business',
     'cta.description': 'Unisciti a centinaia di aziende che stanno già utilizzando i gemelli digitali per ottimizzare le operazioni e ridurre i costi.',
-    'cta.trial': 'Inizia la Prova Gratuita',
+    'cta.trial': 'Inizia Gratis 10 Giorni',
     'cta.expert': 'Parla con un Esperto',
-    'cta.terms': '10 giorni di prova gratuita • Nessuna carta di credito richiesta',
+    'cta.terms': '10 giorni di accesso gratuito • Nessuna carta di credito richiesta',
     
     // Pricing
     'pricing.title': 'Scegli il Tuo Piano',
@@ -150,7 +150,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Sospeso',
-    'frozen.message': 'Il tuo periodo di prova gratuita di 10 giorni è terminato. Per continuare ad usare EternyTwin, sottoscrivi un abbonamento tramite Google Play o App Store.',
+    'frozen.message': 'Il tuo periodo di accesso gratuito di 10 giorni è terminato. Per continuare ad usare EternyTwin, sottoscrivi un abbonamento tramite Google Play o App Store.',
     'frozen.subscribe': 'Sottoscrivi Abbonamento',
     'frozen.contact': 'Contatta il supporto per assistenza.',
 
@@ -494,9 +494,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -593,7 +593,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -1191,7 +1191,7 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': '¿Listo para Transformar tu',
     'cta.title.2': 'Negocio',
     'cta.description': 'Únete a cientos de empresas que ya usan gemelos digitales.',
-    'cta.trial': 'Prueba Gratuita',
+    'cta.trial': 'Acceso Gratuito 10 Días',
     'cta.expert': 'Habla con un Experto',
     'cta.terms': '10 días gratis • Sin tarjeta',
     
@@ -1276,7 +1276,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Cuenta Suspendida',
-    'frozen.message': 'Tu período de prueba gratuito de 10 días ha terminado. Para seguir usando EternyTwin, suscríbete a través de Google Play o App Store.',
+    'frozen.message': 'Tu período de acceso gratuito de 10 días ha terminado. Para seguir usando EternyTwin, suscríbete a través de Google Play o App Store.',
     'frozen.subscribe': 'Suscribirse Ahora',
     'frozen.contact': 'Contacta al soporte para asistencia.',
 
@@ -1609,7 +1609,7 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Prêt à Transformer Votre',
     'cta.title.2': 'Entreprise',
     'cta.description': 'Rejoignez des centaines d\'entreprises qui utilisent déjà les jumeaux numériques.',
-    'cta.trial': 'Essai Gratuit',
+    'cta.trial': 'Accès Gratuit 10 Jours',
     'cta.expert': 'Parler à un Expert',
     'cta.terms': '10 jours gratuits • Sans carte',
     
@@ -1694,7 +1694,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Compte Suspendu',
-    'frozen.message': 'Votre période d\'essai gratuite de 10 jours est terminée. Pour continuer à utiliser EternyTwin, abonnez-vous via Google Play ou App Store.',
+    'frozen.message': 'Votre période d\'accès gratuit de 10 jours est terminée. Pour continuer à utiliser EternyTwin, abonnez-vous via Google Play ou App Store.',
     'frozen.subscribe': 'S\'abonner Maintenant',
     'frozen.contact': 'Contactez le support pour obtenir de l\'aide.',
 
@@ -2027,7 +2027,7 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Bereit, Ihr',
     'cta.title.2': 'Unternehmen',
     'cta.description': 'Schließen Sie sich Hunderten von Unternehmen an, die bereits digitale Zwillinge nutzen.',
-    'cta.trial': 'Kostenlos Testen',
+    'cta.trial': 'Kostenloser Zugang 10 Tage',
     'cta.expert': 'Mit Experten Sprechen',
     'cta.terms': '10 Tage kostenlos • Keine Karte',
     
@@ -2176,9 +2176,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -2275,7 +2275,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -2604,9 +2604,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -2703,7 +2703,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -3032,9 +3032,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -3131,7 +3131,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -3460,9 +3460,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -3559,7 +3559,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -3888,9 +3888,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -3987,7 +3987,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -4316,9 +4316,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -4415,7 +4415,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -4744,9 +4744,9 @@ export const translations: Record<string, Record<string, string>> = {
     'cta.title.1': 'Ready to Transform Your',
     'cta.title.2': 'Business',
     'cta.description': 'Join hundreds of companies already using digital twins to optimize operations and reduce costs.',
-    'cta.trial': 'Start Free Trial',
+    'cta.trial': 'Start Free 10 Days',
     'cta.expert': 'Talk to an Expert',
-    'cta.terms': '10 days free trial • No credit card required',
+    'cta.terms': '10 days free access • No credit card required',
     
     // Footer
     'footer.rights': 'All rights reserved.',
@@ -4843,7 +4843,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free trial has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
