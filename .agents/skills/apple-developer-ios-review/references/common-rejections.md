@@ -39,6 +39,29 @@
 - Non raccogliere dati sanitari (v. project memory [No Health Data](mem://constraints/no-health-data)).
 - Vedi project memory [iOS Privacy Compliance](mem://legal/ios-privacy-compliance).
 
+## Guideline 5.1.1(v) — Registrazione obbligatoria prima di acquistare IAP (Gemello 3AI, 25/06/2026)
+**Sintomo:** "The app requires users to register with personal information to purchase In-App Purchase products that are not account based."
+**Causa:** Pulsanti "Abbonati" / "Scegli" su PricingSection navigavano a `/login` prima di permettere l'acquisto IAP. Apple considera gli IAP non-account-based: la registrazione DEVE essere opzionale.
+**Soluzione (applicata):**
+- In `src/components/PricingSection.tsx`, su `isNativeIOS` il bottone del piano chiama direttamente `purchase(iapId)` via `useInAppPurchases(undefined)` (guest, senza userId) — niente redirect a `/login`.
+- Dopo acquisto guest riuscito, mostra toast: "Acquisto completato! Registrati per sincronizzare l'acquisto su altri dispositivi" e proponi registrazione opzionale.
+- Aggiungi pulsante **"Ripristina acquisti"** visibile pubblicamente su iOS native (utenti che acquistano senza account devono poter ripristinare via Apple ID).
+- In `src/components/AuthForm.tsx` aggiungi nota: "La registrazione è facoltativa. Puoi acquistare un piano senza creare un account. Registrati solo se desideri accedere ai tuoi acquisti da più dispositivi."
+- Il piano IAP acquistato in guest viene associato al `user_id` al primo login post-acquisto tramite Apple receipt validation (App Store Server API v2).
+- Usa il template "5.1.1(v) Optional Registration" in `resolution-center-templates.md`.
+
+## Guideline 3.1.2(c) — "Trial" wording su abbonamenti scontati (Gemello 3AI, 24/06/2026)
+**Sintomo:** "Apps should not present a discounted introductory price offer for auto-renewal subscriptions as a 'trial' if the trial is not free."
+**Causa:** Uso di "trial" / "prova gratuita" / "free trial" nei testi accanto agli abbonamenti auto-renewable.
+**Soluzione (applicata):**
+- Rimuovi globalmente "trial", "prova gratuita", "free trial" da `src/i18n/translations.ts` per TUTTE le lingue (it/en/es/fr/de + fallback).
+- Sostituisci con formulazioni neutre: IT "Accesso Gratuito 10 Giorni", EN "Free 10 Days", ES "Acceso Gratuito 10 Días", FR "Accès Gratuit 10 Jours", DE "Kostenloser Zugang 10 Tage".
+- Aggiorna anche `src/pages/Home.tsx`, `src/pages/MyPlan.tsx`, qualsiasi `frozen.message`.
+- Le chiavi i18n interne come `cta.trial` possono restare (non visibili all'utente); cambia solo i valori.
+- Verifica con: `rg -in "trial|prova gratuita|free trial" src/` → solo le chiavi i18n devono comparire.
+
+
+
 ## CSAE / Sicurezza bambini
 **Sintomo:** Apple richiede policy CSAE o riferimenti a minori.
 **Soluzione:**
