@@ -263,7 +263,7 @@ const IAPDiagnosticsChecklist = ({
       status: bridgeStatus,
       title: ready ? "Bridge store collegato" : "Bridge store non disponibile",
       desc: ready
-        ? "Comunicazione con App Store / Play Store attiva."
+        ? (platform === "ios" ? "Comunicazione con App Store attiva." : "Comunicazione con lo store attiva.")
         : "Riapri l'app. Se il problema persiste, verifica la connessione internet.",
     },
     {
