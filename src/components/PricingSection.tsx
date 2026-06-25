@@ -1,15 +1,17 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { useIsNativeIOS, useIsNativeAndroid } from "@/hooks/useIsNativeApp";
+import { useIsNativeIOS, useIsNativeAndroid, useIsNativeApp } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
-import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
+import { Check, Zap, Gift, Send, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
+import { useInAppPurchases } from "@/hooks/useInAppPurchases";
+
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false, iapId: null },
@@ -34,6 +36,7 @@ const giftPlans = [
 
 const PricingSection = () => {
   const { t } = useLanguage();
+  const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   const isNativeAndroid = useIsNativeAndroid();
   const navigate = useNavigate();
@@ -41,6 +44,44 @@ const PricingSection = () => {
   const [giftPlan, setGiftPlan] = useState("oro");
   const [sending, setSending] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  // Apple 5.1.1(v): consenti l'acquisto IAP senza registrazione su iOS native
+  const { purchase, purchasing, restorePurchases, loading: iapLoading } = useInAppPurchases(undefined);
+
+  const handleGuestPurchase = async (iapId: string) => {
+    const tid = toast.loading("Apertura dello Store...", { duration: 8000 });
+    try {
+      const result = await purchase(iapId);
+      toast.dismiss(tid);
+      if (result.ok === true) {
+        toast.success("Acquisto completato! Registrati per sincronizzare l'acquisto su altri dispositivi.", { duration: 6000 });
+        // proponi registrazione opzionale post-acquisto
+        setTimeout(() => navigate("/login"), 1500);
+      } else if (result.ok === false && result.reason !== "cancelled") {
+        toast.error("Acquisto non riuscito. Riprova o usa 'Ripristina acquisti'.");
+      }
+    } catch (err: any) {
+      toast.dismiss(tid);
+      toast.error(err?.message || "Errore acquisto");
+    }
+  };
+
+  const handleGuestRestore = async () => {
+    const tid = toast.loading("Ripristino acquisti...");
+    try {
+      const ok = await restorePurchases();
+      toast.dismiss(tid);
+      if (ok) {
+        toast.success("Acquisti ripristinati. Accedi per associarli al tuo account.");
+        navigate("/login");
+      } else {
+        toast.info("Nessun acquisto da ripristinare");
+      }
+    } catch {
+      toast.dismiss(tid);
+      toast.error("Errore nel ripristino");
+    }
+  };
+
 
   const handleSendGift = async () => {
     if (!giftEmail || !giftEmail.includes("@")) {
@@ -147,12 +188,25 @@ const PricingSection = () => {
                 size="sm"
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
-                onClick={() => navigate("/login")}
+                disabled={purchasing === plan.iapId}
+                onClick={() => {
+                  // Apple 5.1.1(v): su iOS native consenti acquisto IAP senza login obbligatorio
+                  if (isNativeIOS && plan.iapId) {
+                    handleGuestPurchase(plan.iapId);
+                    return;
+                  }
+                  navigate("/login");
+                }}
               >
-                {plan.price ? t('pricing.choose') : t('pricing.startFree')}
+                {purchasing === plan.iapId ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  plan.price ? t('pricing.choose') : t('pricing.startFree')
+                )}
               </Button>
             </div>
           ))}
+
 
           {/* Casella REGALA — nascosta su iOS native (Apple 3.1.1: solo IAP) */}
           {!isNativeIOS && (
@@ -253,6 +307,27 @@ const PricingSection = () => {
               <a href="/privacy-eula#privacy" className="text-primary underline font-medium">Informativa Privacy</a>
             </p>
           </div>
+
+          {/* Apple 5.1.1(v): nota registrazione opzionale + Ripristina acquisti su iOS native */}
+          {isNativeIOS && (
+            <div className="mt-4 max-w-2xl mx-auto text-center space-y-3">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                La registrazione è <strong>facoltativa</strong>. Puoi acquistare un piano senza creare un account.
+                Registrati solo se vuoi accedere ai tuoi acquisti da più dispositivi o sincronizzare i tuoi contenuti.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGuestRestore}
+                disabled={iapLoading}
+                className="mx-auto"
+              >
+                {iapLoading ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RotateCcw className="h-3 w-3 mr-2" />}
+                Ripristina acquisti
+              </Button>
+            </div>
+          )}
+
         </div>
 
       </div>

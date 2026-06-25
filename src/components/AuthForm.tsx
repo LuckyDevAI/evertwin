@@ -671,7 +671,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         )}
       </form>
 
-      <div className="mt-6 text-center">
+      <div className="mt-6 text-center space-y-3">
         <button
           type="button"
           onClick={() => setIsLogin(!isLogin)}
@@ -681,7 +681,13 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             ? "Non hai un account? Abbonati"
             : "Hai già un account? Accedi"}
         </button>
+        {/* Apple 5.1.1(v): la registrazione è opzionale per gli acquisti IAP */}
+        <p className="text-[11px] text-muted-foreground leading-relaxed max-w-sm mx-auto">
+          La registrazione è facoltativa. Puoi acquistare un piano dalla schermata Piani senza creare un account.
+          Registrati solo se desideri accedere ai tuoi acquisti e contenuti da più dispositivi.
+        </p>
       </div>
+
       </>
       )}
     </div>
