@@ -307,6 +307,27 @@ const PricingSection = () => {
               <a href="/privacy-eula#privacy" className="text-primary underline font-medium">Informativa Privacy</a>
             </p>
           </div>
+
+          {/* Apple 5.1.1(v): nota registrazione opzionale + Ripristina acquisti su iOS native */}
+          {isNativeIOS && (
+            <div className="mt-4 max-w-2xl mx-auto text-center space-y-3">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                La registrazione è <strong>facoltativa</strong>. Puoi acquistare un piano senza creare un account.
+                Registrati solo se vuoi accedere ai tuoi acquisti da più dispositivi o sincronizzare i tuoi contenuti.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGuestRestore}
+                disabled={iapLoading}
+                className="mx-auto"
+              >
+                {iapLoading ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RotateCcw className="h-3 w-3 mr-2" />}
+                Ripristina acquisti
+              </Button>
+            </div>
+          )}
+
         </div>
 
       </div>
