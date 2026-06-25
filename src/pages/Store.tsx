@@ -226,9 +226,16 @@ const Store = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
-            </a>
+            {!isNativeAndroid && (
+              <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
+              </a>
+            )}
+            {!isNativeIOS && (
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-16" />
+              </a>
+            )}
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
