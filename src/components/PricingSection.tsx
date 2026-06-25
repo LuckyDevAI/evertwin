@@ -36,6 +36,7 @@ const giftPlans = [
 
 const PricingSection = () => {
   const { t } = useLanguage();
+  const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   const isNativeAndroid = useIsNativeAndroid();
   const navigate = useNavigate();
@@ -43,6 +44,44 @@ const PricingSection = () => {
   const [giftPlan, setGiftPlan] = useState("oro");
   const [sending, setSending] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  // Apple 5.1.1(v): consenti l'acquisto IAP senza registrazione su iOS native
+  const { purchase, purchasing, restorePurchases, loading: iapLoading } = useInAppPurchases(undefined);
+
+  const handleGuestPurchase = async (iapId: string) => {
+    const tid = toast.loading("Apertura dello Store...", { duration: 8000 });
+    try {
+      const result = await purchase(iapId);
+      toast.dismiss(tid);
+      if (result.ok === true) {
+        toast.success("Acquisto completato! Registrati per sincronizzare l'acquisto su altri dispositivi.", { duration: 6000 });
+        // proponi registrazione opzionale post-acquisto
+        setTimeout(() => navigate("/login"), 1500);
+      } else if (result.ok === false && result.reason !== "cancelled") {
+        toast.error("Acquisto non riuscito. Riprova o usa 'Ripristina acquisti'.");
+      }
+    } catch (err: any) {
+      toast.dismiss(tid);
+      toast.error(err?.message || "Errore acquisto");
+    }
+  };
+
+  const handleGuestRestore = async () => {
+    const tid = toast.loading("Ripristino acquisti...");
+    try {
+      const ok = await restorePurchases();
+      toast.dismiss(tid);
+      if (ok) {
+        toast.success("Acquisti ripristinati. Accedi per associarli al tuo account.");
+        navigate("/login");
+      } else {
+        toast.info("Nessun acquisto da ripristinare");
+      }
+    } catch {
+      toast.dismiss(tid);
+      toast.error("Errore nel ripristino");
+    }
+  };
+
 
   const handleSendGift = async () => {
     if (!giftEmail || !giftEmail.includes("@")) {
