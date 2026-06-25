@@ -1,15 +1,17 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { useIsNativeIOS, useIsNativeAndroid } from "@/hooks/useIsNativeApp";
+import { useIsNativeIOS, useIsNativeAndroid, useIsNativeApp } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
-import { Check, Zap, Gift, Send, Loader2 } from "lucide-react";
+import { Check, Zap, Gift, Send, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
+import { useInAppPurchases } from "@/hooks/useInAppPurchases";
+
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false, iapId: null },
