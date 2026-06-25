@@ -320,7 +320,7 @@ const Home = () => {
   const handleProfileUpdate = async (field: keyof ProfileData, value: string) => {
     if (!user) return;
     setProfileData(prev => ({ ...prev, [field]: value }));
-    await supabase.from("profiles").update({ [field]: value }).eq("user_id", user.id);
+    await supabase.from("profiles").update({ [field]: value } as any).eq("user_id", user.id);
   };
 
   const getDisplayName = () => {
