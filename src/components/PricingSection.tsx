@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
+import { useIsNativeIOS, useIsNativeAndroid } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
@@ -35,6 +35,7 @@ const giftPlans = [
 const PricingSection = () => {
   const { t } = useLanguage();
   const isNativeIOS = useIsNativeIOS();
+  const isNativeAndroid = useIsNativeAndroid();
   const navigate = useNavigate();
   const [giftEmail, setGiftEmail] = useState("");
   const [giftPlan, setGiftPlan] = useState("oro");
@@ -222,18 +223,29 @@ const PricingSection = () => {
           <p className="text-sm text-muted-foreground text-center font-medium">
             {isNativeIOS
               ? "I piani sono acquistabili esclusivamente tramite l'App Store"
-              : "I piani sono acquistabili esclusivamente tramite gli Store ufficiali"}
+              : isNativeAndroid
+                ? "I piani sono acquistabili esclusivamente tramite Google Play"
+                : "I piani sono acquistabili esclusivamente tramite gli Store ufficiali"}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-              <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
-            </a>
+            {!isNativeAndroid && (
+              <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
+              </a>
+            )}
+            {!isNativeIOS && (
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+              </a>
+            )}
           </div>
 
           {/* Apple-required subscription disclosure */}
           <div className="mt-6 max-w-2xl text-center text-xs text-muted-foreground leading-relaxed space-y-2">
             <p>
-              Il pagamento verrà addebitato sull'account App Store al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account App Store dopo l'acquisto.
+              {isNativeAndroid
+                ? "Il pagamento verrà addebitato sull'account Google Play al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account Google Play dopo l'acquisto."
+                : "Il pagamento verrà addebitato sull'account App Store al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account App Store dopo l'acquisto."}
             </p>
             <p>
               <a href="/privacy-eula#eula" className="text-primary underline font-medium">Termini di Uso (EULA)</a>

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crown, Loader2, Check, RotateCcw } from "lucide-react";
 import { useInAppPurchases } from "@/hooks/useInAppPurchases";
-import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
+import { useIsNativeApp, useIsNativeIOS, useIsNativeAndroid } from "@/hooks/useIsNativeApp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ interface FrozenPlansProps {
 const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
+  const isNativeAndroid = useIsNativeAndroid();
   const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
 
   const [errorDialog, setErrorDialog] = useState<PurchaseErrorInfo | null>(null);
@@ -213,9 +214,16 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
               Scarica l'app per gestire il tuo abbonamento
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-              <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
-                <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
-              </a>
+              {!isNativeAndroid && (
+                <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                  <img src={appStoreBadge} alt="Scarica su App Store" className="h-12" />
+                </a>
+              )}
+              {!isNativeIOS && (
+                <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-80">
+                  <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-12" />
+                </a>
+              )}
             </div>
           </CardContent>
         </Card>

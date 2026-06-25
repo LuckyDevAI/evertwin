@@ -7,7 +7,7 @@ import googlePlayBadge from "@/assets/google-play-badge.svg";
 import launchHero from "@/assets/launch-hero.jpg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
-import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
+import { useIsNativeIOS, useIsNativeAndroid } from "@/hooks/useIsNativeApp";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 /* ── countdown target ── */
@@ -42,6 +42,7 @@ const Store = () => {
   const navigate = useNavigate();
   const countdown = useCountdown(LAUNCH_DATE);
   const isNativeIOS = useIsNativeIOS();
+  const isNativeAndroid = useIsNativeAndroid();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -111,9 +112,16 @@ const Store = () => {
 
           {/* ── Store badges ── */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
-            </a>
+            {!isNativeAndroid && (
+              <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={appStoreBadge} alt="Scarica su App Store" className="h-14" />
+              </a>
+            )}
+            {!isNativeIOS && (
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-14" />
+              </a>
+            )}
           </div>
 
           {!isNativeIOS && (
@@ -218,9 +226,16 @@ const Store = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-            <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
-            </a>
+            {!isNativeAndroid && (
+              <a href={APP_STORE_EXTERNAL_URL} onClick={openAppStore} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={appStoreBadge} alt="Scarica su App Store" className="h-16" />
+              </a>
+            )}
+            {!isNativeIOS && (
+              <a href={GOOGLE_PLAY_EXTERNAL_URL} onClick={openGooglePlay} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
+                <img src={googlePlayBadge} alt="Scarica su Google Play" className="h-16" />
+              </a>
+            )}
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => navigate("/")}>

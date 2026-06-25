@@ -135,3 +135,15 @@ export const useIsNativeIOS = (): boolean => {
   const isNative = useIsNativeApp();
   return isNative && isIOSDevice();
 };
+
+/** Detect if running on Android */
+export const isAndroidDevice = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  return /Android/i.test(navigator.userAgent || '');
+};
+
+/** Hook: true when running inside a native Android wrapper */
+export const useIsNativeAndroid = (): boolean => {
+  const isNative = useIsNativeApp();
+  return isNative && isAndroidDevice();
+};
