@@ -246,3 +246,49 @@ Una registrazione dello schermo realizzata su iPhone fisico, che mostra il fluss
 Cordiali saluti,
 Il team di TopTickets
 ```
+
+---
+
+## Template 5.1.1(v) — Optional Registration for IAP (Gemello 3AI)
+
+### English (da inviare al Resolution Center)
+
+```
+Dear App Review Team,
+
+Thank you for the feedback referencing Guideline 5.1.1(v).
+
+In the current build, user registration is no longer required to purchase In-App Purchase products. All paid plans (storage subscriptions and the lifetime "Einstenio" tier) can be purchased directly from the in-app Pricing screen without creating an account.
+
+How to reproduce on a physical device:
+1. Launch the app and open the Pricing screen (visible on the home page, no login required).
+2. Tap any paid plan — the native StoreKit purchase sheet is presented immediately, tied to the reviewer's Apple ID.
+3. Complete the purchase. A confirmation toast invites — but does not require — the user to register if they wish to sync the purchase across multiple devices.
+4. A "Restore Purchases" button is also visible on the same public Pricing screen so users who purchased without an account can restore their entitlements on any device via their Apple ID.
+
+Registration is presented as strictly optional, both on the Pricing screen and on the Sign-In screen, with explicit copy: "Registration is optional. You can purchase a plan without creating an account. Register only if you wish to access your purchases from multiple devices."
+
+If the user later chooses to register, the purchased plan is automatically associated with the new account via Apple receipt validation (App Store Server API v2).
+
+Best regards,
+The Gemello 3AI Team
+```
+
+## Template 3.1.2(c) — Trial wording removed (Gemello 3AI)
+
+### English (da inviare al Resolution Center)
+
+```
+Dear App Review Team,
+
+Thank you for the feedback referencing Guideline 3.1.2(c).
+
+We have removed every use of the word "trial" (and its localized equivalents "prova gratuita", "essai gratuit", "prueba gratuita", "kostenlos testen") from the entire app and from all marketing copy bundled in the binary.
+
+The 10-day complimentary period of the FREE tier is now described with neutral terms such as "Free 10 Days" / "Accesso Gratuito 10 Giorni", and is clearly separated from the paid auto-renewable subscriptions. No discounted introductory price is presented as a "trial" anywhere in the app.
+
+All localized strings (IT/EN/ES/FR/DE and fallbacks) in src/i18n/translations.ts have been updated accordingly; a full-text search for "trial", "prova gratuita" and "free trial" in the user-visible copy returns no matches.
+
+Best regards,
+The Gemello 3AI Team
+```
