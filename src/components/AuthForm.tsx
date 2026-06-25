@@ -665,7 +665,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
               Accedi come revisore
             </Button>
             <p className="text-[11px] text-muted-foreground text-center mt-2">
-              Solo per App Store / Play Store review — flusso Email + Password
+              Solo per review degli store ufficiali — flusso Email + Password
             </p>
           </div>
         )}
