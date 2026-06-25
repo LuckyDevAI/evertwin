@@ -144,7 +144,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
     
     await supabase
       .from("profiles")
-      .update({ [field]: value })
+      .update({ [field]: value } as any)
       .eq("user_id", user.id);
   };
 
