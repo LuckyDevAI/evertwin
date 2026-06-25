@@ -188,12 +188,25 @@ const PricingSection = () => {
                 size="sm"
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
-                onClick={() => navigate("/login")}
+                disabled={purchasing === plan.iapId}
+                onClick={() => {
+                  // Apple 5.1.1(v): su iOS native consenti acquisto IAP senza login obbligatorio
+                  if (isNativeIOS && plan.iapId) {
+                    handleGuestPurchase(plan.iapId);
+                    return;
+                  }
+                  navigate("/login");
+                }}
               >
-                {plan.price ? t('pricing.choose') : t('pricing.startFree')}
+                {purchasing === plan.iapId ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  plan.price ? t('pricing.choose') : t('pricing.startFree')
+                )}
               </Button>
             </div>
           ))}
+
 
           {/* Casella REGALA — nascosta su iOS native (Apple 3.1.1: solo IAP) */}
           {!isNativeIOS && (
