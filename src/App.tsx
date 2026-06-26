@@ -38,6 +38,7 @@ const CsaePolicy = lazy(() => import("./pages/CsaePolicy"));
 const Gift = lazy(() => import("./pages/Gift"));
 const AdminBanners = lazy(() => import("./pages/AdminBanners"));
 const Explore = lazy(() => import("./pages/Explore"));
+const IosIapInfo = lazy(() => import("./pages/IosIapInfo"));
 
 const queryClient = new QueryClient();
 
