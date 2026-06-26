@@ -585,7 +585,7 @@ const Home = () => {
               <Snowflake className="h-10 w-10 text-destructive" />
             </div>
             <h1 className="text-2xl font-bold">{t('frozen.title')}</h1>
-            <p className="text-muted-foreground text-sm">{isNativeIOS ? "La tua accesso gratuito di 10 giorni è terminata. Per continuare a usare Gemello 3AI, attiva un abbonamento tramite l'App Store." : t('frozen.message')}</p>
+            <p className="text-muted-foreground text-sm">{isNativeIOS ? "Il tuo piano gratuito è terminato. Per continuare a usare Gemello 3AI, scegli un abbonamento tramite l'App Store." : t('frozen.message')}</p>
           </div>
 
           {/* Plans inline */}

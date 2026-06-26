@@ -32,7 +32,7 @@ const FEATURE_LABELS: Record<string, { label: string; icon: React.ElementType }>
 };
 
 const PLAN_LABELS: Record<string, string> = {
-  free: "FREE 10 GIORNI",
+  free: "PIANO GRATUITO",
   argento: "ARGENTO",
   oro: "ORO",
   platino: "PLATINO",

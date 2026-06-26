@@ -103,7 +103,7 @@ const Plans = () => {
               <div>
                 <p className="font-semibold text-destructive">Account Congelato</p>
                 <p className="text-sm text-muted-foreground">
-                  Il periodo di prova è scaduto. Scegli un piano per riattivare il tuo account.
+                  Il tuo piano gratuito è terminato. Scegli un abbonamento per riattivare il tuo account.
                 </p>
               </div>
             </CardContent>
