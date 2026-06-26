@@ -292,3 +292,53 @@ All localized strings (IT/EN/ES/FR/DE and fallbacks) in src/i18n/translations.ts
 Best regards,
 The Gemello 3AI Team
 ```
+
+---
+
+## Template 5.1.1(v) — Account-based IAP + Changelog (Gemello 3AI)
+
+Usa questo template quando Apple chiede chiarimenti sul perché la registrazione è necessaria per gli IAP, e includi sempre un **changelog puntuale** degli ultimi fix per dare evidenza concreta degli aggiornamenti.
+
+### English (Resolution Center reply)
+
+```
+Dear App Review Team,
+
+Thank you for the follow-up regarding Guideline 5.1.1(v). We would like to confirm how Gemello 3AI complies and summarize the latest fixes shipped in this build.
+
+All In-App Purchases are strictly account-based services.
+
+Every subscription tier (ARGENTO, ORO, PLATINO, PALLADIO, URANIO, PLUTONIO, EINSTENIO) unlocks features that cannot technically exist without a registered account:
+
+1. Cloud storage quota (5 GB → 300 GB) — encrypted memories, photos, videos and voice recordings stored server-side and bound to the user's account ID.
+2. Cross-device synchronization across iPhone, iPad and web, as required by Guideline 5.1.1.
+3. Restore Purchases — receipts must be reattached to the user on a new device.
+4. Digital legacy / heirs access — designated heirs gain access only via an authenticated account.
+5. Server-side AI memory — the AI digital twin persists learned context against the user's account.
+
+Features that do NOT require registration remain fully accessible:
+- /explore — games (Word Hunt, Crossword, Sudoku, Chess), workout & Tabata timers, AI assistants demo
+- Public pages: pricing, FAQ, EULA, Privacy Policy, CSAE policy, Sitemap
+- Full landing page with feature showcase
+
+Changelog — latest fixes shipped in this build:
+- Added a public reference page at /ios-iap-info explaining account-based IAP, accessible without login.
+- Removed every use of the word "trial" from the entire app and bundled marketing copy; replaced with neutral wording ("Free Plan" / "Piano Gratuito") across all 8 supported languages.
+- Updated frozen-plan messaging on Home and MyPlan to "Il tuo piano gratuito è terminato…" instead of trial-based copy.
+- Confirmed that on iOS native builds Stripe and Google Play options are hidden; only Apple In-App Purchase is exposed (Guideline 3.1.1).
+- Reviewer account review@eterny.demo is on the FROZEN plan so all "Subscribe" buttons remain visible and the full StoreKit flow can be tested in Sandbox.
+- Server-side receipt validation via App Store Server API v2 is active on the validate-purchase edge function.
+- Public footer on iOS native build hides evertwin.ai and Google Play references (static test guard enforces this).
+
+Public reference page: https://gemellodigitale.io/ios-iap-info
+
+Please let us know if any further clarification is needed.
+
+Best regards,
+The Gemello 3AI Team
+```
+
+### Note operative
+- Aggiorna il **Changelog** ogni volta che spedisci una nuova build: aggiungi una riga per ogni fix significativo (i18n, pagine pubbliche, guardie iOS, edge function, ecc.).
+- Mantieni il changelog puntuale (bullet), max 8 righe — Apple lo legge velocemente.
+- Cita sempre il link `/ios-iap-info` come riferimento permanente.
