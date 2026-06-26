@@ -16,7 +16,7 @@ import { format, differenceInDays, isPast } from "date-fns";
 import { it, enUS, es, fr, de } from "date-fns/locale";
 
 const PLANS = [
-  { value: "free", label: "FREE 10 GIORNI", storage: 1, price: 0 },
+  { value: "free", label: "PIANO GRATUITO", storage: 1, price: 0 },
   { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
   { value: "oro", label: "ORO", storage: 15, price: 20 },
   { value: "platino", label: "PLATINO", storage: 30, price: 30 },
