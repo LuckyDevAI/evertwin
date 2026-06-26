@@ -80,6 +80,7 @@ const AnimatedRoutes = () => {
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/csae-policy" element={<PublicRoute><CsaePolicy /></PublicRoute>} />
       <Route path="/gift" element={<PublicRoute><Gift /></PublicRoute>} />
+      <Route path="/ios-iap-info" element={<PublicRoute><IosIapInfo /></PublicRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
