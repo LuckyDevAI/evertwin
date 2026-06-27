@@ -367,9 +367,13 @@ serve(async (req) => {
     if (platform === "ios") {
       const appleResult = await verifyAppleTransaction(transactionId);
       if (!appleResult.valid) {
-        console.error(`[AUDIT] Apple verification FAILED: user=${userId}, tx=${transactionId}`);
+        console.error(`[AUDIT] Apple verification FAILED: user=${userId}, tx=${transactionId}, product=${productId}, reason=${appleResult.reason}, detail=${appleResult.detail}`);
         return new Response(
-          JSON.stringify({ error: "Verifica Apple fallita. Contatta il supporto." }),
+          JSON.stringify({
+            error: "Verifica Apple fallita. Contatta il supporto.",
+            reason: appleResult.reason,
+            detail: appleResult.detail,
+          }),
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
