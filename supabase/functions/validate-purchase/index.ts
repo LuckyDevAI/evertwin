@@ -317,7 +317,12 @@ serve(async (req) => {
     // Calculate dates
     const now = new Date();
     const expiresAt = new Date(now);
-    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+    if (productInfo.isLifetime) {
+      // Lifetime plan: set expiry far in the future (year 9999)
+      expiresAt.setFullYear(9999, 11, 31);
+    } else {
+      expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+    }
 
     // ── Server-side receipt validation ──
     if (platform === "ios") {
