@@ -208,49 +208,88 @@ async function verifyGoogleSubscription(
   }
 }
 
-async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number }> {
+async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number; reason?: string; detail?: string }> {
+  // Pre-flight: verify Apple secrets are configured
+  const keyId = Deno.env.get("APPLE_IAP_KEY_ID");
+  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID");
+  const privateKey = Deno.env.get("APPLE_IAP_PRIVATE_KEY");
+  const secretsPresent = {
+    APPLE_IAP_KEY_ID: !!keyId,
+    APPLE_IAP_ISSUER_ID: !!issuerId,
+    APPLE_IAP_PRIVATE_KEY: !!privateKey,
+    APPLE_IAP_PRIVATE_KEY_len: privateKey?.length ?? 0,
+  };
+  console.log(`[APPLE] Secrets presence: ${JSON.stringify(secretsPresent)}`);
+  if (!keyId || !issuerId || !privateKey) {
+    console.error(`[APPLE] Missing Apple IAP secrets — cannot validate transaction ${transactionId}`);
+    return { valid: false, reason: "missing_secrets", detail: JSON.stringify(secretsPresent) };
+  }
+
+  let jwt: string;
   try {
-    const jwt = await createAppleJWT();
+    jwt = await createAppleJWT();
+    console.log(`[APPLE] JWT created OK (len=${jwt.length}) for tx=${transactionId}`);
+  } catch (err: any) {
+    console.error(`[APPLE] JWT creation FAILED: ${err?.message || err}`);
+    return { valid: false, reason: "jwt_creation_failed", detail: String(err?.message || err) };
+  }
 
-    // Use production URL; fall back to sandbox if 4xx
-    const urls = [
-      `https://api.storekit.itunes.apple.com/inApps/v1/transactions/${transactionId}`,
-      `https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/${transactionId}`,
-    ];
+  const environments: Array<{ name: "production" | "sandbox"; url: string }> = [
+    { name: "production", url: `https://api.storekit.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
+    { name: "sandbox", url: `https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
+  ];
 
-    for (const url of urls) {
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${jwt}` },
-      });
+  const attempts: Array<{ env: string; status: number; bodySnippet?: string }> = [];
 
-      if (res.status === 404) continue; // try next environment
-      if (!res.ok) {
-        console.error(`Apple API ${url} returned ${res.status}: ${await res.text()}`);
+  try {
+    for (const env of environments) {
+      console.log(`[APPLE] → Calling ${env.name}: ${env.url}`);
+      let res: Response;
+      try {
+        res = await fetch(env.url, { headers: { Authorization: `Bearer ${jwt}` } });
+      } catch (fetchErr: any) {
+        console.error(`[APPLE] Network error on ${env.name}: ${fetchErr?.message || fetchErr}`);
+        attempts.push({ env: env.name, status: -1, bodySnippet: String(fetchErr?.message || fetchErr) });
         continue;
       }
 
-      const data = await res.json();
-      // The response contains a JWS-signed transaction; decode the payload
-      const signedTx = data.signedTransactionInfo;
-      if (!signedTx) return { valid: false };
+      console.log(`[APPLE] ← ${env.name} status=${res.status}`);
 
-      // Decode JWS payload (middle part) — Apple signs it, we trust their endpoint
-      const parts = signedTx.split(".");
-      const txPayload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (res.status === 200) {
+        const data = await res.json();
+        const signedTx = data.signedTransactionInfo;
+        if (!signedTx) {
+          console.error(`[APPLE] ${env.name} 200 but missing signedTransactionInfo: ${JSON.stringify(data).slice(0, 300)}`);
+          attempts.push({ env: env.name, status: 200, bodySnippet: "missing_signedTransactionInfo" });
+          continue;
+        }
+        const parts = signedTx.split(".");
+        const txPayload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+        console.log(`[APPLE] ✓ ${env.name} verified — productId=${txPayload.productId}, env=${txPayload.environment}, bundleId=${txPayload.bundleId}`);
+        return { valid: true, productId: txPayload.productId, expiresDate: txPayload.expiresDate };
+      }
 
-      console.log("Apple transaction payload:", JSON.stringify(txPayload));
+      // Read body for diagnostics (Apple returns JSON with errorCode + errorMessage)
+      let bodyText = "";
+      try { bodyText = await res.text(); } catch { /* ignore */ }
+      const snippet = bodyText.slice(0, 500);
+      attempts.push({ env: env.name, status: res.status, bodySnippet: snippet });
+      console.error(`[APPLE] ✗ ${env.name} status=${res.status} body=${snippet}`);
 
-      return {
-        valid: true,
-        productId: txPayload.productId,
-        expiresDate: txPayload.expiresDate,
-      };
+      if (res.status === 404) continue; // try next environment
+      if (res.status === 401) {
+        console.error(`[APPLE] 401 Unauthorized — JWT rejected by Apple. Check APPLE_IAP_KEY_ID / ISSUER_ID / PRIVATE_KEY / bundle id.`);
+        continue;
+      }
+      // For other non-2xx, still try fallback
     }
 
-    return { valid: false };
-  } catch (err) {
-    console.error("Apple verification error:", err);
-    return { valid: false };
+    const detail = JSON.stringify(attempts);
+    console.error(`[APPLE] All environments failed for tx=${transactionId} — attempts=${detail}`);
+    return { valid: false, reason: "all_envs_failed", detail };
+  } catch (err: any) {
+    console.error(`[APPLE] Unexpected verification error: ${err?.message || err}`);
+    return { valid: false, reason: "exception", detail: String(err?.message || err) };
   }
 }
 
