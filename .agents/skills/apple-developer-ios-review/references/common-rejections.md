@@ -138,3 +138,30 @@ In Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client
 4. Stesso ragionamento vale per **Apple Sign In** (BYOC vs managed).
 
 **Regola:** Se il cliente non ha un motivo esplicito di branding o compliance enterprise, preferire sempre le credenziali managed — eliminano questa intera classe di errori a ogni cambio dominio/broker.
+
+---
+
+## Guideline 2.1(b) — Post-purchase error toast (IAP completeness)
+
+**Sintomo Apple:** "dopo l'acquisto di un abbonamento è stato visualizzato un messaggio di errore" (tipicamente su iPad Air M3 / iPadOS 26+ in sandbox review).
+
+**Root cause ricorrenti in `supabase/functions/validate-purchase/index.ts`:**
+
+1. **Product ID mancante nella PRODUCT_MAP server-side.** Il client lo conosce (`SUBSCRIPTION_PRODUCTS` in `src/hooks/useInAppPurchases.ts`), ma se la edge function non lo mappa risponde `400 "Unknown product"` *dopo* che StoreKit ha già completato la transazione. Il reviewer vede un errore pur avendo pagato. Caso storico: `eterny_einstenio_lifetime` (lifetime) dimenticato.
+2. **Duplicate guard che ritorna 409.** In sandbox e in App Review StoreKit 2 rinvia le transazioni; il client mostra il toast d'errore anche se l'entitlement è già stato concesso.
+3. **`isLifetime` non gestito** → `expiresAt = now + 1 anno` su un piano vitalizio. Confonde anche il reviewer (mostra scadenza dove non dovrebbe).
+
+**Fix obbligatori:**
+- Mantenere la `PRODUCT_MAP` server-side **allineata 1:1** con `SUBSCRIPTION_PRODUCTS` del client. Ogni volta che si aggiunge un IAP, aggiungere riga server + flag `isLifetime` se serve.
+- Idempotenza: se esiste già una `subscription` attiva per quel `(user_id, plan)`, **ritornare 200 success con `{ alreadyActive: true }`** invece di 409. StoreKit può rinviare la stessa transazione.
+- Per piani lifetime impostare `expiresAt` molto in futuro (es. `setFullYear(9999, 11, 31)`), non +1 anno.
+
+**Verifica pre-submit:**
+```bash
+# Confronto rapido product ID client vs server
+grep -oE "eterny_[a-z_]+" src/hooks/useInAppPurchases.ts | sort -u
+grep -oE "eterny_[a-z_]+" supabase/functions/validate-purchase/index.ts | sort -u
+# I due output DEVONO coincidere
+```
+
+**Risposta Resolution Center:** vedi `resolution-center-templates.md` → sezione "Template 2.1(b) — Post-purchase error fix".
