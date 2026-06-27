@@ -8,13 +8,14 @@ const corsHeaders = {
 };
 
 // Map store product IDs to plan details
-const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly: number }> = {
+const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly: number; isLifetime?: boolean }> = {
   eterny_argent: { plan: "argento", storageGb: 5, priceYearly: 10 },
   eterny_oro: { plan: "oro", storageGb: 15, priceYearly: 20 },
   eterny_platino: { plan: "platino", storageGb: 30, priceYearly: 30 },
   eterny_palladio: { plan: "palladio", storageGb: 70, priceYearly: 50 },
   eterny_uranio: { plan: "uranio", storageGb: 120, priceYearly: 70 },
   eterny_plutonio: { plan: "plutonio", storageGb: 200, priceYearly: 100 },
+  eterny_einstenio_lifetime: { plan: "einstenio", storageGb: 300, priceYearly: 991, isLifetime: true },
 };
 
 // ── Apple App Store Server API v2 ──────────────────────────────
@@ -316,7 +317,12 @@ serve(async (req) => {
     // Calculate dates
     const now = new Date();
     const expiresAt = new Date(now);
-    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+    if (productInfo.isLifetime) {
+      // Lifetime plan: set expiry far in the future (year 9999)
+      expiresAt.setFullYear(9999, 11, 31);
+    } else {
+      expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+    }
 
     // ── Server-side receipt validation ──
     if (platform === "ios") {
@@ -371,10 +377,16 @@ serve(async (req) => {
       .maybeSingle();
 
     if (existingSub) {
-      console.warn(`[AUDIT] Duplicate purchase attempt: user=${userId}, product=${productId}, tx=${transactionId}`);
+      // Idempotent: Apple/StoreKit 2 may resend the same transaction. Treat as success.
+      console.log(`[IAP] Idempotent re-validation: user=${userId}, product=${productId}, tx=${transactionId} — already active, returning success`);
       return new Response(
-        JSON.stringify({ error: "Subscription already active for this plan" }),
-        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({
+          success: true,
+          plan: productInfo.plan,
+          storage_limit_gb: productInfo.storageGb,
+          alreadyActive: true,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
