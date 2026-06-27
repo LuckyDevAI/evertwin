@@ -59,6 +59,9 @@ description: Gestisce sottomissioni, risposte al Resolution Center, credenziali 
 - L'account recensione riesce a riprodurre il percorso descritto senza errori.
 - I prodotti IAP elencati in `references/iap-catalog.md` sono configurati in App Store Connect (solo Gemello 3AI).
 
+## App Store Connect text fields
+Quando produci testo destinato a campi App Store Connect ("Elementi da testare / What to Test", "Promotional Text", "Notes for Review"), usa **solo ASCII puro**: niente emoji, niente em-dash `—`, niente simbolo `€` (usa `EUR`), niente bullet `•`. Vedi `references/app-store-connect-text-fields.md`. Errore tipico: "contiene uno o piu caratteri non validi".
+
 ## References
 - `scripts/check-reviewer-frozen.sh` — pre-check obbligatorio stato reviewer FROZEN (Gemello 3AI)
 - `references/review-account.md` — credenziali e configurazione account recensione
@@ -66,3 +69,4 @@ description: Gestisce sottomissioni, risposte al Resolution Center, credenziali 
 - `references/iap-catalog.md` — catalogo prodotti In-App Purchase (Gemello 3AI)
 - `references/resolution-center-templates.md` — template di risposta IT/EN
 - `references/toptickets-auth-permissions-checklist.md` — login Apple/Google, biometria, `/permessi`, Info.plist (TopTickets)
+- `references/app-store-connect-text-fields.md` — regole ASCII per campi testo App Store Connect
