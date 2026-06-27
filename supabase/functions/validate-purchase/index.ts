@@ -377,10 +377,16 @@ serve(async (req) => {
       .maybeSingle();
 
     if (existingSub) {
-      console.warn(`[AUDIT] Duplicate purchase attempt: user=${userId}, product=${productId}, tx=${transactionId}`);
+      // Idempotent: Apple/StoreKit 2 may resend the same transaction. Treat as success.
+      console.log(`[IAP] Idempotent re-validation: user=${userId}, product=${productId}, tx=${transactionId} — already active, returning success`);
       return new Response(
-        JSON.stringify({ error: "Subscription already active for this plan" }),
-        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({
+          success: true,
+          plan: productInfo.plan,
+          storage_limit_gb: productInfo.storageGb,
+          alreadyActive: true,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
