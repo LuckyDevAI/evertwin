@@ -342,3 +342,40 @@ The Gemello 3AI Team
 - Aggiorna il **Changelog** ogni volta che spedisci una nuova build: aggiungi una riga per ogni fix significativo (i18n, pagine pubbliche, guardie iOS, edge function, ecc.).
 - Mantieni il changelog puntuale (bullet), max 8 righe — Apple lo legge velocemente.
 - Cita sempre il link `/ios-iap-info` come riferimento permanente.
+
+---
+
+## Template 2.1(b) — Post-purchase error fix (EN)
+
+Da usare quando Apple segnala "messaggio di errore dopo l'acquisto di un abbonamento". Personalizzare i bullet del CHANGELOG con i product ID effettivamente coinvolti.
+
+```
+Dear App Review Team,
+
+Thank you for the detailed report regarding Guideline 2.1(b) on <DEVICE> / <OS>. We reproduced the post-purchase error and have shipped a fix in this build.
+
+ROOT CAUSE (server-side receipt-validation bugs)
+
+1. The lifetime In-App Purchase "<TIER_LABEL>" (product ID: <PRODUCT_ID>) was missing from our server-side product map. Every purchase was rejected with "Unknown product" *after* StoreKit had already completed the transaction — exactly the error your reviewer observed.
+2. Our duplicate-purchase guard returned HTTP 409 whenever StoreKit 2 resent the same finalized transaction (a normal sandbox / App Review behavior). The client surfaced this as a generic error toast, even though the entitlement had already been granted.
+
+FIX SHIPPED IN THIS BUILD
+- Added <PRODUCT_ID> to the server product catalogue with correct storage tier and lifetime expiry.
+- Made the validation endpoint fully idempotent: resent transactions return HTTP 200 with { alreadyActive: true } instead of an error.
+- Server-side validation via App Store Server API v2 (signed ES256 JWT, bid = <BUNDLE_ID>) confirmed working for all tiers.
+
+REVIEWER STEPS TO RE-TEST
+1. Sign in with review@eterny.demo (FROZEN plan — all "Subscribe" buttons visible).
+2. Tap any plan, including the lifetime tier. The Apple sandbox sheet appears.
+3. Confirm the purchase. Entitlement is granted; no error toast.
+
+PAID APPS AGREEMENT
+Active and accepted in App Store Connect → Agreements, Tax, and Banking. All IAP products in "Ready to Submit" or "Approved" state.
+
+Reference: https://gemellodigitale.io/ios-iap-info
+
+Best regards,
+The Gemello 3AI Team
+```
+
+**Nota operativa:** prima di inviare la risposta, eseguire il diff descritto in `common-rejections.md` → "Guideline 2.1(b)" → "Verifica pre-submit" per garantire che `PRODUCT_MAP` server e `SUBSCRIPTION_PRODUCTS` client siano allineati.
