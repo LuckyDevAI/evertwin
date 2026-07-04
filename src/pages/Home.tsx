@@ -781,6 +781,12 @@ const Home = () => {
           <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
         </Suspense>
 
+        {/* Prompt "abilita accesso biometrico" — se supportato e non ancora configurato */}
+        <Suspense fallback={null}>
+          <BiometricEnrollPrompt />
+        </Suspense>
+
+
         {/* Promo line */}
         <p className="text-center text-sm text-muted-foreground">
           <span className="font-semibold text-primary">20+ Funzioni AI</span> e tante altre in arrivo. Abbonati subito per avere tutte le novità.
