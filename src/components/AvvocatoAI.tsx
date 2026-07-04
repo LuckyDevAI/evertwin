@@ -234,15 +234,16 @@ const AvvocatoAI = () => {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Chiedi informazioni su una legge, sentenza, normativa..."
-          className="min-h-[44px] max-h-[120px] resize-none"
-          rows={1}
+          className="min-h-[88px] max-h-[240px] resize-none"
+          rows={3}
         />
         <Button
           onClick={() => sendMessage(input)}
           disabled={!input.trim() || isLoading}
           size="icon"
-          className="flex-shrink-0 h-[44px] w-[44px]"
+          className="flex-shrink-0 h-[88px] w-[44px]"
         >
+
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
