@@ -79,6 +79,8 @@ const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"))
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
+const BiometricEnrollPrompt = lazy(() => import("@/components/BiometricEnrollPrompt"));
+
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
