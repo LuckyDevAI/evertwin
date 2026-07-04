@@ -50,24 +50,18 @@ const AvvocatoAI = () => {
     let assistantSoFar = "";
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        toast({ title: "Errore", description: "Sessione scaduta", variant: "destructive" });
-        setIsLoading(false);
-        return;
-      }
-
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
           body: JSON.stringify({ messages: allMessages }),
         }
       );
+
 
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({ error: "Errore" }));
