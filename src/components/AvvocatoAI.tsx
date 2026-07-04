@@ -174,21 +174,22 @@ const AvvocatoAI = () => {
       {/* Messages */}
       <div className="h-[350px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
         {messages.length === 0 && !isLoading ? (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-4">
-            <Scale className="h-12 w-12 opacity-50" />
-            <p className="text-sm text-center">Chiedi informazioni su leggi, sentenze e normativa italiana.</p>
-            <div className="flex flex-wrap gap-2 justify-center max-w-md">
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-2">
+            <Scale className="h-8 w-8 opacity-50" />
+            <p className="text-xs text-center">Esempi:</p>
+            <div className="flex flex-wrap gap-1.5 justify-center max-w-md">
               {SUGGESTIONS.slice(0, 3).map((s, i) => (
                 <button
                   key={i}
                   onClick={() => sendMessage(s)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-secondary/50 hover:bg-secondary text-foreground transition-colors text-left"
+                  className="text-[11px] px-2 py-1 rounded-full bg-secondary/50 hover:bg-secondary text-foreground transition-colors text-left"
                 >
-                  {s.length > 50 ? s.slice(0, 50) + "…" : s}
+                  {s.length > 40 ? s.slice(0, 40) + "…" : s}
                 </button>
               ))}
             </div>
           </div>
+
         ) : (
           messages.map((msg, i) => (
             <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
