@@ -46,6 +46,8 @@ verify_jwt = false
 [functions.avvocato-ai]
 verify_jwt = false
 
+
+
 [functions.calendar-save]
 verify_jwt = false
 

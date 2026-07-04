@@ -1,5 +1,4 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,12 +25,7 @@ REGOLE:
 - Cita sempre la fonte normativa specifica (articolo, comma, legge, decreto)
 - Quando citi una sentenza, indica: Corte, numero, data e massima
 - Se non sei sicuro di un riferimento preciso, dichiaralo esplicitamente
-- Fornisci riferimenti a siti ufficiali quando utile:
-  • normattiva.it (banca dati ufficiale)
-  • corfredicassazione.it
-  • gazzettaufficiale.it
-  • camera.it / senato.it
-  • eur-lex.europa.eu (normativa UE)
+- Fornisci riferimenti a siti ufficiali quando utile: normattiva.it, gazzettaufficiale.it, camera.it, senato.it, eur-lex.europa.eu
 - NON fornire consulenza legale personalizzata: sei uno strumento di ricerca e informazione
 - Suggerisci sempre di consultare un avvocato per casi specifici
 - Sii preciso, strutturato e chiaro nelle risposte
@@ -49,34 +43,14 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
 
-    // Authenticate user
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Autenticazione richiesta" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const authClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const token = authHeader.replace("Bearer ", "");
-    const { data: { user }, error: authError } = await authClient.auth.getUser(token);
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Utente non trovato" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
     const { messages: rawMessages } = await req.json();
     if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
       return new Response(JSON.stringify({ error: "Messaggi non validi" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    // Prevent prompt injection: strip system-role messages, only allow user/assistant
     const messages = rawMessages
       .filter((m: any) => m && typeof m === "object" && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(0, 50);
+      .slice(-30);
     if (messages.length === 0) {
       return new Response(JSON.stringify({ error: "Messaggi non validi" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -106,7 +80,7 @@ serve(async (req) => {
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (aiResponse.status === 402) {
-        return new Response(JSON.stringify({ error: "Crediti esauriti." }),
+        return new Response(JSON.stringify({ error: "Crediti AI esauriti. Contatta l'amministratore." }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       throw new Error(`AI error: ${aiResponse.status}`);
