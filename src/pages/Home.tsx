@@ -79,6 +79,8 @@ const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"))
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
+const BiometricEnrollPrompt = lazy(() => import("@/components/BiometricEnrollPrompt"));
+
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-8">
@@ -778,6 +780,12 @@ const Home = () => {
         <Suspense fallback={null}>
           <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
         </Suspense>
+
+        {/* Prompt "abilita accesso biometrico" — se supportato e non ancora configurato */}
+        <Suspense fallback={null}>
+          <BiometricEnrollPrompt />
+        </Suspense>
+
 
         {/* Promo line */}
         <p className="text-center text-sm text-muted-foreground">
