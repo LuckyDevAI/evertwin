@@ -222,40 +222,45 @@ const Home = () => {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        if (session?.user && isSessionExpired()) {
-          supabase.auth.signOut();
+        if (event === "SIGNED_OUT") {
           clearSessionStart();
           setUser(null);
           setLoading(false);
           return;
         }
-        // Record login timestamp on sign-in
-        if (event === "SIGNED_IN" && session?.user) {
-          recordSessionStart();
-        }
-        if (event === "SIGNED_OUT") {
-          clearSessionStart();
+        if (session?.user) {
+          // Rolling 30-day: aggiorna il timestamp su ogni evento con sessione attiva
+          // (SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED, INITIAL_SESSION).
+          if (isSessionExpired()) {
+            supabase.auth.signOut();
+            clearSessionStart();
+            setUser(null);
+            setLoading(false);
+            return;
+          }
+          recordSessionStart(true);
         }
         setUser(session?.user ?? null);
         setLoading(false);
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user && isSessionExpired()) {
-        supabase.auth.signOut();
-        clearSessionStart();
-        setUser(null);
-        setLoading(false);
-        return;
-      }
       if (session?.user) {
-        recordSessionStart();
+        if (isSessionExpired()) {
+          supabase.auth.signOut();
+          clearSessionStart();
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+        recordSessionStart(true);
       }
       setUser(session?.user ?? null);
       setLoading(false);
     });
     return () => subscription.unsubscribe();
   }, []);
+
 
   useEffect(() => {
     if (!user) return;
