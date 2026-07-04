@@ -4,13 +4,15 @@ export const OAUTH_PENDING_KEY = "eterny_oauth_pending";
 
 const canUseStorage = () => typeof window !== "undefined" && typeof localStorage !== "undefined";
 
-export const recordSessionStart = (force = false) => {
+/**
+ * Aggiorna il timestamp di ultima attività di sessione.
+ * Chiamato su SIGNED_IN, TOKEN_REFRESHED e al bootstrap dell'app.
+ * Il parametro `force` è mantenuto per retro-compatibilità ma il timestamp
+ * viene comunque sempre aggiornato (finestra rolling di 30 giorni dall'ULTIMA attività).
+ */
+export const recordSessionStart = (_force = false) => {
   if (!canUseStorage()) return;
-
-  const current = localStorage.getItem(SESSION_LOGIN_KEY);
-  if (!current || force) {
-    localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
-  }
+  localStorage.setItem(SESSION_LOGIN_KEY, Date.now().toString());
 };
 
 export const clearSessionStart = () => {
