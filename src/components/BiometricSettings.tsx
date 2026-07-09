@@ -21,7 +21,10 @@ const BiometricSettings = () => {
   useEffect(() => {
     const native = hasNativePasskeySupport();
     setNativePasskey(native);
-    setSupported(native || browserSupportsWebAuthn());
+    // In iOS native WebView senza bridge Passkey, WebAuthn non funziona:
+    // segnala esplicitamente non-supportato invece di mostrare un flow che fallisce.
+    const iosNativeWithoutBridge = isNativeApp() && isIOSDevice() && !native;
+    setSupported(!iosNativeWithoutBridge && (native || browserSupportsWebAuthn()));
     loadCredentials();
   }, []);
 
