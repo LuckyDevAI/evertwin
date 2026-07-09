@@ -26,8 +26,14 @@ const BiometricEnrollPrompt = () => {
     let cancelled = false;
 
     const check = async () => {
-      // Deve essere supportato
-      const supported = hasNativePasskeySupport() || browserSupportsWebAuthn();
+      // In iOS native WebView WebAuthn richiede Associated Domains configurato;
+      // se il bridge nativo Passkey non è disponibile la registrazione fallisce
+      // sempre con "Registrazione annullata". Meglio non mostrare il prompt.
+      const nativePasskey = hasNativePasskeySupport();
+      const iosNativeWithoutBridge = isNativeApp() && isIOSDevice() && !nativePasskey;
+      if (iosNativeWithoutBridge) return;
+
+      const supported = nativePasskey || browserSupportsWebAuthn();
       if (!supported) return;
 
       // Rispetta il "non mostrare più per un po'"
