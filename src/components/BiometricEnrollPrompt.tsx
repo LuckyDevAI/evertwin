@@ -8,6 +8,7 @@ import {
   getBiometricCredentials,
 } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
+import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
 
 const DISMISS_KEY = "eterny_biometric_prompt_dismissed_v1";
 const DISMISS_DAYS = 7; // Ripropone dopo 7 giorni se rifiutato
