@@ -9,6 +9,7 @@ import {
   deleteBiometricCredential,
 } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
+import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
 
 const BiometricSettings = () => {
   const [supported, setSupported] = useState(false);
