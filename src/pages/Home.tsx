@@ -26,7 +26,8 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
-import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
+import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
+const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 
 // Lazy-loaded components to reduce main bundle size and FID
