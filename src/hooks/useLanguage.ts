@@ -31,6 +31,7 @@ function getInitialLanguage(): LanguageId {
 
 export function useLanguage() {
   const [currentLanguage, setCurrentLanguage] = useState<LanguageId>(getInitialLanguage);
+  const hydratedFromCloudRef = useRef(false);
 
   // Subscribe to global language changes (other components / other tabs)
   useEffect(() => {
@@ -53,9 +54,45 @@ export function useLanguage() {
     };
   }, []);
 
+  // Cloud sync: hydrate from profile on login, then persist changes
+  useEffect(() => {
+    let cancelled = false;
+    const hydrate = async (userId: string) => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('language')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (cancelled) return;
+      const cloudLang = data?.language as LanguageId | null | undefined;
+      hydratedFromCloudRef.current = true;
+      if (cloudLang && languages.some(l => l.id === cloudLang) && cloudLang !== currentLanguage) {
+        localStorage.setItem(STORAGE_KEY, cloudLang);
+        setCurrentLanguage(cloudLang);
+        window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: cloudLang }));
+      }
+    };
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) hydrate(session.user.id);
+      else hydratedFromCloudRef.current = true;
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_evt, session) => {
+      if (session?.user) hydrate(session.user.id);
+    });
+    return () => { cancelled = true; subscription.unsubscribe(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, currentLanguage);
     document.documentElement.lang = currentLanguage;
+    // Persist to cloud on every change (only after cloud hydration)
+    if (!hydratedFromCloudRef.current) return;
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      await supabase.from('profiles').update({ language: currentLanguage }).eq('user_id', user.id);
+    })();
   }, [currentLanguage]);
 
   // Update SEO meta tags based on language and domain
