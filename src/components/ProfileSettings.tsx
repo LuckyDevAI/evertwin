@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Calendar, Loader2, Save, AlertCircle, LogOut } from "lucide-react";
+import { Calendar, Loader2, AlertCircle, LogOut, Cloud, CheckCircle2 } from "lucide-react";
 import DeleteAccountButton from "@/components/DeleteAccountButton";
 import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
