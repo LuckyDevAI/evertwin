@@ -9,6 +9,8 @@ import RoleGuard from "./components/RoleGuard";
 import LegalGuard from "./components/LegalGuard";
 import PublicRoute from "./components/PublicRoute";
 import { useOneSignal } from "./hooks/useOneSignal";
+import { useSessionKeepAlive } from "./hooks/useSessionKeepAlive";
+
 import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
 import NativeSplashScreen, { SPLASH_KEY } from "./components/NativeSplashScreen";
@@ -44,8 +46,10 @@ const queryClient = new QueryClient();
 
 const AppInner = () => {
   useOneSignal();
+  useSessionKeepAlive();
   return null;
 };
+
 
 /** Routes that should never show onboarding/splash overlays */
 const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info"];

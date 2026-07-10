@@ -1078,6 +1078,7 @@ export type Database = {
           relationship: string | null
           release_active: boolean | null
           release_mode: string | null
+          theme: string | null
           updated_at: string
           user_id: string
         }
@@ -1095,6 +1096,7 @@ export type Database = {
           relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
+          theme?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1112,6 +1114,7 @@ export type Database = {
           relationship?: string | null
           release_active?: boolean | null
           release_mode?: string | null
+          theme?: string | null
           updated_at?: string
           user_id?: string
         }
