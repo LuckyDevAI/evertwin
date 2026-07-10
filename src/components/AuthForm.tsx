@@ -62,6 +62,14 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
+  // Native passkey bridge is injected asynchronously; re-check when native
+  // detection settles so the biometric button appears on Android native only.
+  useEffect(() => {
+    if (isNative) {
+      setNativePasskeyReady(hasNativePasskeySupport());
+    }
+  }, [isNative]);
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
 
