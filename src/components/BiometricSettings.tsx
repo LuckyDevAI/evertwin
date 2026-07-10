@@ -71,11 +71,13 @@ const BiometricSettings = () => {
     }
   };
 
+  if (iosNativeWithoutBridge) return null;
+
   if (!supported) {
     return (
       <div className="p-4 rounded-lg bg-secondary/50 border border-border text-sm text-muted-foreground">
         <Fingerprint className="h-5 w-5 mb-2" />
-        Il tuo browser o dispositivo non supporta l'autenticazione biometrica (WebAuthn).
+        Il tuo browser o dispositivo non supporta l'autenticazione rapida (WebAuthn).
       </div>
     );
   }
