@@ -201,14 +201,15 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         </div>
       </div>
 
-      <Button onClick={saveProfile} disabled={saving} variant="glow">
-        {saving ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {saveStatus === "saving" ? (
+          <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Salvataggio in cloud…</>
+        ) : saveStatus === "saved" ? (
+          <><CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> Sincronizzato</>
         ) : (
-          <Save className="h-4 w-4" />
+          <><Cloud className="h-3.5 w-3.5" /> Le modifiche vengono salvate automaticamente in cloud</>
         )}
-        {t('settings.save')}
-      </Button>
+      </div>
 
       {/* AI Consent Toggle — always reachable (Apple App Review) */}
       <AIConsentToggle />
