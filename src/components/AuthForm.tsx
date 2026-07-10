@@ -492,8 +492,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Native only (show even if email empty, will use saved email) */}
-      {isLogin && isNative && biometricSupported && (
+      {/* Biometric Login - Android native with Passkey bridge only.
+          Hidden on iOS native because WebToNative does not expose the
+          native Passkey bridge yet, so WebAuthn in iOS WebView fails. */}
+      {isLogin && isNative && !isNativeIOS && nativePasskeyReady && (
         <Button
           type="button"
           variant="outline"
