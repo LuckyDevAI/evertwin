@@ -49,7 +49,7 @@ const RP_ID = typeof window !== "undefined" ? window.location.hostname : "localh
 export async function registerBiometric(): Promise<boolean> {
   const useNative = hasNativePasskeySupport();
   if (!useNative && !browserSupportsWebAuthn()) {
-    throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
+    throw new Error("Autenticazione rapida non supportata su questo dispositivo");
   }
 
   // 1. Get challenge from server
@@ -153,7 +153,7 @@ export async function registerBiometric(): Promise<boolean> {
 export async function authenticateWithBiometric(email: string): Promise<string | null> {
   const useNative = hasNativePasskeySupport();
   if (!useNative && !browserSupportsWebAuthn()) {
-    throw new Error("Il tuo browser non supporta l'autenticazione biometrica");
+    throw new Error("Autenticazione rapida non supportata su questo dispositivo");
   }
 
   // 1. Get challenge from server (no auth needed)
