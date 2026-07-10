@@ -111,10 +111,10 @@ serve(async (req) => {
     </p>
 
     <div style="margin:24px 0;">
-      <a href="https://apps.apple.com" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(255,215,0,0.3);">
+      <a href="https://apps.apple.com/it/app/gemello-3ai/id6759787229" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(255,215,0,0.3);">
         📱 App Store
       </a>
-      <a href="https://play.google.com" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,rgb(5,255,3),rgb(3,5,255));color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(5,255,3,0.3);">
+      <a href="https://play.google.com/store/apps/details?id=com.gemellodigitale.app" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,rgb(5,255,3),rgb(3,5,255));color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(5,255,3,0.3);">
         📱 Google Play
       </a>
     </div>
