@@ -29,6 +29,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
+  const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
