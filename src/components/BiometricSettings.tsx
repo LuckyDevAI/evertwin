@@ -15,6 +15,7 @@ import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
 const BiometricSettings = () => {
   const [supported, setSupported] = useState(false);
   const [nativePasskey, setNativePasskey] = useState(false);
+  const [iosNativeWithoutBridge, setIosNativeWithoutBridge] = useState(false);
   const [credentials, setCredentials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
