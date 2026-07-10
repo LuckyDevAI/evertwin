@@ -311,7 +311,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     // Try to use saved email if field is empty
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
     if (!biometricEmail) {
-      toast.error("Inserisci la tua email per l'accesso biometrico");
+      toast.error("Inserisci la tua email per l'accesso rapido");
       return;
     }
 
@@ -346,7 +346,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             if (!error) {
               localStorage.setItem("eterny_last_email", biometricEmail);
               recordSessionStart(true);
-              toast.success("Accesso biometrico riuscito!");
+              toast.success("Accesso rapido riuscito!");
               onSuccess?.();
               return;
             }
@@ -362,7 +362,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           if (!error) {
             localStorage.setItem("eterny_last_email", biometricEmail);
             recordSessionStart(true);
-            toast.success("Accesso biometrico riuscito!");
+            toast.success("Accesso rapido riuscito!");
             onSuccess?.();
             return;
           }
@@ -376,9 +376,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     } catch (error: any) {
       console.error("Biometric login error:", error);
       if (error.name === "NotAllowedError") {
-        toast.error("Autenticazione biometrica annullata");
+        toast.error("Autenticazione rapida annullata");
       } else {
-        toast.error(error.message || "Errore nell'accesso biometrico");
+        toast.error(error.message || "Errore nell'accesso rapido");
       }
     } finally {
       setBiometricLoading(false);
