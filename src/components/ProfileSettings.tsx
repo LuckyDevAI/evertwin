@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Calendar, Loader2, Save, AlertCircle, LogOut } from "lucide-react";
+import { Calendar, Loader2, AlertCircle, LogOut, Cloud, CheckCircle2 } from "lucide-react";
 import DeleteAccountButton from "@/components/DeleteAccountButton";
 import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -23,7 +23,7 @@ interface ProfileSettingsProps {
 
 const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [profile, setProfile] = useState<ProfileData>({
     birth_date: null,
     death_date: null,
@@ -31,15 +31,24 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
     release_active: false,
   });
   const { t } = useLanguage();
+  const userIdRef = useRef<string | null>(null);
+  const hydratedRef = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     fetchProfile();
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
   }, []);
 
   const fetchProfile = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+      userIdRef.current = user.id;
 
       const { data, error } = await supabase
         .from("profiles")
@@ -61,35 +70,39 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
       console.error("Error fetching profile:", error);
     } finally {
       setLoading(false);
+      // Allow auto-save only after first hydration to avoid overwriting on mount
+      setTimeout(() => { hydratedRef.current = true; }, 0);
     }
   };
 
-  const saveProfile = async () => {
-    setSaving(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error(t('common.notAuthenticated'));
-
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          birth_date: profile.birth_date || null,
-          death_date: profile.death_date || null,
-          release_mode: profile.release_mode,
-          release_active: profile.release_active,
-        })
-        .eq("user_id", user.id);
-
-      if (error) throw error;
-      toast.success(t('settings.saved'));
-      onSave?.();
-    } catch (error: any) {
-      console.error("Error saving profile:", error);
-      toast.error(t('settings.error'));
-    } finally {
-      setSaving(false);
-    }
-  };
+  // Auto-save on every profile change (debounced) → sync in cloud
+  useEffect(() => {
+    if (!hydratedRef.current || !userIdRef.current) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    setSaveStatus("saving");
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            birth_date: profile.birth_date || null,
+            death_date: profile.death_date || null,
+            release_mode: profile.release_mode,
+            release_active: profile.release_active,
+          })
+          .eq("user_id", userIdRef.current!);
+        if (error) throw error;
+        setSaveStatus("saved");
+        onSave?.();
+        if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+        savedTimerRef.current = setTimeout(() => setSaveStatus("idle"), 1800);
+      } catch (error: any) {
+        console.error("Error auto-saving profile:", error);
+        toast.error(t('settings.error'));
+        setSaveStatus("idle");
+      }
+    }, 600);
+  }, [profile, onSave, t]);
 
   if (loading) {
     return (
@@ -188,14 +201,15 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
         </div>
       </div>
 
-      <Button onClick={saveProfile} disabled={saving} variant="glow">
-        {saving ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {saveStatus === "saving" ? (
+          <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Salvataggio in cloud…</>
+        ) : saveStatus === "saved" ? (
+          <><CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> Sincronizzato</>
         ) : (
-          <Save className="h-4 w-4" />
+          <><Cloud className="h-3.5 w-3.5" /> Le modifiche vengono salvate automaticamente in cloud</>
         )}
-        {t('settings.save')}
-      </Button>
+      </div>
 
       {/* AI Consent Toggle — always reachable (Apple App Review) */}
       <AIConsentToggle />
