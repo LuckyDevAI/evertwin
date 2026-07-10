@@ -1,6 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import Navbar from "@/components/Navbar";
-import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png";
+import gemelloDigitaleBanner from "@/assets/gemello-digitale-logo.png.asset.json";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
