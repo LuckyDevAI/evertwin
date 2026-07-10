@@ -23,7 +23,7 @@ interface ProfileSettingsProps {
 
 const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [profile, setProfile] = useState<ProfileData>({
     birth_date: null,
     death_date: null,
@@ -31,15 +31,24 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
     release_active: false,
   });
   const { t } = useLanguage();
+  const userIdRef = useRef<string | null>(null);
+  const hydratedRef = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     fetchProfile();
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
   }, []);
 
   const fetchProfile = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+      userIdRef.current = user.id;
 
       const { data, error } = await supabase
         .from("profiles")
@@ -61,35 +70,39 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
       console.error("Error fetching profile:", error);
     } finally {
       setLoading(false);
+      // Allow auto-save only after first hydration to avoid overwriting on mount
+      setTimeout(() => { hydratedRef.current = true; }, 0);
     }
   };
 
-  const saveProfile = async () => {
-    setSaving(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error(t('common.notAuthenticated'));
-
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          birth_date: profile.birth_date || null,
-          death_date: profile.death_date || null,
-          release_mode: profile.release_mode,
-          release_active: profile.release_active,
-        })
-        .eq("user_id", user.id);
-
-      if (error) throw error;
-      toast.success(t('settings.saved'));
-      onSave?.();
-    } catch (error: any) {
-      console.error("Error saving profile:", error);
-      toast.error(t('settings.error'));
-    } finally {
-      setSaving(false);
-    }
-  };
+  // Auto-save on every profile change (debounced) → sync in cloud
+  useEffect(() => {
+    if (!hydratedRef.current || !userIdRef.current) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    setSaveStatus("saving");
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            birth_date: profile.birth_date || null,
+            death_date: profile.death_date || null,
+            release_mode: profile.release_mode,
+            release_active: profile.release_active,
+          })
+          .eq("user_id", userIdRef.current!);
+        if (error) throw error;
+        setSaveStatus("saved");
+        onSave?.();
+        if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+        savedTimerRef.current = setTimeout(() => setSaveStatus("idle"), 1800);
+      } catch (error: any) {
+        console.error("Error auto-saving profile:", error);
+        toast.error(t('settings.error'));
+        setSaveStatus("idle");
+      }
+    }, 600);
+  }, [profile, onSave, t]);
 
   if (loading) {
     return (
