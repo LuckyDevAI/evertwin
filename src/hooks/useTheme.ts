@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { isNativeApp } from '@/hooks/useIsNativeApp';
+import { supabase } from '@/integrations/supabase/client';
+
 
 export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'earth' | 'rainbow' | 'mobile';
 
