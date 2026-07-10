@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Fingerprint, Loader2, Trash2, Plus, Smartphone, Cloud } from "lucide-react";
@@ -14,6 +15,7 @@ import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
 const BiometricSettings = () => {
   const [supported, setSupported] = useState(false);
   const [nativePasskey, setNativePasskey] = useState(false);
+  const [iosNativeWithoutBridge, setIosNativeWithoutBridge] = useState(false);
   const [credentials, setCredentials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
@@ -21,10 +23,12 @@ const BiometricSettings = () => {
   useEffect(() => {
     const native = hasNativePasskeySupport();
     setNativePasskey(native);
-    // In iOS native WebView senza bridge Passkey, WebAuthn non funziona:
-    // segnala esplicitamente non-supportato invece di mostrare un flow che fallisce.
-    const iosNativeWithoutBridge = isNativeApp() && isIOSDevice() && !native;
-    setSupported(!iosNativeWithoutBridge && (native || browserSupportsWebAuthn()));
+    // WebToNative iOS currently does not expose a native Passkey bridge,
+    // so WebAuthn in iOS WebView fails. Hide this section entirely on
+    // iOS native without the bridge to avoid misleading biometric labels.
+    const unsupported = isNativeApp() && isIOSDevice() && !native;
+    setIosNativeWithoutBridge(unsupported);
+    setSupported(!unsupported && (native || browserSupportsWebAuthn()));
     loadCredentials();
   }, []);
 
@@ -67,11 +71,13 @@ const BiometricSettings = () => {
     }
   };
 
+  if (iosNativeWithoutBridge) return null;
+
   if (!supported) {
     return (
       <div className="p-4 rounded-lg bg-secondary/50 border border-border text-sm text-muted-foreground">
         <Fingerprint className="h-5 w-5 mb-2" />
-        Il tuo browser o dispositivo non supporta l'autenticazione biometrica (WebAuthn).
+        Il tuo browser o dispositivo non supporta l'autenticazione rapida (WebAuthn).
       </div>
     );
   }

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck, KeyRound } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
+import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
@@ -28,6 +29,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
+  const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
@@ -59,6 +61,14 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     const savedEmail = localStorage.getItem("eterny_last_email");
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
+
+  // Native passkey bridge is injected asynchronously; re-check when native
+  // detection settles so the biometric button appears on Android native only.
+  useEffect(() => {
+    if (isNative) {
+      setNativePasskeyReady(hasNativePasskeySupport());
+    }
+  }, [isNative]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -301,7 +311,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     // Try to use saved email if field is empty
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
     if (!biometricEmail) {
-      toast.error("Inserisci la tua email per l'accesso biometrico");
+      toast.error("Inserisci la tua email per l'accesso rapido");
       return;
     }
 
@@ -336,7 +346,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             if (!error) {
               localStorage.setItem("eterny_last_email", biometricEmail);
               recordSessionStart(true);
-              toast.success("Accesso biometrico riuscito!");
+              toast.success("Accesso rapido riuscito!");
               onSuccess?.();
               return;
             }
@@ -352,7 +362,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           if (!error) {
             localStorage.setItem("eterny_last_email", biometricEmail);
             recordSessionStart(true);
-            toast.success("Accesso biometrico riuscito!");
+            toast.success("Accesso rapido riuscito!");
             onSuccess?.();
             return;
           }
@@ -366,9 +376,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     } catch (error: any) {
       console.error("Biometric login error:", error);
       if (error.name === "NotAllowedError") {
-        toast.error("Autenticazione biometrica annullata");
+        toast.error("Autenticazione rapida annullata");
       } else {
-        toast.error(error.message || "Errore nell'accesso biometrico");
+        toast.error(error.message || "Errore nell'accesso rapido");
       }
     } finally {
       setBiometricLoading(false);
@@ -482,8 +492,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Native only (show even if email empty, will use saved email) */}
-      {isLogin && isNative && biometricSupported && (
+      {/* Biometric Login - Android native with Passkey bridge only.
+          Hidden on iOS native because WebToNative does not expose the
+          native Passkey bridge yet, so WebAuthn in iOS WebView fails. */}
+      {isLogin && isNative && !isNativeIOS && nativePasskeyReady && (
         <Button
           type="button"
           variant="outline"
