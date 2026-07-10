@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { LanguageId, languages, translations } from '@/i18n/translations';
+import { supabase } from '@/integrations/supabase/client';
 
 const STORAGE_KEY = 'gemello-language';
 const EVENT_NAME = 'gemello-language-change';
