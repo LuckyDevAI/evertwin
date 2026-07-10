@@ -291,8 +291,64 @@ export function useTheme() {
     }
   }, [currentTheme, forcedMobilePreview]);
 
+  // Sync theme with user profile (cross-device persistence)
+  const userIdRef = useRef<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (forcedMobilePreview) return;
+
+    const loadFromProfile = async (userId: string) => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('theme')
+        .eq('user_id', userId)
+        .maybeSingle();
+      const remote = (data as any)?.theme as ThemeId | null | undefined;
+      if (remote && themes.some(t => t.id === remote)) {
+        hydratedRef.current = true;
+        setCurrentTheme(remote);
+      } else {
+        // Push local theme up to profile if remote is empty
+        const local = (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY)) as ThemeId | null;
+        if (local && themes.some(t => t.id === local)) {
+          await (supabase.from('profiles') as any)
+            .update({ theme: local })
+            .eq('user_id', userId);
+        }
+        hydratedRef.current = true;
+      }
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        userIdRef.current = session.user.id;
+        loadFromProfile(session.user.id);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session?.user && session.user.id !== userIdRef.current) {
+        userIdRef.current = session.user.id;
+        hydratedRef.current = false;
+        loadFromProfile(session.user.id);
+      } else if (!session) {
+        userIdRef.current = null;
+        hydratedRef.current = false;
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [forcedMobilePreview]);
+
   const setTheme = (themeId: ThemeId) => {
     setCurrentTheme(themeId);
+    const uid = userIdRef.current;
+    if (uid && !forcedMobilePreview) {
+      void (supabase.from('profiles') as any)
+        .update({ theme: themeId })
+        .eq('user_id', uid);
+    }
   };
 
   return {
@@ -301,3 +357,4 @@ export function useTheme() {
     themes,
   };
 }
+
