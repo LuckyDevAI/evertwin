@@ -200,6 +200,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     pushRecent(label);
     // Controlled mode: render inline below the pills via parent
     if (onSelectTab && !game) {
+      // Auto-open the category containing this function so inline content renders
+      const parentCat = visibleCategories.find(c => c.items.some(it => it.label === label));
+      if (parentCat) setOpenCat(parentCat.id);
       onSelectTab(tab);
       return;
     }
