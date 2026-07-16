@@ -185,14 +185,11 @@ const Home = () => {
       return;
     }
 
-    // Handle ?tab= deep link
+    // Handle ?tab= deep link — keep in URL so refresh/new session restores it
     const tabParam = searchParams.get("tab") as TabId | null;
     if (tabParam) {
       setActiveTab(tabParam);
       if (isNative) setNativeFullscreen(true);
-      sanitizedParams.delete("tab");
-      // Preserve ?game= so GamesSection can deep-link directly into a game
-      setSearchParams(sanitizedParams, { replace: true });
     }
 
     if (searchParams.get("voice") === "true" && user) {
@@ -202,6 +199,15 @@ const Home = () => {
       setSearchParams(sanitizedParams, { replace: true });
     }
   }, [searchParams, user, setSearchParams, isNative]);
+
+  // Keep ?tab= in URL in sync with activeTab so refresh/new session restores it
+  useEffect(() => {
+    if (!activeTab) return;
+    if (searchParams.get("tab") === activeTab) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", activeTab);
+    setSearchParams(next, { replace: true });
+  }, [activeTab, searchParams, setSearchParams]);
 
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
