@@ -185,14 +185,11 @@ const Home = () => {
       return;
     }
 
-    // Handle ?tab= deep link
+    // Handle ?tab= deep link — keep in URL so refresh/new session restores it
     const tabParam = searchParams.get("tab") as TabId | null;
     if (tabParam) {
       setActiveTab(tabParam);
       if (isNative) setNativeFullscreen(true);
-      sanitizedParams.delete("tab");
-      // Preserve ?game= so GamesSection can deep-link directly into a game
-      setSearchParams(sanitizedParams, { replace: true });
     }
 
     if (searchParams.get("voice") === "true" && user) {
