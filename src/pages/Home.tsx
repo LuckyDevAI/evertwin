@@ -200,6 +200,15 @@ const Home = () => {
     }
   }, [searchParams, user, setSearchParams, isNative]);
 
+  // Keep ?tab= in URL in sync with activeTab so refresh/new session restores it
+  useEffect(() => {
+    if (!activeTab) return;
+    if (searchParams.get("tab") === activeTab) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", activeTab);
+    setSearchParams(next, { replace: true });
+  }, [activeTab, searchParams, setSearchParams]);
+
   const RELATIONSHIP_OPTIONS = [
     { value: "titolare", label: t('rel.owner') },
     { value: "papà", label: t('rel.dad') },
