@@ -257,6 +257,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
     : null;
 
+  // Auto-open parent category when activeTab is set externally (deep link, refresh, etc.)
+  useEffect(() => {
+    if (!activeFnLabel) return;
+    const parentCat = visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel));
+    if (parentCat && openCat !== parentCat.id) {
+      setOpenCat(parentCat.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFnLabel]);
+
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
