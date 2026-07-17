@@ -23,7 +23,7 @@ import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
+import { motion } from "framer-motion";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
 import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
@@ -423,24 +423,11 @@ const Home = () => {
   }, [tabs.length, currentLanguage]);
 
   // Swipe left/right between tabs (native only)
-  const goToNextTab = useCallback(() => {
-    const idx = tabs.findIndex(t => t.id === activeTab);
-    if (idx < tabs.length - 1) setActiveTab(tabs[idx + 1].id);
-  }, [tabs, activeTab]);
-
-  const goToPrevTab = useCallback(() => {
-    const idx = tabs.findIndex(t => t.id === activeTab);
-    if (idx > 0) setActiveTab(tabs[idx - 1].id);
-  }, [tabs, activeTab]);
-
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: goToNextTab,
-    onSwipeRight: goToPrevTab,
-    threshold: 60,
-  });
-
   const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
   const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
+
+  // Native horizontal swipe intentionally disabled: project rule is vertical-only scroll on native apps.
+  // per project rule (no horizontal scroll bands; use back button instead).
 
   // Renders the content of a given tab. Used both in the main tab area and inside FunctionsShowcase (inline expansion).
   const renderTabContent = (tab: TabId) => (
@@ -617,11 +604,17 @@ const Home = () => {
     );
   }
 
-  // Native fullscreen mode: show only active tab content with swipe
+  // Native fullscreen mode: show only active tab content with smooth slide-in transition
   if (isNative && nativeFullscreen) {
     const ActiveIcon = activeTabIcon;
     return (
-      <div className="min-h-screen bg-background relative" {...swipeHandlers}>
+      <motion.div
+        key="fullscreen"
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="min-h-screen bg-background relative"
+      >
         {/* Fullscreen header bar */}
         <div
           className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"
@@ -639,9 +632,6 @@ const Home = () => {
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
             <span className="font-display font-semibold text-sm truncate text-primary">{activeTabLabel}</span>
           </div>
-          <span className="text-[10px] text-muted-foreground flex-shrink-0 hidden sm:inline">
-            ← swipe →
-          </span>
         </div>
         {/* Fullscreen content */}
         <div className="p-4">
@@ -651,12 +641,18 @@ const Home = () => {
             </div>
           </Suspense>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <motion.div
+      key="dashboard"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="min-h-screen bg-background relative"
+    >
       <SEOHead
         title="Dashboard"
         description="Dashboard personale Gemello 3AI: memorie, voce, agenda, salute ed eredità digitale."
@@ -800,8 +796,9 @@ const Home = () => {
         </p>
 
         {/* Tabs - horizontal scroll fallback to avoid clipping on iPad/Safari */}
+        {/* Hidden on native apps: navigation is handled by bottom tab bar + function grid. */}
         <div
-          className="flex flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0"
+          className={`${isNative ? 'hidden' : 'flex'} flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0`}
           style={{ WebkitOverflowScrolling: 'touch' }}
           ref={tabsContainerRef}
         >
@@ -922,7 +919,7 @@ const Home = () => {
         </details>
       </div>
       <AppFooter />
-    </div>
+    </motion.div>
   );
 };
 

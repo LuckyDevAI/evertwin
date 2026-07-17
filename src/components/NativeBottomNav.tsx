@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, MessageCircle, HelpCircle, Settings } from "lucide-react";
+import { Home, MessageCircle, HelpCircle, User } from "lucide-react";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { haptic } from "@/hooks/useHapticFeedback";
 import { motion } from "framer-motion";
@@ -9,7 +9,7 @@ const navItems = [
   { path: "/home", icon: Home, label: "Home" },
   { path: "/home?tab=chat", icon: MessageCircle, label: "Chat" },
   { path: "/faq", icon: HelpCircle, label: "FAQ" },
-  { path: "/home?tab=profile", icon: Settings, label: "Impostazioni" },
+  { path: "/home?tab=profile", icon: User, label: "Profilo" },
 ];
 
 const NativeBottomNav = () => {
@@ -34,8 +34,11 @@ const NativeBottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl safe-area-bottom">
-      <div className="flex items-center justify-around h-14">
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="flex items-center justify-around h-16 px-1">
         {navItems.map((item) => {
           const active = isActive(item.path);
           return (
@@ -43,25 +46,28 @@ const NativeBottomNav = () => {
               key={item.path}
               onClick={() => handleTap(item.path)}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors",
+                "relative flex flex-col items-center justify-center gap-1 flex-1 h-full min-h-[56px] min-w-[64px] rounded-2xl transition-colors",
                 active ? "text-primary" : "text-muted-foreground"
               )}
+              aria-label={item.label}
+              aria-current={active ? "page" : undefined}
             >
-              {/* Active indicator dot */}
+              {/* Active pill background */}
               {active && (
                 <motion.div
-                  layoutId="bottomNavIndicator"
-                  className="absolute -top-px left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-primary"
+                  layoutId="bottomNavPill"
+                  className="absolute inset-1 rounded-2xl bg-primary/15"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
               <motion.div
                 whileTap={{ scale: 0.85 }}
                 transition={{ duration: 0.1 }}
+                className="relative z-10"
               >
-                <item.icon className={cn("h-5 w-5", active && "drop-shadow-[0_0_6px_hsl(var(--primary)/0.6)]")} />
+                <item.icon className={cn("h-6 w-6", active && "drop-shadow-[0_0_6px_hsl(var(--primary)/0.6)]")} />
               </motion.div>
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <span className="relative z-10 text-[11px] font-medium leading-tight">{item.label}</span>
             </button>
           );
         })}

@@ -1,43 +1,39 @@
-## Nuovo layout "Dashboard con sezioni" per le Funzioni
+Obiettivo: portare la navigazione dell’app nativa (iOS/Android) a un vero modello **tab/bottom-bar** con transizioni fluide tra le schermate e tra la dashboard griglia e il dettaglio di una funzione, eliminando ogni scroll orizzontale.
 
-Sostituisco l'attuale header a pill accordion (Recenti/Preferite + Tutte le funzioni) con un launcher a griglia in stile dashboard iOS.
+### Stato attuale verificato
+- `NativeBottomNav.tsx` esiste già ed è visibile solo su app native, con 4 voci: Home, Chat, FAQ, Impostazioni.
+- `Home.tsx` gestisce la griglia tramite `FunctionsShowcase` e, quando si apre una funzione, passa a `nativeFullscreen` con header e contenuto a schermo pieno.
+- Lo scroll orizzontale è già stato rimosso dalla griglia, ma resta un tab-bar orizzontale legacy in `Home.tsx` (riga 802) e lo swipe orizzontale personalizzato (`useSwipeNavigation`) è ancora attivo sul fullscreen.
 
-### Struttura
-1. **Header sticky**
-   - Titolo "Le Funzioni del tuo Gemello"
-   - Barra di ricerca (fuzzy match sul nome funzione)
-   - Segmented control **Tutte / Preferite / Recenti**
-   - Chip categorie scrollabili orizzontalmente: Ogni giorno · Attrezzi · Funzioni AI · Giochi · Impostazioni · In arrivo
+### Piano di intervento
 
-2. **Griglia app-launcher (4 colonne mobile)**
-   - Tile 56×56 con gradiente colorato per categoria + icona bianca lucide
-   - Label sotto (10px, uppercase leggero)
-   - Tap = apre direttamente la funzione (1 tap, non più 2)
-   - Long-press / menu ⋯ = toggle preferito (stellina)
-   - Tile "In arrivo" con opacità 50% e badge SOON
-   - Sezioni raggruppate per categoria con separatore fine + titolo micro
+1. **Redesign `NativeBottomNav.tsx`**
+   - Mantenere le 4 tab: **Home**, **Chat**, **FAQ**, **Profilo**.
+   - Sostituire l’indicatore a linea con una **pill attiva** più visibile e stabile.
+   - Aumentare le icone e le label per essere touch-first (target 44×44 pt).
+   - Mantenere il feedback aptico (`haptic`) su ogni tap.
+   - Assicurare che il background usi il tema corrente (non hardcoded) e rispetti `safe-area-inset-bottom`.
 
-3. **Filtri combinati**
-   - Ricerca + segmented + chip categoria lavorano insieme
-   - Se una filter è attiva, mostra solo le tile matching (nessun accordion)
+2. **Transizioni fluide tra le tab della bottom bar**
+   - In `App.tsx`, wrappare `<AnimatedRoutes>` in un `motion.div` con `key={location.pathname + location.search}`.
+   - Animazione di entrata: `opacity: 0 → 1`, `translateY(10px) → 0`, durata 250 ms.
+   - Evitare `AnimatePresence` per rispettare la regola progetto sulle app native; si usa solo `motion.div` con `initial`/`animate`.
+   - L’animazione si applica a tutte le route, quindi anche `/faq` e `/home?tab=profile` entreranno con transizione fluida.
 
-### Colori tile per categoria (bordi/gradienti coerenti col tema)
-- Ogni giorno → blue/cyan/orange
-- Funzioni AI → indigo/violet/emerald
-- Attrezzi → slate/yellow/sky/teal
-- Giochi → rose/amber
-- Impostazioni → slate neutro
-- In arrivo → grigio con badge
+3. **Transizioni fluide tra dashboard e dettaglio funzione**
+   - In `Home.tsx`, quando `nativeFullscreen` diventa true, avvolgere il pannello a schermo pieno in un `motion.div` con animazione `slide-in-right` (oppure `scale-in` se preferisci).
+   - Quando `nativeFullscreen` torna false, la dashboard rientra con animazione simmetrica opposta.
+   - Mantenere il bottone indietro esplicito; **non aggiungere swipe orizzontale custom** per rispettare “senza scroll orizzontale” e evitare conflitti con il gesture system di iOS/Android.
 
-### File da modificare
-- `src/components/FunctionsShowcase.tsx` — riscrittura del layout mantenendo:
-  - `labelToTab` esistente (routing invariato)
-  - `upcomingFunctions` esistente
-  - Logica preferite/recenti (`localStorage`)
-  - Deep-link `?tab=...` funzionante (evidenzia tile attiva con bordo primary)
-  - Auto-espansione categoria già presente diventa auto-scroll alla sezione
+4. **Eliminare ogni scroll orizzontale residuo**
+   - Nascondere il tab-bar orizzontale legacy in `Home.tsx` su app native (`isNative`), mantenendolo solo per web/desktop se serve.
+   - Verificare che `FunctionsShowcase.tsx` continui a usare solo sezioni verticali e `scrollbar-hide`.
 
-### Fuori scopo
-- Nessuna modifica al routing/tab
-- Nessuna modifica alle funzioni stesse
-- Nessun cambio a Home.tsx (interfaccia component invariata)
+5. **Verifica e test**
+   - `bun run build` per controllare TypeScript e bundle.
+   - Screenshot mobile su localhost per validare: bottom bar visibile, pill attiva, transizione fluida, nessuna barra di scorrimento laterale.
+
+### Non verrà toccato
+- Logica di autenticazione, sessioni, RLS, backend, Supabase.
+- Footer e layout web (la bottom bar resta nativa-only).
+- Contenuti e funzionalità delle singole tab.
