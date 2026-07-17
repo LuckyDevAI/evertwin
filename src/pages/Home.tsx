@@ -442,6 +442,9 @@ const Home = () => {
   const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
   const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
 
+  // Native swipe navigation disabled: avoid horizontal gestures on native apps
+  // per project rule (no horizontal scroll bands; use back button instead).
+
   // Renders the content of a given tab. Used both in the main tab area and inside FunctionsShowcase (inline expansion).
   const renderTabContent = (tab: TabId) => (
     tab === "photo" ? <ProfilePhotoUploader />
