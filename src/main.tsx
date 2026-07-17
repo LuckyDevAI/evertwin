@@ -45,6 +45,25 @@ try {
   console.warn("[OAuth cleanup] skipped:", e);
 }
 
+// Dedupe runaway query params (e.g. __lovable_load_id) that accumulate in the
+// preview iframe URL and eventually make the browser refuse to render the page.
+try {
+  const url = new URL(window.location.href);
+  const seen = new Map<string, string>();
+  let dupes = false;
+  url.searchParams.forEach((v, k) => {
+    if (seen.has(k)) dupes = true;
+    seen.set(k, v);
+  });
+  if (dupes) {
+    const clean = new URLSearchParams();
+    seen.forEach((v, k) => clean.append(k, v));
+    window.history.replaceState({}, "", url.pathname + (clean.toString() ? `?${clean}` : "") + url.hash);
+  }
+} catch (e) {
+  console.warn("[URL dedupe] skipped:", e);
+}
+
 // In preview/dev, aggressively remove old service workers and caches from previous builds
 if (!import.meta.env.PROD && "serviceWorker" in navigator) {
   void navigator.serviceWorker.getRegistrations().then(async (registrations) => {
