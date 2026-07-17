@@ -265,13 +265,11 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   // ------- Filters -------
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<FilterMode>("all");
-  const [activeCatId, setActiveCatId] = useState<string | null>(null);
 
   const nquery = norm(query.trim());
 
   const filteredCategories = useMemo(() => {
     return visibleCategories
-      .filter(cat => !activeCatId || cat.id === activeCatId)
       .map(cat => {
         let items = cat.items;
         if (mode === "favorites") items = items.filter(it => favorites.includes(it.label));
@@ -280,7 +278,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         return { ...cat, items };
       })
       .filter(cat => cat.items.length > 0);
-  }, [visibleCategories, activeCatId, mode, favorites, recentLabels, nquery]);
+  }, [visibleCategories, mode, favorites, recentLabels, nquery]);
 
   const activeFnLabel = activeTab
     ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
