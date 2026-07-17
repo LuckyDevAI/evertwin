@@ -5,6 +5,47 @@ import { toast } from "sonner";
 const Footer = () => {
   const { t } = useLanguage();
 
+  const shareUrl = typeof window !== "undefined" ? window.location.origin : "https://gemellodigitale.io";
+  const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
+  const shareText = `${shareTitle}\n${shareUrl}`;
+
+  const openShare = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
+  const copyToClipboard = async (text: string, successMsg: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(successMsg);
+    } catch {
+      toast.error("Impossibile copiare");
+    }
+  };
+
+  const nativeShare = async () => {
+    if ((navigator as any).share) {
+      try {
+        await (navigator as any).share({ title: shareTitle, text: shareTitle, url: shareUrl });
+        return;
+      } catch {}
+    }
+    await copyToClipboard(shareUrl, "Link copiato!");
+  };
+
+  const enc = encodeURIComponent;
+
+  const shareActions = [
+    { label: "WhatsApp", icon: <MessageCircle className="h-5 w-5 text-green-500" />, onClick: () => openShare(`https://wa.me/?text=${enc(shareText)}`) },
+    { label: "Telegram", icon: <Send className="h-5 w-5 text-sky-500" />, onClick: () => openShare(`https://t.me/share/url?url=${enc(shareUrl)}&text=${enc(shareTitle)}`) },
+    { label: "Instagram", icon: <Instagram className="h-5 w-5 text-pink-500" />, onClick: async () => { await copyToClipboard(shareText, "Testo copiato — incollalo su Instagram"); openShare("https://www.instagram.com/"); } },
+    { label: "TikTok", icon: <Music2 className="h-5 w-5 text-foreground" />, onClick: async () => { await copyToClipboard(shareText, "Testo copiato — incollalo su TikTok"); openShare("https://www.tiktok.com/"); } },
+    { label: "Facebook", icon: <Facebook className="h-5 w-5 text-blue-600" />, onClick: () => openShare(`https://www.facebook.com/sharer/sharer.php?u=${enc(shareUrl)}&quote=${enc(shareTitle)}`) },
+  ];
+
+  const moreShareActions = [
+    { label: "Email", icon: <Mail className="h-5 w-5 text-amber-500" />, onClick: () => window.open(`mailto:?subject=${enc(shareTitle)}&body=${enc(shareText)}`, "_blank") },
+    { label: "SMS", icon: <MessageCircle className="h-5 w-5 text-purple-500" />, onClick: () => window.open(`sms:?body=${enc(shareText)}`, "_blank") },
+    { label: "Copia link", icon: <Copy className="h-5 w-5" />, onClick: () => copyToClipboard(shareUrl, "Link copiato!") },
+    { label: "Altro", icon: <Smartphone className="h-5 w-5" />, onClick: nativeShare },
+  ];
+
   return (
     <footer className="py-12 border-t border-border">
       <div className="container mx-auto px-6">
