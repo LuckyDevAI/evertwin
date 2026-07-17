@@ -41,6 +41,7 @@ const Gift = lazy(() => import("./pages/Gift"));
 const AdminBanners = lazy(() => import("./pages/AdminBanners"));
 const Explore = lazy(() => import("./pages/Explore"));
 const IosIapInfo = lazy(() => import("./pages/IosIapInfo"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 const queryClient = new QueryClient();
 
@@ -85,6 +86,7 @@ const AnimatedRoutes = () => {
       <Route path="/csae-policy" element={<PublicRoute><CsaePolicy /></PublicRoute>} />
       <Route path="/gift" element={<PublicRoute><Gift /></PublicRoute>} />
       <Route path="/ios-iap-info" element={<PublicRoute><IosIapInfo /></PublicRoute>} />
+      <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
