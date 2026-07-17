@@ -423,26 +423,10 @@ const Home = () => {
   }, [tabs.length, currentLanguage]);
 
   // Swipe left/right between tabs (native only)
-  const goToNextTab = useCallback(() => {
-    const idx = tabs.findIndex(t => t.id === activeTab);
-    if (idx < tabs.length - 1) setActiveTab(tabs[idx + 1].id);
-  }, [tabs, activeTab]);
-
-  const goToPrevTab = useCallback(() => {
-    const idx = tabs.findIndex(t => t.id === activeTab);
-    if (idx > 0) setActiveTab(tabs[idx - 1].id);
-  }, [tabs, activeTab]);
-
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: goToNextTab,
-    onSwipeRight: goToPrevTab,
-    threshold: 60,
-  });
-
   const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
   const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
 
-  // Native swipe navigation disabled: avoid horizontal gestures on native apps
+  // Native horizontal swipe intentionally disabled: project rule is vertical-only scroll on native apps.
   // per project rule (no horizontal scroll bands; use back button instead).
 
   // Renders the content of a given tab. Used both in the main tab area and inside FunctionsShowcase (inline expansion).
