@@ -269,7 +269,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   const nquery = norm(query.trim());
 
   const filteredCategories = useMemo(() => {
-    return visibleCategories
+    const base = visibleCategories
       .map(cat => {
         let items = cat.items;
         if (mode === "favorites") items = items.filter(it => favorites.includes(it.label));
@@ -278,6 +278,41 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         return { ...cat, items };
       })
       .filter(cat => cat.items.length > 0);
+
+    // In "all" mode surface favorites and recents as top vertical sections.
+    if (mode !== "all" || nquery) return base;
+
+    const allFns = visibleCategories.flatMap(c => c.items);
+    const favItems = favorites
+      .map(label => allFns.find(f => f.label === label))
+      .filter(Boolean) as Fn[];
+    const recentItems = recentLabels
+      .map(label => allFns.find(f => f.label === label))
+      .filter(Boolean) as Fn[];
+
+    const special: Category[] = [];
+    if (favItems.length) {
+      special.push({
+        id: "preferite",
+        title: "Preferite",
+        icon: <Star className="h-4 w-4" />,
+        items: favItems,
+        gradient: "from-amber-400 to-amber-600",
+        shadow: "shadow-amber-900/20",
+      });
+    }
+    if (recentItems.length) {
+      special.push({
+        id: "recenti",
+        title: "Più recenti",
+        icon: <RotateCcw className="h-4 w-4" />,
+        items: recentItems,
+        gradient: "from-emerald-400 to-emerald-600",
+        shadow: "shadow-emerald-900/20",
+      });
+    }
+
+    return [...special, ...base];
   }, [visibleCategories, mode, favorites, recentLabels, nquery]);
 
   const activeFnLabel = activeTab
