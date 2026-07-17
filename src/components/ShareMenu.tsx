@@ -8,9 +8,10 @@ import {
 
 interface ShareMenuProps {
   compact?: boolean;
+  variant?: "primary" | "pill";
 }
 
-const ShareMenu = ({ compact = false }: ShareMenuProps) => {
+const ShareMenu = ({ compact = false, variant = "primary" }: ShareMenuProps) => {
   const shareUrl = typeof window !== "undefined" ? window.location.origin : "https://gemellodigitale.io";
   const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
   const shareText = `${shareTitle}\n${shareUrl}`;
