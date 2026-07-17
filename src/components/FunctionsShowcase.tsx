@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   MessageCircle, Bot, Crown, CalendarCheck, Scale, CreditCard,
@@ -10,12 +10,11 @@ import {
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
-  ChevronDown, Sun, Wrench, Sparkles, Settings,
-  Search, Grid3X3, Hash
+  Sun, Wrench, Sparkles, Settings,
+  Search, Grid3X3, Hash, Star, X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
-
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
 
@@ -62,115 +61,150 @@ const labelToTab: Record<string, string> = {
 };
 
 const upcomingFunctions: Fn[] = [
-  { icon: <TreePine className="h-4 w-4" />, label: "Albero genealogico" },
-  { icon: <Images className="h-4 w-4" />, label: "Album condiviso" },
-  { icon: <PawPrint className="h-4 w-4" />, label: "Animali domestici" },
-  { icon: <Headphones className="h-4 w-4" />, label: "Audiolibri" },
-  { icon: <Home className="h-4 w-4" />, label: "Casa smart" },
-  { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Cibi preferiti" },
-  { icon: <Copy className="h-4 w-4" />, label: "Clone" },
-  { icon: <NotebookPen className="h-4 w-4" />, label: "Diario privato" },
-  { icon: <Newspaper className="h-4 w-4" />, label: "Diario pubblico" },
-  { icon: <Film className="h-4 w-4" />, label: "Film preferiti" },
-  { icon: <GraduationCap className="h-4 w-4" />, label: "Formazione" },
-  { icon: <FileText className="h-4 w-4" />, label: "CV ATS Lavoro" },
-  { icon: <Mail className="h-4 w-4" />, label: "Lettere future" },
-  { icon: <Library className="h-4 w-4" />, label: "Libri" },
-  { icon: <MapPin className="h-4 w-4" />, label: "Luoghi del cuore" },
-  { icon: <Clapperboard className="h-4 w-4" />, label: "Mio Film" },
-  { icon: <Tv className="h-4 w-4" />, label: "Mia Serie" },
-  { icon: <UtensilsCrossed className="h-4 w-4" />, label: "Ricette di famiglia" },
-  { icon: <CalendarHeart className="h-4 w-4" />, label: "Ricorrenze" },
-  { icon: <Heart className="h-4 w-4" />, label: "Serie preferite" },
-  { icon: <BarChart3 className="h-4 w-4" />, label: "Statistiche" },
-  { icon: <FileText className="h-4 w-4" />, label: "Testamento digitale" },
-  { icon: <Briefcase className="h-4 w-4" />, label: "Twins For Business" },
-  { icon: <Plane className="h-4 w-4" />, label: "Viaggi" },
-  { icon: <Printer className="h-4 w-4" />, label: "3D Print" },
+  { icon: <TreePine className="h-6 w-6" />, label: "Albero genealogico" },
+  { icon: <Images className="h-6 w-6" />, label: "Album condiviso" },
+  { icon: <PawPrint className="h-6 w-6" />, label: "Animali domestici" },
+  { icon: <Headphones className="h-6 w-6" />, label: "Audiolibri" },
+  { icon: <Home className="h-6 w-6" />, label: "Casa smart" },
+  { icon: <UtensilsCrossed className="h-6 w-6" />, label: "Cibi preferiti" },
+  { icon: <Copy className="h-6 w-6" />, label: "Clone" },
+  { icon: <NotebookPen className="h-6 w-6" />, label: "Diario privato" },
+  { icon: <Newspaper className="h-6 w-6" />, label: "Diario pubblico" },
+  { icon: <Film className="h-6 w-6" />, label: "Film preferiti" },
+  { icon: <GraduationCap className="h-6 w-6" />, label: "Formazione" },
+  { icon: <FileText className="h-6 w-6" />, label: "CV ATS Lavoro" },
+  { icon: <Mail className="h-6 w-6" />, label: "Lettere future" },
+  { icon: <Library className="h-6 w-6" />, label: "Libri" },
+  { icon: <MapPin className="h-6 w-6" />, label: "Luoghi del cuore" },
+  { icon: <Clapperboard className="h-6 w-6" />, label: "Mio Film" },
+  { icon: <Tv className="h-6 w-6" />, label: "Mia Serie" },
+  { icon: <UtensilsCrossed className="h-6 w-6" />, label: "Ricette di famiglia" },
+  { icon: <CalendarHeart className="h-6 w-6" />, label: "Ricorrenze" },
+  { icon: <Heart className="h-6 w-6" />, label: "Serie preferite" },
+  { icon: <BarChart3 className="h-6 w-6" />, label: "Statistiche" },
+  { icon: <FileText className="h-6 w-6" />, label: "Testamento digitale" },
+  { icon: <Briefcase className="h-6 w-6" />, label: "Twins For Business" },
+  { icon: <Plane className="h-6 w-6" />, label: "Viaggi" },
+  { icon: <Printer className="h-6 w-6" />, label: "3D Print" },
 ];
 
-const categories: { id: string; title: string; icon: JSX.Element; items: Fn[] }[] = [
+type Category = {
+  id: string;
+  title: string;
+  icon: JSX.Element;
+  items: Fn[];
+  /** Tailwind gradient classes for tiles in this category */
+  gradient: string;
+  /** Shadow hint color */
+  shadow: string;
+};
+
+const categories: Category[] = [
   {
     id: "giochi",
     title: "Giochi",
     icon: <Gamepad2 className="h-4 w-4" />,
+    gradient: "from-rose-400 to-rose-600",
+    shadow: "shadow-rose-900/20",
     items: [
-      { icon: <Search className="h-4 w-4" />, label: "Word Hunt" },
-      { icon: <Grid3X3 className="h-4 w-4" />, label: "Cruciverba" },
-      { icon: <Hash className="h-4 w-4" />, label: "Sudoku" },
-      { icon: <Crown className="h-4 w-4" />, label: "Scacchi" },
+      { icon: <Search className="h-6 w-6" />, label: "Word Hunt" },
+      { icon: <Grid3X3 className="h-6 w-6" />, label: "Cruciverba" },
+      { icon: <Hash className="h-6 w-6" />, label: "Sudoku" },
+      { icon: <Crown className="h-6 w-6" />, label: "Scacchi" },
     ],
   },
   {
     id: "ogni-giorno",
     title: "Ogni giorno",
     icon: <Sun className="h-4 w-4" />,
+    gradient: "from-blue-400 to-blue-600",
+    shadow: "shadow-blue-900/20",
     items: [
-      { icon: <Bell className="h-4 w-4" />, label: "Promemoria" },
-      { icon: <AlarmClock className="h-4 w-4" />, label: "Sveglie" },
-      { icon: <Bird className="h-4 w-4" />, label: "Cucù" },
-      { icon: <RotateCcw className="h-4 w-4" />, label: "Routine" },
-      { icon: <CloudSun className="h-4 w-4" />, label: "Meteo" },
-      { icon: <Calendar className="h-4 w-4" />, label: "Mio Calendario" },
-      { icon: <Music className="h-4 w-4" />, label: "Musica" },
-      { icon: <ShoppingCart className="h-4 w-4" />, label: "Spesa" },
-      { icon: <BookOpen className="h-4 w-4" />, label: "Storie" },
-      { icon: <Timer className="h-4 w-4" />, label: "Timer" },
-      { icon: <Newspaper className="h-4 w-4" />, label: "World Alert" },
-      { icon: <Camera className="h-4 w-4" />, label: "Foto" },
-      { icon: <Video className="h-4 w-4" />, label: "Video" },
-      { icon: <CreditCard className="h-4 w-4" />, label: "Carte Fedeltà" },
+      { icon: <Bell className="h-6 w-6" />, label: "Promemoria" },
+      { icon: <AlarmClock className="h-6 w-6" />, label: "Sveglie" },
+      { icon: <Bird className="h-6 w-6" />, label: "Cucù" },
+      { icon: <RotateCcw className="h-6 w-6" />, label: "Routine" },
+      { icon: <CloudSun className="h-6 w-6" />, label: "Meteo" },
+      { icon: <Calendar className="h-6 w-6" />, label: "Mio Calendario" },
+      { icon: <Music className="h-6 w-6" />, label: "Musica" },
+      { icon: <ShoppingCart className="h-6 w-6" />, label: "Spesa" },
+      { icon: <BookOpen className="h-6 w-6" />, label: "Storie" },
+      { icon: <Timer className="h-6 w-6" />, label: "Timer" },
+      { icon: <Newspaper className="h-6 w-6" />, label: "World Alert" },
+      { icon: <Camera className="h-6 w-6" />, label: "Foto" },
+      { icon: <Video className="h-6 w-6" />, label: "Video" },
+      { icon: <CreditCard className="h-6 w-6" />, label: "Carte Fedeltà" },
     ],
   },
   {
     id: "ai",
     title: "Funzioni A.I.",
     icon: <Sparkles className="h-4 w-4" />,
+    gradient: "from-indigo-500 to-purple-600",
+    shadow: "shadow-indigo-900/20",
     items: [
-      { icon: <MessageCircle className="h-4 w-4" />, label: "Parla con me" },
-      { icon: <Bot className="h-4 w-4" />, label: "AI in locale" },
-      { icon: <CalendarCheck className="h-4 w-4" />, label: "Agenda AI" },
-      { icon: <Scale className="h-4 w-4" />, label: "Avvocato AI" },
-      { icon: <Lightbulb className="h-4 w-4" />, label: "Consigli" },
-      { icon: <HelpCircle className="h-4 w-4" />, label: "F.A.Q." },
-      { icon: <Mic className="h-4 w-4" />, label: "VoiceSuite" },
+      { icon: <MessageCircle className="h-6 w-6" />, label: "Parla con me" },
+      { icon: <Bot className="h-6 w-6" />, label: "AI in locale" },
+      { icon: <CalendarCheck className="h-6 w-6" />, label: "Agenda AI" },
+      { icon: <Scale className="h-6 w-6" />, label: "Avvocato AI" },
+      { icon: <Lightbulb className="h-6 w-6" />, label: "Consigli" },
+      { icon: <HelpCircle className="h-6 w-6" />, label: "F.A.Q." },
+      { icon: <Mic className="h-6 w-6" />, label: "VoiceSuite" },
     ],
   },
   {
     id: "attrezzi",
     title: "Attrezzi",
     icon: <Wrench className="h-4 w-4" />,
+    gradient: "from-sky-400 to-teal-600",
+    shadow: "shadow-sky-900/20",
     items: [
-      { icon: <Phone className="h-4 w-4" />, label: "Chiama" },
-      { icon: <PhoneCall className="h-4 w-4" />, label: "VideoChiama con Uazap" },
-      { icon: <Languages className="h-4 w-4" />, label: "Traduttore" },
-      { icon: <Users className="h-4 w-4" />, label: "Socials" },
-      { icon: <Dumbbell className="h-4 w-4" />, label: "Sport" },
-      { icon: <HardDrive className="h-4 w-4" />, label: "Spazio e Backup" },
+      { icon: <Phone className="h-6 w-6" />, label: "Chiama" },
+      { icon: <PhoneCall className="h-6 w-6" />, label: "VideoChiama con Uazap" },
+      { icon: <Languages className="h-6 w-6" />, label: "Traduttore" },
+      { icon: <Users className="h-6 w-6" />, label: "Socials" },
+      { icon: <Dumbbell className="h-6 w-6" />, label: "Sport" },
+      { icon: <HardDrive className="h-6 w-6" />, label: "Spazio e Backup" },
+    ],
+  },
+  {
+    id: "impostazioni",
+    title: "Impostazioni",
+    icon: <Settings className="h-4 w-4" />,
+    gradient: "from-slate-500 to-slate-700",
+    shadow: "shadow-slate-900/20",
+    items: [
+      { icon: <Crown className="h-6 w-6" />, label: "Abbonamento" },
+      { icon: <Shield className="h-6 w-6" />, label: "Eredi" },
+      { icon: <Briefcase className="h-6 w-6" />, label: "Lavora con noi" },
+      { icon: <Globe className="h-6 w-6" />, label: "Lingua" },
+      { icon: <User className="h-6 w-6" />, label: "Profilo" },
+      { icon: <Rocket className="h-6 w-6" />, label: "Rilascio" },
+      { icon: <Palette className="h-6 w-6" />, label: "Tema" },
     ],
   },
   {
     id: "in-arrivo",
     title: "In arrivo",
     icon: <Rocket className="h-4 w-4" />,
+    gradient: "from-slate-600 to-slate-800",
+    shadow: "shadow-slate-900/20",
     items: upcomingFunctions,
-  },
-  {
-    id: "impostazioni",
-    title: "Impostazioni",
-    icon: <Settings className="h-4 w-4" />,
-    items: [
-      { icon: <Crown className="h-4 w-4" />, label: "Abbonamento" },
-      { icon: <Shield className="h-4 w-4" />, label: "Eredi" },
-      { icon: <Briefcase className="h-4 w-4" />, label: "Lavora con noi" },
-      { icon: <Globe className="h-4 w-4" />, label: "Lingua" },
-      { icon: <User className="h-4 w-4" />, label: "Profilo" },
-      { icon: <Rocket className="h-4 w-4" />, label: "Rilascio" },
-      { icon: <Palette className="h-4 w-4" />, label: "Tema" },
-    ],
   },
 ];
 
+const labelToGame: Record<string, string> = {
+  "Word Hunt": "wordhunt",
+  "Cruciverba": "crossword",
+  "Sudoku": "sudoku",
+  "Scacchi": "chess",
+};
+
+// Simple accent-insensitive fuzzy match
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+type FilterMode = "all" | "favorites" | "recent";
 
 interface FunctionsShowcaseProps {
   activeTab?: string | null;
@@ -181,39 +215,18 @@ interface FunctionsShowcaseProps {
 const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsShowcaseProps = {}) => {
   const navigate = useNavigate();
   const isNativeIOS = useIsNativeIOS();
-  // iOS native: nascondi "AI in locale" (WebGPU non supportato — Apple Review)
-  const visibleCategories = categories.map(cat =>
-    isNativeIOS
-      ? { ...cat, items: cat.items.filter(it => it.label !== "AI in locale") }
-      : cat
+
+  const visibleCategories = useMemo(
+    () =>
+      categories.map(cat =>
+        isNativeIOS
+          ? { ...cat, items: cat.items.filter(it => it.label !== "AI in locale") }
+          : cat
+      ),
+    [isNativeIOS]
   );
-  const labelToGame: Record<string, string> = {
-    "Word Hunt": "wordhunt",
-    "Cruciverba": "crossword",
-    "Sudoku": "sudoku",
-    "Scacchi": "chess",
-  };
-  const handleItemClick = (label: string) => {
-    const tab = labelToTab[label];
-    if (!tab) return;
-    const game = labelToGame[label];
-    pushRecent(label);
-    // Controlled mode: render inline below the pills via parent
-    if (onSelectTab && !game) {
-      // Auto-open the category containing this function so inline content renders
-      const parentCat = visibleCategories.find(c => c.items.some(it => it.label === label));
-      if (parentCat) setOpenCat(parentCat.id);
-      onSelectTab(tab);
-      return;
-    }
-    // Uncontrolled fallback (e.g. landing page) — navigate as before
-    navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
-  // Flatten all functions for recents lookup
-  const allFunctions: Fn[] = visibleCategories.flatMap(c => c.items).filter(f => !!labelToTab[f.label]);
-
+  // ------- Recents (localStorage) -------
   const [recentLabels, setRecentLabels] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem("functionsRecent");
@@ -222,152 +235,268 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       return [];
     }
   });
-
   const pushRecent = (label: string) => {
     setRecentLabels(prev => {
-      const next = [label, ...prev.filter(l => l !== label)].slice(0, 6);
+      const next = [label, ...prev.filter(l => l !== label)].slice(0, 12);
       try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
 
-  const recentItems: Fn[] = recentLabels
-    .map(l => allFunctions.find(f => f.label === l))
-    .filter((f): f is Fn => !!f);
-
-  const [openCat, setOpenCat] = useState<string | null>(() => {
+  // ------- Favorites (localStorage) -------
+  const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      return localStorage.getItem("functionsOpenCategory");
+      const raw = localStorage.getItem("functionsFavorites");
+      return raw ? JSON.parse(raw) : [];
     } catch {
-      return null;
+      return [];
     }
   });
+  const toggleFavorite = (label: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    setFavorites(prev => {
+      const next = prev.includes(label) ? prev.filter(l => l !== label) : [...prev, label];
+      try { localStorage.setItem("functionsFavorites", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
-  useEffect(() => {
-    try {
-      if (openCat) localStorage.setItem("functionsOpenCategory", openCat);
-      else localStorage.removeItem("functionsOpenCategory");
-    } catch {
-      // ignore
-    }
-  }, [openCat]);
+  // ------- Filters -------
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<FilterMode>("all");
+  const [activeCatId, setActiveCatId] = useState<string | null>(null);
 
-  // Determine which category contains the currently active tab so we render inline content there
+  const nquery = norm(query.trim());
+
+  const filteredCategories = useMemo(() => {
+    return visibleCategories
+      .filter(cat => !activeCatId || cat.id === activeCatId)
+      .map(cat => {
+        let items = cat.items;
+        if (mode === "favorites") items = items.filter(it => favorites.includes(it.label));
+        if (mode === "recent") items = items.filter(it => recentLabels.includes(it.label));
+        if (nquery) items = items.filter(it => norm(it.label).includes(nquery));
+        return { ...cat, items };
+      })
+      .filter(cat => cat.items.length > 0);
+  }, [visibleCategories, activeCatId, mode, favorites, recentLabels, nquery]);
+
   const activeFnLabel = activeTab
     ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
     : null;
 
-  // Auto-open parent category when activeTab is set externally (deep link, refresh, etc.)
+  const activeCatOfFn = useMemo(
+    () => visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null,
+    [visibleCategories, activeFnLabel]
+  );
+
+  // Auto-scroll to active tile when activeTab changes externally
+  const activeTileRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (!activeFnLabel) return;
-    const parentCat = visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel));
-    if (parentCat && openCat !== parentCat.id) {
-      setOpenCat(parentCat.id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // small delay to let layout settle
+    const t = setTimeout(() => {
+      activeTileRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+    return () => clearTimeout(t);
   }, [activeFnLabel]);
+
+  const handleItemClick = (label: string) => {
+    const tab = labelToTab[label];
+    if (!tab) return;
+    const game = labelToGame[label];
+    pushRecent(label);
+    if (onSelectTab && !game) {
+      onSelectTab(tab);
+      return;
+    }
+    navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const totalFns = visibleCategories.reduce((n, c) => n + c.items.length, 0);
 
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
       <div className="container mx-auto px-3 relative z-10">
-        <div className="text-center mb-3">
-          <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-            Le Funzioni del tuo Gemello Digitale
-          </h2>
-          <p className="text-muted-foreground text-xs max-w-2xl mx-auto">
-            Oltre 35 funzionalità, organizzate per categoria.
-          </p>
-        </div>
+        <div className="max-w-2xl mx-auto rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background overflow-hidden">
+          {/* Header */}
+          <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
+            <div className="text-center">
+              <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
+                Le Funzioni del tuo Gemello Digitale
+              </h2>
+              <p className="text-muted-foreground text-[11px]">
+                {totalFns} funzioni · tocca per aprire · <Star className="inline h-3 w-3 text-primary" /> per preferite
+              </p>
+            </div>
 
-        <div className="max-w-2xl mx-auto mb-2">
-          {recentItems.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 justify-center mb-1.5">
-              {recentItems.map((fn, i) => (
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cerca funzione..."
+                className="w-full bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-9 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+              />
+              {query && (
                 <button
-                  key={`recent-${i}`}
                   type="button"
-                  onClick={() => handleItemClick(fn.label)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/60 bg-primary/10 text-foreground text-[11px] sm:text-xs font-medium hover:bg-primary/20 transition-colors"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-primary/10"
+                  aria-label="Pulisci ricerca"
                 >
-                  <span className="text-primary">{fn.icon}</span>
-                  {fn.label}
+                  <X className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+              )}
+            </div>
+
+            {/* Segmented control */}
+            <div className="flex bg-background/60 border border-primary/20 p-1 rounded-lg">
+              {([
+                { id: "all", label: "Tutte" },
+                { id: "favorites", label: "Preferite" },
+                { id: "recent", label: "Recenti" },
+              ] as { id: FilterMode; label: string }[]).map(seg => (
+                <button
+                  key={seg.id}
+                  type="button"
+                  onClick={() => setMode(seg.id)}
+                  className={cn(
+                    "flex-1 py-1.5 text-xs font-bold rounded-md transition-colors",
+                    mode === seg.id
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {seg.label}
                 </button>
               ))}
             </div>
-          ) : (
-            <div className="flex justify-center mb-1.5">
-              <span className="text-[10px] text-muted-foreground/70 italic px-3 py-1 rounded-full border border-dashed border-primary/30">
-                Le tue 6 funzioni più usate appariranno qui
-              </span>
-            </div>
-          )}
-          <div className="flex items-center justify-between px-1 text-[10px] uppercase tracking-wide whitespace-nowrap" style={{ color: "rgb(210,180,60)" }}>
-            <span className="flex items-center gap-1">
-              <ChevronDown className="h-2.5 w-2.5 rotate-180" />
-              Recenti / Preferite
-            </span>
-            <span className="flex items-center gap-1">
-              Tutte le funzioni
-              <ChevronDown className="h-2.5 w-2.5" />
-            </span>
-          </div>
-        </div>
 
-        <div className="max-w-2xl mx-auto grid grid-cols-2 gap-1.5">
-          {visibleCategories.map((cat) => {
-            const isOpen = openCat === cat.id;
-            const categoryHasActive = !!activeFnLabel && cat.items.some(f => f.label === activeFnLabel);
-            const showInlineContent = isOpen && categoryHasActive && !!renderContent && !!activeTab;
-            return (
-              <div key={cat.id} className={cn("rounded-xl border border-primary/30 bg-primary/5 overflow-hidden self-start", isOpen && "col-span-2")}>
+            {/* Category chips */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setActiveCatId(null)}
+                className={cn(
+                  "whitespace-nowrap px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider transition-colors",
+                  activeCatId === null
+                    ? "bg-primary/15 border-primary text-primary"
+                    : "bg-background/60 border-primary/20 text-muted-foreground"
+                )}
+              >
+                Tutte
+              </button>
+              {visibleCategories.map(cat => (
                 <button
-                  onClick={() => setOpenCat(isOpen ? null : cat.id)}
-                  className="w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCatId(activeCatId === cat.id ? null : cat.id)}
+                  className={cn(
+                    "whitespace-nowrap px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-1",
+                    activeCatId === cat.id
+                      ? "bg-primary/15 border-primary text-primary"
+                      : "bg-background/60 border-primary/20 text-muted-foreground"
+                  )}
                 >
-                  <span className="flex items-center gap-1.5 font-medium text-xs whitespace-nowrap min-w-0">
-                    {cat.icon}
-                    <span className="truncate">{cat.title}</span>
-                    <span className="opacity-70 text-[10px]">({cat.items.length})</span>
-                  </span>
-                  <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", isOpen && "rotate-180")} />
+                  {cat.icon}
+                  {cat.title}
                 </button>
-                {isOpen && (
-                  <div className="p-2 flex flex-wrap gap-1.5 justify-center">
-                    {cat.items.map((fn, i) => {
+              ))}
+            </div>
+          </div>
+
+          {/* Sections */}
+          <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto no-scrollbar">
+            {filteredCategories.length === 0 && (
+              <div className="text-center text-sm text-muted-foreground py-8">
+                Nessuna funzione trovata.
+              </div>
+            )}
+
+            {filteredCategories.map(cat => {
+              const isUpcoming = cat.id === "in-arrivo";
+              return (
+                <div key={cat.id}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-primary">{cat.icon}</span>
+                    <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                      {cat.title}
+                    </h3>
+                    <div className="h-px bg-primary/20 flex-1" />
+                    <span className="text-[10px] text-muted-foreground">{cat.items.length}</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-x-2 gap-y-4">
+                    {cat.items.map((fn) => {
                       const hasTab = !!labelToTab[fn.label];
                       const isActiveFn = fn.label === activeFnLabel;
+                      const isFav = favorites.includes(fn.label);
                       return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => handleItemClick(fn.label)}
-                          disabled={!hasTab}
-                          className={cn(
-                            "inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[11px] sm:text-xs font-medium transition-colors",
-                            hasTab ? "hover:bg-primary/20 cursor-pointer" : "opacity-60 cursor-default",
-                            isActiveFn
-                              ? "bg-primary/20 border-primary text-primary ring-1 ring-primary"
-                              : "border-primary/40 bg-background/60 text-foreground"
+                        <div key={fn.label} className="relative flex flex-col items-center gap-1.5">
+                          <button
+                            ref={isActiveFn ? activeTileRef : undefined}
+                            type="button"
+                            onClick={() => handleItemClick(fn.label)}
+                            disabled={!hasTab}
+                            className={cn(
+                              "relative w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
+                              cat.gradient,
+                              cat.shadow,
+                              hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
+                              isActiveFn && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                            )}
+                            aria-label={fn.label}
+                          >
+                            <div className="absolute inset-0 bg-white/10 opacity-50" />
+                            <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
+                            <span className="relative text-white drop-shadow-md">{fn.icon}</span>
+                            {isUpcoming && (
+                              <span className="absolute top-0 right-0 bg-black/60 text-[7px] font-bold text-white px-1 rounded-bl">SOON</span>
+                            )}
+                          </button>
+                          {hasTab && (
+                            <button
+                              type="button"
+                              onClick={(e) => toggleFavorite(fn.label, e)}
+                              className={cn(
+                                "absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border transition-colors z-10",
+                                isFav
+                                  ? "bg-primary border-primary text-primary-foreground"
+                                  : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
+                              )}
+                              aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
+                            >
+                              <Star className={cn("h-3 w-3", isFav && "fill-current")} />
+                            </button>
                           )}
-                        >
-                          <span className="text-primary">{fn.icon}</span>
-                          {fn.label}
-                        </button>
+                          <span className={cn(
+                            "text-[10px] text-center leading-tight font-medium line-clamp-2",
+                            isActiveFn ? "text-primary" : "text-foreground/80"
+                          )}>
+                            {fn.label}
+                          </span>
+                        </div>
                       );
                     })}
                   </div>
-                )}
-                {showInlineContent && (
-                  <div className="border-t border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
-                      {renderContent!(activeTab!)}
-                    </Suspense>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+
+                  {/* Inline content: render below the section that contains the active function */}
+                  {activeTab && renderContent && cat.id === activeCatOfFn && (
+                    <div className="mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                      <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
+                        {renderContent(activeTab)}
+                      </Suspense>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
