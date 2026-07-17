@@ -262,6 +262,23 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     });
   };
 
+  // ------- Upcoming collapse (localStorage) -------
+  const [isUpcomingCollapsed, setIsUpcomingCollapsed] = useState(() => {
+    try {
+      const raw = localStorage.getItem("functionsUpcomingCollapsed");
+      return raw ? JSON.parse(raw) : false;
+    } catch {
+      return false;
+    }
+  });
+  const toggleUpcoming = () => {
+    setIsUpcomingCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem("functionsUpcomingCollapsed", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   // ------- Filters -------
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<FilterMode>("all");
