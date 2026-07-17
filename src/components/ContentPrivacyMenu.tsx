@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Menu, Trash2, Download } from "lucide-react";
+import { Menu, Trash2, Download, Share2, MessageCircle, Send, Instagram, Music2, Facebook, Mail, Copy, Smartphone } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
