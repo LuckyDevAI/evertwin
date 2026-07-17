@@ -13,6 +13,23 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
+// Return an absolute same-origin URL to send the user to after auth,
+// derived from ?redirect=/safe/path in the current URL. Falls back to origin.
+// Preserves deep-links such as /.lovable/oauth/consent?authorization_id=...
+function getPostAuthRedirectUri(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (!raw || !raw.startsWith("/")) return window.location.origin;
+    if (raw.startsWith("//") || raw.startsWith("/\\")) return window.location.origin;
+    if (/^\/[a-z][a-z0-9+.-]*:/i.test(raw)) return window.location.origin;
+    if (/[\s\x00-\x1f]/.test(raw)) return window.location.origin;
+    return window.location.origin + raw;
+  } catch {
+    return window.location.origin;
+  }
+}
+
 interface AuthFormProps {
   onSuccess?: () => void;
 }
