@@ -646,7 +646,13 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <motion.div
+      key="dashboard"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="min-h-screen bg-background relative"
+    >
       <SEOHead
         title="Dashboard"
         description="Dashboard personale Gemello 3AI: memorie, voce, agenda, salute ed eredità digitale."
