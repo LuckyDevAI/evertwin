@@ -477,8 +477,8 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                             </button>
                           )}
                           <span className={cn(
-                            "text-xs text-center leading-tight font-semibold line-clamp-2",
-                            isActiveFn ? "text-primary" : "text-foreground/80"
+                            "text-[13px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
+                            isActiveFn ? "text-primary" : "text-foreground/90"
                           )}>
                             {fn.label}
                           </span>
