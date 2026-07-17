@@ -796,8 +796,9 @@ const Home = () => {
         </p>
 
         {/* Tabs - horizontal scroll fallback to avoid clipping on iPad/Safari */}
+        {/* Hidden on native apps: navigation is handled by bottom tab bar + function grid. */}
         <div
-          className="flex flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0"
+          className={`${isNative ? 'hidden' : 'flex'} flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0`}
           style={{ WebkitOverflowScrolling: 'touch' }}
           ref={tabsContainerRef}
         >
