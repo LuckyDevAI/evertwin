@@ -604,11 +604,17 @@ const Home = () => {
     );
   }
 
-  // Native fullscreen mode: show only active tab content with swipe
+  // Native fullscreen mode: show only active tab content with smooth slide-in transition
   if (isNative && nativeFullscreen) {
     const ActiveIcon = activeTabIcon;
     return (
-      <div className="min-h-screen bg-background relative" {...swipeHandlers}>
+      <motion.div
+        key="fullscreen"
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="min-h-screen bg-background relative"
+      >
         {/* Fullscreen header bar */}
         <div
           className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"
@@ -626,9 +632,6 @@ const Home = () => {
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
             <span className="font-display font-semibold text-sm truncate text-primary">{activeTabLabel}</span>
           </div>
-          <span className="text-[10px] text-muted-foreground flex-shrink-0 hidden sm:inline">
-            ← swipe →
-          </span>
         </div>
         {/* Fullscreen content */}
         <div className="p-4">
@@ -638,7 +641,7 @@ const Home = () => {
             </div>
           </Suspense>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
