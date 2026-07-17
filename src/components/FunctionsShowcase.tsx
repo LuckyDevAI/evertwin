@@ -11,7 +11,7 @@ import {
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
   Sun, Wrench, Sparkles, Settings,
-  Search, Grid3X3, Hash, Star, X
+  Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
