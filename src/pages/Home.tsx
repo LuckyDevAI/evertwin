@@ -23,7 +23,7 @@ import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
+import { motion } from "framer-motion";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
 import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
