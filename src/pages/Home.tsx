@@ -212,7 +212,6 @@ const Home = () => {
 
   // Keep ?tab= in URL in sync with activeTab so refresh/new session restores it
   useEffect(() => {
-    console.log('[Home] effect212', { activeTab, urlTab: searchParams.get('tab') });
     if (!activeTab) return;
     if (searchParams.get("tab") === activeTab) return;
     const next = new URLSearchParams(searchParams);
