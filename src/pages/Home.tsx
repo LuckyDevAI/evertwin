@@ -152,6 +152,14 @@ const Home = () => {
   const handleTabSelect = useCallback((id: TabId) => {
     setActiveTab(id);
     if (isNative) setNativeFullscreen(true);
+    // Track usage frequency for the smart dashboard grid
+    try {
+      const raw = localStorage.getItem("tabFrequency");
+      const freq: Record<string, number> = raw ? JSON.parse(raw) : {};
+      freq[id] = (freq[id] || 0) + 1;
+      localStorage.setItem("tabFrequency", JSON.stringify(freq));
+      window.dispatchEvent(new Event("tabFrequencyChanged"));
+    } catch { /* ignore */ }
   }, [isNative]);
 
   const handleBackToGrid = useCallback(() => {
