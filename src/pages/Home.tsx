@@ -122,6 +122,8 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("localai");
   
+  
+  
   const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
   const [groceryAdd, setGroceryAdd] = useState<string | null>(null);
   const [groceryRemove, setGroceryRemove] = useState<string | null>(null);
