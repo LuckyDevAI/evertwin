@@ -281,6 +281,67 @@ const ContentPrivacyMenu = ({
           </Button>
         </div>
 
+        {/* Share Actions */}
+        <DropdownMenuSeparator />
+        <div className="space-y-1.5 py-1">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground px-1">
+            <Share2 className="h-3.5 w-3.5" />
+            Condividi
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {(() => {
+              const url = typeof window !== "undefined" ? window.location.href : "";
+              const title = `Gemello 3AI — ${contentId}`;
+              const text = `${title}\n${url}`;
+              const enc = encodeURIComponent;
+              const share = (u: string) => window.open(u, "_blank", "noopener,noreferrer");
+              const items = [
+                { label: "WhatsApp", icon: <MessageCircle className="h-4 w-4 text-green-500" />, onClick: () => share(`https://wa.me/?text=${enc(text)}`) },
+                { label: "Telegram", icon: <Send className="h-4 w-4 text-sky-500" />, onClick: () => share(`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`) },
+                { label: "Instagram", icon: <Instagram className="h-4 w-4 text-pink-500" />, onClick: async () => { try { await navigator.clipboard.writeText(text); toast.success("Testo copiato — incollalo su Instagram"); } catch {} share(`https://www.instagram.com/`); } },
+                { label: "TikTok", icon: <Music2 className="h-4 w-4 text-foreground" />, onClick: async () => { try { await navigator.clipboard.writeText(text); toast.success("Testo copiato — incollalo su TikTok"); } catch {} share(`https://www.tiktok.com/`); } },
+                { label: "Facebook", icon: <Facebook className="h-4 w-4 text-blue-600" />, onClick: () => share(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}&quote=${enc(title)}`) },
+              ];
+              return items.map((it) => (
+                <button
+                  key={it.label}
+                  onClick={it.onClick}
+                  className="flex flex-col items-center gap-0.5 p-1.5 rounded-md hover:bg-secondary transition-colors"
+                  title={it.label}
+                >
+                  {it.icon}
+                  <span className="text-[9px] text-muted-foreground truncate w-full text-center">{it.label}</span>
+                </button>
+              ));
+            })()}
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {(() => {
+              const url = typeof window !== "undefined" ? window.location.href : "";
+              const title = `Gemello 3AI — ${contentId}`;
+              const text = `${title}\n${url}`;
+              const enc = encodeURIComponent;
+              const items = [
+                { label: "Email", icon: <Mail className="h-4 w-4 text-amber-500" />, onClick: () => window.open(`mailto:?subject=${enc(title)}&body=${enc(text)}`, "_blank") },
+                { label: "SMS", icon: <MessageCircle className="h-4 w-4 text-purple-500" />, onClick: () => window.open(`sms:?body=${enc(text)}`, "_blank") },
+                { label: "Copia", icon: <Copy className="h-4 w-4" />, onClick: async () => { try { await navigator.clipboard.writeText(url); toast.success("Link copiato!"); } catch { toast.error("Impossibile copiare"); } } },
+                { label: "Altro", icon: <Smartphone className="h-4 w-4" />, onClick: async () => { if ((navigator as any).share) { try { await (navigator as any).share({ title, text: title, url }); } catch {} } else { try { await navigator.clipboard.writeText(url); toast.success("Link copiato!"); } catch {} } } },
+              ];
+              return items.map((it) => (
+                <button
+                  key={it.label}
+                  onClick={it.onClick}
+                  className="flex flex-col items-center gap-0.5 p-1.5 rounded-md hover:bg-secondary transition-colors"
+                  title={it.label}
+                >
+                  {it.icon}
+                  <span className="text-[9px] text-muted-foreground truncate w-full text-center">{it.label}</span>
+                </button>
+              ));
+            })()}
+          </div>
+        </div>
+
         {/* GDPR Notice */}
         <DropdownMenuSeparator />
         <div className="pt-1">
