@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { motion } from "framer-motion";
 import RoleGuard from "./components/RoleGuard";
 import LegalGuard from "./components/LegalGuard";
 import PublicRoute from "./components/PublicRoute";
@@ -89,6 +90,20 @@ const AnimatedRoutes = () => {
       <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+  );
+};
+
+const RouteTransition = () => {
+  const location = useLocation();
+  return (
+    <motion.div
+      key={location.pathname + location.search}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+    >
+      <AnimatedRoutes />
+    </motion.div>
   );
 };
 
