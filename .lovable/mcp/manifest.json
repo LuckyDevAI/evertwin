@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "sdk_version": "0.23.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://msvftyilkmzpkkmkkses.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "gemello-3ai-mcp",
+      "version": "0.1.0",
+      "title": "Gemello 3AI"
+    },
+    "tools": [
+      {
+        "name": "get_profile",
+        "title": "Get profile",
+        "description": "Return the signed-in user's Gemello 3AI profile (name, email, phone, plan).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_stories",
+        "title": "List stories",
+        "description": "List the user's saved life stories (title, date, content preview), newest first.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Max stories to return (default 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_story",
+        "title": "Save life story",
+        "description": "Save a new text life story (title + content) for the signed-in user.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Short story title."
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full story text."
+            },
+            "story_date": {
+              "type": "string",
+              "description": "Optional date (YYYY-MM-DD) the story refers to."
+            }
+          },
+          "required": [
+            "title",
+            "content"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_memories",
+        "title": "List memories",
+        "description": "List the user's saved memories (photos/videos) with title, description and year.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Max memories (default 30)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_reminders",
+        "title": "List reminders",
+        "description": "List the user's active reminders, upcoming first.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Max reminders (default 30)."
+            },
+            "include_inactive": {
+              "type": "boolean",
+              "description": "Include inactive reminders (default false)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_reminder",
+        "title": "Create reminder",
+        "description": "Create a new reminder for the signed-in user. Provide title and an ISO 8601 datetime.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Short reminder title."
+            },
+            "remind_at": {
+              "type": "string",
+              "description": "ISO 8601 datetime (e.g. 2026-01-15T09:00:00Z)."
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional details."
+            },
+            "recurrence_type": {
+              "type": "string",
+              "enum": [
+                "once",
+                "daily",
+                "weekly",
+                "monthly",
+                "yearly"
+              ],
+              "description": "Recurrence (default 'once')."
+            }
+          },
+          "required": [
+            "title",
+            "remind_at"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

@@ -13,6 +13,23 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
+// Return an absolute same-origin URL to send the user to after auth,
+// derived from ?redirect=/safe/path in the current URL. Falls back to origin.
+// Preserves deep-links such as /.lovable/oauth/consent?authorization_id=...
+function getPostAuthRedirectUri(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (!raw || !raw.startsWith("/")) return window.location.origin;
+    if (raw.startsWith("//") || raw.startsWith("/\\")) return window.location.origin;
+    if (/^\/[a-z][a-z0-9+.-]*:/i.test(raw)) return window.location.origin;
+    if (/[\s\x00-\x1f]/.test(raw)) return window.location.origin;
+    return window.location.origin + raw;
+  } catch {
+    return window.location.origin;
+  }
+}
+
 interface AuthFormProps {
   onSuccess?: () => void;
 }
@@ -129,7 +146,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getPostAuthRedirectUri(),
             data: {
               first_name: firstName.trim(),
               last_name: lastName.trim(),
@@ -231,8 +248,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       // Store OAuth pending flag so Index/Login pages can poll after redirect
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
 
-      // Use origin only (not /login) to avoid redirect loops on iOS WebView
-      const redirectUri = window.location.origin;
+      // Use origin only (not /login) to avoid redirect loops on iOS WebView.
+      // If a ?redirect=/path is present (e.g. MCP consent), preserve it end-to-end.
+      const redirectUri = getPostAuthRedirectUri();
 
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: redirectUri,
@@ -294,7 +312,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     try {
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: getPostAuthRedirectUri(),
         extraParams: { prompt: "select_account" },
       });
       if (result.error) throw result.error;
