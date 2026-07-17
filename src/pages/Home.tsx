@@ -195,6 +195,7 @@ const Home = () => {
 
     // Handle ?tab= deep link — keep in URL so refresh/new session restores it
     const tabParam = searchParams.get("tab") as TabId | null;
+    console.log('[Home] effect178', { tabParam, currentActive: '?' });
     if (tabParam) {
       setActiveTab(tabParam);
       if (isNative) setNativeFullscreen(true);
