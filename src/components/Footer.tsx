@@ -1,4 +1,6 @@
 import { useLanguage } from "@/hooks/useLanguage";
+import { Share2, MessageCircle, Send, Instagram, Music2, Facebook, Mail, Copy, Smartphone } from "lucide-react";
+import { toast } from "sonner";
 
 const Footer = () => {
   const { t } = useLanguage();
