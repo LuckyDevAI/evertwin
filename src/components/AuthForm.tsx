@@ -146,7 +146,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getPostAuthRedirectUri(),
             data: {
               first_name: firstName.trim(),
               last_name: lastName.trim(),
