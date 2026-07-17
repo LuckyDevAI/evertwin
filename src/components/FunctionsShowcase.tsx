@@ -442,77 +442,100 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               const isUpcoming = cat.id === "in-arrivo";
               return (
                 <div key={cat.id}>
-                  <div className="flex items-center gap-2 mb-3">
+                  <div
+                    className={cn(
+                      "flex items-center gap-2 mb-3 select-none",
+                      isUpcoming && "cursor-pointer hover:opacity-80 transition-opacity"
+                    )}
+                    onClick={isUpcoming ? toggleUpcoming : undefined}
+                    role={isUpcoming ? "button" : undefined}
+                    aria-expanded={isUpcoming ? !isUpcomingCollapsed : undefined}
+                    aria-label={isUpcoming ? (isUpcomingCollapsed ? "Espandi In arrivo" : "Collassa In arrivo") : undefined}
+                  >
                     <span className="text-primary">{cat.icon}</span>
                     <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                       {cat.title}
                     </h3>
+                    {isUpcoming && (
+                      <span className="text-primary">
+                        {isUpcomingCollapsed ? (
+                          <ChevronDown className="h-4 w-4" />
+                        ) : (
+                          <ChevronUp className="h-4 w-4" />
+                        )}
+                      </span>
+                    )}
                     <div className="h-px bg-primary/20 flex-1" />
                     <span className="text-[10px] text-muted-foreground">{cat.items.length}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-x-2 gap-y-4">
-                    {cat.items.map((fn) => {
-                      const hasTab = !!labelToTab[fn.label];
-                      const isActiveFn = fn.label === activeFnLabel;
-                      const isFav = favorites.includes(fn.label);
-                      return (
-                        <div key={fn.label} className="flex flex-col items-center gap-1.5">
-                          <div className="relative w-14 h-14">
-                            <button
-                              ref={isActiveFn ? activeTileRef : undefined}
-                              type="button"
-                              onClick={() => handleItemClick(fn.label)}
-                              disabled={!hasTab}
-                              className={cn(
-                                "relative w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
-                                cat.gradient,
-                                cat.shadow,
-                                hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
-                                isActiveFn && "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                              )}
-                              aria-label={fn.label}
-                            >
-                              <div className="absolute inset-0 bg-white/10 opacity-50" />
-                              <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-                              <span className="relative text-white drop-shadow-md">{fn.icon}</span>
-                              {isUpcoming && (
-                                <span className="absolute top-0 right-0 bg-black/60 text-[7px] font-bold text-white px-1 rounded-bl">SOON</span>
-                              )}
-                            </button>
-                            {hasTab && (
-                              <button
-                                type="button"
-                                onClick={(e) => toggleFavorite(fn.label, e)}
-                                className={cn(
-                                  "absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors z-10",
-                                  isFav
-                                    ? "bg-primary border-primary text-primary-foreground"
-                                    : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
-                                )}
-                                aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
-                              >
-                                <Star className={cn("h-3 w-3", isFav && "fill-current")} />
-                              </button>
-                            )}
-                          </div>
-                          <span className={cn(
-                            "text-[13px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
-                            isActiveFn ? "text-primary" : "text-foreground/90"
-                          )}>
-                            {fn.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
 
-                  {/* Inline content: render below the section that contains the active function */}
-                  {activeTab && renderContent && cat.id === activeCatOfFn && (
-                    <div className="mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                      <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
-                        {renderContent(activeTab)}
-                      </Suspense>
-                    </div>
+                  {!isUpcomingCollapsed && (
+                    <>
+                      <div className="grid grid-cols-3 gap-x-2 gap-y-4">
+                        {cat.items.map((fn) => {
+                          const hasTab = !!labelToTab[fn.label];
+                          const isActiveFn = fn.label === activeFnLabel;
+                          const isFav = favorites.includes(fn.label);
+                          return (
+                            <div key={fn.label} className="flex flex-col items-center gap-1.5">
+                              <div className="relative w-14 h-14">
+                                <button
+                                  ref={isActiveFn ? activeTileRef : undefined}
+                                  type="button"
+                                  onClick={() => handleItemClick(fn.label)}
+                                  disabled={!hasTab}
+                                  className={cn(
+                                    "relative w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
+                                    cat.gradient,
+                                    cat.shadow,
+                                    hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
+                                    isActiveFn && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                                  )}
+                                  aria-label={fn.label}
+                                >
+                                  <div className="absolute inset-0 bg-white/10 opacity-50" />
+                                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
+                                  <span className="relative text-white drop-shadow-md">{fn.icon}</span>
+                                  {isUpcoming && (
+                                    <span className="absolute top-0 right-0 bg-black/60 text-[7px] font-bold text-white px-1 rounded-bl">SOON</span>
+                                  )}
+                                </button>
+                                {hasTab && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => toggleFavorite(fn.label, e)}
+                                    className={cn(
+                                      "absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors z-10",
+                                      isFav
+                                        ? "bg-primary border-primary text-primary-foreground"
+                                        : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
+                                    )}
+                                    aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
+                                  >
+                                    <Star className={cn("h-3 w-3", isFav && "fill-current")} />
+                                  </button>
+                                )}
+                              </div>
+                              <span className={cn(
+                                "text-[13px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
+                                isActiveFn ? "text-primary" : "text-foreground/90"
+                              )}>
+                                {fn.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Inline content: render below the section that contains the active function */}
+                      {activeTab && renderContent && cat.id === activeCatOfFn && (
+                        <div className="mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                          <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
+                            {renderContent(activeTab)}
+                          </Suspense>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               );
