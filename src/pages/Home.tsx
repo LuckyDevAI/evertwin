@@ -152,6 +152,14 @@ const Home = () => {
   const handleTabSelect = useCallback((id: TabId) => {
     setActiveTab(id);
     if (isNative) setNativeFullscreen(true);
+    // Track usage frequency for the smart dashboard grid
+    try {
+      const raw = localStorage.getItem("tabFrequency");
+      const freq: Record<string, number> = raw ? JSON.parse(raw) : {};
+      freq[id] = (freq[id] || 0) + 1;
+      localStorage.setItem("tabFrequency", JSON.stringify(freq));
+      window.dispatchEvent(new Event("tabFrequencyChanged"));
+    } catch { /* ignore */ }
   }, [isNative]);
 
   const handleBackToGrid = useCallback(() => {
@@ -397,6 +405,80 @@ const Home = () => {
     ];
     return isNative ? allTabs : allTabs.filter(tab => WEB_TABS.has(tab.id));
   }, [isNative, currentLanguage, t]);
+
+  // ---- Smart arranged grid (5 rows × 3) ----
+  // Row 1: 3 random other functions
+  // Rows 2-3: up to 6 favorites
+  // Rows 4-5: 6 most-frequently used
+  const FAV_LABEL_TO_TAB: Record<string, string> = {
+    "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
+    "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery",
+    "Storie": "stories", "Timer": "timer", "World Alert": "news", "Foto": "photo", "Video": "video",
+    "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
+    "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
+    "Parla con me": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
+    "Consigli": "tips", "F.A.Q.": "faq", "VoiceSuite": "voicesuite", "Giochi": "games",
+    "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
+    "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
+    "Lingua": "language", "Profilo": "profile", "Rilascio": "settings", "Tema": "theme",
+  };
+
+  const [favTabIds, setFavTabIds] = useState<string[]>([]);
+  const [freqMap, setFreqMap] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const loadFav = () => {
+      try {
+        const raw = localStorage.getItem("functionsFavorites");
+        const labels: string[] = raw ? JSON.parse(raw) : [];
+        setFavTabIds(labels.map((l) => FAV_LABEL_TO_TAB[l]).filter(Boolean));
+      } catch { setFavTabIds([]); }
+    };
+    const loadFreq = () => {
+      try {
+        const raw = localStorage.getItem("tabFrequency");
+        setFreqMap(raw ? JSON.parse(raw) : {});
+      } catch { setFreqMap({}); }
+    };
+    loadFav(); loadFreq();
+    const onStorage = () => { loadFav(); loadFreq(); };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("tabFrequencyChanged", loadFreq);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("tabFrequencyChanged", loadFreq);
+    };
+  }, []);
+
+  const arrangedTabs = useMemo(() => {
+    const byId = new Map(tabs.map((t) => [t.id, t]));
+    const used = new Set<string>();
+    const takeFrom = (ids: string[], max: number) => {
+      const out: typeof tabs = [];
+      for (const id of ids) {
+        if (out.length >= max) break;
+        const tab = byId.get(id as TabId);
+        if (tab && !used.has(id)) { used.add(id); out.push(tab); }
+      }
+      return out;
+    };
+
+    // Frequents (last 2 rows)
+    const freqSorted = Object.entries(freqMap)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => id);
+    const frequents = takeFrom(freqSorted, 6);
+
+    // Favorites (rows 2-3)
+    const favorites = takeFrom(favTabIds, 6);
+
+    // Row 1: random 3 from remaining
+    const remaining = tabs.filter((tab) => !used.has(tab.id));
+    const shuffled = [...remaining].sort(() => Math.random() - 0.5);
+    const randomTop = shuffled.slice(0, 3);
+
+    return [...randomTop, ...favorites, ...frequents];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabs, favTabIds, freqMap]);
 
   // Detect which row each tab button is on (for row-based flag coloring)
   useEffect(() => {
@@ -811,7 +893,7 @@ const Home = () => {
             )}
           </div>
           {(() => {
-            return tabs.map(({ id, icon: Icon, label }, index) => {
+            return arrangedTabs.map(({ id, icon: Icon, label }, index) => {
               return (
                 <button
                   key={id}
