@@ -469,7 +469,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                     <span className="text-[10px] text-muted-foreground">{cat.items.length}</span>
                   </div>
 
-                  {!isUpcomingCollapsed && (
+                  {(!isUpcoming || !isUpcomingCollapsed) && (
                     <>
                       <div className="grid grid-cols-3 gap-x-2 gap-y-4">
                         {cat.items.map((fn) => {
