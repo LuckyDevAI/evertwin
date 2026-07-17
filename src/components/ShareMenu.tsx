@@ -58,8 +58,8 @@ const ShareMenu = ({ compact = false }: ShareMenuProps) => {
         <button
           type="button"
           className={compact
-            ? "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-vivid-blue/60 bg-primary/15 text-primary hover:bg-primary/25 transition-colors text-sm font-semibold"
-            : "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-vivid-blue/60 bg-primary/15 text-primary hover:bg-primary/25 transition-colors text-sm font-semibold"
+            ? "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-semibold shadow-lg shadow-primary/20"
+            : "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-semibold shadow-lg shadow-primary/20"
           }
           aria-label="Condividi Gemello 3AI"
         >
