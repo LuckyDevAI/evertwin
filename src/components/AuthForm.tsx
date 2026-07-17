@@ -248,8 +248,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       // Store OAuth pending flag so Index/Login pages can poll after redirect
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
 
-      // Use origin only (not /login) to avoid redirect loops on iOS WebView
-      const redirectUri = window.location.origin;
+      // Use origin only (not /login) to avoid redirect loops on iOS WebView.
+      // If a ?redirect=/path is present (e.g. MCP consent), preserve it end-to-end.
+      const redirectUri = getPostAuthRedirectUri();
 
       const { error, redirected } = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: redirectUri,
@@ -311,7 +312,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     try {
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: getPostAuthRedirectUri(),
         extraParams: { prompt: "select_account" },
       });
       if (result.error) throw result.error;
