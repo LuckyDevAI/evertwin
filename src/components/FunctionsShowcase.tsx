@@ -433,7 +433,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                     <div className="h-px bg-primary/20 flex-1" />
                     <span className="text-[10px] text-muted-foreground">{cat.items.length}</span>
                   </div>
-                  <div className="grid grid-cols-4 gap-x-2 gap-y-4">
+                  <div className="grid grid-cols-3 gap-x-2 gap-y-4">
                     {cat.items.map((fn) => {
                       const hasTab = !!labelToTab[fn.label];
                       const isActiveFn = fn.label === activeFnLabel;
