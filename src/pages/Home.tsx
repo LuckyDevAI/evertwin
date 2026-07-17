@@ -121,7 +121,7 @@ const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("localai");
-  useEffect(() => { console.log('[Home] MOUNTED'); return () => console.log('[Home] UNMOUNTED'); }, []);
+  
   
   
   const [timerPreset, setTimerPreset] = useState<{ minutes: number; seconds: number } | null>(null);
