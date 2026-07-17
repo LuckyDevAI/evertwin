@@ -376,37 +376,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               ))}
             </div>
 
-            {/* Category chips */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              <button
-                type="button"
-                onClick={() => setActiveCatId(null)}
-                className={cn(
-                  "whitespace-nowrap px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider transition-colors",
-                  activeCatId === null
-                    ? "bg-primary/15 border-primary text-primary"
-                    : "bg-background/60 border-primary/20 text-muted-foreground"
-                )}
-              >
-                Tutte
-              </button>
-              {visibleCategories.map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCatId(activeCatId === cat.id ? null : cat.id)}
-                  className={cn(
-                    "whitespace-nowrap px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-1",
-                    activeCatId === cat.id
-                      ? "bg-primary/15 border-primary text-primary"
-                      : "bg-background/60 border-primary/20 text-muted-foreground"
-                  )}
-                >
-                  {cat.icon}
-                  {cat.title}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Sections */}
