@@ -379,7 +379,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           </div>
 
           {/* Sections */}
-          <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto no-scrollbar">
+          <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto scrollbar-hide">
             {filteredCategories.length === 0 && (
               <div className="text-center text-sm text-muted-foreground py-8">
                 Nessuna funzione trovata.
