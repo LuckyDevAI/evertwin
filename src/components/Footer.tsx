@@ -116,6 +116,56 @@ const Footer = () => {
             © 2026 Gemello Digitale. {t('footer.rights')}
           </p>
         </div>
+
+        {/* Share — ultimo tasto in fondo */}
+        <div className="mt-8 flex justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-secondary/50 hover:bg-secondary transition-colors text-sm font-medium"
+                aria-label="Condividi Gemello 3AI"
+              >
+                <Share2 className="h-4 w-4 text-vivid-blue" />
+                Condividi
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="center"
+              className="w-72 p-4 space-y-3"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <Share2 className="h-3.5 w-3.5" />
+                Condividi su
+              </div>
+              <div className="grid grid-cols-5 gap-1">
+                {shareActions.map((it) => (
+                  <button
+                    key={it.label}
+                    onClick={it.onClick}
+                    className="flex flex-col items-center gap-0.5 p-2 rounded-md hover:bg-secondary transition-colors"
+                    title={it.label}
+                  >
+                    {it.icon}
+                    <span className="text-[9px] text-muted-foreground truncate w-full text-center">{it.label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {moreShareActions.map((it) => (
+                  <button
+                    key={it.label}
+                    onClick={it.onClick}
+                    className="flex flex-col items-center gap-0.5 p-2 rounded-md hover:bg-secondary transition-colors"
+                    title={it.label}
+                  >
+                    {it.icon}
+                    <span className="text-[9px] text-muted-foreground truncate w-full text-center">{it.label}</span>
+                  </button>
+                ))}
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </footer>
   );
