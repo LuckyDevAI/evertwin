@@ -140,8 +140,8 @@ const categories: Category[] = [
     id: "ai",
     title: "Funzioni A.I.",
     icon: <Sparkles className="h-4 w-4" />,
-    gradient: "from-indigo-500 to-purple-600",
-    shadow: "shadow-indigo-900/20",
+    gradient: "from-[rgb(255,80,60)] to-[rgb(255,5,3)]",
+    shadow: "shadow-[rgb(255,5,3)]/30",
     items: [
       { icon: <MessageCircle className="h-6 w-6" />, label: "Parla con me" },
       { icon: <Bot className="h-6 w-6" />, label: "AI in locale" },
@@ -477,7 +477,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                             </button>
                           )}
                           <span className={cn(
-                            "text-[10px] text-center leading-tight font-medium line-clamp-2",
+                            "text-xs text-center leading-tight font-semibold line-clamp-2",
                             isActiveFn ? "text-primary" : "text-foreground/80"
                           )}>
                             {fn.label}
