@@ -893,7 +893,7 @@ const Home = () => {
             )}
           </div>
           {(() => {
-            return tabs.map(({ id, icon: Icon, label }, index) => {
+            return arrangedTabs.map(({ id, icon: Icon, label }, index) => {
               return (
                 <button
                   key={id}
