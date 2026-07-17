@@ -795,15 +795,13 @@ const Home = () => {
           <span className="font-semibold text-primary">20+ Funzioni AI</span> e tante altre in arrivo. Abbonati subito per avere tutte le novità.
         </p>
 
-        {/* Tabs - horizontal scroll fallback to avoid clipping on iPad/Safari */}
-        {/* Hidden on native apps: navigation is handled by bottom tab bar + function grid. */}
+        {/* Tabs: vertical native-friendly grid, always 3 buttons per row. */}
         <div
-          className={`${isNative ? 'hidden' : 'flex'} flex-nowrap md:flex-wrap gap-1 sm:gap-2 border-b border-border pb-2 items-center overflow-x-auto md:overflow-visible scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0`}
-          style={{ WebkitOverflowScrolling: 'touch' }}
+          className="grid grid-cols-3 gap-2 border-b border-border pb-2 items-stretch overflow-visible"
           ref={tabsContainerRef}
         >
           {/* Mini avatar */}
-          <div className="w-[30px] h-[30px] rounded-full overflow-hidden flex-shrink-0 bg-gradient-primary flex items-center justify-center">
+          <div className="col-span-3 w-[34px] h-[34px] rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center">
             {profileData.avatar_url ? (
               <img src={profileData.avatar_url} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -819,7 +817,7 @@ const Home = () => {
                   key={id}
                   onClick={() => handleTabSelect(id)}
                   data-tab-index={index}
-                  className={`inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-medium rounded-full border transition-all duration-200 select-none flex-shrink-0 whitespace-nowrap ${
+                  className={`inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-semibold leading-tight transition-all duration-200 select-none whitespace-normal ${
                     activeTab === id 
                       ? "bg-primary/15 border-primary/40 text-primary shadow-sm" 
                       : "bg-foreground/5 border-foreground/15 text-primary/70 hover:bg-primary/10"
