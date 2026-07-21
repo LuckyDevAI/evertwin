@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useCallback } from "react"; // force rebuild
+import { lazy, Suspense, useState, useCallback, useEffect } from "react"; // force rebuild
 import { Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
