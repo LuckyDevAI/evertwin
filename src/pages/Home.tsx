@@ -120,7 +120,7 @@ interface ProfileData {
 const Home = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabId>("localai");
+  const [activeTab, setActiveTab] = useState<TabId>(null);
   
   
   
