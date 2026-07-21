@@ -49,6 +49,27 @@ const queryClient = new QueryClient();
 const AppInner = () => {
   useOneSignal();
   useSessionKeepAlive();
+  useEffect(() => {
+    // Global auth listener: ensures the 30-day rolling window is recorded
+    // regardless of which route captures the OAuth callback (Apple/Google
+    // redirects on native iOS often land directly on /home, bypassing /login).
+    let mounted = true;
+    (async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { recordSessionStart, clearSessionStart } = await import("@/lib/authSession");
+      const { data: { session } } = await supabase.auth.getSession();
+      if (mounted && session?.user) recordSessionStart();
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+          if (s?.user) recordSessionStart();
+        } else if (event === "SIGNED_OUT") {
+          clearSessionStart();
+        }
+      });
+      return () => subscription.unsubscribe();
+    })();
+    return () => { mounted = false; };
+  }, []);
   return null;
 };
 
