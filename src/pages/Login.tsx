@@ -21,7 +21,22 @@ const Login = () => {
     if (/[\s\x00-\x1f]/.test(value)) return false;
     return true;
   };
-  const safeRedirect = isSafeRedirect(redirectParam) ? redirectParam : "/home";
+  // Strip any ?tab= from the redirect so users always land on the Home dashboard
+  // after login (not on the last opened function like "AI in locale").
+  const stripTabParam = (path: string): string => {
+    try {
+      const [route, query] = path.split("?");
+      if (!query) return path;
+      const params = new URLSearchParams(query);
+      params.delete("tab");
+      const rest = params.toString();
+      return rest ? `${route}?${rest}` : route;
+    } catch {
+      return path;
+    }
+  };
+  const rawRedirect = isSafeRedirect(redirectParam) ? redirectParam : "/home";
+  const safeRedirect = stripTabParam(rawRedirect);
 
   // If returning from OAuth redirect, check for existing session immediately
   useEffect(() => {
