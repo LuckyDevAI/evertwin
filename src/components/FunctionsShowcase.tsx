@@ -471,21 +471,21 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
                   {(!isUpcoming || !isUpcomingCollapsed) && (
                     <>
-                      <div className="grid grid-cols-3 gap-x-2 gap-y-4">
+                      <div className="grid grid-cols-4 gap-x-3 gap-y-4">
                         {cat.items.map((fn) => {
                           const hasTab = !!labelToTab[fn.label];
                           const isActiveFn = fn.label === activeFnLabel;
                           const isFav = favorites.includes(fn.label);
                           return (
                             <div key={fn.label} className="flex flex-col items-center gap-1.5">
-                              <div className="relative w-14 h-14">
+                              <div className="relative w-16 h-16">
                                 <button
                                   ref={isActiveFn ? activeTileRef : undefined}
                                   type="button"
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "relative w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
+                                    "relative w-16 h-16 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
                                     cat.gradient,
                                     cat.shadow,
                                     hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
@@ -517,7 +517,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                 )}
                               </div>
                               <span className={cn(
-                                "text-[13px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
+                                "text-[12px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
                                 isActiveFn ? "text-primary" : "text-foreground/90"
                               )}>
                                 {fn.label}
