@@ -972,7 +972,10 @@ const WordHunt: React.FC = () => {
   const gap = 6;
 
   // ── Start game ──
-  const startGame = useCallback(() => {
+  const startGame = useCallback(async () => {
+    if (lang === "it") {
+      await loadItalianDictionary();
+    }
     const newGrid = generateGrid(gridSize, lang);
     setGrid(newGrid);
     setFoundWords([]);
@@ -995,6 +998,7 @@ const WordHunt: React.FC = () => {
       setAllValidWords(words);
     }, 0);
   }, [gridSize, lang, timeOption]);
+
 
   // ── Timer ──
   useEffect(() => {
