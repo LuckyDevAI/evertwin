@@ -1242,7 +1242,7 @@ const WordHunt: React.FC = () => {
   // ── Render: MENU ──
   if (showRecords) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white p-4 flex flex-col items-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-amber-950/90 to-slate-900 text-white p-4 flex flex-col items-center">
         <div className="w-full max-w-lg">
           <button
             onClick={() => setShowRecords(false)}
@@ -1340,7 +1340,7 @@ const WordHunt: React.FC = () => {
 
   if (phase === "menu") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-amber-950/90 to-slate-900 text-white flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
           {/* Title */}
           <div className="text-center mb-8">
@@ -1348,7 +1348,7 @@ const WordHunt: React.FC = () => {
               <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-red-400 bg-clip-text text-transparent">
                 WORD
               </span>
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 HUNT
               </span>
             </h1>
@@ -1365,7 +1365,7 @@ const WordHunt: React.FC = () => {
                   onClick={() => setLang(l)}
                   className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all ${
                     lang === l
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
+                      ? "bg-gradient-to-r from-amber-400 to-yellow-500 shadow-lg shadow-amber-500/30"
                       : "bg-white/5 hover:bg-white/10"
                   }`}
                 >
@@ -1385,7 +1385,7 @@ const WordHunt: React.FC = () => {
                   onClick={() => setGridSize(g.value)}
                   className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all ${
                     gridSize === g.value
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
+                      ? "bg-gradient-to-r from-amber-400 to-yellow-500 shadow-lg shadow-amber-500/30"
                       : "bg-white/5 hover:bg-white/10"
                   }`}
                 >
@@ -1405,7 +1405,7 @@ const WordHunt: React.FC = () => {
                   onClick={() => setTimeOption(t.value)}
                   className={`py-2.5 rounded-lg text-center transition-all ${
                     timeOption === t.value
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30"
+                      ? "bg-gradient-to-r from-amber-400 to-yellow-500 shadow-lg shadow-amber-500/30"
                       : "bg-white/5 hover:bg-white/10"
                   }`}
                 >
@@ -1446,7 +1446,7 @@ const WordHunt: React.FC = () => {
       .slice(0, 30);
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-amber-950/90 to-slate-900 text-white flex flex-col items-center p-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-6">
             {isNewBest && (
@@ -1547,7 +1547,7 @@ const WordHunt: React.FC = () => {
       : "from-red-500 to-rose-500";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white flex flex-col items-center select-none">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-amber-950/90 to-slate-900 text-white flex flex-col items-center select-none">
       {/* Header bar */}
       <div className="w-full max-w-lg px-4 pt-3 pb-2">
         <div className="flex items-center justify-between mb-2">
@@ -1671,10 +1671,10 @@ const WordHunt: React.FC = () => {
                 className={`absolute flex flex-col items-center justify-center rounded-xl font-black transition-all duration-100 ${
                   selected
                     ? isFirst
-                      ? "bg-gradient-to-br from-purple-500 to-pink-500 scale-110 shadow-lg shadow-purple-500/40"
+                      ? "bg-gradient-to-br from-amber-400 to-yellow-500 scale-110 shadow-lg shadow-amber-500/40"
                       : isLast
                       ? "bg-gradient-to-br from-amber-500 to-orange-500 scale-110 shadow-lg shadow-amber-500/40"
-                      : "bg-gradient-to-br from-purple-600/80 to-pink-600/80 scale-105"
+                      : "bg-gradient-to-br from-amber-600/80 to-yellow-600/80 scale-105"
                     : "bg-white/10 hover:bg-white/15"
                 }`}
                 style={{
