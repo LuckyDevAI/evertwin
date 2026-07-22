@@ -743,9 +743,31 @@ const EN_WORDS = new Set([
 // ─── DICTIONARY LOOKUP ────────────────────────────────────
 const DICTIONARIES: Record<Lang, Set<string>> = { it: IT_WORDS, en: EN_WORDS };
 
+// Carica il dizionario italiano esteso (~240k parole) in modo lazy.
+// Il file viene caricato come chunk separato da Vite: non pesa sul bundle principale.
+let itExtendedLoaded: Promise<void> | null = null;
+function loadItalianDictionary(): Promise<void> {
+  if (itExtendedLoaded) return itExtendedLoaded;
+  itExtendedLoaded = import("@/data/italian-words.json")
+    .then((mod) => {
+      const words = (mod.default ?? mod) as string[];
+      for (const w of words) IT_WORDS.add(w);
+    })
+    .catch((err) => {
+      console.warn("[WordHunt] dizionario italiano esteso non caricato:", err);
+    });
+  return itExtendedLoaded;
+}
+
+// Avvia il caricamento al primo import del modulo
+if (typeof window !== "undefined") {
+  loadItalianDictionary();
+}
+
 function isValidWord(word: string, lang: Lang): boolean {
   return word.length >= 3 && DICTIONARIES[lang].has(word.toLowerCase());
 }
+
 
 // ─── GRID GENERATION ──────────────────────────────────────
 function weightedRandomLetter(lang: Lang): string {
