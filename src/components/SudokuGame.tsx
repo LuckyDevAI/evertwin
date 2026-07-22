@@ -828,6 +828,50 @@ export default function SudokuGame() {
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--border-box); }
+
+        /* ── Mobile sticky numpad ── */
+        .sdk-mobile-pad {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .sdk-root { padding-bottom: 220px; }
+          .sdk-side .sdk-panel:nth-child(3) { display: none; } /* hide desktop numpad panel */
+          .sdk-mobile-pad {
+            display: block;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 90;
+            background: rgba(11,15,20,0.97);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--border-box);
+            padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 24px rgba(0,0,0,0.6);
+          }
+          .sdk-mobile-pad-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+          }
+          .sdk-mobile-pad .sdk-numpad {
+            gap: 6px;
+          }
+          .sdk-mobile-pad .sdk-num-btn {
+            padding: 14px 4px;
+            font-size: 18px;
+            min-height: 44px;
+          }
+          .sdk-mobile-pad .sdk-erase-btn {
+            padding: 12px;
+            font-size: 12px;
+            min-height: 40px;
+          }
+        }
       `}</style>
 
       <div className="sdk-root">
