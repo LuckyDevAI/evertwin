@@ -259,9 +259,20 @@ export default function SudokuGame() {
   }, [size, diff, autoCheck]);
 
   const handleCellClick = (r: number, c: number) => {
-    if (!board || board[r][c].given) { setSelected([r, c]); return; }
-    if (!running) setRunning(true);
+    if (board && !board[r][c].given && !running) setRunning(true);
     setSelected([r, c]);
+    // On mobile, scroll the selected cell into the upper half so the sticky
+    // numpad at the bottom doesn't cover it.
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches) {
+      requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(`[data-sdk-cell="${r}-${c}"]`);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          const targetY = window.innerHeight * 0.25;
+          window.scrollBy({ top: rect.top - targetY, behavior: "smooth" });
+        }
+      });
+    }
   };
 
   const handleInput = useCallback((val: string) => {
