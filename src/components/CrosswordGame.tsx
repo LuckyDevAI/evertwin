@@ -302,6 +302,32 @@ export default function CrosswordGame() {
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // ── Mobile detection (for sticky letter keyboard) ──
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener?.("change", onChange);
+    return () => mql.removeEventListener?.("change", onChange);
+  }, []);
+
+  // Scroll the selected cell into the upper 25% of the viewport (mobile only)
+  const scrollCellIntoUpperHalf = useCallback((row: number, col: number) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    requestAnimationFrame(() => {
+      const el = inputRefs.current.get(`${row},${col}`);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const target = window.innerHeight * 0.22;
+      const delta = rect.top - target;
+      if (Math.abs(delta) > 8) window.scrollBy({ top: delta, behavior: "smooth" });
+    });
+  }, []);
+
   // Timer
   useEffect(() => {
     if (running) {
