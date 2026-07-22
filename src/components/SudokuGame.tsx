@@ -934,6 +934,7 @@ export default function SudokuGame() {
                     return (
                       <div
                         key={`${r}-${c}`}
+                        data-sdk-cell={`${r}-${c}`}
                         className={`sdk-cell${cell.given ? " sdk-cell--given" : ""}`}
                         style={{
                           width: `${cellSz}px`,
