@@ -1080,6 +1080,33 @@ export default function CrosswordGame() {
           </div>
         )}
       </div>
+
+      {/* ── Sticky mobile letter keyboard ── */}
+      {isMobile && puzzle && userGrid && selCell && (
+        <div className="cw-mobile-pad" role="group" aria-label="Tastiera lettere">
+          {["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((row, ri) => (
+            <div key={ri} className="cw-pad-row">
+              {ri === 2 && (
+                <button
+                  type="button"
+                  className="cw-pad-key cw-pad-key--wide"
+                  onPointerDown={e => { e.preventDefault(); if (selCell) eraseLetter(selCell[0], selCell[1]); }}
+                  aria-label="Cancella"
+                >⌫</button>
+              )}
+              {row.split("").map(k => (
+                <button
+                  key={k}
+                  type="button"
+                  className="cw-pad-key"
+                  onPointerDown={e => { e.preventDefault(); if (selCell) insertLetter(selCell[0], selCell[1], k); }}
+                >{k}</button>
+              ))}
+              {ri === 2 && <span className="cw-pad-key--wide" style={{ visibility: "hidden" }} />}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }
