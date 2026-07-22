@@ -992,7 +992,8 @@ export default function CrosswordGame() {
                           <input
                             ref={el => { if (el) inputRefs.current.set(`${r},${c}`, el); else inputRefs.current.delete(`${r},${c}`); }}
                             type="text"
-                            inputMode="text"
+                            inputMode={isMobile ? "none" : "text"}
+                            readOnly={isMobile}
                             autoComplete="off"
                             autoCorrect="off"
                             autoCapitalize="characters"
@@ -1005,23 +1006,7 @@ export default function CrosswordGame() {
                               const raw = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase();
                               const ch = raw.slice(-1);
                               if (!ch) return;
-                              if (!puzzle) return;
-                              setUserGrid(prev => {
-                                if (!prev) return prev;
-                                const next = prev.map(rr => rr.map(cc => ({ ...cc })));
-                                next[r][c] = { input: ch, state: "empty" };
-                                return next;
-                              });
-                              setChecked(false);
-                              const dr = selDir === "down" ? 1 : 0, dc = selDir === "across" ? 1 : 0;
-                              let nr = r + dr, nc = c + dc;
-                              while (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && puzzle.grid[nr][nc].isBlack) {
-                                nr += dr; nc += dc;
-                              }
-                              if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
-                                setSelCell([nr, nc]);
-                                setTimeout(() => inputRefs.current.get(`${nr},${nc}`)?.focus(), 0);
-                              }
+                              insertLetter(r, c, ch);
                             }}
                             style={{
                               position: "absolute",
