@@ -1139,6 +1139,41 @@ export default function SudokuGame() {
             </div>
           </div>
         )}
+
+        {/* ── Mobile Sticky Numpad ── */}
+        {!loading && board && (
+          <div className="sdk-mobile-pad">
+            <div className="sdk-mobile-pad-title">
+              {notesMode ? "✏ NOTA" : "▣ NUMERO"} {selected ? `· R${selected[0]+1} C${selected[1]+1}` : "· seleziona una cella"}
+            </div>
+            <div
+              className="sdk-numpad"
+              style={{
+                display: "grid",
+                gridTemplateColumns: size === "large" ? "repeat(8,1fr)" : size === "small" ? "repeat(4,1fr)" : "repeat(9,1fr)",
+              }}
+            >
+              {cfg.symbols.map(sym => (
+                <button
+                  key={sym}
+                  className={`sdk-num-btn${notesMode ? " notes-active" : ""}`}
+                  onClick={() => handleInput(sym)}
+                  disabled={!selected || (!!selected && board[selected[0]][selected[1]].given)}
+                >
+                  {sym}
+                </button>
+              ))}
+              <button
+                className="sdk-erase-btn"
+                onClick={() => handleInput("")}
+                disabled={!selected || (!!selected && board[selected[0]][selected[1]].given)}
+                style={{ gridColumn: "1 / -1" }}
+              >
+                ← CANCELLA {notesMode ? "· NOTE ON" : ""}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
