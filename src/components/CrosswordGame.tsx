@@ -302,6 +302,32 @@ export default function CrosswordGame() {
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // ── Mobile detection (for sticky letter keyboard) ──
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener?.("change", onChange);
+    return () => mql.removeEventListener?.("change", onChange);
+  }, []);
+
+  // Scroll the selected cell into the upper 25% of the viewport (mobile only)
+  const scrollCellIntoUpperHalf = useCallback((row: number, col: number) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    requestAnimationFrame(() => {
+      const el = inputRefs.current.get(`${row},${col}`);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const target = window.innerHeight * 0.22;
+      const delta = rect.top - target;
+      if (Math.abs(delta) > 8) window.scrollBy({ top: delta, behavior: "smooth" });
+    });
+  }, []);
+
   // Timer
   useEffect(() => {
     if (running) {
@@ -374,8 +400,62 @@ export default function CrosswordGame() {
     setSelDir(chosenDir);
     setActiveWord(chosen);
 
-    setTimeout(() => inputRefs.current.get(`${row},${col}`)?.focus(), 0);
+    setTimeout(() => {
+      inputRefs.current.get(`${row},${col}`)?.focus({ preventScroll: true });
+      scrollCellIntoUpperHalf(row, col);
+    }, 0);
   };
+
+  // ── Shared typing helpers (used by both physical keyboard and mobile pad) ──
+  const insertLetter = useCallback((row: number, col: number, ch: string) => {
+    if (!puzzle || !userGrid) return;
+    if (puzzle.grid[row][col].isBlack) return;
+    const key = ch.toUpperCase();
+    if (!/^[A-Z]$/.test(key)) return;
+    if (!running) setRunning(true);
+    setUserGrid(prev => {
+      if (!prev) return prev;
+      const next = prev.map(r => r.map(c => ({ ...c })));
+      next[row][col] = { input: key, state: "empty" };
+      return next;
+    });
+    setChecked(false);
+    const dr = selDir === "down" ? 1 : 0, dc = selDir === "across" ? 1 : 0;
+    let nr = row + dr, nc = col + dc;
+    while (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && puzzle.grid[nr][nc].isBlack) {
+      nr += dr; nc += dc;
+    }
+    if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
+      setSelCell([nr, nc]);
+      setTimeout(() => {
+        inputRefs.current.get(`${nr},${nc}`)?.focus({ preventScroll: true });
+        scrollCellIntoUpperHalf(nr, nc);
+      }, 0);
+    }
+  }, [puzzle, userGrid, selDir, running, scrollCellIntoUpperHalf]);
+
+  const eraseLetter = useCallback((row: number, col: number) => {
+    if (!puzzle || !userGrid) return;
+    setUserGrid(prev => {
+      if (!prev) return prev;
+      const next = prev.map(r => r.map(c => ({ ...c })));
+      if (next[row][col].input) {
+        next[row][col] = { input: "", state: "empty" };
+      } else {
+        const dr = selDir === "down" ? -1 : 0, dc = selDir === "across" ? -1 : 0;
+        const nr = row + dr, nc = col + dc;
+        if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
+          setSelCell([nr, nc]);
+          next[nr][nc] = { input: "", state: "empty" };
+          setTimeout(() => {
+            inputRefs.current.get(`${nr},${nc}`)?.focus({ preventScroll: true });
+            scrollCellIntoUpperHalf(nr, nc);
+          }, 0);
+        }
+      }
+      return next;
+    });
+  }, [puzzle, userGrid, selDir, scrollCellIntoUpperHalf]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, row: number, col: number) => {
     if (!puzzle || !userGrid) return;
@@ -640,6 +720,52 @@ export default function CrosswordGame() {
         }
 
         .cw-row { display: flex; }
+
+        /* Mobile sticky letter keyboard */
+        .cw-mobile-pad {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 60;
+          padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+          background: hsl(var(--background) / 0.96);
+          backdrop-filter: blur(10px);
+          border-top: 1px solid hsl(var(--border));
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          user-select: none;
+          -webkit-user-select: none;
+          touch-action: manipulation;
+        }
+        .cw-pad-row {
+          display: flex;
+          gap: 4px;
+          justify-content: center;
+        }
+        .cw-pad-key {
+          flex: 1 1 0;
+          min-width: 0;
+          height: 42px;
+          border-radius: 8px;
+          border: 1px solid hsl(var(--border));
+          background: hsl(var(--card));
+          color: hsl(var(--foreground));
+          font-family: 'Playfair Display', serif;
+          font-weight: 700;
+          font-size: 18px;
+          text-transform: uppercase;
+          cursor: pointer;
+          padding: 0;
+          box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+        .cw-pad-key:active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); transform: translateY(1px); }
+        .cw-pad-key--wide { flex: 1.5 1 0; }
+        @media (max-width: 767px) {
+          .cw-main { padding-bottom: 190px; }
+        }
+
 
         .cw-cell {
           display: flex;
@@ -912,7 +1038,8 @@ export default function CrosswordGame() {
                           <input
                             ref={el => { if (el) inputRefs.current.set(`${r},${c}`, el); else inputRefs.current.delete(`${r},${c}`); }}
                             type="text"
-                            inputMode="text"
+                            inputMode={isMobile ? "none" : "text"}
+                            readOnly={isMobile}
                             autoComplete="off"
                             autoCorrect="off"
                             autoCapitalize="characters"
@@ -925,23 +1052,7 @@ export default function CrosswordGame() {
                               const raw = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase();
                               const ch = raw.slice(-1);
                               if (!ch) return;
-                              if (!puzzle) return;
-                              setUserGrid(prev => {
-                                if (!prev) return prev;
-                                const next = prev.map(rr => rr.map(cc => ({ ...cc })));
-                                next[r][c] = { input: ch, state: "empty" };
-                                return next;
-                              });
-                              setChecked(false);
-                              const dr = selDir === "down" ? 1 : 0, dc = selDir === "across" ? 1 : 0;
-                              let nr = r + dr, nc = c + dc;
-                              while (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && puzzle.grid[nr][nc].isBlack) {
-                                nr += dr; nc += dc;
-                              }
-                              if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
-                                setSelCell([nr, nc]);
-                                setTimeout(() => inputRefs.current.get(`${nr},${nc}`)?.focus(), 0);
-                              }
+                              insertLetter(r, c, ch);
                             }}
                             style={{
                               position: "absolute",
@@ -1015,6 +1126,33 @@ export default function CrosswordGame() {
           </div>
         )}
       </div>
+
+      {/* ── Sticky mobile letter keyboard ── */}
+      {isMobile && puzzle && userGrid && selCell && (
+        <div className="cw-mobile-pad" role="group" aria-label="Tastiera lettere">
+          {["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((row, ri) => (
+            <div key={ri} className="cw-pad-row">
+              {ri === 2 && (
+                <button
+                  type="button"
+                  className="cw-pad-key cw-pad-key--wide"
+                  onPointerDown={e => { e.preventDefault(); if (selCell) eraseLetter(selCell[0], selCell[1]); }}
+                  aria-label="Cancella"
+                >⌫</button>
+              )}
+              {row.split("").map(k => (
+                <button
+                  key={k}
+                  type="button"
+                  className="cw-pad-key"
+                  onPointerDown={e => { e.preventDefault(); if (selCell) insertLetter(selCell[0], selCell[1], k); }}
+                >{k}</button>
+              ))}
+              {ri === 2 && <span className="cw-pad-key--wide" style={{ visibility: "hidden" }} />}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

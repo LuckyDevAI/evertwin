@@ -1031,6 +1031,21 @@ const WordHunt: React.FC = () => {
     }
   }, [timeLeft]); // eslint-disable-line
 
+  // ── Mobile: scroll grid into upper half when playing starts ──
+  useEffect(() => {
+    if (phase !== "playing") return;
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    requestAnimationFrame(() => {
+      const el = gridRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const target = window.innerHeight * 0.18;
+      const delta = rect.top - target;
+      if (Math.abs(delta) > 8) window.scrollBy({ top: delta, behavior: "smooth" });
+    });
+  }, [phase]);
+
   // ── End game ──
   const endGame = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
