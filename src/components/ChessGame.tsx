@@ -344,8 +344,12 @@ export default function ChessGame() {
 
       {/* Board + History */}
       <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4">
-        {/* Board */}
-        <div className="relative">
+        {/* Board — full device width */}
+        <div className="relative w-screen -mx-4 lg:mx-0 lg:w-auto px-1 lg:px-0">
+          {(() => {
+            const sq = "min(64px, calc((100vw - 32px) / 8))";
+            return (
+          <>
           {/* Promotion overlay */}
           {promo && (
             <div className="absolute inset-0 bg-background/90 z-30 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
@@ -354,8 +358,9 @@ export default function ChessGame() {
                 {(["Q","R","B","N"] as PieceType[]).map(t => (
                   <button
                     key={t}
-                    className="text-3xl p-2 rounded-lg bg-card border border-border hover:bg-accent transition-colors cursor-pointer"
+                    className="text-4xl p-3 rounded-lg bg-card border-2 border-primary hover:bg-accent hover:scale-110 transition-all cursor-pointer"
                     onClick={() => doPromo(t)}
+                    style={{ color: "#f5f5f5", textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}
                   >
                     {SYM[`w${t}`]}
                   </button>
@@ -365,9 +370,9 @@ export default function ChessGame() {
           )}
 
           {/* Column labels */}
-          <div className="flex pl-5 mb-0.5">
+          <div className="flex pl-5">
             {"abcdefgh".split("").map(f => (
-              <div key={f} className="text-center text-[10px] text-muted-foreground font-mono" style={{ width: "clamp(36px, 8vw, 52px)" }}>{f}</div>
+              <div key={f} className="text-center text-[11px] font-bold font-mono" style={{ width: sq, color: "hsl(var(--vivid-blue))" }}>{f}</div>
             ))}
           </div>
 
@@ -375,49 +380,74 @@ export default function ChessGame() {
             {/* Row labels */}
             <div className="flex flex-col">
               {"87654321".split("").map(r => (
-                <div key={r} className="flex items-center justify-center w-5 text-[10px] text-muted-foreground font-mono" style={{ height: "clamp(36px, 8vw, 52px)" }}>{r}</div>
+                <div key={r} className="flex items-center justify-center w-5 text-[11px] font-bold font-mono" style={{ height: sq, color: "hsl(var(--vivid-blue))" }}>{r}</div>
               ))}
             </div>
 
             {/* Board grid */}
-            <div className="border-2 border-border rounded-md overflow-hidden shadow-xl">
+            <div
+              className="rounded-lg overflow-hidden"
+              style={{
+                border: "3px solid hsl(var(--vivid-blue))",
+                boxShadow: "0 0 30px hsl(var(--vivid-blue) / 0.4), 0 10px 40px rgba(0,0,0,0.6)",
+              }}
+            >
               {board.map((row, r) => (
                 <div key={r} className="flex">
                   {row.map((piece, c) => {
                     const light = (r+c)%2===0;
                     const s = isSel(r,c), last = isLast(r,c), leg = isLeg(r,c), cap = leg && !!board[r][c];
+                    const isKingInCheck = piece?.type === "K" && piece.color === turn && status === "check";
                     return (
                       <div
                         key={c}
                         onClick={() => handleClick(r,c)}
                         className="relative flex items-center justify-center transition-all duration-100 select-none"
                         style={{
-                          width: "clamp(36px, 8vw, 52px)",
-                          height: "clamp(36px, 8vw, 52px)",
+                          width: sq,
+                          height: sq,
                           background: s
-                            ? "hsl(var(--primary) / 0.5)"
+                            ? "linear-gradient(135deg, hsl(var(--vivid-green) / 0.85), hsl(var(--vivid-green) / 0.6))"
                             : last
-                            ? "hsl(50 70% 55% / 0.4)"
-                            : light ? "#e8e8e8" : "#686868",
+                            ? "linear-gradient(135deg, hsl(45 100% 60% / 0.75), hsl(45 100% 50% / 0.5))"
+                            : isKingInCheck
+                            ? "linear-gradient(135deg, hsl(var(--vivid-red) / 0.85), hsl(var(--vivid-red) / 0.55))"
+                            : light
+                            ? "linear-gradient(135deg, #f0d9b5, #e8c896)"
+                            : "linear-gradient(135deg, #b58863, #8b5a2b)",
                           cursor: (board[r][c]?.color === "w" || leg) ? "pointer" : "default",
+                          boxShadow: s || last ? "inset 0 0 0 2px rgba(255,255,255,0.4)" : "none",
                         }}
                       >
                         {/* Legal move dot */}
                         {leg && !cap && (
-                          <div className="absolute w-[30%] h-[30%] rounded-full bg-primary/50 z-10" />
+                          <div
+                            className="absolute w-[32%] h-[32%] rounded-full z-10"
+                            style={{
+                              background: "hsl(var(--vivid-green))",
+                              boxShadow: "0 0 12px hsl(var(--vivid-green) / 0.8)",
+                            }}
+                          />
                         )}
                         {/* Capture ring */}
                         {cap && (
-                          <div className="absolute inset-1 border-[3px] border-primary/60 rounded-full z-10" />
+                          <div
+                            className="absolute inset-1 rounded-full z-10"
+                            style={{
+                              border: "3px solid hsl(var(--vivid-red))",
+                              boxShadow: "0 0 12px hsl(var(--vivid-red) / 0.8)",
+                            }}
+                          />
                         )}
                         {piece && (
                           <span
-                            className="text-[clamp(28px,5.5vw,46px)] leading-none z-20"
+                            className="leading-none z-20"
                             style={{
-                              color: piece.color === "b" ? "#000000" : "#ffffff",
+                              fontSize: `calc(${sq} * 0.78)`,
+                              color: piece.color === "b" ? "#1a1a1a" : "#fafafa",
                               filter: piece.color === "b"
-                                ? "drop-shadow(0 1px 2px rgba(255,255,255,0.3))"
-                                : "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
+                                ? "drop-shadow(0 1px 2px rgba(255,255,255,0.5)) drop-shadow(0 2px 3px rgba(0,0,0,0.4))"
+                                : "drop-shadow(0 1px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 1px rgba(0,0,0,0.8))",
                             }}
                           >
                             {SYM[`${piece.color}${piece.type}`]}
@@ -430,6 +460,9 @@ export default function ChessGame() {
               ))}
             </div>
           </div>
+          </>
+            );
+          })()}
         </div>
 
         {/* Sidebar */}
