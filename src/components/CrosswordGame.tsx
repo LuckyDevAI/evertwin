@@ -400,8 +400,62 @@ export default function CrosswordGame() {
     setSelDir(chosenDir);
     setActiveWord(chosen);
 
-    setTimeout(() => inputRefs.current.get(`${row},${col}`)?.focus(), 0);
+    setTimeout(() => {
+      inputRefs.current.get(`${row},${col}`)?.focus({ preventScroll: true });
+      scrollCellIntoUpperHalf(row, col);
+    }, 0);
   };
+
+  // ── Shared typing helpers (used by both physical keyboard and mobile pad) ──
+  const insertLetter = useCallback((row: number, col: number, ch: string) => {
+    if (!puzzle || !userGrid) return;
+    if (puzzle.grid[row][col].isBlack) return;
+    const key = ch.toUpperCase();
+    if (!/^[A-Z]$/.test(key)) return;
+    if (!running) setRunning(true);
+    setUserGrid(prev => {
+      if (!prev) return prev;
+      const next = prev.map(r => r.map(c => ({ ...c })));
+      next[row][col] = { input: key, state: "empty" };
+      return next;
+    });
+    setChecked(false);
+    const dr = selDir === "down" ? 1 : 0, dc = selDir === "across" ? 1 : 0;
+    let nr = row + dr, nc = col + dc;
+    while (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && puzzle.grid[nr][nc].isBlack) {
+      nr += dr; nc += dc;
+    }
+    if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
+      setSelCell([nr, nc]);
+      setTimeout(() => {
+        inputRefs.current.get(`${nr},${nc}`)?.focus({ preventScroll: true });
+        scrollCellIntoUpperHalf(nr, nc);
+      }, 0);
+    }
+  }, [puzzle, userGrid, selDir, running, scrollCellIntoUpperHalf]);
+
+  const eraseLetter = useCallback((row: number, col: number) => {
+    if (!puzzle || !userGrid) return;
+    setUserGrid(prev => {
+      if (!prev) return prev;
+      const next = prev.map(r => r.map(c => ({ ...c })));
+      if (next[row][col].input) {
+        next[row][col] = { input: "", state: "empty" };
+      } else {
+        const dr = selDir === "down" ? -1 : 0, dc = selDir === "across" ? -1 : 0;
+        const nr = row + dr, nc = col + dc;
+        if (nr >= 0 && nr < puzzle.size && nc >= 0 && nc < puzzle.size && !puzzle.grid[nr][nc].isBlack) {
+          setSelCell([nr, nc]);
+          next[nr][nc] = { input: "", state: "empty" };
+          setTimeout(() => {
+            inputRefs.current.get(`${nr},${nc}`)?.focus({ preventScroll: true });
+            scrollCellIntoUpperHalf(nr, nc);
+          }, 0);
+        }
+      }
+      return next;
+    });
+  }, [puzzle, userGrid, selDir, scrollCellIntoUpperHalf]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, row: number, col: number) => {
     if (!puzzle || !userGrid) return;
