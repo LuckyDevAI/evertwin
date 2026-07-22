@@ -721,6 +721,52 @@ export default function CrosswordGame() {
 
         .cw-row { display: flex; }
 
+        /* Mobile sticky letter keyboard */
+        .cw-mobile-pad {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 60;
+          padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+          background: hsl(var(--background) / 0.96);
+          backdrop-filter: blur(10px);
+          border-top: 1px solid hsl(var(--border));
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          user-select: none;
+          -webkit-user-select: none;
+          touch-action: manipulation;
+        }
+        .cw-pad-row {
+          display: flex;
+          gap: 4px;
+          justify-content: center;
+        }
+        .cw-pad-key {
+          flex: 1 1 0;
+          min-width: 0;
+          height: 42px;
+          border-radius: 8px;
+          border: 1px solid hsl(var(--border));
+          background: hsl(var(--card));
+          color: hsl(var(--foreground));
+          font-family: 'Playfair Display', serif;
+          font-weight: 700;
+          font-size: 18px;
+          text-transform: uppercase;
+          cursor: pointer;
+          padding: 0;
+          box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+        .cw-pad-key:active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); transform: translateY(1px); }
+        .cw-pad-key--wide { flex: 1.5 1 0; }
+        @media (max-width: 767px) {
+          .cw-main { padding-bottom: 190px; }
+        }
+
+
         .cw-cell {
           display: flex;
           align-items: center;
