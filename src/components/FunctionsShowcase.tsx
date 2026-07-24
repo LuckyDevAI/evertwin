@@ -302,10 +302,33 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   const nquery = norm(query.trim());
 
   const filteredCategories = useMemo(() => {
+    const allFns = visibleCategories.flatMap(c => c.items);
+
+    // "Preferite" mode: flat list, no categories, sorted by usage frequency (most used first).
+    if (mode === "favorites") {
+      const favItems = favorites
+        .map(label => allFns.find(f => f.label === label))
+        .filter(Boolean) as Fn[];
+      const sortedFavItems = favItems.sort(
+        (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
+      );
+      return sortedFavItems.length
+        ? [
+            {
+              id: "preferite",
+              title: "Preferite",
+              icon: <Star className="h-4 w-4" />,
+              items: sortedFavItems,
+              gradient: "from-amber-400 to-amber-600",
+              shadow: "shadow-amber-900/20",
+            },
+          ]
+        : [];
+    }
+
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
-        if (mode === "favorites") items = items.filter(it => favorites.includes(it.label));
         if (mode === "recent") items = items.filter(it => recentLabels.includes(it.label));
         if (nquery) items = items.filter(it => norm(it.label).includes(nquery));
         return { ...cat, items };
@@ -315,7 +338,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // In "all" mode surface favorites and recents as top vertical sections.
     if (mode !== "all" || nquery) return base;
 
-    const allFns = visibleCategories.flatMap(c => c.items);
     const favItems = favorites
       .map(label => allFns.find(f => f.label === label))
       .filter(Boolean) as Fn[];
@@ -346,16 +368,18 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     }
 
     return [...special, ...base];
-  }, [visibleCategories, mode, favorites, recentLabels, nquery]);
+  }, [visibleCategories, mode, favorites, recentLabels, usageCounts, nquery]);
 
   const activeFnLabel = activeTab
     ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
     : null;
 
-  const activeCatOfFn = useMemo(
-    () => visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null,
-    [visibleCategories, activeFnLabel]
-  );
+  const activeCatOfFn = useMemo(() => {
+    if (mode === "favorites" && activeFnLabel && favorites.includes(activeFnLabel)) {
+      return "preferite";
+    }
+    return visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null;
+  }, [visibleCategories, activeFnLabel, mode, favorites]);
 
   // Auto-scroll to active tile when activeTab changes externally
   const activeTileRef = useRef<HTMLButtonElement | null>(null);
