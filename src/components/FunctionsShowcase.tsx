@@ -370,7 +370,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
-      <div className="container mx-auto px-3 relative z-10">
+      <div className="container mx-auto px-2 sm:px-3 relative z-10">
         <div className="max-w-2xl mx-auto rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background overflow-hidden">
           {/* Header */}
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
@@ -471,21 +471,21 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
                   {(!isUpcoming || !isUpcomingCollapsed) && (
                     <>
-                      <div className="grid grid-cols-4 gap-x-3 gap-y-4">
+                      <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-x-3 sm:gap-y-4">
                         {cat.items.map((fn) => {
                           const hasTab = !!labelToTab[fn.label];
                           const isActiveFn = fn.label === activeFnLabel;
                           const isFav = favorites.includes(fn.label);
                           return (
-                            <div key={fn.label} className="flex flex-col items-center gap-1.5">
-                              <div className="relative w-16 h-16">
+                            <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
+                              <div className="relative w-full aspect-square">
                                 <button
                                   ref={isActiveFn ? activeTileRef : undefined}
                                   type="button"
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "relative w-16 h-16 rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg",
+                                    "relative w-full h-full rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg [&_svg]:!w-5 [&_svg]:!h-5 sm:[&_svg]:!w-6 sm:[&_svg]:!h-6",
                                     cat.gradient,
                                     cat.shadow,
                                     hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
@@ -505,19 +505,19 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     type="button"
                                     onClick={(e) => toggleFavorite(fn.label, e)}
                                     className={cn(
-                                      "absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors z-10",
+                                      "absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border transition-colors z-10",
                                       isFav
                                         ? "bg-primary border-primary text-primary-foreground"
                                         : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
                                     )}
                                     aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
                                   >
-                                    <Star className={cn("h-3 w-3", isFav && "fill-current")} />
+                                    <Star className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", isFav && "fill-current")} />
                                   </button>
                                 )}
                               </div>
                               <span className={cn(
-                                "text-[12px] sm:text-sm text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[2.25rem] flex items-center justify-center px-0.5",
+                                "text-[10px] sm:text-[11px] text-center leading-tight font-semibold tracking-tight line-clamp-2 min-h-[1.75rem] sm:min-h-[2rem] flex items-center justify-center px-0.5",
                                 isActiveFn ? "text-primary" : "text-foreground/90"
                               )}>
                                 {fn.label}
