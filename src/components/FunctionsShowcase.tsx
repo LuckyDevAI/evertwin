@@ -326,6 +326,28 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         : [];
     }
 
+    // "Recenti" mode: flat list, no categories, ordered by recency (most recent first).
+    if (mode === "recent") {
+      const recentItems = recentLabels
+        .map(label => allFns.find(f => f.label === label))
+        .filter(Boolean) as Fn[];
+      const filtered = nquery
+        ? recentItems.filter(it => norm(it.label).includes(nquery))
+        : recentItems;
+      return filtered.length
+        ? [
+            {
+              id: "recenti",
+              title: "Recenti",
+              icon: <Star className="h-4 w-4" />,
+              items: filtered,
+              gradient: "from-red-500 to-red-700",
+              shadow: "shadow-red-900/20",
+            },
+          ]
+        : [];
+    }
+
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
