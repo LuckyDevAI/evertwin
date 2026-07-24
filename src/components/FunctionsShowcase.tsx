@@ -485,7 +485,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "relative w-full h-full rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6",
+                                    "relative w-full h-full rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg [&_svg]:!w-5 [&_svg]:!h-5 sm:[&_svg]:!w-6 sm:[&_svg]:!h-6",
                                     cat.gradient,
                                     cat.shadow,
                                     hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
