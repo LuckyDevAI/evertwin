@@ -235,10 +235,26 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       return [];
     }
   });
+
+  // ------- Usage frequency (localStorage) -------
+  const [usageCounts, setUsageCounts] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem("functionsUsageCounts");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const pushRecent = (label: string) => {
     setRecentLabels(prev => {
       const next = [label, ...prev.filter(l => l !== label)].slice(0, 12);
       try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+    setUsageCounts(prev => {
+      const next = { ...prev, [label]: (prev[label] || 0) + 1 };
+      try { localStorage.setItem("functionsUsageCounts", JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
