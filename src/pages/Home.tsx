@@ -210,10 +210,16 @@ const Home = () => {
     }
   }, [searchParams, user, setSearchParams, isNative]);
 
-  // Keep ?tab= in URL in sync with activeTab so refresh/new session restores it
+  // Keep ?tab= in URL in sync with activeTab so refresh/new session restores it.
+  // If URL already has a *different* tab, treat URL as source of truth (the
+  // deep-link effect above will update activeTab). Otherwise a fresh navigation
+  // like /home?tab=games&game=wordhunt would be overwritten by a stale
+  // activeTab (e.g. "loyalty") before React commits the new state.
   useEffect(() => {
     if (!activeTab) return;
-    if (searchParams.get("tab") === activeTab) return;
+    const urlTab = searchParams.get("tab");
+    if (urlTab === activeTab) return;
+    if (urlTab && urlTab !== activeTab) return;
     const next = new URLSearchParams(searchParams);
     next.set("tab", activeTab);
     setSearchParams(next, { replace: true });
