@@ -351,7 +351,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
-        if (mode === "recent") items = items.filter(it => recentLabels.includes(it.label));
         if (nquery) items = items.filter(it => norm(it.label).includes(nquery));
         return { ...cat, items };
       })
