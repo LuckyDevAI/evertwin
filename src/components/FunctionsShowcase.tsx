@@ -370,7 +370,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
-      <div className="container mx-auto px-3 relative z-10">
+      <div className="container mx-auto px-2 sm:px-3 relative z-10">
         <div className="max-w-2xl mx-auto rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background overflow-hidden">
           {/* Header */}
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
