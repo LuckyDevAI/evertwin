@@ -288,7 +288,7 @@ export default function ChessGame() {
   }, [started, turn, status]);
 
   useEffect(() => {
-    if (turn !== "b" || status === "checkmate" || status === "stalemate" || thinking) return;
+    if (turn !== "b" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
     setThinking(true);
     timer.current = setTimeout(() => {
       const mv = bestMove(board, "b", DEPTH[diff], ep, cs);
@@ -300,7 +300,7 @@ export default function ChessGame() {
   }, [turn, status, diff]);
 
   const handleClick = (r: number, c: number) => {
-    if (turn !== "w" || status === "checkmate" || status === "stalemate" || thinking) return;
+    if (turn !== "w" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
     if (sel) {
       const mv = legals.find(m => m.to[0] === r && m.to[1] === c);
       if (mv) {
@@ -322,11 +322,13 @@ export default function ChessGame() {
     setPromo(null);
   };
 
-  const reset = () => {
+  const reset = (nextTime?: TimeOption) => {
     if (timer.current) clearTimeout(timer.current);
+    const t = nextTime ?? timeOpt;
     setBoard(createInitialBoard()); setTurn("w"); setSel(null); setLegals([]);
     setEp(null); setCs({ wK:true, wQ:true, bK:true, bQ:true });
     setStatus("playing"); setLastMv(null); setHist([]); setPromo(null); setThinking(false);
+    setWTime(t * 60); setBTime(t * 60); setStarted(false); setTimeoutLoser(null);
   };
 
   const isLeg = (r: number, c: number) => legals.some(m => m.to[0] === r && m.to[1] === c);
@@ -334,7 +336,10 @@ export default function ChessGame() {
     (lastMv.from[0]===r&&lastMv.from[1]===c)||(lastMv.to[0]===r&&lastMv.to[1]===c));
   const isSel = (r: number, c: number) => !!sel && sel[0]===r && sel[1]===c;
 
+  const fmtTime = (s: number) => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
   const statusText = () => {
+    if (status==="timeout") return timeoutLoser==="w" ? "⏰ Tempo scaduto — Nero vince!" : "⏰ Tempo scaduto — Bianco vince!";
     if (status==="checkmate") return turn==="w" ? "♚ Nero vince — Scacco Matto!" : "♔ Bianco vince — Scacco Matto!";
     if (status==="stalemate") return "Stallo — Patta!";
     if (status==="check") return turn==="w" ? "⚠️ Scacco al Re Bianco!" : "⚠️ Scacco al Re Nero!";
