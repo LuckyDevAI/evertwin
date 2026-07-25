@@ -11,7 +11,8 @@ type Square = Piece | null;
 type Board = Square[][];
 type Move = { from: [number, number]; to: [number, number]; promotion?: PieceType };
 type Difficulty = "easy" | "normal" | "expert";
-type GameStatus = "playing" | "check" | "checkmate" | "stalemate";
+type GameStatus = "playing" | "check" | "checkmate" | "stalemate" | "timeout";
+type TimeOption = 5 | 10 | 20 | 30 | 60;
 interface CastleRights { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean }
 
 // ── Initial Board ────────────────────────────────────────────────────────────
@@ -220,6 +221,11 @@ export default function ChessGame() {
   const [hist, setHist] = useState<string[]>([]);
   const [lastMv, setLastMv] = useState<Move | null>(null);
   const [promo, setPromo] = useState<{ from: [number,number]; to: [number,number] } | null>(null);
+  const [timeOpt, setTimeOpt] = useState<TimeOption>(10);
+  const [wTime, setWTime] = useState<number>(10 * 60);
+  const [bTime, setBTime] = useState<number>(10 * 60);
+  const [started, setStarted] = useState(false);
+  const [timeoutLoser, setTimeoutLoser] = useState<Color | null>(null);
   const histRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -257,11 +263,32 @@ export default function ChessGame() {
     setBoard(nb); setTurn(t === "w" ? "b" : "w"); setEp(newEp); setCs(nc);
     setLastMv(mv); setHist(h => [...h, toNot(mv, b)]);
     setSel(null); setLegals([]);
+    setStarted(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cs]);
 
+  // Countdown timer — decrements the side on move once game has started
   useEffect(() => {
-    if (turn !== "b" || status === "checkmate" || status === "stalemate" || thinking) return;
+    if (!started) return;
+    if (status === "checkmate" || status === "stalemate" || status === "timeout") return;
+    const id = setInterval(() => {
+      if (turn === "w") {
+        setWTime(t => {
+          if (t <= 1) { setTimeoutLoser("w"); setStatus("timeout"); return 0; }
+          return t - 1;
+        });
+      } else {
+        setBTime(t => {
+          if (t <= 1) { setTimeoutLoser("b"); setStatus("timeout"); return 0; }
+          return t - 1;
+        });
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [started, turn, status]);
+
+  useEffect(() => {
+    if (turn !== "b" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
     setThinking(true);
     timer.current = setTimeout(() => {
       const mv = bestMove(board, "b", DEPTH[diff], ep, cs);
@@ -273,7 +300,7 @@ export default function ChessGame() {
   }, [turn, status, diff]);
 
   const handleClick = (r: number, c: number) => {
-    if (turn !== "w" || status === "checkmate" || status === "stalemate" || thinking) return;
+    if (turn !== "w" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
     if (sel) {
       const mv = legals.find(m => m.to[0] === r && m.to[1] === c);
       if (mv) {
@@ -295,11 +322,13 @@ export default function ChessGame() {
     setPromo(null);
   };
 
-  const reset = () => {
+  const reset = (nextTime?: TimeOption) => {
     if (timer.current) clearTimeout(timer.current);
+    const t = nextTime ?? timeOpt;
     setBoard(createInitialBoard()); setTurn("w"); setSel(null); setLegals([]);
     setEp(null); setCs({ wK:true, wQ:true, bK:true, bQ:true });
     setStatus("playing"); setLastMv(null); setHist([]); setPromo(null); setThinking(false);
+    setWTime(t * 60); setBTime(t * 60); setStarted(false); setTimeoutLoser(null);
   };
 
   const isLeg = (r: number, c: number) => legals.some(m => m.to[0] === r && m.to[1] === c);
@@ -307,7 +336,10 @@ export default function ChessGame() {
     (lastMv.from[0]===r&&lastMv.from[1]===c)||(lastMv.to[0]===r&&lastMv.to[1]===c));
   const isSel = (r: number, c: number) => !!sel && sel[0]===r && sel[1]===c;
 
+  const fmtTime = (s: number) => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
   const statusText = () => {
+    if (status==="timeout") return timeoutLoser==="w" ? "⏰ Tempo scaduto — Nero vince!" : "⏰ Tempo scaduto — Bianco vince!";
     if (status==="checkmate") return turn==="w" ? "♚ Nero vince — Scacco Matto!" : "♔ Bianco vince — Scacco Matto!";
     if (status==="stalemate") return "Stallo — Patta!";
     if (status==="check") return turn==="w" ? "⚠️ Scacco al Re Bianco!" : "⚠️ Scacco al Re Nero!";
@@ -336,12 +368,39 @@ export default function ChessGame() {
         ))}
       </div>
 
+      {/* Time control — selectable before start */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {([5,10,20,30,60] as TimeOption[]).map(t => (
+          <Button
+            key={t}
+            variant={timeOpt === t ? "default" : "outline"}
+            size="sm"
+            disabled={started && status === "playing"}
+            onClick={() => { setTimeOpt(t); reset(t); }}
+            title={started ? "Termina o resetta la partita per cambiare il tempo" : ""}
+          >
+            ⏱ {t} min
+          </Button>
+        ))}
+      </div>
+
+      {/* Live clocks */}
+      <div className="flex items-center justify-center gap-3">
+        <div className={`px-4 py-2 rounded-lg border font-mono text-lg tabular-nums ${turn==="w" && started && status!=="timeout" && status!=="checkmate" && status!=="stalemate" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground"}`}>
+          ♔ {fmtTime(wTime)}
+        </div>
+        <div className={`px-4 py-2 rounded-lg border font-mono text-lg tabular-nums ${turn==="b" && started && status!=="timeout" && status!=="checkmate" && status!=="stalemate" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground"}`}>
+          ♚ {fmtTime(bTime)}
+        </div>
+      </div>
+
       {/* Status */}
       <div className="text-center">
-        <Badge variant={status === "checkmate" ? "destructive" : status === "check" ? "secondary" : "outline"} className={`text-sm px-3 py-1 ${thinking ? "animate-pulse" : ""}`}>
+        <Badge variant={status === "checkmate" || status === "timeout" ? "destructive" : status === "check" ? "secondary" : "outline"} className={`text-sm px-3 py-1 ${thinking ? "animate-pulse" : ""}`}>
           {statusText()}
         </Badge>
       </div>
+
 
       {/* Board + History */}
       <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4">
@@ -500,7 +559,7 @@ export default function ChessGame() {
             </CardContent>
           </Card>
 
-          <Button variant="outline" size="sm" className="w-full" onClick={reset}>
+          <Button variant="outline" size="sm" className="w-full" onClick={() => reset()}>
             ↺ Nuova Partita
           </Button>
         </div>
