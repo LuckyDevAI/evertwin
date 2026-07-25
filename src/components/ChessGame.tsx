@@ -11,7 +11,8 @@ type Square = Piece | null;
 type Board = Square[][];
 type Move = { from: [number, number]; to: [number, number]; promotion?: PieceType };
 type Difficulty = "easy" | "normal" | "expert";
-type GameStatus = "playing" | "check" | "checkmate" | "stalemate";
+type GameStatus = "playing" | "check" | "checkmate" | "stalemate" | "timeout";
+type TimeOption = 5 | 10 | 20 | 30 | 60;
 interface CastleRights { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean }
 
 // ── Initial Board ────────────────────────────────────────────────────────────
