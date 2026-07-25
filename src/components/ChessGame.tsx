@@ -200,8 +200,9 @@ function bestMove(board: Board, color: Color, depth: number, ep: [number, number
 const DEPTH: Record<Difficulty, number> = { easy: 1, normal: 3, expert: 4 };
 
 // ── Piece Symbols ─────────────────────────────────────────────────────────────
+// Use filled glyphs for BOTH colors so shape/size match; color differentiates.
 const SYM: Record<string, string> = {
-  wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",
+  wK:"♚",wQ:"♛",wR:"♜",wB:"♝",wN:"♞",wP:"♟",
   bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟",
 };
 
