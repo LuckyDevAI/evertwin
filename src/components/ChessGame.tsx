@@ -221,6 +221,11 @@ export default function ChessGame() {
   const [hist, setHist] = useState<string[]>([]);
   const [lastMv, setLastMv] = useState<Move | null>(null);
   const [promo, setPromo] = useState<{ from: [number,number]; to: [number,number] } | null>(null);
+  const [timeOpt, setTimeOpt] = useState<TimeOption>(10);
+  const [wTime, setWTime] = useState<number>(10 * 60);
+  const [bTime, setBTime] = useState<number>(10 * 60);
+  const [started, setStarted] = useState(false);
+  const [timeoutLoser, setTimeoutLoser] = useState<Color | null>(null);
   const histRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
