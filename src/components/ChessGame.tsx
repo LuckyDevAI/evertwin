@@ -532,7 +532,7 @@ export default function ChessGame() {
             </CardContent>
           </Card>
 
-          <Button variant="outline" size="sm" className="w-full" onClick={reset}>
+          <Button variant="outline" size="sm" className="w-full" onClick={() => reset()}>
             ↺ Nuova Partita
           </Button>
         </div>
