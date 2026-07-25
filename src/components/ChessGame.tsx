@@ -368,12 +368,39 @@ export default function ChessGame() {
         ))}
       </div>
 
+      {/* Time control — selectable before start */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {([5,10,20,30,60] as TimeOption[]).map(t => (
+          <Button
+            key={t}
+            variant={timeOpt === t ? "default" : "outline"}
+            size="sm"
+            disabled={started && status === "playing"}
+            onClick={() => { setTimeOpt(t); reset(t); }}
+            title={started ? "Termina o resetta la partita per cambiare il tempo" : ""}
+          >
+            ⏱ {t} min
+          </Button>
+        ))}
+      </div>
+
+      {/* Live clocks */}
+      <div className="flex items-center justify-center gap-3">
+        <div className={`px-4 py-2 rounded-lg border font-mono text-lg tabular-nums ${turn==="w" && started && status!=="timeout" && status!=="checkmate" && status!=="stalemate" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground"}`}>
+          ♔ {fmtTime(wTime)}
+        </div>
+        <div className={`px-4 py-2 rounded-lg border font-mono text-lg tabular-nums ${turn==="b" && started && status!=="timeout" && status!=="checkmate" && status!=="stalemate" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground"}`}>
+          ♚ {fmtTime(bTime)}
+        </div>
+      </div>
+
       {/* Status */}
       <div className="text-center">
-        <Badge variant={status === "checkmate" ? "destructive" : status === "check" ? "secondary" : "outline"} className={`text-sm px-3 py-1 ${thinking ? "animate-pulse" : ""}`}>
+        <Badge variant={status === "checkmate" || status === "timeout" ? "destructive" : status === "check" ? "secondary" : "outline"} className={`text-sm px-3 py-1 ${thinking ? "animate-pulse" : ""}`}>
           {statusText()}
         </Badge>
       </div>
+
 
       {/* Board + History */}
       <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4">
