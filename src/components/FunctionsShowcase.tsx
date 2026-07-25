@@ -391,16 +391,27 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     return [...special, ...base];
   }, [visibleCategories, mode, favorites, recentLabels, usageCounts, nquery]);
 
-  const activeFnLabel = activeTab
-    ? Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null
-    : null;
+  // Remember the exact label the user clicked so multi-label tabs (e.g. all
+  // games map to tab="games") can still resolve to Scacchi/Sudoku/etc. instead
+  // of the first alphabetical match ("Giochi").
+  const [lastClickedLabel, setLastClickedLabel] = useState<string | null>(null);
+
+  const activeFnLabel = useMemo(() => {
+    if (!activeTab) return null;
+    if (lastClickedLabel && labelToTab[lastClickedLabel] === activeTab) {
+      return lastClickedLabel;
+    }
+    return Object.entries(labelToTab).find(([, t]) => t === activeTab)?.[0] ?? null;
+  }, [activeTab, lastClickedLabel]);
 
   const activeCatOfFn = useMemo(() => {
-    if (mode === "favorites" && activeFnLabel && favorites.includes(activeFnLabel)) {
-      return "preferite";
-    }
+    if (!activeFnLabel) return null;
+    // Prefer the currently visible section (preferite/recenti/all base) so the
+    // inline content mounts in the section the user is actually looking at.
+    const inVisible = filteredCategories.find(c => c.items.some(it => it.label === activeFnLabel));
+    if (inVisible) return inVisible.id;
     return visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null;
-  }, [visibleCategories, activeFnLabel, mode, favorites]);
+  }, [filteredCategories, visibleCategories, activeFnLabel]);
 
   // Auto-scroll to active tile when activeTab changes externally
   const activeTileRef = useRef<HTMLButtonElement | null>(null);
@@ -418,11 +429,13 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     if (!tab) return;
     const game = labelToGame[label];
     pushRecent(label);
-    if (onSelectTab && !game) {
+    setLastClickedLabel(label);
+    if (onSelectTab) {
       onSelectTab(tab);
-      return;
     }
-    navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`);
+    // Always sync the URL so deep sub-features (game=chess, etc.) load and
+    // refresh/deep-link keeps working.
+    navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`, { replace: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
