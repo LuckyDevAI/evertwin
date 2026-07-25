@@ -263,8 +263,29 @@ export default function ChessGame() {
     setBoard(nb); setTurn(t === "w" ? "b" : "w"); setEp(newEp); setCs(nc);
     setLastMv(mv); setHist(h => [...h, toNot(mv, b)]);
     setSel(null); setLegals([]);
+    setStarted(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cs]);
+
+  // Countdown timer — decrements the side on move once game has started
+  useEffect(() => {
+    if (!started) return;
+    if (status === "checkmate" || status === "stalemate" || status === "timeout") return;
+    const id = setInterval(() => {
+      if (turn === "w") {
+        setWTime(t => {
+          if (t <= 1) { setTimeoutLoser("w"); setStatus("timeout"); return 0; }
+          return t - 1;
+        });
+      } else {
+        setBTime(t => {
+          if (t <= 1) { setTimeoutLoser("b"); setStatus("timeout"); return 0; }
+          return t - 1;
+        });
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [started, turn, status]);
 
   useEffect(() => {
     if (turn !== "b" || status === "checkmate" || status === "stalemate" || thinking) return;
