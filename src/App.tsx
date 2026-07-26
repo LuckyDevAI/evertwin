@@ -46,6 +46,12 @@ const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 const queryClient = new QueryClient();
 
+const isLovablePreview = () => {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host.startsWith("id-preview--") || window.location.search.includes("__lovable");
+};
+
 const AppInner = () => {
   useOneSignal();
   useSessionKeepAlive();
@@ -134,13 +140,20 @@ const OnboardingGate = ({ children }: { children: React.ReactNode }) => {
     () => !localStorage.getItem(ONBOARDING_KEY)
   );
 
-  const showSplash = isNativeApp() && !sessionStorage.getItem(SPLASH_KEY);
+  useEffect(() => {
+    if (!isLovablePreview()) return;
+    localStorage.setItem(ONBOARDING_KEY, "true");
+    sessionStorage.setItem(SPLASH_KEY, "1");
+    setShowOnboarding(false);
+  }, []);
+
+  const showSplash = !isLovablePreview() && isNativeApp() && !sessionStorage.getItem(SPLASH_KEY);
   const [splashDone, setSplashDone] = useState(!showSplash);
   const handleSplashComplete = useCallback(() => setSplashDone(true), []);
 
   const isPublicRoute = PUBLIC_ROUTES.some(r => pathname === r || pathname.startsWith(r + "/") || pathname.startsWith(r + "#"));
 
-  if (isPublicRoute) return <>{children}</>;
+  if (isPublicRoute || isLovablePreview()) return <>{children}</>;
 
   return (
     <>
