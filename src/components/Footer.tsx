@@ -5,7 +5,7 @@ const Footer = () => {
   const { t } = useLanguage();
 
   return (
-    <footer className="py-12 border-t border-border">
+    <footer className="py-12 pb-32 md:pb-12 border-t border-border relative z-20">
       <div className="container mx-auto px-6">
         {/* Navigation Links - moved from navbar */}
         <div className="flex flex-wrap justify-center gap-8 mb-12 pb-8 border-b border-border">
