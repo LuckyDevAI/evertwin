@@ -19,12 +19,11 @@ const shareUrl = typeof window !== "undefined" ? window.location.origin : "https
 const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
 
 const NativeBottomNav = () => {
-  const isNative = useIsNativeApp();
-  const isMobile = useIsMobile();
+  useIsNativeApp();
+  useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
 
-  if (!isNative && !isMobile) return null;
 
   const currentPath = location.pathname + location.search;
 
