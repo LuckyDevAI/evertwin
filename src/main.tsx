@@ -8,6 +8,37 @@ import "@fontsource/roboto-condensed/700.css";
 import App from "./App.tsx";
 import "./index.css";
 
+const isLovablePreviewHost = () => {
+  try {
+    return (
+      window.location.hostname.startsWith("id-preview--") ||
+      window.location.search.includes("__lovable_token")
+    );
+  } catch {
+    return false;
+  }
+};
+
+const clearServiceWorkersAndCaches = async (reloadKey: string) => {
+  if (!("serviceWorker" in navigator)) return;
+
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  const cacheKeys = "caches" in window ? await caches.keys() : [];
+
+  if (registrations.length) {
+    await Promise.allSettled(registrations.map((registration) => registration.unregister()));
+  }
+
+  if (cacheKeys.length) {
+    await Promise.allSettled(cacheKeys.map((key) => caches.delete(key)));
+  }
+
+  if ((registrations.length || cacheKeys.length) && !sessionStorage.getItem(reloadKey)) {
+    sessionStorage.setItem(reloadKey, "1");
+    window.location.reload();
+  }
+};
+
 // EARLY OAUTH URL CLEANUP — runs before React boots.
 // Some browsers (and the Lovable preview iframe) refuse to render URLs with
 // huge query strings (the OAuth tokens returned by the provider). When we
@@ -64,28 +95,18 @@ try {
   console.warn("[URL dedupe] skipped:", e);
 }
 
-// In preview/dev, aggressively remove old service workers and caches from previous builds
-if (!import.meta.env.PROD && "serviceWorker" in navigator) {
-  void navigator.serviceWorker.getRegistrations().then(async (registrations) => {
-    if (!registrations.length) return;
-
-    await Promise.allSettled(registrations.map((registration) => registration.unregister()));
-
-    if ("caches" in window) {
-      const cacheKeys = await caches.keys();
-      await Promise.allSettled(cacheKeys.map((key) => caches.delete(key)));
-    }
-
-    const reloadKey = "dev-sw-cleaned";
-    if (!sessionStorage.getItem(reloadKey)) {
-      sessionStorage.setItem(reloadKey, "1");
-      window.location.reload();
-    }
+// In Lovable preview/dev, aggressively remove old service workers and caches.
+// Stale production SW caches are the most common cause of the preview iframe
+// showing a browser sad-page instead of the app, especially on deep links.
+if (!import.meta.env.PROD || isLovablePreviewHost()) {
+  void clearServiceWorkersAndCaches(isLovablePreviewHost() ? "preview-sw-cleaned" : "dev-sw-cleaned").catch((e) => {
+    console.warn("[SW cleanup] skipped:", e);
   });
 }
 
-// Register service worker only in production to avoid preview/dev cache issues
-if (import.meta.env.PROD) {
+// Register service worker only on real production domains, never inside the
+// Lovable preview iframe where cached navigations can break the editor preview.
+if (import.meta.env.PROD && !isLovablePreviewHost()) {
   registerSW({
     onRegisteredSW(_swUrl, registration) {
       if (registration) {
@@ -102,7 +123,13 @@ if (import.meta.env.PROD) {
   });
 }
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Root element not found");
+}
+
+createRoot(rootElement).render(
   <HelmetProvider>
     <App />
   </HelmetProvider>
