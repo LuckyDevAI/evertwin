@@ -1,16 +1,21 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, MessageCircle, HelpCircle, User } from "lucide-react";
+import { Home, MessageCircle, HelpCircle, User, Share2 } from "lucide-react";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { haptic } from "@/hooks/useHapticFeedback";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const navItems = [
   { path: "/home", icon: Home, label: "Home" },
   { path: "/home?tab=chat", icon: MessageCircle, label: "Chat" },
   { path: "/faq", icon: HelpCircle, label: "FAQ" },
   { path: "/home?tab=profile", icon: User, label: "Profilo" },
+  { path: "share", icon: Share2, label: "Condividi", isShare: true },
 ];
+
+const shareUrl = typeof window !== "undefined" ? window.location.origin : "https://gemellodigitale.io";
+const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
 
 const NativeBottomNav = () => {
   const isNative = useIsNativeApp();
@@ -28,7 +33,27 @@ const NativeBottomNav = () => {
     return location.pathname === itemPath && !location.search.includes("tab=");
   };
 
-  const handleTap = (path: string) => {
+  const handleShare = async () => {
+    haptic("selection");
+    if ((navigator as any).share) {
+      try {
+        await (navigator as any).share({ title: shareTitle, text: shareTitle, url: shareUrl });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copiato!");
+    } catch {
+      toast.error("Impossibile copiare il link");
+    }
+  };
+
+  const handleTap = (path: string, isShare?: boolean) => {
+    if (isShare) {
+      handleShare();
+      return;
+    }
     haptic("selection");
     navigate(path);
   };
