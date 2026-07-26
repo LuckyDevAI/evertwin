@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, MessageCircle, HelpCircle, User, Share2 } from "lucide-react";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { haptic } from "@/hooks/useHapticFeedback";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
