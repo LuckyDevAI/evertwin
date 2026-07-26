@@ -67,9 +67,9 @@ const NativeBottomNav = () => {
         {navItems.map((item) => {
           const active = isActive(item.path);
           return (
-            <button
+          <button
               key={item.path}
-              onClick={() => handleTap(item.path)}
+              onClick={() => handleTap(item.path, (item as any).isShare)}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-1 flex-1 h-full min-h-[56px] min-w-[64px] rounded-2xl transition-colors",
                 active ? "text-primary" : "text-muted-foreground"
