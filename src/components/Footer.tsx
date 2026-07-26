@@ -70,12 +70,12 @@ const Footer = () => {
           </p>
         </div>
 
-        {/* Share — ultimo tasto in fondo */}
-        <div className="mt-8 flex justify-center">
-          <ShareMenu />
-        </div>
       </div>
     </footer>
+  );
+};
+
+export default Footer;
   );
 };
 
