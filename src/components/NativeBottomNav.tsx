@@ -20,10 +20,11 @@ const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
 
 const NativeBottomNav = () => {
   const isNative = useIsNativeApp();
+  const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
 
-  if (!isNative) return null;
+  if (!isNative && !isMobile) return null;
 
   const currentPath = location.pathname + location.search;
 
