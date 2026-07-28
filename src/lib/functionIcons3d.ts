@@ -38,7 +38,7 @@ import lavora from "@/assets/icons3d/lavora.jpg";
 import lingua from "@/assets/icons3d/lingua.jpg";
 import profilo from "@/assets/icons3d/profilo.jpg";
 import rilascio from "@/assets/icons3d/rilascio.jpg";
-import tema from "@/assets/icons3d/tema.jpg";
+import tema from "@/assets/icons3d/tema.svg";
 
 export const functionIcons3d: Record<string, string> = {
   // Giochi
