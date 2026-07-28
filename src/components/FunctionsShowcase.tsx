@@ -643,34 +643,44 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "group relative w-full h-full flex items-center justify-center transition-transform [&_svg]:!w-8 [&_svg]:!h-8 sm:[&_svg]:!w-10 sm:[&_svg]:!h-10 [&_svg]:!stroke-[1.75]",
+                                    "group relative w-full h-full flex items-center justify-center transition-transform [&_svg]:!w-7 [&_svg]:!h-7 sm:[&_svg]:!w-9 sm:[&_svg]:!h-9 [&_svg]:!stroke-[2]",
                                     hasTab ? "active:scale-90 hover:scale-105 cursor-pointer" : "opacity-50 cursor-default",
                                   )}
                                   aria-label={fn.label}
                                 >
-                                  {/* alone morbido colorato al posto del quadrato */}
+                                  {/* disco illustrato: gradiente + glossa + bordo luminoso */}
                                   <span
-                                    className="absolute inset-2 rounded-full blur-lg opacity-40 transition-opacity group-hover:opacity-70"
-                                    style={{ background: color }}
+                                    className="absolute inset-0 rounded-full shadow-lg"
+                                    style={{
+                                      background: `radial-gradient(120% 120% at 30% 20%, ${color} 0%, ${color}cc 45%, ${color}80 100%)`,
+                                      boxShadow: `0 6px 16px -6px ${color}aa, inset 0 -6px 12px -6px rgba(0,0,0,.55), inset 0 4px 10px -4px rgba(255,255,255,.55)`,
+                                    }}
                                     aria-hidden
                                   />
+                                  <span
+                                    className="absolute inset-0 rounded-full overflow-hidden"
+                                    aria-hidden
+                                  >
+                                    <span className="absolute -top-1/3 left-0 right-0 h-2/3 rounded-full bg-white/25 blur-[6px]" />
+                                  </span>
                                   {isActiveFn && (
                                     <span
-                                      className="absolute inset-1 rounded-full border-2"
+                                      className="absolute -inset-1 rounded-full border-2"
                                       style={{ borderColor: color }}
                                       aria-hidden
                                     />
                                   )}
                                   <span
-                                    className="relative"
-                                    style={{ color, filter: `drop-shadow(0 2px 6px ${color}66)` }}
+                                    className="relative text-white"
+                                    style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,.45))" }}
                                   >
                                     {fn.icon}
                                   </span>
                                   {isUpcoming && (
-                                    <span className="absolute bottom-0 right-0 bg-background/80 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
+                                    <span className="absolute -bottom-1 right-0 bg-background/90 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
                                   )}
                                 </button>
+
 
                                 {hasTab && (
                                   <button
