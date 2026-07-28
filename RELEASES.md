@@ -4,7 +4,7 @@
 
 **Data:** 2026-07-28
 **Versione precedente:** 1.0.1 (versionCode 41)
-**Versione corrente:** 1.10.10 (versionCode [DA DEFINIRE])
+**Versione corrente:** 1.10.10 (versionCode 50)
 
 ### Cambiamenti principali
 
@@ -51,7 +51,7 @@ A partire dal 31 agosto 2026 le nuove app e gli aggiornamenti devono targettizza
 
 **Date:** 2026-07-28
 **Previous version:** 1.0.1 (versionCode 41)
-**Current version:** 1.10.10 (versionCode [TO DEFINE])
+**Current version:** 1.10.10 (versionCode 50)
 
 ### Main changes
 
