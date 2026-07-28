@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState, useCallback, useEffect } from "react"; // force rebuild
+import { lazy, Suspense, useState, useCallback, useEffect, Component, ReactNode } from "react"; // force rebuild
 import { Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -51,6 +52,95 @@ const isLovablePreview = () => {
   const host = window.location.hostname;
   return host.startsWith("id-preview--") || window.location.search.includes("__lovable");
 };
+
+const safeLocalGet = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeLocalSet = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+const safeSessionGet = (key: string) => {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeSessionSet = (key: string, value: string) => {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+const AppRouteFallback = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center px-6 text-center">
+    <div className="space-y-4">
+      <div className="mx-auto w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <div>
+        <p className="text-base font-semibold text-foreground">Gemello 3AI</p>
+        <p className="text-sm text-muted-foreground">Caricamento…</p>
+      </div>
+    </div>
+  </div>
+);
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("App render failed:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center px-6 text-center">
+          <div className="max-w-sm space-y-5 rounded-2xl border border-primary/20 bg-card p-6 shadow-lg">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-xl">
+              G
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl font-bold text-foreground">Gemello 3AI</h1>
+              <p className="text-sm text-muted-foreground">
+                La schermata è stata protetta da un errore temporaneo. Ricarica oppure torna alla Home.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              <Button onClick={() => window.location.reload()} className="w-full">
+                Ricarica
+              </Button>
+              <Button variant="outline" onClick={() => { window.location.href = "/home"; }} className="w-full">
+                Vai alla Home
+              </Button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 const AppInner = () => {
   useOneSignal();
@@ -136,22 +226,53 @@ const RouteTransition = () => {
 
 const OnboardingGate = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
+  const isPublicRoute = PUBLIC_ROUTES.some(r => pathname === r || pathname.startsWith(r + "/") || pathname.startsWith(r + "#"));
   const [showOnboarding, setShowOnboarding] = useState(
-    () => !localStorage.getItem(ONBOARDING_KEY)
+    () => !isPublicRoute && !isLovablePreview() && !safeLocalGet(ONBOARDING_KEY)
   );
 
   useEffect(() => {
     if (!isLovablePreview()) return;
-    localStorage.setItem(ONBOARDING_KEY, "true");
-    sessionStorage.setItem(SPLASH_KEY, "1");
+    safeLocalSet(ONBOARDING_KEY, "true");
+    safeSessionSet(SPLASH_KEY, "1");
     setShowOnboarding(false);
   }, []);
 
-  const showSplash = !isLovablePreview() && isNativeApp() && !sessionStorage.getItem(SPLASH_KEY);
+  useEffect(() => {
+    if (isPublicRoute || isLovablePreview()) {
+      setShowOnboarding(false);
+      return;
+    }
+
+    let mounted = true;
+    const safetyTimer = window.setTimeout(() => {
+      if (!mounted) return;
+      safeLocalSet(ONBOARDING_KEY, "true");
+      setShowOnboarding(false);
+    }, 3000);
+
+    (async () => {
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data: { session } } = await supabase.auth.getSession();
+        if (mounted && session?.user) {
+          safeLocalSet(ONBOARDING_KEY, "true");
+          setShowOnboarding(false);
+        }
+      } catch {
+        if (mounted) setShowOnboarding(false);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(safetyTimer);
+    };
+  }, [isPublicRoute]);
+
+  const showSplash = !isLovablePreview() && !isPublicRoute && isNativeApp() && !safeSessionGet(SPLASH_KEY);
   const [splashDone, setSplashDone] = useState(!showSplash);
   const handleSplashComplete = useCallback(() => setSplashDone(true), []);
-
-  const isPublicRoute = PUBLIC_ROUTES.some(r => pathname === r || pathname.startsWith(r + "/") || pathname.startsWith(r + "#"));
 
   if (isPublicRoute || isLovablePreview()) return <>{children}</>;
 
@@ -172,19 +293,21 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AppInner />
-        <Toaster />
-        <Sonner />
-        <AIConsentDialog />
+        <AppErrorBoundary>
+          <AppInner />
+          <Toaster />
+          <Sonner />
+          <AIConsentDialog />
 
-        <BrowserRouter>
-          <OnboardingGate>
-            <NativeBottomNav />
-            <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
-              <RouteTransition />
-            </Suspense>
-          </OnboardingGate>
-        </BrowserRouter>
+          <BrowserRouter>
+            <OnboardingGate>
+              <NativeBottomNav />
+              <Suspense fallback={<AppRouteFallback />}>
+                <RouteTransition />
+              </Suspense>
+            </OnboardingGate>
+          </BrowserRouter>
+        </AppErrorBoundary>
       </TooltipProvider>
     </QueryClientProvider>
   );
