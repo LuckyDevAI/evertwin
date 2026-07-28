@@ -6,7 +6,7 @@ import cruciverba from "@/assets/icons3d/cruciverba.png";
 import sudoku from "@/assets/icons3d/sudoku.png";
 import scacchi from "@/assets/icons3d/scacchi.webp";
 import promemoria from "@/assets/icons3d/promemoria.webp";
-import sveglie from "@/assets/icons3d/sveglie.webp";
+import sveglie from "@/assets/icons3d/sveglie.svg";
 import cucu from "@/assets/icons3d/cucu.webp";
 import routine from "@/assets/icons3d/routine.webp";
 import meteo from "@/assets/icons3d/meteo.jpg";
