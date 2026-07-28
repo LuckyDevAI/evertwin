@@ -729,7 +729,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     <>
                                       <span
                                         className={cn(
-                                          "absolute inset-[2%] rounded-[22%] overflow-hidden transition-all duration-200",
+                                          "absolute inset-0 rounded-[22%] overflow-hidden transition-all duration-200",
                                           hasTab && "group-hover/tile:shadow-[0_14px_32px_-8px_var(--glow)]"
                                         )}
                                         style={{
@@ -743,9 +743,10 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                           loading="lazy"
                                           width={512}
                                           height={512}
-                                          className="w-full h-full object-cover scale-[1.22] transition-transform duration-200 group-hover/tile:scale-[1.32]"
+                                          className="w-full h-full object-cover scale-[1.62] transition-transform duration-200 group-hover/tile:scale-[1.74]"
                                         />
                                       </span>
+
                                       {isActiveFn && (
                                         <span
                                           className="absolute inset-0 rounded-[24%] border-2 animate-pulse"
