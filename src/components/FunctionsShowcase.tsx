@@ -723,38 +723,40 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   )}
                                   aria-label={`${fn.label}${fnDescriptions[fn.label] ? " — " + fnDescriptions[fn.label] : ""}`}
                                 >
-                                  {/* disco illustrato: gradiente + glossa + bordo luminoso */}
+                                  {/* Material You: squircle adattivo + elevazione */}
                                   <span
                                     className={cn(
-                                      "absolute inset-0 rounded-full transition-all duration-200",
-                                      hasTab && "group-hover/tile:shadow-[0_0_24px_-4px_var(--glow)] group-hover/tile:ring-2 group-hover/tile:ring-white/40"
+                                      "absolute inset-[6%] rounded-[30%] transition-all duration-200",
+                                      hasTab && "group-hover/tile:shadow-[0_10px_24px_-6px_var(--glow)]"
                                     )}
                                     style={{
-                                      background: `radial-gradient(120% 120% at 30% 20%, ${color} 0%, ${color}cc 45%, ${color}80 100%)`,
-                                      boxShadow: `0 6px 16px -6px ${color}aa, inset 0 -6px 12px -6px rgba(0,0,0,.55), inset 0 4px 10px -4px rgba(255,255,255,.55)`,
+                                      background: `linear-gradient(160deg, ${color} 0%, ${color}e6 55%, ${color}b3 100%)`,
+                                      boxShadow: `0 2px 4px rgba(0,0,0,.28), 0 6px 14px -8px ${color}cc, inset 0 1px 0 rgba(255,255,255,.30)`,
                                       ["--glow" as string]: color,
                                     }}
                                     aria-hidden
                                   />
+                                  {/* velo luce superiore sottile (stile adaptive icon) */}
                                   <span
-                                    className="absolute inset-0 rounded-full overflow-hidden"
+                                    className="absolute inset-[6%] rounded-[30%] overflow-hidden"
                                     aria-hidden
                                   >
-                                    <span className="absolute -top-1/3 left-0 right-0 h-2/3 rounded-full bg-white/25 blur-[6px] group-hover/tile:bg-white/35 transition-colors" />
+                                    <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/22 to-transparent" />
                                   </span>
                                   {isActiveFn && (
                                     <span
-                                      className="absolute -inset-1 rounded-full border-2 animate-pulse"
+                                      className="absolute inset-0 rounded-[32%] border-2 animate-pulse"
                                       style={{ borderColor: color }}
                                       aria-hidden
                                     />
                                   )}
                                   <span
                                     className="relative text-white transition-transform duration-200 group-hover/tile:scale-110"
-                                    style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,.45))" }}
+                                    style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" }}
                                   >
                                     {fn.icon}
                                   </span>
+
                                   {isUpcoming && (
                                     <span className="absolute -bottom-1 right-0 bg-background/90 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
                                   )}
