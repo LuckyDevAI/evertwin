@@ -751,11 +751,12 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     />
                                   )}
                                   <span
-                                    className="relative z-10 w-[70%] h-[70%] flex items-center justify-center text-white transition-transform duration-200 group-hover/tile:scale-110 [&_svg]:!w-full [&_svg]:!h-full [&_svg]:!stroke-[1.4]"
+                                    className="relative z-10 w-[80%] h-[80%] flex items-center justify-center text-white transition-transform duration-200 group-hover/tile:scale-110 [&_svg]:!w-full [&_svg]:!h-full [&_svg]:!stroke-[1.3]"
                                     style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" }}
                                   >
                                     {fn.icon}
                                   </span>
+
 
 
                                   {isUpcoming && (
