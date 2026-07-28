@@ -7,12 +7,12 @@ interface Robot {
   variant: number; colorScheme: number; // 0-3 for 4 color schemes
 }
 
-// 4 color schemes inspired by reference: blue/orange, green/purple, yellow/red, teal/pink
+// 4 color schemes: blue/orange, red/yellow, yellow/red, teal/green (no purple or pink)
 const COLOR_SCHEMES = [
   { body: [30, 120, 255], accent: [255, 160, 30], glow: 'rgb(30,120,255)' },
   { body: [220, 40, 40], accent: [255, 220, 30], glow: 'rgb(220,40,40)' },
   { body: [255, 220, 30], accent: [220, 40, 40], glow: 'rgb(255,220,30)' },
-  { body: [30, 210, 200], accent: [240, 80, 150], glow: 'rgb(30,210,200)' },
+  { body: [30, 210, 200], accent: [60, 220, 120], glow: 'rgb(30,210,200)' },
 ];
 
 const drawRobot = (ctx: CanvasRenderingContext2D, r: Robot, time: number, canvasW: number) => {

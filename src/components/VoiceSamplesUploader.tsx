@@ -399,7 +399,7 @@ const VoiceSamplesUploader = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center">
           <Mic className="h-8 w-8 text-white" />
         </div>
         <h3 className="font-display text-xl font-bold">Campioni Vocali</h3>

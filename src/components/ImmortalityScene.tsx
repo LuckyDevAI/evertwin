@@ -21,7 +21,7 @@ const EternalParticles = () => {
       positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = radius * Math.cos(phi);
       
-      // Gradient colors from cyan to purple
+      // Gradient colors from cyan to blue (no purple)
       const t = Math.random();
       colors[i * 3] = 0.0 + t * 0.5; // R
       colors[i * 3 + 1] = 0.8 - t * 0.3; // G

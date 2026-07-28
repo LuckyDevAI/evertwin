@@ -644,15 +644,15 @@ function SupplementsCard({ supplements }: { supplements: Supplement[] }) {
     opzionale: "bg-gray-100 text-gray-600",
   };
   return (
-    <div className="border border-purple-200 rounded-xl overflow-hidden shadow-sm">
+    <div className="border border-sky-200 rounded-xl overflow-hidden shadow-sm">
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between p-4 bg-purple-50 hover:bg-purple-100 transition-colors text-left"
+        className="w-full flex items-center justify-between p-4 bg-sky-50 hover:bg-sky-100 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <Pill className="w-5 h-5 text-purple-600" />
+          <Pill className="w-5 h-5 text-sky-600" />
           <span className="font-semibold text-gray-800">Integratori consigliati</span>
-          <span className="bg-purple-200 text-purple-700 text-xs px-2 py-0.5 rounded-full">{supplements.length}</span>
+          <span className="bg-sky-200 text-sky-700 text-xs px-2 py-0.5 rounded-full">{supplements.length}</span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-gray-500"/> : <ChevronDown className="w-4 h-4 text-gray-500"/>}
       </button>

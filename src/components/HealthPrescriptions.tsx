@@ -341,7 +341,7 @@ const HealthPrescriptions = ({ password, salt, onUpdate }: HealthPrescriptionsPr
                     ? "bg-green-500/10 text-green-500"
                     : prescription.type === "report"
                     ? "bg-blue-500/10 text-blue-500"
-                    : "bg-purple-500/10 text-purple-500"
+                    : "bg-sky-500/10 text-sky-500"
                 }`}>
                   {getTypeIcon(prescription.type)}
                 </div>
