@@ -266,6 +266,79 @@ const fnColors: Record<string, string> = {
   "3D Print": "#a3e635",
 };
 
+/** Descrizione breve per tooltip di ogni funzione */
+const fnDescriptions: Record<string, string> = {
+  // Giochi
+  "Word Hunt": "Cerca parole nascoste nella griglia.",
+  "Cruciverba": "Risolvi cruciverba in italiano.",
+  "Sudoku": "Sfida numerica classica 9x9.",
+  "Scacchi": "Gioca a scacchi contro l'AI.",
+  // Ogni giorno
+  "Promemoria": "Crea promemoria vocali o testuali.",
+  "Sveglie": "Imposta sveglie personalizzate.",
+  "Cucù": "Sveglia parlante con volume crescente.",
+  "Routine": "Gestisci routine giornaliere.",
+  "Meteo": "Previsioni meteo per la tua zona.",
+  "Mio Calendario": "Calendario personale e condiviso.",
+  "Musica": "La tua musica, playlist e preferiti.",
+  "Spesa": "Lista della spesa condivisa.",
+  "Storie": "Racconta e conserva i tuoi ricordi.",
+  "Timer": "Timer, cronometro e conto alla rovescia.",
+  "World Alert": "Notizie LIVE e allerte dal mondo.",
+  "Foto": "Album fotografici e ricordi.",
+  "Video": "Raccolta video personale.",
+  "Carte Fedeltà": "Tutte le tue carte fedeltà.",
+  // AI
+  "Parla con me": "Chat con il tuo Gemello AI.",
+  "AI in locale": "AI che gira sul tuo dispositivo.",
+  "Agenda AI": "Assistente AI per task e agenda.",
+  "Avvocato AI": "Assistenza legale italiana AI.",
+  "Consigli": "Risposte pratiche stile wikiHow.",
+  "F.A.Q.": "Domande frequenti e assistenza.",
+  "VoiceSuite": "Sintesi vocale e comandi vocali.",
+  // Attrezzi
+  "Chiama": "Chiamate rapide ai tuoi contatti.",
+  "VideoChiama con Uazap": "Videochiamata via WhatsApp.",
+  "Traduttore": "Traduci frasi e testi.",
+  "Socials": "I tuoi social e condivisioni.",
+  "Sport": "Allenamenti e tracking fitness.",
+  "Spazio e Backup": "Backup, storage e ripristino.",
+  // Impostazioni
+  "Abbonamento": "Gestisci piano e pagamenti.",
+  "Eredi": "Eredi e eredità digitale.",
+  "Lavora con noi": "Opportunità e candidature.",
+  "Lingua": "Imposta la lingua dell'app.",
+  "Profilo": "Dati profilo e foto.",
+  "Rilascio": "Note di rilascio e novità.",
+  "Tema": "Personalizza colori e tema.",
+  // In arrivo
+  "Albero genealogico": "Albero genealogico interattivo.",
+  "Album condiviso": "Album foto condiviso in famiglia.",
+  "Animali domestici": "Profilo e ricordi dei tuoi animali.",
+  "Audiolibri": "Ascolta i tuoi audiolibri.",
+  "Casa smart": "Controllo dispositivi smart home.",
+  "Cibi preferiti": "Ricette e cibi preferiti.",
+  "Clone": "Clona dati e preferenze.",
+  "Diario privato": "Diario personale criptato.",
+  "Diario pubblico": "Diario da condividere.",
+  "Film preferiti": "I tuoi film preferiti.",
+  "Formazione": "Corsi e percorsi di studio.",
+  "CV ATS Lavoro": "CV ottimizzato per ATS.",
+  "Lettere future": "Scrivi lettere da aprire in futuro.",
+  "Libri": "La tua libreria personale.",
+  "Luoghi del cuore": "Luoghi speciali salvati.",
+  "Mio Film": "Il tuo film personale.",
+  "Mia Serie": "Le tue serie TV preferite.",
+  "Ricette di famiglia": "Ricette tradizionali salvate.",
+  "Ricorrenze": "Compleanni e anniversari.",
+  "Serie preferite": "Serie TV da seguire.",
+  "Statistiche": "Statistiche personali.",
+  "Testamento digitale": "Testamento e legacy digitale.",
+  "Twins For Business": "Gemello AI per il lavoro.",
+  "Viaggi": "Itinerari e ricordi di viaggio.",
+  "3D Print": "Progetti e modelli 3D.",
+};
+
 const catFallbackColor: Record<string, string> = {
   giochi: "#fb7185",
   "ogni-giorno": "#60a5fa",
@@ -637,23 +710,29 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                           return (
                             <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
                               <div className="relative w-full aspect-square">
-                                <button
+                                  <button
                                   ref={isActiveFn ? activeTileRef : undefined}
                                   type="button"
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "group relative w-full h-full flex items-center justify-center transition-transform [&_svg]:!w-7 [&_svg]:!h-7 sm:[&_svg]:!w-9 sm:[&_svg]:!h-9 [&_svg]:!stroke-[2]",
-                                    hasTab ? "active:scale-90 hover:scale-105 cursor-pointer" : "opacity-50 cursor-default",
+                                    "group/tile relative w-full h-full flex items-center justify-center transition-all duration-200 [&_svg]:!w-7 [&_svg]:!h-7 sm:[&_svg]:!w-9 sm:[&_svg]:!h-9 [&_svg]:!stroke-[2]",
+                                    hasTab
+                                      ? "active:scale-90 hover:scale-110 hover:-translate-y-1 cursor-pointer"
+                                      : "opacity-50 cursor-default"
                                   )}
-                                  aria-label={fn.label}
+                                  aria-label={`${fn.label}${fnDescriptions[fn.label] ? " — " + fnDescriptions[fn.label] : ""}`}
                                 >
                                   {/* disco illustrato: gradiente + glossa + bordo luminoso */}
                                   <span
-                                    className="absolute inset-0 rounded-full shadow-lg"
+                                    className={cn(
+                                      "absolute inset-0 rounded-full transition-all duration-200",
+                                      hasTab && "group-hover/tile:shadow-[0_0_24px_-4px_var(--glow)] group-hover/tile:ring-2 group-hover/tile:ring-white/40"
+                                    )}
                                     style={{
                                       background: `radial-gradient(120% 120% at 30% 20%, ${color} 0%, ${color}cc 45%, ${color}80 100%)`,
                                       boxShadow: `0 6px 16px -6px ${color}aa, inset 0 -6px 12px -6px rgba(0,0,0,.55), inset 0 4px 10px -4px rgba(255,255,255,.55)`,
+                                      ["--glow" as string]: color,
                                     }}
                                     aria-hidden
                                   />
@@ -661,17 +740,17 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     className="absolute inset-0 rounded-full overflow-hidden"
                                     aria-hidden
                                   >
-                                    <span className="absolute -top-1/3 left-0 right-0 h-2/3 rounded-full bg-white/25 blur-[6px]" />
+                                    <span className="absolute -top-1/3 left-0 right-0 h-2/3 rounded-full bg-white/25 blur-[6px] group-hover/tile:bg-white/35 transition-colors" />
                                   </span>
                                   {isActiveFn && (
                                     <span
-                                      className="absolute -inset-1 rounded-full border-2"
+                                      className="absolute -inset-1 rounded-full border-2 animate-pulse"
                                       style={{ borderColor: color }}
                                       aria-hidden
                                     />
                                   )}
                                   <span
-                                    className="relative text-white"
+                                    className="relative text-white transition-transform duration-200 group-hover/tile:scale-110"
                                     style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,.45))" }}
                                   >
                                     {fn.icon}
@@ -679,6 +758,26 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   {isUpcoming && (
                                     <span className="absolute -bottom-1 right-0 bg-background/90 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
                                   )}
+
+                                  {/* Tooltip descrizione */}
+                                  <span
+                                    className={cn(
+                                      "pointer-events-none absolute left-1/2 -top-2 -translate-x-1/2 -translate-y-full",
+                                      "w-max max-w-[10rem] px-2.5 py-1.5 rounded-lg text-[10px] leading-snug text-center",
+                                      "bg-popover text-popover-foreground border border-primary/20 shadow-lg",
+                                      "opacity-0 group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100",
+                                      "transition-opacity duration-200 z-30",
+                                      "hidden sm:block"
+                                    )}
+                                    role="tooltip"
+                                  >
+                                    <span className="font-bold block mb-0.5">{fn.label}</span>
+                                    {fnDescriptions[fn.label]}
+                                    <span
+                                      className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 bg-popover border-l border-b border-primary/20 rotate-[-45deg]"
+                                      aria-hidden
+                                    />
+                                  </span>
                                 </button>
 
 
