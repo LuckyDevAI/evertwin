@@ -84,8 +84,9 @@ const BiometricEnrollPrompt = lazy(() => import("@/components/BiometricEnrollPro
 
 
 const LazyFallback = () => (
-  <div className="flex items-center justify-center py-8">
+  <div className="flex items-center justify-center gap-3 py-8 text-sm text-muted-foreground">
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+    <span>Caricamento funzione…</span>
   </div>
 );
 
@@ -100,7 +101,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
     if (this.state.hasError) {
       return this.props.fallback ?? (
         <div className="text-center py-8 text-muted-foreground text-sm">
-          ⚠️ Componente non disponibile. Ricarica la pagina.
+          Componente non disponibile. Ricarica la pagina o torna alle funzioni.
         </div>
       );
     }
@@ -245,8 +246,14 @@ const Home = () => {
   ];
 
   useEffect(() => {
+    let mounted = true;
+    const loadingWatchdog = window.setTimeout(() => {
+      if (mounted) setLoading(false);
+    }, 3500);
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        if (!mounted) return;
         if (event === "SIGNED_OUT") {
           clearSessionStart();
           setUser(null);
@@ -270,6 +277,7 @@ const Home = () => {
       }
     );
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
       if (session?.user) {
         if (isSessionExpired()) {
           supabase.auth.signOut();
@@ -282,8 +290,17 @@ const Home = () => {
       }
       setUser(session?.user ?? null);
       setLoading(false);
+    }).catch((error) => {
+      console.warn("Session restore failed:", error);
+      if (!mounted) return;
+      setUser(null);
+      setLoading(false);
     });
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      window.clearTimeout(loadingWatchdog);
+      subscription.unsubscribe();
+    };
   }, []);
 
 
@@ -520,8 +537,9 @@ const Home = () => {
   // per project rule (no horizontal scroll bands; use back button instead).
 
   // Renders the content of a given tab. Used both in the main tab area and inside FunctionsShowcase (inline expansion).
-  const renderTabContent = (tab: TabId) => (
-    tab === "photo" ? <ProfilePhotoUploader />
+  const renderTabContent = (tab: TabId) => {
+    const userId = user?.id;
+    const content = tab === "photo" ? <ProfilePhotoUploader />
     : tab === "video" ? <VideoUploader onSave={() => {}} />
     : tab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
     : tab === "stories" ? <StoriesManager onSave={() => {}} />
@@ -550,7 +568,7 @@ const Home = () => {
     : tab === "storage" ? <div className="space-y-6"><StorageQuotaDisplay /><EncryptedExport /><EncryptedImport /></div>
     : tab === "trash" ? <TrashManager />
     : tab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
-    : tab === "subscription" ? <SubscriptionManager userId={user!.id} />
+    : tab === "subscription" ? (userId ? <SubscriptionManager userId={userId} /> : null)
     : tab === "settings" ? <ProfileSettings onSave={() => {}} />
     : tab === "theme" ? (
       <div className="space-y-2">
@@ -644,8 +662,10 @@ const Home = () => {
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
     : tab === "supermemory" ? <SupermemoryManager />
-    : null
-  );
+    : null;
+
+    return <LazyErrorBoundary>{content}</LazyErrorBoundary>;
+  };
 
   if (loading) {
     return (
@@ -726,7 +746,7 @@ const Home = () => {
         {/* Fullscreen content */}
         <div className="p-4">
           <Suspense fallback={<LazyFallback />}>
-            <div>
+            <div className="min-h-[40vh]">
               {renderTabContent(activeTab)}
             </div>
           </Suspense>
