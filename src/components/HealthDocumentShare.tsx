@@ -141,7 +141,7 @@ const HealthDocumentShare = ({
         </DropdownMenuItem>
         
         <DropdownMenuItem onClick={() => handleShare("sms")} className="cursor-pointer">
-          <MessageCircle className="h-4 w-4 mr-2 text-purple-500" />
+          <MessageCircle className="h-4 w-4 mr-2 text-sky-500" />
           SMS
         </DropdownMenuItem>
         

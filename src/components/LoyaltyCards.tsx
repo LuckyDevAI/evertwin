@@ -693,7 +693,7 @@ export default function LoyaltyCards() {
         }
         .lc-add-btn {
           flex-shrink: 0;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: linear-gradient(135deg, #0284c7, #06b6d4);
           border: none;
           color: #fff;
           font-family: 'DM Sans', sans-serif;
@@ -1152,7 +1152,7 @@ export default function LoyaltyCards() {
         }
         .lc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .lc-btn-primary {
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: linear-gradient(135deg, #0284c7, #06b6d4);
           color: #fff;
           box-shadow: 0 4px 16px rgba(99,102,241,0.35);
         }

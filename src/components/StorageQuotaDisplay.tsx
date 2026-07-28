@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 const ITEMS: { type: StorageType; label: string; icon: typeof Image; colorClass: string }[] = [
   { type: "photos", label: "Foto", icon: Image, colorClass: "text-blue-500" },
-  { type: "videos", label: "Video", icon: Video, colorClass: "text-purple-500" },
+  { type: "videos", label: "Video", icon: Video, colorClass: "text-sky-500" },
   { type: "audio", label: "Audio", icon: Mic, colorClass: "text-emerald-500" },
   { type: "chats", label: "Chat", icon: MessageCircle, colorClass: "text-amber-500" },
 ];

@@ -323,7 +323,7 @@ const ContentPrivacyMenu = ({
               const enc = encodeURIComponent;
               const items = [
                 { label: "Email", icon: <Mail className="h-4 w-4 text-amber-500" />, onClick: () => window.open(`mailto:?subject=${enc(title)}&body=${enc(text)}`, "_blank") },
-                { label: "SMS", icon: <MessageCircle className="h-4 w-4 text-purple-500" />, onClick: () => window.open(`sms:?body=${enc(text)}`, "_blank") },
+                { label: "SMS", icon: <MessageCircle className="h-4 w-4 text-sky-500" />, onClick: () => window.open(`sms:?body=${enc(text)}`, "_blank") },
                 { label: "Copia", icon: <Copy className="h-4 w-4" />, onClick: async () => { try { await navigator.clipboard.writeText(url); toast.success("Link copiato!"); } catch { toast.error("Impossibile copiare"); } } },
                 { label: "Altro", icon: <Smartphone className="h-4 w-4" />, onClick: async () => { if ((navigator as any).share) { try { await (navigator as any).share({ title, text: title, url }); } catch {} } else { try { await navigator.clipboard.writeText(url); toast.success("Link copiato!"); } catch {} } } },
               ];

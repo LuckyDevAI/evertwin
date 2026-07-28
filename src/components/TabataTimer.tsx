@@ -205,7 +205,7 @@ const PHASE_COLORS: Record<string, { text: string; bg: string }> = {
   rest: { text: "hsl(var(--vivid-green, 160 78% 25%))", bg: "hsl(var(--vivid-green, 160 78% 25%) / 0.1)" },
   warmup: { text: "hsl(38 78% 41%)", bg: "hsl(38 78% 41% / 0.1)" },
   cooldown: { text: "hsl(var(--vivid-blue, 212 72% 37%))", bg: "hsl(var(--vivid-blue, 212 72% 37%) / 0.1)" },
-  setRest: { text: "hsl(var(--vivid-purple, 245 60% 50%))", bg: "hsl(var(--vivid-purple, 245 60% 50%) / 0.1)" },
+  setRest: { text: "hsl(var(--vivid-blue))", bg: "hsl(var(--vivid-blue) / 0.1)" },
 };
 
 const PRESETS = [
