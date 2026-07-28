@@ -193,6 +193,89 @@ const categories: Category[] = [
   },
 ];
 
+/** Colore vivido dedicato per ogni funzione (stile emoji ma professionale) */
+const fnColors: Record<string, string> = {
+  // Giochi
+  "Word Hunt": "#22d3ee",
+  "Cruciverba": "#f472b6",
+  "Sudoku": "#a855f7",
+  "Scacchi": "#fbbf24",
+  // Ogni giorno
+  "Promemoria": "#facc15",
+  "Sveglie": "#fb7185",
+  "Cucù": "#f97316",
+  "Routine": "#34d399",
+  "Meteo": "#38bdf8",
+  "Mio Calendario": "#60a5fa",
+  "Musica": "#c084fc",
+  "Spesa": "#4ade80",
+  "Storie": "#f59e0b",
+  "Timer": "#f43f5e",
+  "World Alert": "#e11d48",
+  "Foto": "#22d3ee",
+  "Video": "#818cf8",
+  "Carte Fedeltà": "#14b8a6",
+  // AI
+  "Parla con me": "#ff0503",
+  "AI in locale": "#ff6b3d",
+  "Agenda AI": "#ff9f1c",
+  "Avvocato AI": "#f87171",
+  "Consigli": "#fde047",
+  "F.A.Q.": "#fb923c",
+  "VoiceSuite": "#ef4444",
+  // Attrezzi
+  "Chiama": "#22c55e",
+  "VideoChiama con Uazap": "#25D366",
+  "Traduttore": "#0ea5e9",
+  "Socials": "#6366f1",
+  "Sport": "#f97316",
+  "Spazio e Backup": "#94a3b8",
+  // Impostazioni
+  "Abbonamento": "#fbbf24",
+  "Eredi": "#38bdf8",
+  "Lavora con noi": "#a3a3a3",
+  "Lingua": "#2dd4bf",
+  "Profilo": "#60a5fa",
+  "Rilascio": "#f472b6",
+  "Tema": "#c084fc",
+  // In arrivo
+  "Albero genealogico": "#4ade80",
+  "Album condiviso": "#38bdf8",
+  "Animali domestici": "#fb923c",
+  "Audiolibri": "#a78bfa",
+  "Casa smart": "#22d3ee",
+  "Cibi preferiti": "#f59e0b",
+  "Clone": "#94a3b8",
+  "Diario privato": "#f472b6",
+  "Diario pubblico": "#60a5fa",
+  "Film preferiti": "#ef4444",
+  "Formazione": "#facc15",
+  "CV ATS Lavoro": "#38bdf8",
+  "Lettere future": "#fca5a5",
+  "Libri": "#34d399",
+  "Luoghi del cuore": "#fb7185",
+  "Mio Film": "#818cf8",
+  "Mia Serie": "#c084fc",
+  "Ricette di famiglia": "#f97316",
+  "Ricorrenze": "#f43f5e",
+  "Serie preferite": "#ec4899",
+  "Statistiche": "#22c55e",
+  "Testamento digitale": "#0ea5e9",
+  "Twins For Business": "#eab308",
+  "Viaggi": "#06b6d4",
+  "3D Print": "#a3e635",
+};
+
+const catFallbackColor: Record<string, string> = {
+  giochi: "#fb7185",
+  "ogni-giorno": "#60a5fa",
+  ai: "#ff0503",
+  attrezzi: "#2dd4bf",
+  impostazioni: "#94a3b8",
+  "in-arrivo": "#64748b",
+};
+
+
 const labelToGame: Record<string, string> = {
   "Word Hunt": "wordhunt",
   "Cruciverba": "crossword",
