@@ -14,6 +14,7 @@ import {
   Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { functionIcons3d } from "@/lib/functionIcons3d";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
@@ -707,6 +708,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                           const isActiveFn = fn.label === activeFnLabel;
                           const isFav = favorites.includes(fn.label);
                           const color = fnColors[fn.label] || catFallbackColor[cat.id] || "#60a5fa";
+                          const icon3d = functionIcons3d[fn.label];
                           return (
                             <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
                               <div className="relative w-full aspect-square">
@@ -723,6 +725,37 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   )}
                                   aria-label={`${fn.label}${fnDescriptions[fn.label] ? " — " + fnDescriptions[fn.label] : ""}`}
                                 >
+                                  {icon3d ? (
+                                    <>
+                                      <span
+                                        className={cn(
+                                          "absolute inset-[2%] rounded-[22%] overflow-hidden transition-all duration-200",
+                                          hasTab && "group-hover/tile:shadow-[0_14px_32px_-8px_var(--glow)]"
+                                        )}
+                                        style={{
+                                          boxShadow: `0 3px 6px rgba(0,0,0,.22), 0 10px 24px -10px ${color}cc`,
+                                          ["--glow" as string]: color,
+                                        }}
+                                      >
+                                        <img
+                                          src={icon3d}
+                                          alt=""
+                                          loading="lazy"
+                                          width={512}
+                                          height={512}
+                                          className="w-full h-full object-cover scale-[1.22] transition-transform duration-200 group-hover/tile:scale-[1.32]"
+                                        />
+                                      </span>
+                                      {isActiveFn && (
+                                        <span
+                                          className="absolute inset-0 rounded-[24%] border-2 animate-pulse"
+                                          style={{ borderColor: color }}
+                                          aria-hidden
+                                        />
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
                                   {/* Apple-style squircle: bordi morbidi, icona a tutto tondo */}
                                   <span
                                     className={cn(
@@ -756,6 +789,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   >
                                     {fn.icon}
                                   </span>
+                                    </>
+                                  )}
+
 
 
 
