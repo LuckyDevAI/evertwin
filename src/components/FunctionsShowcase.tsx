@@ -633,6 +633,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                           const hasTab = !!labelToTab[fn.label];
                           const isActiveFn = fn.label === activeFnLabel;
                           const isFav = favorites.includes(fn.label);
+                          const color = fnColors[fn.label] || catFallbackColor[cat.id] || "#60a5fa";
                           return (
                             <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
                               <div className="relative w-full aspect-square">
@@ -642,21 +643,35 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "relative w-full h-full rounded-2xl flex items-center justify-center overflow-hidden transition-transform bg-gradient-to-br shadow-lg [&_svg]:!w-5 [&_svg]:!h-5 sm:[&_svg]:!w-6 sm:[&_svg]:!h-6",
-                                    cat.gradient,
-                                    cat.shadow,
-                                    hasTab ? "active:scale-95 cursor-pointer" : "opacity-60 cursor-default",
-                                    isActiveFn && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                                    "group relative w-full h-full flex items-center justify-center transition-transform [&_svg]:!w-8 [&_svg]:!h-8 sm:[&_svg]:!w-10 sm:[&_svg]:!h-10 [&_svg]:!stroke-[1.75]",
+                                    hasTab ? "active:scale-90 hover:scale-105 cursor-pointer" : "opacity-50 cursor-default",
                                   )}
                                   aria-label={fn.label}
                                 >
-                                  <div className="absolute inset-0 bg-white/10 opacity-50" />
-                                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-                                  <span className="relative text-white drop-shadow-md">{fn.icon}</span>
+                                  {/* alone morbido colorato al posto del quadrato */}
+                                  <span
+                                    className="absolute inset-2 rounded-full blur-lg opacity-40 transition-opacity group-hover:opacity-70"
+                                    style={{ background: color }}
+                                    aria-hidden
+                                  />
+                                  {isActiveFn && (
+                                    <span
+                                      className="absolute inset-1 rounded-full border-2"
+                                      style={{ borderColor: color }}
+                                      aria-hidden
+                                    />
+                                  )}
+                                  <span
+                                    className="relative"
+                                    style={{ color, filter: `drop-shadow(0 2px 6px ${color}66)` }}
+                                  >
+                                    {fn.icon}
+                                  </span>
                                   {isUpcoming && (
-                                    <span className="absolute top-0 right-0 bg-black/60 text-[7px] font-bold text-white px-1 rounded-bl">SOON</span>
+                                    <span className="absolute bottom-0 right-0 bg-background/80 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
                                   )}
                                 </button>
+
                                 {hasTab && (
                                   <button
                                     type="button"
