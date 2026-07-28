@@ -26,7 +26,7 @@ A partire dal 31 agosto 2026 le nuove app e gli aggiornamenti devono targettizza
 ## v1.0.1 (Android)
 
 **Data:** 2026-07-19
-**Versione precedente:** 1.0.0 (versionCode 40)
+**Versione precedente:** 1.0.1 (versionCode 41)
 **Versione corrente:** 1.0.1 (versionCode 41)
 
 ### Cambiamenti principali
@@ -73,7 +73,7 @@ From 31 August 2026 new apps and updates must target Android 16 (API 36). This r
 ## v1.0.1 (Android)
 
 **Date:** 2026-07-19
-**Previous version:** 1.0.0 (versionCode 40)
+**Previous version:** 1.0.1 (versionCode 41)
 **Current version:** 1.0.1 (versionCode 41)
 
 ### Main changes
