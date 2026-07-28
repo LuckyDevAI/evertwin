@@ -716,46 +716,48 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   onClick={() => handleItemClick(fn.label)}
                                   disabled={!hasTab}
                                   className={cn(
-                                    "group/tile relative w-full h-full flex items-center justify-center transition-all duration-200 [&_svg]:!w-7 [&_svg]:!h-7 sm:[&_svg]:!w-9 sm:[&_svg]:!h-9 [&_svg]:!stroke-[2]",
+                                    "group/tile relative w-full h-full flex items-center justify-center transition-all duration-200",
                                     hasTab
-                                      ? "active:scale-90 hover:scale-110 hover:-translate-y-1 cursor-pointer"
+                                      ? "active:scale-90 hover:scale-105 cursor-pointer"
                                       : "opacity-50 cursor-default"
                                   )}
                                   aria-label={`${fn.label}${fnDescriptions[fn.label] ? " — " + fnDescriptions[fn.label] : ""}`}
                                 >
-                                  {/* Material You: squircle adattivo + elevazione */}
+                                  {/* Apple-style squircle: bordi morbidi, icona a tutto tondo */}
                                   <span
                                     className={cn(
-                                      "absolute inset-[6%] rounded-[30%] transition-all duration-200",
-                                      hasTab && "group-hover/tile:shadow-[0_10px_24px_-6px_var(--glow)]"
+                                      "absolute inset-[2%] rounded-[22%] transition-all duration-200",
+                                      hasTab && "group-hover/tile:shadow-[0_14px_32px_-8px_var(--glow)]"
                                     )}
                                     style={{
-                                      background: `linear-gradient(160deg, ${color} 0%, ${color}e6 55%, ${color}b3 100%)`,
-                                      boxShadow: `0 2px 4px rgba(0,0,0,.28), 0 6px 14px -8px ${color}cc, inset 0 1px 0 rgba(255,255,255,.30)`,
+                                      background: `linear-gradient(160deg, ${color} 0%, ${color} 45%, ${color}d9 100%)`,
+                                      boxShadow: `0 3px 6px rgba(0,0,0,.22), 0 10px 24px -10px ${color}cc, inset 0 1.5px 1px rgba(255,255,255,.35)`,
                                       ["--glow" as string]: color,
                                     }}
                                     aria-hidden
                                   />
-                                  {/* velo luce superiore sottile (stile adaptive icon) */}
+                                  {/* velo luce superiore stile iOS */}
                                   <span
-                                    className="absolute inset-[6%] rounded-[30%] overflow-hidden"
+                                    className="absolute inset-[2%] rounded-[22%] overflow-hidden"
                                     aria-hidden
                                   >
-                                    <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/22 to-transparent" />
+                                    <span className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/30 to-transparent" />
                                   </span>
                                   {isActiveFn && (
                                     <span
-                                      className="absolute inset-0 rounded-[32%] border-2 animate-pulse"
+                                      className="absolute inset-0 rounded-[24%] border-2 animate-pulse"
                                       style={{ borderColor: color }}
                                       aria-hidden
                                     />
                                   )}
                                   <span
-                                    className="relative text-white transition-transform duration-200 group-hover/tile:scale-110"
+                                    className="relative z-10 w-[80%] h-[80%] flex items-center justify-center text-white transition-transform duration-200 group-hover/tile:scale-110 [&_svg]:!w-full [&_svg]:!h-full [&_svg]:!stroke-[1.3]"
                                     style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" }}
                                   >
                                     {fn.icon}
                                   </span>
+
+
 
                                   {isUpcoming && (
                                     <span className="absolute -bottom-1 right-0 bg-background/90 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
