@@ -3,7 +3,7 @@
 
 import wordhunt from "@/assets/icons3d/wordhunt.png";
 import cruciverba from "@/assets/icons3d/cruciverba.png";
-import sudoku from "@/assets/icons3d/sudoku.jpg";
+import sudoku from "@/assets/icons3d/sudoku.png";
 import scacchi from "@/assets/icons3d/scacchi.webp";
 import promemoria from "@/assets/icons3d/promemoria.webp";
 import sveglie from "@/assets/icons3d/sveglie.webp";
@@ -13,7 +13,7 @@ import meteo from "@/assets/icons3d/meteo.jpg";
 import calendario from "@/assets/icons3d/calendario.png";
 import musica from "@/assets/icons3d/musica.png";
 import spesa from "@/assets/icons3d/spesa.jpg";
-import storie from "@/assets/icons3d/storie.jpg";
+import storie from "@/assets/icons3d/storie.png";
 import timer from "@/assets/icons3d/timer.webp";
 import worldalert from "@/assets/icons3d/worldalert.webp";
 import foto from "@/assets/icons3d/foto.webp";
