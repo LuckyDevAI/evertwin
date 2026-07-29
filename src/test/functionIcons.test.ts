@@ -40,10 +40,13 @@ const labelToGame = Object.fromEntries(
   ].map((m) => [m[1], m[2]])
 ) as Record<string, string>;
 
-/** All labels rendered as clickable tiles. */
+/** All labels rendered as clickable tiles (dalle sole categorie). */
+const categoriesBlock = showcaseSrc.match(
+  /const categories: Category\[\][\s\S]*?\n\];/
+)![0];
 const activeLabels = [
   ...new Set(
-    [...showcaseSrc.matchAll(/label:\s*"([^"]+)"/g)].map((m) => m[1])
+    [...categoriesBlock.matchAll(/label:\s*"([^"]+)"/g)].map((m) => m[1])
   ),
 ].filter((l) => !upcomingLabels.has(l));
 
