@@ -743,7 +743,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                           loading="lazy"
                                           width={512}
                                           height={512}
-                                          className="w-full h-full object-cover scale-[1.62] transition-transform duration-200 group-hover/tile:scale-[1.74]"
+                                          className="w-full h-full object-contain transition-transform duration-200 group-hover/tile:scale-105"
                                         />
                                       </span>
 
