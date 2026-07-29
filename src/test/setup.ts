@@ -13,3 +13,10 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// jsdom non implementa lo scrolling: stub per evitare rumore nei test.
+Object.defineProperty(window, "scrollTo", { writable: true, value: () => {} });
+Object.defineProperty(Element.prototype, "scrollIntoView", {
+  writable: true,
+  value: () => {},
+});
