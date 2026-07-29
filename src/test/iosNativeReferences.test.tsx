@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("@/hooks/useIsNativeApp", () => ({
   useIsNativeIOS: vi.fn(),
   useIsNativeApp: vi.fn(() => false),
+  useIsNativeAndroid: vi.fn(() => false),
   isNativeApp: vi.fn(() => false),
   isIOSDevice: vi.fn(() => false),
 }));
