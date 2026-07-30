@@ -864,7 +864,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                             <span className="text-sm font-semibold text-primary">{activeFnLabel}</span>
                             <button
                               type="button"
-                              onClick={() => onSelectTab?.("")}
+                              onClick={() => { onSelectTab?.(""); navigate("/home", { replace: true }); }}
                               className="rounded-lg border border-primary/30 px-2 py-1 text-[11px] text-muted-foreground hover:text-primary"
                             >
                               Chiudi
