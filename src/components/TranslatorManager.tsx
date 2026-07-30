@@ -59,11 +59,17 @@ const TranslatorManager = () => {
     setTranslatedText("");
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error("Devi effettuare l'accesso per usare il traduttore.");
+      }
+
       const resp = await fetch(TRANSLATE_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({
           text,
@@ -76,6 +82,7 @@ const TranslatorManager = () => {
         const err = await resp.json().catch(() => ({ error: "Translation failed" }));
         throw new Error(err.error || `Error ${resp.status}`);
       }
+
 
       if (!resp.body) throw new Error("No response body");
 
