@@ -569,7 +569,12 @@ const Home = () => {
     : tab === "trash" ? <TrashManager />
     : tab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
     : tab === "subscription" ? (userId ? <SubscriptionManager userId={userId} /> : null)
-    : tab === "settings" ? <ProfileSettings onSave={() => {}} />
+    : tab === "settings" ? (
+      <div className="space-y-8">
+        <FamilyTreeBuilder />
+        <ProfileSettings onSave={() => {}} />
+      </div>
+    )
     : tab === "theme" ? (
       <div className="space-y-2">
         {themes.map((theme) => (
