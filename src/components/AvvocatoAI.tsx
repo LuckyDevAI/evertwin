@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Scale, Send, Loader2, Trash2, User, Check } from "lucide-react";
+import { Scale, Send, Loader2, Trash2, User, Check, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,17 +22,50 @@ const SUGGESTIONS = [
 
 type Engine = "gemini" | "ornith";
 
+type TokenStatus =
+  | { state: "idle" }
+  | { state: "checking" }
+  | { state: "ok" }
+  | { state: "error"; message: string; detail?: string };
+
 const AvvocatoAI = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("gemini");
+  const [status, setStatus] = useState<TokenStatus>({ state: "idle" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const checkEngine = useCallback(async (target: Engine) => {
+    if (target !== "ornith") { setStatus({ state: "idle" }); return; }
+    setStatus({ state: "checking" });
+    try {
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ healthcheck: true, engine: target }),
+        }
+      );
+      const data = await resp.json().catch(() => null);
+      if (data?.ok) setStatus({ state: "ok" });
+      else setStatus({ state: "error", message: data?.error || `Errore ${resp.status}`, detail: data?.detail });
+    } catch {
+      setStatus({ state: "error", message: "Impossibile verificare il token (rete non disponibile)." });
+    }
+  }, []);
+
+  useEffect(() => { checkEngine(engine); }, [engine, checkEngine]);
+
 
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
@@ -175,6 +208,41 @@ const AvvocatoAI = () => {
               </button>
             ))}
           </div>
+
+          {engine === "ornith" && status.state !== "idle" && (
+            <div className="mt-1.5">
+              {status.state === "checking" && (
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/60">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Verifica token HF...
+                </span>
+              )}
+              {status.state === "ok" && (
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                  <Check className="h-3 w-3" /> HF_TOKEN valido — Ornith pronto
+                </span>
+              )}
+              {status.state === "error" && (
+                <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 max-w-md">
+                  <div className="flex items-start gap-1.5">
+                    <AlertTriangle className="h-3.5 w-3.5 text-destructive mt-[1px] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-destructive">{status.message}</p>
+                      {status.detail && (
+                        <p className="text-[10px] text-muted-foreground break-words mt-0.5">{status.detail}</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => checkEngine("ornith")}
+                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-foreground/80 hover:text-foreground underline underline-offset-2"
+                      >
+                        <RefreshCw className="h-3 w-3" /> Riprova
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         {messages.length > 0 && (
           <Button
