@@ -55,7 +55,7 @@ const iconMap = Object.fromEntries(
   [
     ...iconsSrc
       .match(/export const functionIcons3d[\s\S]*?\n\};/)![0]
-      .matchAll(/"([^"]+)":\s*(\w+),/g),
+      .matchAll(/"([^"]+)":\s*(\w+)(?:\.url)?,/g),
   ].map((m) => [m[1], m[2]])
 ) as Record<string, string>;
 
