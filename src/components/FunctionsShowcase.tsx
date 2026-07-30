@@ -859,7 +859,17 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
                       {/* Inline content: render below the section that contains the active function */}
                       {activeTab && renderContent && cat.id === activeCatOfFn && (
-                        <div className="mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div ref={activeContentRef} className="mt-4 scroll-mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-primary">{activeFnLabel}</span>
+                            <button
+                              type="button"
+                              onClick={() => onSelectTab?.("")}
+                              className="rounded-lg border border-primary/30 px-2 py-1 text-[11px] text-muted-foreground hover:text-primary"
+                            >
+                              Chiudi
+                            </button>
+                          </div>
                           <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
                             {renderContent(activeTab)}
                           </Suspense>
