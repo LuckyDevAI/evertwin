@@ -18,7 +18,7 @@ import timer from "@/assets/icons3d/timer.png";
 import worldalert from "@/assets/icons3d/worldalert.png";
 import foto from "@/assets/icons3d/foto.png";
 import video from "@/assets/icons3d/video.png";
-import fedelta from "@/assets/icons3d/fedelta.png";
+import fedeltaAsset from "@/assets/icons3d/fedelta-3d.png.asset.json";
 import parla from "@/assets/icons3d/parla.png";
 import localai from "@/assets/icons3d/localai.png";
 import agenda from "@/assets/icons3d/agenda.png";
