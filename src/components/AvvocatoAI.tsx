@@ -212,6 +212,26 @@ const AvvocatoAI = () => {
               </button>
             ))}
           </div>
+          <div className="mt-1.5 ml-2 inline-flex rounded-lg border border-border/60 overflow-hidden align-middle">
+            {([
+              { id: "chat" as const, label: "Chat" },
+              { id: "compare" as const, label: "Confronto" },
+            ]).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMode(m.id)}
+                className={`px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                  mode === m.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary/40 text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
 
           {engine === "ornith" && status.state !== "idle" && (
             <div className="mt-1.5">
