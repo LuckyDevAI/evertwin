@@ -67,7 +67,7 @@ const GENERATION_LABELS: Record<number, string> = {
   [-3]: "Bisnonni",
   [-2]: "Nonni",
   [-1]: "Genitori e Zii",
-  0: "Io, Coniuge e Fratelli",
+  0: "Io, Coniugi e Fratelli e Sorelle",
   1: "Figli",
   2: "Nipoti",
   3: "Pronipoti",
