@@ -22,17 +22,50 @@ const SUGGESTIONS = [
 
 type Engine = "gemini" | "ornith";
 
+type TokenStatus =
+  | { state: "idle" }
+  | { state: "checking" }
+  | { state: "ok" }
+  | { state: "error"; message: string; detail?: string };
+
 const AvvocatoAI = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("gemini");
+  const [status, setStatus] = useState<TokenStatus>({ state: "idle" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const checkEngine = useCallback(async (target: Engine) => {
+    if (target !== "ornith") { setStatus({ state: "idle" }); return; }
+    setStatus({ state: "checking" });
+    try {
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ healthcheck: true, engine: target }),
+        }
+      );
+      const data = await resp.json().catch(() => null);
+      if (data?.ok) setStatus({ state: "ok" });
+      else setStatus({ state: "error", message: data?.error || `Errore ${resp.status}`, detail: data?.detail });
+    } catch {
+      setStatus({ state: "error", message: "Impossibile verificare il token (rete non disponibile)." });
+    }
+  }, []);
+
+  useEffect(() => { checkEngine(engine); }, [engine, checkEngine]);
+
 
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
