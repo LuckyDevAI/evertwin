@@ -524,16 +524,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       .filter(Boolean) as Fn[];
 
     const special: Category[] = [];
-    if (favItems.length) {
-      special.push({
-        id: "preferite",
-        title: "Preferite",
-        icon: <Star className="h-4 w-4" />,
-        items: favItems,
-        gradient: "from-amber-400 to-amber-600",
-        shadow: "shadow-amber-900/20",
-      });
-    }
     if (recentItems.length) {
       special.push({
         id: "recenti",
@@ -542,6 +532,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         items: recentItems,
         gradient: "from-emerald-400 to-emerald-600",
         shadow: "shadow-emerald-900/20",
+      });
+    }
+    if (favItems.length) {
+      special.push({
+        id: "preferite",
+        title: "Preferite",
+        icon: <Star className="h-4 w-4" />,
+        items: favItems,
+        gradient: "from-amber-400 to-amber-600",
+        shadow: "shadow-amber-900/20",
       });
     }
 
