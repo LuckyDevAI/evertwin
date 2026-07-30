@@ -33,9 +33,11 @@ const AvvocatoAI = () => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("gemini");
+  const [mode, setMode] = useState<"chat" | "compare">("chat");
   const [status, setStatus] = useState<TokenStatus>({ state: "idle" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
