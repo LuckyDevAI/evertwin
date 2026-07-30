@@ -577,16 +577,18 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     return visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null;
   }, [filteredCategories, visibleCategories, activeFnLabel]);
 
-  // Auto-scroll to active tile when activeTab changes externally
+  // Auto-scroll to the opened function panel (not the top of the page)
   const activeTileRef = useRef<HTMLButtonElement | null>(null);
+  const activeContentRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!activeFnLabel) return;
-    // small delay to let layout settle
+    // small delay to let the lazy content mount and layout settle
     const t = setTimeout(() => {
-      activeTileRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 50);
+      const target = activeContentRef.current ?? activeTileRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
     return () => clearTimeout(t);
-  }, [activeFnLabel]);
+  }, [activeFnLabel, activeTab]);
 
   const handleItemClick = (label: string) => {
     const tab = labelToTab[label];
@@ -600,7 +602,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // Always sync the URL so deep sub-features (game=chess, etc.) load and
     // refresh/deep-link keeps working.
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`, { replace: false });
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const totalFns = visibleCategories.reduce((n, c) => n + c.items.length, 0);
