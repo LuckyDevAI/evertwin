@@ -384,6 +384,66 @@ export type Database = {
         }
         Relationships: []
       }
+      family_tree_members: {
+        Row: {
+          birth_year: string | null
+          created_at: string
+          deleted_at: string | null
+          email: string | null
+          generation: number
+          id: string
+          is_deceased: boolean
+          is_deleted: boolean
+          link: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          photo_url: string | null
+          position: number
+          relation_label: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          birth_year?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          generation?: number
+          id?: string
+          is_deceased?: boolean
+          is_deleted?: boolean
+          link?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          position?: number
+          relation_label?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          birth_year?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          generation?: number
+          id?: string
+          is_deceased?: boolean
+          is_deleted?: boolean
+          link?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          position?: number
+          relation_label?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       faq_conversations: {
         Row: {
           answer: string
