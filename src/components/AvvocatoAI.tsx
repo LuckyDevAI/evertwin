@@ -20,10 +20,13 @@ const SUGGESTIONS = [
   "Quali sono i diritti dell'inquilino in caso di sfratto?",
 ];
 
+type Engine = "gemini" | "ornith";
+
 const AvvocatoAI = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [engine, setEngine] = useState<Engine>("gemini");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -58,7 +61,7 @@ const AvvocatoAI = () => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ messages: allMessages }),
+          body: JSON.stringify({ messages: allMessages, engine }),
         }
       );
 
@@ -127,7 +130,7 @@ const AvvocatoAI = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [messages, isLoading]);
+  }, [messages, isLoading, engine]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -153,6 +156,25 @@ const AvvocatoAI = () => {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">Ricerca leggi italiane, sentenze e normativa</p>
+          <div className="mt-1.5 inline-flex rounded-lg border border-border/60 overflow-hidden">
+            {([
+              { id: "gemini" as Engine, label: "Gemini" },
+              { id: "ornith" as Engine, label: "Ornith 35B" },
+            ]).map((e) => (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => setEngine(e.id)}
+                className={`px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                  engine === e.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary/40 text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                {e.label}
+              </button>
+            ))}
+          </div>
         </div>
         {messages.length > 0 && (
           <Button
