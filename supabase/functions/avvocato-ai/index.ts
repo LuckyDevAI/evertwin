@@ -75,7 +75,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: useOrnith ? "deepreinforce-ai/Ornith-1.0-35B" : "google/gemini-3-flash-preview",
+        model: useOrnith ? "deepreinforce-ai/Ornith-1.0-35B:deepinfra" : "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...messages,
