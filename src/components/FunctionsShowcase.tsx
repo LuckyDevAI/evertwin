@@ -57,7 +57,7 @@ const labelToTab: Record<string, string> = {
   "Lavora con noi": "careers",
   "Lingua": "language",
   "Profilo": "profile",
-  "Rilascio": "settings",
+  "Avi e Prole": "settings",
   "Tema": "theme",
 };
 
@@ -180,7 +180,7 @@ const categories: Category[] = [
       { icon: <Briefcase className="h-6 w-6" />, label: "Lavora con noi" },
       { icon: <Globe className="h-6 w-6" />, label: "Lingua" },
       { icon: <User className="h-6 w-6" />, label: "Profilo" },
-      { icon: <Rocket className="h-6 w-6" />, label: "Rilascio" },
+      { icon: <Rocket className="h-6 w-6" />, label: "Avi e Prole" },
       { icon: <Palette className="h-6 w-6" />, label: "Tema" },
     ],
   },
@@ -237,7 +237,7 @@ const fnColors: Record<string, string> = {
   "Lavora con noi": "#a3a3a3",
   "Lingua": "#2dd4bf",
   "Profilo": "#60a5fa",
-  "Rilascio": "#ff0503",
+  "Avi e Prole": "#ff0503",
   "Tema": "#3b82f6",
   // In arrivo
   "Albero genealogico": "#4ade80",
@@ -310,7 +310,7 @@ const fnDescriptions: Record<string, string> = {
   "Lavora con noi": "Opportunità e candidature.",
   "Lingua": "Imposta la lingua dell'app.",
   "Profilo": "Dati profilo e foto.",
-  "Rilascio": "Note di rilascio e novità.",
+  "Avi e Prole": "Gestisci eredità digitale e catena familiare.",
   "Tema": "Personalizza colori e tema.",
   // In arrivo
   "Albero genealogico": "Albero genealogico interattivo.",
