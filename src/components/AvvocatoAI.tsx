@@ -263,8 +263,13 @@ const AvvocatoAI = () => {
         ⚖️ Strumento di ricerca e informazione giuridica. Non costituisce consulenza legale. Per questioni specifiche, consultare un avvocato.
       </div>
 
+      {mode === "compare" ? (
+        <AvvocatoCompare />
+      ) : (
+      <>
       {/* Messages */}
       <div className="h-[350px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
+
         {messages.length === 0 && !isLoading ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-2">
             <Scale className="h-8 w-8 opacity-50" />
