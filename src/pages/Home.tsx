@@ -36,6 +36,7 @@ const FamilyTreeVisualization = lazy(() => import("@/components/FamilyTreeVisual
 const EncryptedExport = lazy(() => import("@/components/EncryptedExport"));
 const EncryptedImport = lazy(() => import("@/components/EncryptedImport"));
 const ProfileSettings = lazy(() => import("@/components/ProfileSettings"));
+const FamilyTreeBuilder = lazy(() => import("@/components/FamilyTreeBuilder"));
 const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
 const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
 const RemindersManager = lazy(() => import("@/components/RemindersManager"));
