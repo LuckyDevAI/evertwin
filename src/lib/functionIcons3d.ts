@@ -37,7 +37,7 @@ import eredi from "@/assets/icons3d/eredi.png";
 import lavora from "@/assets/icons3d/lavora.png";
 import lingua from "@/assets/icons3d/lingua.png";
 import profilo from "@/assets/icons3d/profilo.png";
-import rilascio from "@/assets/icons3d/rilascio.png";
+import aviEProle from "@/assets/icons3d/avi-e-prole.png";
 import tema from "@/assets/icons3d/tema.png";
 
 export const functionIcons3d: Record<string, string> = {
@@ -82,6 +82,6 @@ export const functionIcons3d: Record<string, string> = {
   "Lavora con noi": lavora,
   "Lingua": lingua,
   "Profilo": profilo,
-  "Rilascio": rilascio,
+  "Avi e Prole": aviEProle,
   "Tema": tema,
 };

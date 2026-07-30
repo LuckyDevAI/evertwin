@@ -32,6 +32,7 @@ const cases: [string, string, string?][] = [
   ["Traduttore", "translator"],
   ["Chiama", "call"],
   ["Abbonamento", "subscription"],
+  ["Avi e Prole", "settings"],
   ["Tema", "theme"],
 ];
 

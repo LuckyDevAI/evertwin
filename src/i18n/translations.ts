@@ -205,7 +205,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.socials': 'Socials',
     'tab.social-links': 'Link Social',
     'tab.timeline': 'Cronistoria',
-    'tab.release': 'Rilascio',
+    'tab.release': 'Avi e Prole',
     'tab.export': 'Export',
     'tab.sport': 'Sport',
     'tab.health': 'Salute',
@@ -420,7 +420,7 @@ export const translations: Record<string, Record<string, string>> = {
     'heirs.error.remove': 'Errore durante la rimozione',
     
     // Profile Settings
-    'settings.title': 'Impostazioni Rilascio Eredità',
+    'settings.title': 'Impostazioni Avi e Prole Eredità',
     'settings.description': 'Configura quando i tuoi eredi potranno accedere al gemello digitale',
     'settings.birthDate': 'Data di Nascita',
     'settings.birthDate.hint': 'Necessaria per calcolare gli anniversari',
