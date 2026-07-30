@@ -20,10 +20,13 @@ const SUGGESTIONS = [
   "Quali sono i diritti dell'inquilino in caso di sfratto?",
 ];
 
+type Engine = "gemini" | "ornith";
+
 const AvvocatoAI = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [engine, setEngine] = useState<Engine>("gemini");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
