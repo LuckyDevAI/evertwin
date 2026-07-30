@@ -458,6 +458,13 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   const nquery = norm(query.trim());
 
+  // Stellina "Preferite": badge circolare blu vivido con stella piena (stile screen1).
+  const FavStarBadge = (
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
+      <Star className="h-3.5 w-3.5 fill-[rgb(255,5,3)] text-[rgb(255,5,3)]" />
+    </span>
+  );
+
   const filteredCategories = useMemo(() => {
     const allFns = visibleCategories.flatMap(c => c.items);
 
