@@ -577,16 +577,18 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     return visibleCategories.find(c => c.items.some(it => it.label === activeFnLabel))?.id ?? null;
   }, [filteredCategories, visibleCategories, activeFnLabel]);
 
-  // Auto-scroll to active tile when activeTab changes externally
+  // Auto-scroll to the opened function panel (not the top of the page)
   const activeTileRef = useRef<HTMLButtonElement | null>(null);
+  const activeContentRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!activeFnLabel) return;
-    // small delay to let layout settle
+    // small delay to let the lazy content mount and layout settle
     const t = setTimeout(() => {
-      activeTileRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 50);
+      const target = activeContentRef.current ?? activeTileRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
     return () => clearTimeout(t);
-  }, [activeFnLabel]);
+  }, [activeFnLabel, activeTab]);
 
   const handleItemClick = (label: string) => {
     const tab = labelToTab[label];
@@ -600,7 +602,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // Always sync the URL so deep sub-features (game=chess, etc.) load and
     // refresh/deep-link keeps working.
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`, { replace: false });
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const totalFns = visibleCategories.reduce((n, c) => n + c.items.length, 0);
@@ -858,7 +859,17 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
                       {/* Inline content: render below the section that contains the active function */}
                       {activeTab && renderContent && cat.id === activeCatOfFn && (
-                        <div className="mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div ref={activeContentRef} className="mt-4 scroll-mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-primary">{activeFnLabel}</span>
+                            <button
+                              type="button"
+                              onClick={() => { onSelectTab?.(""); navigate("/home", { replace: true }); }}
+                              className="rounded-lg border border-primary/30 px-2 py-1 text-[11px] text-muted-foreground hover:text-primary"
+                            >
+                              Chiudi
+                            </button>
+                          </div>
                           <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
                             {renderContent(activeTab)}
                           </Suspense>
