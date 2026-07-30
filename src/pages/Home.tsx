@@ -36,6 +36,7 @@ const FamilyTreeVisualization = lazy(() => import("@/components/FamilyTreeVisual
 const EncryptedExport = lazy(() => import("@/components/EncryptedExport"));
 const EncryptedImport = lazy(() => import("@/components/EncryptedImport"));
 const ProfileSettings = lazy(() => import("@/components/ProfileSettings"));
+const FamilyTreeBuilder = lazy(() => import("@/components/FamilyTreeBuilder"));
 const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
 const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
 const RemindersManager = lazy(() => import("@/components/RemindersManager"));
@@ -569,7 +570,12 @@ const Home = () => {
     : tab === "trash" ? <TrashManager />
     : tab === "voicesuite" ? <LazyErrorBoundary><VoiceSuiteDashboard /></LazyErrorBoundary>
     : tab === "subscription" ? (userId ? <SubscriptionManager userId={userId} /> : null)
-    : tab === "settings" ? <ProfileSettings onSave={() => {}} />
+    : tab === "settings" ? (
+      <div className="space-y-8">
+        <FamilyTreeBuilder />
+        <ProfileSettings onSave={() => {}} />
+      </div>
+    )
     : tab === "theme" ? (
       <div className="space-y-2">
         {themes.map((theme) => (
