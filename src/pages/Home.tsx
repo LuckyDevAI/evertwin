@@ -445,7 +445,7 @@ const Home = () => {
     "Consigli": "tips", "F.A.Q.": "faq", "VoiceSuite": "voicesuite", "Giochi": "games",
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
-    "Lingua": "language", "Profilo": "profile", "Rilascio": "settings", "Tema": "theme",
+    "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
   };
 
   const [favTabIds, setFavTabIds] = useState<string[]>([]);
