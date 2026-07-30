@@ -5,6 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import AIConsentGate from "@/components/AIConsentGate";
+import AvvocatoCompare from "@/components/AvvocatoCompare";
+
 
 interface Message {
   role: "user" | "assistant";
@@ -33,9 +35,11 @@ const AvvocatoAI = () => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("gemini");
+  const [mode, setMode] = useState<"chat" | "compare">("chat");
   const [status, setStatus] = useState<TokenStatus>({ state: "idle" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -208,6 +212,26 @@ const AvvocatoAI = () => {
               </button>
             ))}
           </div>
+          <div className="mt-1.5 ml-2 inline-flex rounded-lg border border-border/60 overflow-hidden align-middle">
+            {([
+              { id: "chat" as const, label: "Chat" },
+              { id: "compare" as const, label: "Confronto" },
+            ]).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMode(m.id)}
+                className={`px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                  mode === m.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary/40 text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
 
           {engine === "ornith" && status.state !== "idle" && (
             <div className="mt-1.5">
@@ -261,8 +285,13 @@ const AvvocatoAI = () => {
         ⚖️ Strumento di ricerca e informazione giuridica. Non costituisce consulenza legale. Per questioni specifiche, consultare un avvocato.
       </div>
 
+      {mode === "compare" ? (
+        <AvvocatoCompare />
+      ) : (
+      <>
       {/* Messages */}
       <div className="h-[350px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
+
         {messages.length === 0 && !isLoading ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-2">
             <Scale className="h-8 w-8 opacity-50" />
@@ -337,6 +366,9 @@ const AvvocatoAI = () => {
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
+      </>
+      )}
+
     </div>
     </AIConsentGate>
   );
