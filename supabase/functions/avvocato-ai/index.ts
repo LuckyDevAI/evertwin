@@ -43,7 +43,7 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
 
-    const { messages: rawMessages } = await req.json();
+    const { messages: rawMessages, engine } = await req.json();
     if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
       return new Response(JSON.stringify({ error: "Messaggi non validi" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -56,14 +56,26 @@ serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const useOrnith = engine === "ornith";
+    const HF_TOKEN = Deno.env.get("HF_TOKEN");
+
+    if (useOrnith && !HF_TOKEN) {
+      return new Response(JSON.stringify({ error: "Motore Ornith non configurato (HF_TOKEN mancante)" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const endpoint = useOrnith
+      ? "https://router.huggingface.co/v1/chat/completions"
+      : "https://ai.gateway.lovable.dev/v1/chat/completions";
+
+    const aiResponse = await fetch(endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        Authorization: `Bearer ${useOrnith ? HF_TOKEN : LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: useOrnith ? "deepreinforce-ai/Ornith-1.0-35B" : "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...messages,
