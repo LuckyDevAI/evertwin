@@ -60,7 +60,7 @@ export const functionIcons3d: Record<string, string> = {
   "World Alert": worldalert,
   "Foto": foto,
   "Video": video,
-  "Carte Fedeltà": fedelta,
+  "Carte Fedeltà": fedeltaAsset.url,
   // Funzioni A.I.
   "Parla con me": parla,
   "AI in locale": localai,
