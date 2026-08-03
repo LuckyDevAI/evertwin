@@ -864,6 +864,7 @@ export type Database = {
           deleted_at: string | null
           heir_email: string
           heir_name: string | null
+          heir_user_id: string | null
           id: string
           is_deleted: boolean
           is_hidden: boolean | null
@@ -878,6 +879,7 @@ export type Database = {
           deleted_at?: string | null
           heir_email: string
           heir_name?: string | null
+          heir_user_id?: string | null
           id?: string
           is_deleted?: boolean
           is_hidden?: boolean | null
@@ -892,6 +894,7 @@ export type Database = {
           deleted_at?: string | null
           heir_email?: string
           heir_name?: string | null
+          heir_user_id?: string | null
           id?: string
           is_deleted?: boolean
           is_hidden?: boolean | null
@@ -2408,6 +2411,8 @@ export type Database = {
         Args: { _key: string; _value: Json }
         Returns: undefined
       }
+      claim_heir_slots: { Args: never; Returns: number }
+      current_verified_email: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2420,6 +2425,7 @@ export type Database = {
         Args: { _counter: string; _entry_id: string }
         Returns: undefined
       }
+      is_granted_heir: { Args: { _owner_id: string }; Returns: boolean }
       verify_health_otp: {
         Args: { _otp_hash: string }
         Returns: {
