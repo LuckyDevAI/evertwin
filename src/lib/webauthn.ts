@@ -18,6 +18,24 @@ import {
 // Re-export for convenience
 export { browserSupportsWebAuthn };
 
+/**
+ * True quando il dispositivo espone un autenticatore di piattaforma
+ * (Windows Hello, Touch ID / Face ID su macOS-iOS Safari, biometria Android).
+ * Usato per mostrare le passkey anche su web desktop e mobile browser.
+ */
+export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
+  try {
+    if (hasNativePasskeySupport()) return true;
+    if (!browserSupportsWebAuthn()) return false;
+    const pk = (window as any).PublicKeyCredential;
+    if (!pk?.isUserVerifyingPlatformAuthenticatorAvailable) return false;
+    return await pk.isUserVerifyingPlatformAuthenticatorAvailable();
+  } catch {
+    return false;
+  }
+}
+
+
 function base64ToUint8Array(base64: string): Uint8Array {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
