@@ -3,9 +3,9 @@ import { Fingerprint, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
-  browserSupportsWebAuthn,
   registerBiometric,
   getBiometricCredentials,
+  isPlatformAuthenticatorAvailable,
 } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
