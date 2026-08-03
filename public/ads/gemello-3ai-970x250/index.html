@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="ad.size" content="width=970,height=250" />
+<title>Gemello 3AI - 970x250</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:970px;height:250px;overflow:hidden;background:#0F172A;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#ad{width:100%;height:100%;position:relative;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;padding:14px;text-align:left;background:radial-gradient(circle at 50% 0%,#1E293B 0%,#0F172A 70%);color:#fff;user-select:none}
+.glow{position:absolute;top:50%;left:50%;width:500px;height:500px;transform:translate(-50%,-50%);background:rgba(59,130,246,.12);filter:blur(60px);border-radius:50%;pointer-events:none}
+.txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;z-index:1}
+.logo{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.logo span{color:#3B82F6}
+.headline{font-size:26px;font-weight:900;line-height:1.05}
+.rainbow{background:linear-gradient(90deg,#ff0503,#05ff03,#0505ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-size:11px;color:#94a3b8;line-height:1.35;max-width:485px;}
+.cta{display:inline-flex;align-items:center;gap:6px;background:#3B82F6;color:#fff;font-weight:800;font-size:15px;padding:12px 24px;border-radius:999px;box-shadow:0 4px 18px rgba(59,130,246,.38);white-space:nowrap;z-index:1}
+#ad:active .cta{transform:scale(.96)}
+.stores{display:flex;gap:8px;font-size:10px;color:#64748b;z-index:1;}
+.badge{background:#1E293B;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-weight:600}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:fadeIn .7s ease-out both}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}
+</style>
+</head>
+<body>
+<div id="ad" role="button" aria-label="Scarica Gemello 3AI">
+<div class="glow"></div>
+<div class="txt animate d1">
+<div class="logo">Gemello <span>3AI</span></div>
+<div class="headline">Il tuo Gemello <span class="rainbow">Vivra per Sempre</span></div>
+<div class="sub">Archivia ricordi, clona la voce e lascia il tuo patrimonio digitale.</div>
+<div class="stores"><span class="badge">App Store</span><span class="badge">Google Play</span></div>
+</div>
+<div class="cta animate d3">Scarica Gratis &rarr;</div>
+</div>
+<script>
+var clickTag = "https://gemellodigitale.io/download";
+document.getElementById("ad").addEventListener("click", function(){
+  window.open((typeof clickTAG !== "undefined" && clickTAG) || clickTag, "_blank");
+});
+</script>
+</body>
+</html>
