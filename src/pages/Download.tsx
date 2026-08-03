@@ -145,7 +145,7 @@ const Download = () => {
           <div className="mt-8 rounded-3xl border border-border bg-card/60 p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
               <span className="inline-flex items-center justify-center rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
-                PLACEHOLDER
+                20+ attive
               </span>
               <span className="inline-flex items-center justify-center rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
                 decine in arrivo
