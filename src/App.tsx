@@ -156,7 +156,7 @@ const AppInner = () => {
         // Permanently bind any heir invitations addressed to this verified
         // email to the current account, so heir access can never be hijacked
         // later by someone registering the same address.
-        supabase.rpc("claim_heir_slots").catch(() => {});
+        void supabase.rpc("claim_heir_slots").then(() => {}, () => {});
       };
       const { data: { session } } = await supabase.auth.getSession();
       if (mounted && session?.user) { recordSessionStart(); claimHeirSlots(); }
