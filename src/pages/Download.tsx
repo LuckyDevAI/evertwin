@@ -160,14 +160,14 @@ const Download = () => {
 
             <div className="mt-6 grid grid-cols-4 gap-3 sm:gap-4">
               {[
-                { label: "Word Hunt", icon: functionIcons3d["Word Hunt"] },
-                { label: "Cruciverba", icon: functionIcons3d["Cruciverba"] },
-                { label: "Sudoku", icon: functionIcons3d["Sudoku"] },
+                { label: "Avvocato AI", icon: functionIcons3d["Avvocato AI"] },
                 { label: "Scacchi", icon: functionIcons3d["Scacchi"] },
-                { label: "Promemoria", icon: functionIcons3d["Promemoria"] },
-                { label: "Sveglie", icon: functionIcons3d["Sveglie"] },
-                { label: "Meteo", icon: functionIcons3d["Meteo"] },
+                { label: "Avi e Prole", icon: functionIcons3d["Avi e Prole"] },
+                { label: "AI in locale", icon: functionIcons3d["AI in locale"] },
+                { label: "Consigli", icon: functionIcons3d["Consigli"] },
+                { label: "Cruciverba", icon: functionIcons3d["Cruciverba"] },
                 { label: "VoiceSuite", icon: functionIcons3d["VoiceSuite"] },
+                { label: "Parla con me", icon: functionIcons3d["Parla con me"] },
               ].map((f) => (
                 <div key={f.label} className="relative flex flex-col items-center gap-1.5">
                   <div className="relative w-full aspect-square rounded-2xl border border-border/50 bg-card overflow-hidden shadow-lg">
