@@ -92,8 +92,11 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       setPasskeyAvailable(false);
       return;
     }
+    // Mostra il pulsante ogni volta che il browser supporta WebAuthn
+    // (chiavi di sicurezza incluse), anche senza autenticatore di piattaforma.
+    if (browserSupportsWebAuthn()) setPasskeyAvailable(true);
     isPlatformAuthenticatorAvailable().then((ok) => {
-      if (!cancelled) setPasskeyAvailable(ok);
+      if (!cancelled && ok) setPasskeyAvailable(true);
     });
     return () => {
       cancelled = true;
