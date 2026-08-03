@@ -79,13 +79,26 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
-  // Native passkey bridge is injected asynchronously; re-check when native
-  // detection settles so the biometric button appears on Android native only.
+  // Passkey disponibili su web desktop + mobile browser e su Android nativo
+  // (bridge WebToNative). iOS nativo resta escluso: il wrapper non espone
+  // il bridge Passkey e WebAuthn nella WebView fallisce sempre.
   useEffect(() => {
-    if (isNative) {
+    let cancelled = false;
+    if (isNative && !isNativeIOS) {
       setNativePasskeyReady(hasNativePasskeySupport());
     }
-  }, [isNative]);
+    if (isNativeIOS) {
+      setPasskeyAvailable(false);
+      return;
+    }
+    isPlatformAuthenticatorAvailable().then((ok) => {
+      if (!cancelled) setPasskeyAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isNative, isNativeIOS]);
+
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
