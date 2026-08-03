@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Globe, Shield, Clock, Usb, HardDrive, Users, Brain, Infinity as InfinityIcon, Sparkles, Check } from "lucide-react";
+import { Globe, Shield, Clock, Usb, HardDrive, Users, Brain, Infinity as InfinityIcon, Sparkles, Check, Star } from "lucide-react";
 import heroBanner from "@/assets/gemello-digitale-logo.png.asset.json";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
+import { functionIcons3d } from "@/lib/functionIcons3d";
 import {
   APP_STORE_EXTERNAL_URL,
   GOOGLE_PLAY_EXTERNAL_URL,
