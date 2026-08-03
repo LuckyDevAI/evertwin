@@ -202,7 +202,7 @@ const Download = () => {
             </h2>
             <p className="mt-4 text-muted-foreground">Tu impari da Lui e Lui impara da te.</p>
             <p className="mt-2 text-muted-foreground">
-              Insieme andrete verso la <span className="font-semibold text-accent">Conoscenza Totale.</span>
+              Insieme andremo verso la <span className="font-semibold text-accent">Conoscenza Totale.</span>
             </p>
           </article>
 
