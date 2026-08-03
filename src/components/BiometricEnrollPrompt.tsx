@@ -3,9 +3,9 @@ import { Fingerprint, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
-  browserSupportsWebAuthn,
   registerBiometric,
   getBiometricCredentials,
+  isPlatformAuthenticatorAvailable,
 } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
@@ -26,15 +26,15 @@ const BiometricEnrollPrompt = () => {
     let cancelled = false;
 
     const check = async () => {
-      // In iOS native WebView WebAuthn richiede Associated Domains configurato;
-      // se il bridge nativo Passkey non è disponibile la registrazione fallisce
-      // sempre con "Registrazione annullata". Meglio non mostrare il prompt.
+      // iOS nativo escluso: il wrapper WebToNative non espone il bridge Passkey
+      // e WebAuthn nella WebView fallisce sempre.
       const nativePasskey = hasNativePasskeySupport();
-      const iosNativeWithoutBridge = isNativeApp() && isIOSDevice() && !nativePasskey;
-      if (iosNativeWithoutBridge) return;
+      if (isNativeApp() && isIOSDevice() && !nativePasskey) return;
 
-      const supported = nativePasskey || browserSupportsWebAuthn();
-      if (!supported) return;
+      // Web desktop (Windows Hello / Touch ID) + mobile browser + Android nativo
+      const supported = await isPlatformAuthenticatorAvailable();
+      if (cancelled || !supported) return;
+
 
       // Rispetta il "non mostrare più per un po'"
       const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck, KeyRound } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
-import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
+import { browserSupportsWebAuthn, authenticateWithBiometric, isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -47,6 +47,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
+  const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
@@ -79,13 +80,26 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
-  // Native passkey bridge is injected asynchronously; re-check when native
-  // detection settles so the biometric button appears on Android native only.
+  // Passkey disponibili su web desktop + mobile browser e su Android nativo
+  // (bridge WebToNative). iOS nativo resta escluso: il wrapper non espone
+  // il bridge Passkey e WebAuthn nella WebView fallisce sempre.
   useEffect(() => {
-    if (isNative) {
+    let cancelled = false;
+    if (isNative && !isNativeIOS) {
       setNativePasskeyReady(hasNativePasskeySupport());
     }
-  }, [isNative]);
+    if (isNativeIOS) {
+      setPasskeyAvailable(false);
+      return;
+    }
+    isPlatformAuthenticatorAvailable().then((ok) => {
+      if (!cancelled) setPasskeyAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isNative, isNativeIOS]);
+
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -510,10 +524,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Android native with Passkey bridge only.
-          Hidden on iOS native because WebToNative does not expose the
-          native Passkey bridge yet, so WebAuthn in iOS WebView fails. */}
-      {isLogin && isNative && !isNativeIOS && nativePasskeyReady && (
+      {/* Passkey / biometria: web desktop + mobile browser e Android nativo.
+          Escluso su iOS nativo (nessun bridge Passkey nel wrapper). */}
+      {isLogin && !isNativeIOS && (passkeyAvailable || (isNative && nativePasskeyReady)) && (
         <Button
           type="button"
           variant="outline"
@@ -526,7 +539,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           ) : (
             <Fingerprint className="h-5 w-5 mr-2 text-primary" />
           )}
-          Accedi con biometria
+          Accedi con passkey
         </Button>
       )}
 
