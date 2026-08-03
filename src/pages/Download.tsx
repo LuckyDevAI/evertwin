@@ -141,6 +141,52 @@ const Download = () => {
             </Button>
           </div>
 
+          {/* FUNZIONI DEL GEMELLO — riferimento UI dallo screen */}
+          <div className="mt-8 rounded-3xl border border-border bg-card/60 p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
+              <span className="inline-flex items-center justify-center rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
+                60+ attive
+              </span>
+              <span className="inline-flex items-center justify-center rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
+                decine in arrivo
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-center">
+              Decine di funzioni attive e decine in arrivo
+            </h2>
+            <p className="mt-2 text-center text-muted-foreground">
+              Tutto controllato da te e dal tuo Gemello Digitale.
+            </p>
+
+            <div className="mt-6 grid grid-cols-4 gap-3 sm:gap-4">
+              {[
+                { label: "Word Hunt", icon: functionIcons3d["Word Hunt"] },
+                { label: "Cruciverba", icon: functionIcons3d["Cruciverba"] },
+                { label: "Sudoku", icon: functionIcons3d["Sudoku"] },
+                { label: "Scacchi", icon: functionIcons3d["Scacchi"] },
+                { label: "Promemoria", icon: functionIcons3d["Promemoria"] },
+                { label: "Sveglie", icon: functionIcons3d["Sveglie"] },
+                { label: "Meteo", icon: functionIcons3d["Meteo"] },
+                { label: "VoiceSuite", icon: functionIcons3d["VoiceSuite"] },
+              ].map((f) => (
+                <div key={f.label} className="relative flex flex-col items-center gap-1.5">
+                  <div className="relative w-full aspect-square rounded-2xl border border-border/50 bg-card overflow-hidden shadow-lg">
+                    <img
+                      src={f.icon}
+                      alt={f.label}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    <Star className="absolute top-1.5 right-1.5 h-4 w-4 fill-primary text-primary" />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-medium text-muted-foreground text-center leading-tight">
+                    {f.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div id="scarica" className="mt-10 scroll-mt-24">
             <StoreButtons />
             <p className="mt-3 text-xs text-muted-foreground">Disponibile su iPhone, iPad e Android</p>
