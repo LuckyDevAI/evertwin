@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck, KeyRound } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
-import { browserSupportsWebAuthn, authenticateWithBiometric } from "@/lib/webauthn";
+import { browserSupportsWebAuthn, authenticateWithBiometric, isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -47,6 +47,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
+  const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
