@@ -524,10 +524,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Biometric Login - Android native with Passkey bridge only.
-          Hidden on iOS native because WebToNative does not expose the
-          native Passkey bridge yet, so WebAuthn in iOS WebView fails. */}
-      {isLogin && isNative && !isNativeIOS && nativePasskeyReady && (
+      {/* Passkey / biometria: web desktop + mobile browser e Android nativo.
+          Escluso su iOS nativo (nessun bridge Passkey nel wrapper). */}
+      {isLogin && !isNativeIOS && (passkeyAvailable || (isNative && nativePasskeyReady)) && (
         <Button
           type="button"
           variant="outline"
@@ -540,7 +539,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           ) : (
             <Fingerprint className="h-5 w-5 mr-2 text-primary" />
           )}
-          Accedi con biometria
+          Accedi con passkey
         </Button>
       )}
 
