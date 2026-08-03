@@ -152,15 +152,22 @@ const AppInner = () => {
     (async () => {
       const { supabase } = await import("@/integrations/supabase/client");
       const { recordSessionStart, clearSessionStart } = await import("@/lib/authSession");
+      const claimHeirSlots = () => {
+        // Permanently bind any heir invitations addressed to this verified
+        // email to the current account, so heir access can never be hijacked
+        // later by someone registering the same address.
+        void supabase.rpc("claim_heir_slots").then(() => {}, () => {});
+      };
       const { data: { session } } = await supabase.auth.getSession();
-      if (mounted && session?.user) recordSessionStart();
+      if (mounted && session?.user) { recordSessionStart(); claimHeirSlots(); }
       const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-          if (s?.user) recordSessionStart();
+          if (s?.user) { recordSessionStart(); if (event === "SIGNED_IN") claimHeirSlots(); }
         } else if (event === "SIGNED_OUT") {
           clearSessionStart();
         }
       });
+
       return () => subscription.unsubscribe();
     })();
     return () => { mounted = false; };
