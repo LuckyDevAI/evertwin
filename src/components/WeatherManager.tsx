@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X, GripVertical, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PREF_KEYS, savePreference, loadPreference } from "@/lib/userPreferences";
+
 
 interface CurrentWeather {
   temperature: number;
