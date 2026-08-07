@@ -10,6 +10,7 @@ import React, {
   useRef,
   
 } from "react";
+import { PREF_KEYS, hydrate, persist } from "@/lib/userPreferences";
 
 // ─── TYPES ────────────────────────────────────────────────
 type Lang = "it" | "en";
@@ -929,9 +930,17 @@ function loadRecords(): Records {
 }
 
 function saveRecords(records: Records) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  } catch {}
+  // Local write is immediate; the cloud copy keeps records in sync across devices.
+  persist(STORAGE_KEY, PREF_KEYS.wordHuntRecords, records);
+}
+
+async function hydrateRecords(local: Records): Promise<Records> {
+  return hydrate<Records>(
+    STORAGE_KEY,
+    PREF_KEYS.wordHuntRecords,
+    local,
+    v => !v || (Object.keys(v.bestScore ?? {}).length === 0 && (v.sessions ?? []).length === 0),
+  );
 }
 
 function getRecordKey(lang: Lang, gridSize: GridSize, time: TimeOption): string {
