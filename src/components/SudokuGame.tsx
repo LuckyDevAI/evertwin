@@ -1,4 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
+
+const SUDOKU_LS = "sudokuSavedGame";
+type SavedCell = { value: string; given: boolean; notes: string[]; error: boolean; revealed: boolean };
+type SudokuSaved = {
+  size: SudokuSize;
+  diff: SudokuDifficulty;
+  solution: string[][];
+  board: SavedCell[][];
+  timer: number;
+  mistakes: number;
+  hintsLeft: number;
+  won: boolean;
+};
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
