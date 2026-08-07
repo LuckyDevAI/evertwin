@@ -17,6 +17,21 @@ type Move = { from: [number, number]; to: [number, number]; promotion?: PieceTyp
 type Difficulty = "easy" | "normal" | "expert";
 type GameStatus = "playing" | "check" | "checkmate" | "stalemate" | "timeout";
 type TimeOption = 5 | 10 | 20 | 30 | 60;
+type ChessSaved = {
+  board: Board;
+  turn: Color;
+  ep: [number, number] | null;
+  cs: CastleRights;
+  diff: Difficulty;
+  hist: string[];
+  lastMv: Move | null;
+  timeOpt: TimeOption;
+  wTime: number;
+  bTime: number;
+  started: boolean;
+  timeoutLoser: Color | null;
+};
+
 interface CastleRights { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean }
 
 // ── Initial Board ────────────────────────────────────────────────────────────
