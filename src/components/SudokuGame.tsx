@@ -238,6 +238,7 @@ export default function SudokuGame() {
   const [autoCheck, setAutoCheck] = useState(true);
   const [hintsLeft, setHintsLeft] = useState(3);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hydrated = useRef(false);
 
   const cfg = SIZE_CFG[size];
 
