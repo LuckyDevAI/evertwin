@@ -1039,6 +1039,63 @@ export type Database = {
         }
         Relationships: []
       }
+      loyalty_cards: {
+        Row: {
+          card_number: string
+          category: string
+          created_at: string
+          deleted_at: string | null
+          expiry: string | null
+          format: string
+          gradient: string
+          id: string
+          is_deleted: boolean
+          last_used_at: string | null
+          name: string
+          notes: string
+          points: number | null
+          text_color: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          card_number: string
+          category?: string
+          created_at?: string
+          deleted_at?: string | null
+          expiry?: string | null
+          format?: string
+          gradient?: string
+          id?: string
+          is_deleted?: boolean
+          last_used_at?: string | null
+          name: string
+          notes?: string
+          points?: number | null
+          text_color?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          card_number?: string
+          category?: string
+          created_at?: string
+          deleted_at?: string | null
+          expiry?: string | null
+          format?: string
+          gradient?: string
+          id?: string
+          is_deleted?: boolean
+          last_used_at?: string | null
+          name?: string
+          notes?: string
+          points?: number | null
+          text_color?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           created_at: string
