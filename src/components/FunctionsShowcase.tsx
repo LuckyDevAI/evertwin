@@ -40,7 +40,7 @@ const labelToTab: Record<string, string> = {
   "Socials": "social",
   "Sport": "sport",
   "Spazio e Backup": "storage",
-  "Parla con me": "chat",
+  "Parlo con me stesso": "chat",
   "AI in locale": "localai",
   "Agenda AI": "agenda",
   "Avvocato AI": "avvocato",
@@ -144,7 +144,7 @@ const categories: Category[] = [
     gradient: "from-[rgb(255,80,60)] to-[rgb(255,5,3)]",
     shadow: "shadow-[rgb(255,5,3)]/30",
     items: [
-      { icon: <MessageCircle className="h-6 w-6" />, label: "Parla con me" },
+      { icon: <MessageCircle className="h-6 w-6" />, label: "Parlo con me stesso" },
       { icon: <Bot className="h-6 w-6" />, label: "AI in locale" },
       { icon: <CalendarCheck className="h-6 w-6" />, label: "Agenda AI" },
       { icon: <Scale className="h-6 w-6" />, label: "Avvocato AI" },
@@ -217,7 +217,7 @@ const fnColors: Record<string, string> = {
   "Video": "#0ea5e9",
   "Carte Fedeltà": "#14b8a6",
   // AI
-  "Parla con me": "#ff0503",
+  "Parlo con me stesso": "#ff0503",
   "AI in locale": "#ff6b3d",
   "Agenda AI": "#ff9f1c",
   "Avvocato AI": "#f87171",
@@ -290,7 +290,7 @@ const fnDescriptions: Record<string, string> = {
   "Video": "Raccolta video personale.",
   "Carte Fedeltà": "Tutte le tue carte fedeltà.",
   // AI
-  "Parla con me": "Chat con il tuo Gemello AI.",
+  "Parlo con me stesso": "Chat con il tuo Gemello AI.",
   "AI in locale": "AI che gira sul tuo dispositivo.",
   "Agenda AI": "Assistente AI per task e agenda.",
   "Avvocato AI": "Assistenza legale italiana AI.",

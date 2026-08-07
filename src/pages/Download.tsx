@@ -167,7 +167,7 @@ const Download = () => {
                 { label: "Consigli", icon: functionIcons3d["Consigli"] },
                 { label: "Cruciverba", icon: functionIcons3d["Cruciverba"] },
                 { label: "VoiceSuite", icon: functionIcons3d["VoiceSuite"] },
-                { label: "Parla con me", icon: functionIcons3d["Parla con me"] },
+                { label: "Parlo con me stesso", icon: functionIcons3d["Parlo con me stesso"] },
               ].map((f) => (
                 <div key={f.label} className="relative flex flex-col items-center gap-1.5">
                   <div className="relative w-full aspect-square rounded-2xl border border-border/50 bg-card overflow-hidden shadow-lg">
