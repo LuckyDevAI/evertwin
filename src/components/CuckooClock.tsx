@@ -6,14 +6,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
+
+const CUCKOO_LOCAL_KEY = "cuckoo_settings";
+
+type CuckooSettings = {
+  enabled: boolean;
+  interval: "15" | "30" | "60";
+  volume: number;
+  startTime: string;
+  endTime: string;
+};
+
+const DEFAULT_CUCKOO: CuckooSettings = {
+  enabled: false,
+  interval: "60",
+  volume: 50,
+  startTime: "08:00",
+  endTime: "22:00",
+};
 
 const CuckooClock = () => {
-  const [enabled, setEnabled] = useState(false);
-  const [interval, setInterval_] = useState<"15" | "30" | "60">("60");
-  const [volume, setVolume] = useState(50);
-  const [startTime, setStartTime] = useState("08:00");
-  const [endTime, setEndTime] = useState("22:00");
+  const initial = readLocal<CuckooSettings>(CUCKOO_LOCAL_KEY, DEFAULT_CUCKOO);
+  const [enabled, setEnabled] = useState(initial.enabled);
+  const [interval, setInterval_] = useState<"15" | "30" | "60">(initial.interval);
+  const [volume, setVolume] = useState(initial.volume);
+  const [startTime, setStartTime] = useState(initial.startTime);
+  const [endTime, setEndTime] = useState(initial.endTime);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [hydrated, setHydrated] = useState(false);
   const [notifPerm, setNotifPerm] = useState<NotificationPermission>(
     typeof Notification !== "undefined" ? Notification.permission : "default"
   );
@@ -24,6 +45,37 @@ const CuckooClock = () => {
     const tick = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(tick);
   }, []);
+
+  // Load cloud settings (per-account, synced across devices)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const merged = await hydrate<CuckooSettings>(
+        CUCKOO_LOCAL_KEY,
+        PREF_KEYS.cuckoo,
+        { enabled, interval, volume, startTime, endTime },
+        () => false,
+      );
+      if (!alive) return;
+      setEnabled(merged.enabled);
+      setInterval_(merged.interval);
+      setVolume(merged.volume);
+      setStartTime(merged.startTime);
+      setEndTime(merged.endTime);
+      setHydrated(true);
+    })().catch(() => setHydrated(true));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist locally + to the cloud on every change
+  useEffect(() => {
+    if (!hydrated) return;
+    persist<CuckooSettings>(CUCKOO_LOCAL_KEY, PREF_KEYS.cuckoo, {
+      enabled, interval, volume, startTime, endTime,
+    });
+  }, [hydrated, enabled, interval, volume, startTime, endTime]);
+
 
   const playCuckooSound = useCallback(() => {
     try {

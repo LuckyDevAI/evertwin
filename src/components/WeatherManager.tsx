@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, Droplets, Thermometer, MapPin, RefreshCcw, Loader2, CloudFog, CloudSun, Star, ChevronLeft, Plus, Trash2, Search, X, GripVertical, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PREF_KEYS, savePreference, loadPreference } from "@/lib/userPreferences";
+
 
 interface CurrentWeather {
   temperature: number;
@@ -55,6 +57,10 @@ const loadFavoriteCities = (): FavoriteCity[] => {
 
 const saveFavoriteCities = (cities: FavoriteCity[]) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cities));
+  void savePreference(PREF_KEYS.weather, {
+    cities,
+    defaultCityKey: localStorage.getItem(DEFAULT_CITY_KEY),
+  }).catch(() => {});
 };
 
 const loadDefaultCityKey = (): string | null => {
@@ -64,7 +70,12 @@ const loadDefaultCityKey = (): string | null => {
 const saveDefaultCityKey = (key: string | null) => {
   if (key) localStorage.setItem(DEFAULT_CITY_KEY, key);
   else localStorage.removeItem(DEFAULT_CITY_KEY);
+  void savePreference(PREF_KEYS.weather, {
+    cities: loadFavoriteCities(),
+    defaultCityKey: key,
+  }).catch(() => {});
 };
+
 
 const cityKey = (c: FavoriteCity) => `${c.latitude}_${c.longitude}`;
 
@@ -295,6 +306,28 @@ const WeatherManager = () => {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragNodeRef = useRef<number | null>(null);
   const [defaultCityId, setDefaultCityId] = useState<string | null>(loadDefaultCityKey);
+
+  // Pull the account-wide weather setup (favourite cities + default city)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const cloud = await loadPreference<{ cities?: FavoriteCity[]; defaultCityKey?: string | null }>(
+        PREF_KEYS.weather,
+      );
+      if (!alive || !cloud) return;
+      if (Array.isArray(cloud.cities) && cloud.cities.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloud.cities));
+        setFavoriteCities(cloud.cities);
+      }
+      if (cloud.defaultCityKey) {
+        localStorage.setItem(DEFAULT_CITY_KEY, cloud.defaultCityKey);
+        setDefaultCityId(cloud.defaultCityKey);
+      }
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+
 
   const getDefaultCity = useCallback((): FavoriteCity | null => {
     if (defaultCityId) {

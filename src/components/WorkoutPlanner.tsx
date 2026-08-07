@@ -7,6 +7,7 @@ import {
   MUSCLE_COLORS, TYPE_LABELS,
   type ExerciseEntry
 } from "./workout/exerciseData";
+import { PREF_KEYS, hydrate, persist } from "@/lib/userPreferences";
 
 interface WorkoutExercise extends ExerciseEntry {
   completed: boolean;
@@ -54,12 +55,19 @@ const WorkoutPlanner = () => {
   const [showDetail, setShowDetail] = useState(false);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
-  // Load saved workouts
+  // Load saved workouts (local first, then account-wide cloud copy)
   useEffect(() => {
+    let alive = true;
+    let local: SavedWorkout[] = [];
     try {
       const data = localStorage.getItem(STORAGE_KEY);
-      if (data) setSavedWorkouts(JSON.parse(data));
+      if (data) local = JSON.parse(data);
     } catch {}
+    if (local.length > 0) setSavedWorkouts(local);
+    hydrate<SavedWorkout[]>(STORAGE_KEY, PREF_KEYS.workouts, local, v => !v || v.length === 0)
+      .then(merged => { if (alive) setSavedWorkouts(merged); })
+      .catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   // Wake Lock
@@ -156,7 +164,7 @@ const WorkoutPlanner = () => {
     const saved: SavedWorkout = { id: Date.now().toString(), name: saveWorkoutName.trim(), plan: currentWorkout, savedAt: new Date().toISOString() };
     const updated = [...savedWorkouts, saved];
     setSavedWorkouts(updated);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    persist(STORAGE_KEY, PREF_KEYS.workouts, updated);
     setShowSaveModal(false);
     setSaveWorkoutName("");
   };
@@ -164,7 +172,7 @@ const WorkoutPlanner = () => {
   const deleteSaved = (id: string) => {
     const updated = savedWorkouts.filter(s => s.id !== id);
     setSavedWorkouts(updated);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    persist(STORAGE_KEY, PREF_KEYS.workouts, updated);
   };
 
   const loadSaved = (saved: SavedWorkout) => {
