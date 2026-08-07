@@ -338,8 +338,42 @@ export default function CrosswordGame() {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [running]);
 
-  // Generate on mount
-  useEffect(() => { newPuzzle(); }, []);
+  // Restore an in-progress puzzle (local + account cloud), else generate a new one
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<CrosswordSaved | null>(CROSSWORD_LS, null);
+      const saved = await hydrate<CrosswordSaved | null>(
+        CROSSWORD_LS,
+        PREF_KEYS.crosswordState,
+        local,
+        v => !v || !v.puzzle
+      );
+      if (cancelled) return;
+      if (saved?.puzzle && saved.userGrid) {
+        setSizeKey(saved.sizeKey);
+        setPuzzle(saved.puzzle);
+        setUserGrid(saved.userGrid);
+        setTimer(saved.timer);
+        setChecked(saved.checked);
+        setWon(saved.won);
+        setScore(saved.score);
+        setRunning(false);
+      } else {
+        newPuzzle();
+      }
+      hydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!hydrated.current || !puzzle || !userGrid) return;
+    persist<CrosswordSaved>(CROSSWORD_LS, PREF_KEYS.crosswordState, {
+      sizeKey, puzzle, userGrid, timer, checked, won, score,
+    });
+  }, [puzzle, userGrid, sizeKey, timer, checked, won, score]);
+
 
   const newPuzzle = useCallback((size?: GridSize) => {
     const s = size ?? sizeKey;
