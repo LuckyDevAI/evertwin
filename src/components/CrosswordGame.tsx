@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, KeyboardEvent } from "react";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -12,6 +13,18 @@ interface PlacedWord { word: string; clue: string; row: number; col: number; dir
 interface Puzzle     { grid: CellData[][]; acrossClues: PlacedWord[]; downClues: PlacedWord[]; size: number }
 
 interface UserCell { input: string; state: CellState }
+
+const CROSSWORD_LS = "crosswordSavedGame";
+type CrosswordSaved = {
+  sizeKey: GridSize;
+  puzzle: Puzzle;
+  userGrid: UserCell[][];
+  timer: number;
+  checked: boolean;
+  won: boolean;
+  score: { correct: number; total: number } | null;
+};
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Embedded generator (no backend required; works standalone)
@@ -301,6 +314,7 @@ export default function CrosswordGame() {
   const [score, setScore] = useState<{ correct: number; total: number } | null>(null);
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hydrated = useRef(false);
 
   // ── Mobile detection (for sticky letter keyboard) ──
   const [isMobile, setIsMobile] = useState<boolean>(() =>
@@ -338,8 +352,42 @@ export default function CrosswordGame() {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [running]);
 
-  // Generate on mount
-  useEffect(() => { newPuzzle(); }, []);
+  // Restore an in-progress puzzle (local + account cloud), else generate a new one
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<CrosswordSaved | null>(CROSSWORD_LS, null);
+      const saved = await hydrate<CrosswordSaved | null>(
+        CROSSWORD_LS,
+        PREF_KEYS.crosswordState,
+        local,
+        v => !v || !v.puzzle
+      );
+      if (cancelled) return;
+      if (saved?.puzzle && saved.userGrid) {
+        setSizeKey(saved.sizeKey);
+        setPuzzle(saved.puzzle);
+        setUserGrid(saved.userGrid);
+        setTimer(saved.timer);
+        setChecked(saved.checked);
+        setWon(saved.won);
+        setScore(saved.score);
+        setRunning(false);
+      } else {
+        newPuzzle();
+      }
+      hydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!hydrated.current || !puzzle || !userGrid) return;
+    persist<CrosswordSaved>(CROSSWORD_LS, PREF_KEYS.crosswordState, {
+      sizeKey, puzzle, userGrid, timer, checked, won, score,
+    });
+  }, [puzzle, userGrid, sizeKey, timer, checked, won, score]);
+
 
   const newPuzzle = useCallback((size?: GridSize) => {
     const s = size ?? sizeKey;

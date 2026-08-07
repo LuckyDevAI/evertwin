@@ -16,8 +16,16 @@ import {
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
+import { PREF_KEYS, hydrate, persist, readLocal, writeLocal } from "@/lib/userPreferences";
+
+type DashboardPrefs = {
+  recent: string[];
+  usage: Record<string, number>;
+  favorites: string[];
+};
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
+
 
 const labelToTab: Record<string, string> = {
   "Promemoria": "reminders",
@@ -383,57 +391,78 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     [isNativeIOS]
   );
 
-  // ------- Recents (localStorage) -------
-  const [recentLabels, setRecentLabels] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem("functionsRecent");
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  // ------- Recents / Favorites / Usage (local + cloud per account) -------
+  const [recentLabels, setRecentLabels] = useState<string[]>(() =>
+    readLocal<string[]>("functionsRecent", [])
+  );
+  const [usageCounts, setUsageCounts] = useState<Record<string, number>>(() =>
+    readLocal<Record<string, number>>("functionsUsageCounts", {})
+  );
+  const [favorites, setFavorites] = useState<string[]>(() =>
+    readLocal<string[]>("functionsFavorites", [])
+  );
 
-  // ------- Usage frequency (localStorage) -------
-  const [usageCounts, setUsageCounts] = useState<Record<string, number>>(() => {
-    try {
-      const raw = localStorage.getItem("functionsUsageCounts");
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  });
+  // Hydrate from the cloud on mount so the dashboard follows the account.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = {
+        recent: readLocal<string[]>("functionsRecent", []),
+        usage: readLocal<Record<string, number>>("functionsUsageCounts", {}),
+        favorites: readLocal<string[]>("functionsFavorites", []),
+      };
+      const merged = await hydrate<DashboardPrefs>(
+        "functionsDashboardPrefs",
+        PREF_KEYS.dashboard,
+        local,
+        v => !v || (!v.recent?.length && !v.favorites?.length && !Object.keys(v.usage || {}).length)
+      );
+      if (cancelled || !merged) return;
+      writeLocal("functionsRecent", merged.recent || []);
+      writeLocal("functionsUsageCounts", merged.usage || {});
+      writeLocal("functionsFavorites", merged.favorites || []);
+      setRecentLabels(merged.recent || []);
+      setUsageCounts(merged.usage || {});
+      setFavorites(merged.favorites || []);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const syncDashboard = (next: Partial<DashboardPrefs>) => {
+    const payload: DashboardPrefs = {
+      recent: next.recent ?? readLocal<string[]>("functionsRecent", []),
+      usage: next.usage ?? readLocal<Record<string, number>>("functionsUsageCounts", {}),
+      favorites: next.favorites ?? readLocal<string[]>("functionsFavorites", []),
+    };
+    writeLocal("functionsRecent", payload.recent);
+    writeLocal("functionsUsageCounts", payload.usage);
+    writeLocal("functionsFavorites", payload.favorites);
+    persist("functionsDashboardPrefs", PREF_KEYS.dashboard, payload);
+  };
 
   const pushRecent = (label: string) => {
     setRecentLabels(prev => {
       const next = [label, ...prev.filter(l => l !== label)].slice(0, 12);
-      try { localStorage.setItem("functionsRecent", JSON.stringify(next)); } catch { /* ignore */ }
+      syncDashboard({ recent: next });
       return next;
     });
     setUsageCounts(prev => {
       const next = { ...prev, [label]: (prev[label] || 0) + 1 };
-      try { localStorage.setItem("functionsUsageCounts", JSON.stringify(next)); } catch { /* ignore */ }
+      syncDashboard({ usage: next });
       return next;
     });
   };
 
-  // ------- Favorites (localStorage) -------
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem("functionsFavorites");
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
   const toggleFavorite = (label: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     e?.preventDefault();
     setFavorites(prev => {
       const next = prev.includes(label) ? prev.filter(l => l !== label) : [...prev, label];
-      try { localStorage.setItem("functionsFavorites", JSON.stringify(next)); } catch { /* ignore */ }
+      syncDashboard({ favorites: next });
       return next;
     });
   };
+
 
   // ------- Upcoming collapse (localStorage) -------
   const [isUpcomingCollapsed, setIsUpcomingCollapsed] = useState(() => {
