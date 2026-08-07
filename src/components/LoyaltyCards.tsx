@@ -600,6 +600,10 @@ function CardItem({
 // ─────────────────────────────────────────────────────────────────────────────
 const LS_KEY = "loyalty_cards_v1";
 
+function hasLocalCards(): boolean {
+  try { return !!localStorage.getItem(LS_KEY); } catch { return false; }
+}
+
 function loadCards(): LoyaltyCard[] {
   try {
     const raw = localStorage.getItem(LS_KEY);
@@ -617,8 +621,38 @@ export default function LoyaltyCards() {
   const [catFilter,   setCatFilter] = useState<CardCategory | "all">("all");
   const [modalCard,   setModalCard] = useState<Partial<LoyaltyCard> | null | false>(false);
   const [fullCard,    setFullCard]  = useState<LoyaltyCard | null>(null);
+  const userIdRef = useRef<string | null>(null);
 
+  // Local cache (offline / logged-out fallback)
   useEffect(() => { saveCards(cards); }, [cards]);
+
+  // Cloud sync: the account is the source of truth, so the same cards appear
+  // on every device (iPhone, Android, web) with the same login.
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const uid = await getUserId();
+        if (!mounted || !uid) return;
+        userIdRef.current = uid;
+        const cloud = await fetchCloudCards();
+        if (!mounted) return;
+        if (cloud.length > 0) {
+          setCards(cloud);
+          return;
+        }
+        // First sync for this account: migrate whatever is stored locally.
+        const local = hasLocalCards() ? loadCards() : [];
+        if (local.length > 0) {
+          const migrated = await pushLocalCards(local, uid);
+          if (mounted) setCards(migrated);
+        }
+      } catch (e) {
+        console.error("Loyalty cards cloud sync failed:", e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   const filtered = cards.filter(c => {
     const q = search.toLowerCase();
@@ -633,7 +667,14 @@ export default function LoyaltyCards() {
 
   const markUsed = useCallback((id: string) => {
     const now = new Date().toISOString();
-    setCards(cs => cs.map(c => c.id === id ? { ...c, lastUsedAt: now } : c));
+    let updated: LoyaltyCard | undefined;
+    setCards(cs => cs.map(c => {
+      if (c.id !== id) return c;
+      updated = { ...c, lastUsedAt: now };
+      return updated;
+    }));
+    const uid = userIdRef.current;
+    if (uid && updated) void upsertCloudCard(updated, uid).catch(() => {});
   }, []);
 
   const saveCard = useCallback((card: LoyaltyCard) => {
@@ -643,10 +684,21 @@ export default function LoyaltyCards() {
       return [card, ...cs];
     });
     setModalCard(false);
+    const uid = userIdRef.current;
+    if (uid) {
+      void upsertCloudCard(card, uid)
+        .then(newId => {
+          if (newId !== card.id) {
+            setCards(cs => cs.map(c => (c.id === card.id ? { ...c, id: newId } : c)));
+          }
+        })
+        .catch(e => console.error("Salvataggio carta in cloud fallito:", e));
+    }
   }, []);
 
   const deleteCard = useCallback((id: string) => {
     setCards(cs => cs.filter(c => c.id !== id));
+    if (userIdRef.current) void deleteCloudCard(id).catch(() => {});
   }, []);
 
   const catCounts = cards.reduce<Record<string, number>>((acc, c) => {
