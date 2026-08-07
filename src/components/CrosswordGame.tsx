@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, KeyboardEvent } from "react";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -313,6 +314,7 @@ export default function CrosswordGame() {
   const [score, setScore] = useState<{ correct: number; total: number } | null>(null);
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hydrated = useRef(false);
 
   // ── Mobile detection (for sticky letter keyboard) ──
   const [isMobile, setIsMobile] = useState<boolean>(() =>
