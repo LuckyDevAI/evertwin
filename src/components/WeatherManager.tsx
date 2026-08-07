@@ -307,6 +307,28 @@ const WeatherManager = () => {
   const dragNodeRef = useRef<number | null>(null);
   const [defaultCityId, setDefaultCityId] = useState<string | null>(loadDefaultCityKey);
 
+  // Pull the account-wide weather setup (favourite cities + default city)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const cloud = await loadPreference<{ cities?: FavoriteCity[]; defaultCityKey?: string | null }>(
+        PREF_KEYS.weather,
+      );
+      if (!alive || !cloud) return;
+      if (Array.isArray(cloud.cities) && cloud.cities.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloud.cities));
+        setFavoriteCities(cloud.cities);
+      }
+      if (cloud.defaultCityKey) {
+        localStorage.setItem(DEFAULT_CITY_KEY, cloud.defaultCityKey);
+        setDefaultCityId(cloud.defaultCityKey);
+      }
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+
+
   const getDefaultCity = useCallback((): FavoriteCity | null => {
     if (defaultCityId) {
       const found = favoriteCities.find(c => cityKey(c) === defaultCityId);
