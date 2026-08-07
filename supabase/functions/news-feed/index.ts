@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     }
 
     // Supported endpoints
-    const validEndpoints = ['everything', 'top-headlines', 'category', 'topic', 'industry'];
+    const validEndpoints = ['everything', 'top-headlines'];
     const ep = validEndpoints.includes(endpoint) ? endpoint : 'everything';
 
     const url = `https://api.apitube.io/v1/news/${ep}?${queryParams.toString()}`;

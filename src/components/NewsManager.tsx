@@ -91,8 +91,8 @@ const NewsManager = () => {
         if (category === "trending") {
           params.sort_by = "relevance_score";
         } else {
-          endpoint = "category";
-          params.category_id = category;
+          // APITube: categories are filters on /everything, not a separate endpoint
+          params["category.name"] = category;
         }
       }
 
