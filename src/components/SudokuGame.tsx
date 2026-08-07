@@ -235,7 +235,44 @@ export default function SudokuGame() {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [running]);
 
-  useEffect(() => { newGame(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // ── Restore an in-progress game (local + account cloud) ───────────────────
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<SudokuSaved | null>(SUDOKU_LS, null);
+      const saved = await hydrate<SudokuSaved | null>(
+        SUDOKU_LS,
+        PREF_KEYS.sudokuState,
+        local,
+        v => !v || !v.board
+      );
+      if (cancelled) return;
+      if (saved?.board && saved.solution) {
+        setSize(saved.size);
+        setDiff(saved.diff);
+        setSolution(saved.solution);
+        setBoard(saved.board.map(row => row.map(c => ({ ...c, notes: new Set(c.notes) }))));
+        setTimer(saved.timer);
+        setMistakes(saved.mistakes);
+        setHintsLeft(saved.hintsLeft);
+        setWon(saved.won);
+        setRunning(false);
+      } else {
+        newGame();
+      }
+      hydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!hydrated.current || !board || !solution) return;
+    persist<SudokuSaved>(SUDOKU_LS, PREF_KEYS.sudokuState, {
+      size, diff, solution, timer, mistakes, hintsLeft, won,
+      board: board.map(row => row.map(c => ({ ...c, notes: Array.from(c.notes) }))),
+    });
+  }, [board, solution, size, diff, timer, mistakes, hintsLeft, won]);
+
 
   const newGame = useCallback((s?: SudokuSize, d?: SudokuDifficulty) => {
     const sz = s ?? size;
