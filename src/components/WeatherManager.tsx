@@ -55,6 +55,10 @@ const loadFavoriteCities = (): FavoriteCity[] => {
 
 const saveFavoriteCities = (cities: FavoriteCity[]) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cities));
+  void savePreference(PREF_KEYS.weather, {
+    cities,
+    defaultCityKey: localStorage.getItem(DEFAULT_CITY_KEY),
+  }).catch(() => {});
 };
 
 const loadDefaultCityKey = (): string | null => {
@@ -64,7 +68,12 @@ const loadDefaultCityKey = (): string | null => {
 const saveDefaultCityKey = (key: string | null) => {
   if (key) localStorage.setItem(DEFAULT_CITY_KEY, key);
   else localStorage.removeItem(DEFAULT_CITY_KEY);
+  void savePreference(PREF_KEYS.weather, {
+    cities: loadFavoriteCities(),
+    defaultCityKey: key,
+  }).catch(() => {});
 };
+
 
 const cityKey = (c: FavoriteCity) => `${c.latitude}_${c.longitude}`;
 
