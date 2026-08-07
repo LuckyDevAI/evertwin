@@ -193,7 +193,7 @@ export const translations: Record<string, Record<string, string>> = {
     'dashboard.user': 'Utente',
     
     // Dashboard Tabs
-    'tab.chat': 'Parla con me',
+    'tab.chat': 'Parlo con me stesso',
     'tab.photo': 'Foto',
     'tab.video': 'Video',
     'tab.voice': 'Voce',
@@ -328,7 +328,7 @@ export const translations: Record<string, Record<string, string>> = {
     'voice.status.pending': 'In attesa',
     
     // Chat
-    'chat.title': 'Gemello 3AI — Parla con me',
+    'chat.title': 'Gemello 3AI — Parlo con me stesso',
     'chat.description': 'Rifletti, pensa e dialoga con il tuo gemello AI.\nLui imparerà da te e tu imparerai da lui.\nInsieme crescerete verso la conoscenza totale.',
     'chat.empty': 'Inizia una conversazione con il tuo Gemello 3AI.',
     'chat.empty.hint': 'Rifletti sui tuoi pensieri, sogni e obiettivi.',
