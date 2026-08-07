@@ -13,6 +13,18 @@ interface Puzzle     { grid: CellData[][]; acrossClues: PlacedWord[]; downClues:
 
 interface UserCell { input: string; state: CellState }
 
+const CROSSWORD_LS = "crosswordSavedGame";
+type CrosswordSaved = {
+  sizeKey: GridSize;
+  puzzle: Puzzle;
+  userGrid: UserCell[][];
+  timer: number;
+  checked: boolean;
+  won: boolean;
+  score: { correct: number; total: number } | null;
+};
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Embedded generator (no backend required; works standalone)
 // ─────────────────────────────────────────────────────────────────────────────
