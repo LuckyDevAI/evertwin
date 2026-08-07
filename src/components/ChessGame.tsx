@@ -228,6 +228,46 @@ export default function ChessGame() {
   const [timeoutLoser, setTimeoutLoser] = useState<Color | null>(null);
   const histRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hydrated = useRef(false);
+
+  // ── Cross-device persistence (local + account cloud) ───────────────────────
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<ChessSaved | null>(CHESS_LS, null);
+      const saved = await hydrate<ChessSaved | null>(
+        CHESS_LS,
+        PREF_KEYS.chessState,
+        local,
+        v => !v || !v.board
+      );
+      if (!cancelled && saved?.board) {
+        setBoard(saved.board);
+        setTurn(saved.turn);
+        setEp(saved.ep);
+        setCs(saved.cs);
+        setDiff(saved.diff);
+        setHist(saved.hist);
+        setLastMv(saved.lastMv);
+        setTimeOpt(saved.timeOpt);
+        setWTime(saved.wTime);
+        setBTime(saved.bTime);
+        setStarted(saved.started);
+        setTimeoutLoser(saved.timeoutLoser);
+      }
+      hydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    persist<ChessSaved>(CHESS_LS, PREF_KEYS.chessState, {
+      board, turn, ep, cs, diff, hist, lastMv, timeOpt, wTime, bTime, started, timeoutLoser,
+    });
+  }, [board, turn, ep, cs, diff, hist, lastMv, timeOpt, wTime, bTime, started, timeoutLoser]);
+
+
 
   useEffect(() => {
     const mvs = legalMoves(board, turn, ep, cs);
