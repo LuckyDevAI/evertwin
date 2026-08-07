@@ -971,6 +971,16 @@ const WordHunt: React.FC = () => {
   const [showRecords, setShowRecords] = useState(false);
   const [records, setRecords] = useState<Records>(loadRecords);
 
+  // Pull the account-wide records so they follow the user across devices
+  useEffect(() => {
+    let alive = true;
+    hydrateRecords(loadRecords())
+      .then(merged => { if (alive) setRecords(merged); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+
   const gridRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
