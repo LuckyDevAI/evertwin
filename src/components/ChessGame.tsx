@@ -2,6 +2,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
+
+const CHESS_LS = "chessSavedGame";
+
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type PieceType = "P" | "R" | "N" | "B" | "Q" | "K";
