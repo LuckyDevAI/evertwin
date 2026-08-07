@@ -193,7 +193,7 @@ const FORMATS: { value: BarcodeFormat; label: string }[] = [
   { value: "UPCA",    label: "UPC-A (prodotti USA)"  },
 ];
 
-function genId() { return `lc_${Date.now()}_${Math.random().toString(36).slice(2,8)}`; }
+function genId() { return newCardId(); }
 function now()   { return new Date().toISOString(); }
 
 const SAMPLE_CARDS: LoyaltyCard[] = [
