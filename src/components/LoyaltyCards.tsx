@@ -1,4 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  newCardId,
+  getUserId,
+  fetchCloudCards,
+  upsertCloudCard,
+  deleteCloudCard,
+  pushLocalCards,
+} from "@/lib/loyaltyCardsSync";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
