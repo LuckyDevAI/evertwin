@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit, Plane } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -78,6 +78,7 @@ const NewsManager = lazy(() => import("@/components/NewsManager"));
 const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliManager"));
 const DietPlanner = lazy(() => import("@/components/DietPlanner"));
 const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
+const FlightAwareManager = lazy(() => import("@/components/FlightAwareManager"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
@@ -110,7 +111,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory";
+type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights";
 
 interface ProfileData {
   first_name: string | null;
@@ -173,7 +174,7 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory",
+    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights",
   ]);
   
 
@@ -424,6 +425,7 @@ const Home = () => {
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
       { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
       { id: "supermemory" as TabId, icon: BrainCircuit, label: "TeraMemory" },
+      { id: "flights" as TabId, icon: Plane, label: "FligthAwar" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -447,6 +449,7 @@ const Home = () => {
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
+    "FligthAwar": "flights",
   };
 
   const [favTabIds, setFavTabIds] = useState<string[]>([]);
@@ -668,6 +671,7 @@ const Home = () => {
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
     : tab === "supermemory" ? <SupermemoryManager />
+    : tab === "flights" ? <FlightAwareManager />
     : null;
 
     return <LazyErrorBoundary>{content}</LazyErrorBoundary>;

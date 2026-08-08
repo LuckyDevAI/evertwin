@@ -29,6 +29,7 @@ import voicesuite from "@/assets/icons3d/voicesuite.png";
 import chiama from "@/assets/icons3d/chiama.png";
 import uazap from "@/assets/icons3d/uazap.png";
 import traduttore from "@/assets/icons3d/traduttore.png";
+import flightawar from "@/assets/icons3d/flightawar.png";
 import socials from "@/assets/icons3d/socials.png";
 import sport from "@/assets/icons3d/sport.png";
 import backup from "@/assets/icons3d/backup.png";
@@ -73,6 +74,7 @@ export const functionIcons3d: Record<string, string> = {
   "Chiama": chiama,
   "VideoChiama con Uazap": uazap,
   "Traduttore": traduttore,
+  "FligthAwar": flightawar,
   "Socials": socials,
   "Sport": sport,
   "Spazio e Backup": backup,
