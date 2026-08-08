@@ -5,7 +5,7 @@ import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit } from "lucide-react";
+import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit, Plane } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -78,6 +78,7 @@ const NewsManager = lazy(() => import("@/components/NewsManager"));
 const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliManager"));
 const DietPlanner = lazy(() => import("@/components/DietPlanner"));
 const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
+const FlightAwareManager = lazy(() => import("@/components/FlightAwareManager"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
