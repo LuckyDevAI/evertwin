@@ -670,6 +670,7 @@ const Home = () => {
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
     : tab === "supermemory" ? <SupermemoryManager />
+    : tab === "flights" ? <FlightAwareManager />
     : null;
 
     return <LazyErrorBoundary>{content}</LazyErrorBoundary>;
