@@ -449,6 +449,7 @@ const Home = () => {
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
+    "FligthAwar": "flights",
   };
 
   const [favTabIds, setFavTabIds] = useState<string[]>([]);
