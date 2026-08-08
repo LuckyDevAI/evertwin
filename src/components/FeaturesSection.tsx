@@ -139,8 +139,9 @@ const FeaturesSection = () => {
               <span className="text-primary">Artificiale</span> sei Tu.
             </h2>
             <p className="text-xl md:text-2xl text-muted-foreground font-medium">
-              Tu impari da Lui<br />
-              e Lui impara da te.
+              Tu impari da Lei<br />
+              e<br />
+              Lei impara da te.
             </p>
             <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
               Insieme andrete verso la<br />
