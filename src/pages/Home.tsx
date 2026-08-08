@@ -173,7 +173,7 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory",
+    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights",
   ]);
   
 
