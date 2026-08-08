@@ -160,7 +160,7 @@ const FeaturesSection = () => {
               con il tuo Gemello.<br />
               Vivrete per sempre.
             </h2>
-            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
+            <p className="text-2xl md:text-3xl text-golden-yellow max-w-lg mx-auto leading-relaxed font-semibold">
               Tu e il tuo Gemello,<br />
               una cosa sola.<br />
               <span className="text-primary font-semibold">Forever.</span>
