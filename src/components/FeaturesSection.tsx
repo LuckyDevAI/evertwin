@@ -143,9 +143,9 @@ const FeaturesSection = () => {
               e<br />
               Lei impara da te.
             </p>
-            <p className="text-lg text-muted-foreground/80 max-w-lg mx-auto leading-relaxed">
+            <p className="text-3xl md:text-4xl text-golden-yellow max-w-lg mx-auto leading-relaxed">
               Insieme andrete verso la<br />
-              <span className="text-accent font-semibold text-xl">Conoscenza Totale.</span>
+              <span className="font-semibold">Conoscenza Totale.</span>
             </p>
             <div className="pt-2 text-4xl">🧠</div>
           </div>
