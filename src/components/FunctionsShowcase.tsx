@@ -524,13 +524,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     }
 
     // "Recenti" mode: flat list, no categories, ordered by recency (most recent first).
+    // Items already marked as favorites are surfaced in Preferite, so they don't
+    // duplicate here.
     if (mode === "recent") {
       const recentItems = recentLabels
         .map(label => allFns.find(f => f.label === label))
         .filter(Boolean) as Fn[];
+      const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
       const filtered = nquery
-        ? recentItems.filter(it => norm(it.label).includes(nquery))
-        : recentItems;
+        ? recentItemsFiltered.filter(it => norm(it.label).includes(nquery))
+        : recentItemsFiltered;
       return filtered.length
         ? [
             {
@@ -544,6 +547,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           ]
         : [];
     }
+
 
     const base = visibleCategories
       .map(cat => {
