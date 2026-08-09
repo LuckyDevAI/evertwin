@@ -108,12 +108,31 @@ const CuckooClock = () => {
     }
   }, [volume]);
 
-  const showNotification = useCallback((time: string) => {
-    if (typeof Notification === "undefined") return;
-    if (Notification.permission !== "granted") return;
+  const showNotification = useCallback(async (time: string) => {
+    const body = `Sono le ${time}`;
+    // 1) Service Worker notification (funziona nelle WebView Android/native)
     try {
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification("🐦 Cucù", {
+            body,
+            icon: "/pwa-icon-192.png",
+            tag: `cuckoo-${time}`,
+            silent: false,
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("[Cuckoo] SW notification failed:", e);
+    }
+    // 2) Fallback Notification API classica
+    try {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission !== "granted") return;
       new Notification("🐦 Cucù", {
-        body: `Sono le ${time}`,
+        body,
         icon: "/pwa-icon-192.png",
         tag: `cuckoo-${time}`,
         silent: false,
@@ -122,6 +141,7 @@ const CuckooClock = () => {
       console.warn("[Cuckoo] notification failed:", e);
     }
   }, []);
+
 
   // Avvia/aggiorna/ferma il Web Worker (non viene throttled come setInterval del main thread)
   useEffect(() => {
@@ -166,9 +186,12 @@ const CuckooClock = () => {
     };
   }, []);
 
+  const notifApiAvailable = typeof window !== "undefined" && "Notification" in window;
+
   const requestNotifPermission = async () => {
-    if (typeof Notification === "undefined") {
-      toast.error("Le notifiche non sono supportate da questo browser");
+    if (!notifApiAvailable) {
+      // WebView native (Android/iOS): il permesso è gestito dal sistema/app.
+      toast.info("Il Cucù suonerà comunque: le notifiche sono gestite dall'app.");
       return;
     }
     const p = await Notification.requestPermission();
@@ -179,6 +202,7 @@ const CuckooClock = () => {
       toast.error("Senza notifiche il Cucù potrebbe non suonare quando l'app è ridotta");
     }
   };
+
 
   const formatTime = (date: Date) =>
     date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -200,7 +224,7 @@ const CuckooClock = () => {
       </div>
 
       {/* Permessi notifiche per il funzionamento in background */}
-      {notifPerm !== "granted" && (
+      {notifApiAvailable && notifPerm !== "granted" && (
         <div className="p-3 rounded-lg border border-primary/40 bg-primary/5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <BellRing className="h-4 w-4 text-primary" />
