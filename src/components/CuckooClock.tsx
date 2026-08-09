@@ -224,7 +224,7 @@ const CuckooClock = () => {
       </div>
 
       {/* Permessi notifiche per il funzionamento in background */}
-      {notifPerm !== "granted" && (
+      {notifApiAvailable && notifPerm !== "granted" && (
         <div className="p-3 rounded-lg border border-primary/40 bg-primary/5 space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <BellRing className="h-4 w-4 text-primary" />
