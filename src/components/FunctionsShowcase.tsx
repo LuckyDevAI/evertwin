@@ -373,7 +373,7 @@ const labelToGame: Record<string, string> = {
 const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-type FilterMode = "all" | "favorites" | "recent";
+
 
 interface FunctionsShowcaseProps {
   activeTab?: string | null;
