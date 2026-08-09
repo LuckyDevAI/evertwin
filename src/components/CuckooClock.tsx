@@ -108,12 +108,31 @@ const CuckooClock = () => {
     }
   }, [volume]);
 
-  const showNotification = useCallback((time: string) => {
-    if (typeof Notification === "undefined") return;
-    if (Notification.permission !== "granted") return;
+  const showNotification = useCallback(async (time: string) => {
+    const body = `Sono le ${time}`;
+    // 1) Service Worker notification (funziona nelle WebView Android/native)
     try {
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification("🐦 Cucù", {
+            body,
+            icon: "/pwa-icon-192.png",
+            tag: `cuckoo-${time}`,
+            silent: false,
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("[Cuckoo] SW notification failed:", e);
+    }
+    // 2) Fallback Notification API classica
+    try {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission !== "granted") return;
       new Notification("🐦 Cucù", {
-        body: `Sono le ${time}`,
+        body,
         icon: "/pwa-icon-192.png",
         tag: `cuckoo-${time}`,
         silent: false,
@@ -122,6 +141,7 @@ const CuckooClock = () => {
       console.warn("[Cuckoo] notification failed:", e);
     }
   }, []);
+
 
   // Avvia/aggiorna/ferma il Web Worker (non viene throttled come setInterval del main thread)
   useEffect(() => {
