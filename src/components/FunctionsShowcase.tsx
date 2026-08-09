@@ -524,13 +524,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     }
 
     // "Recenti" mode: flat list, no categories, ordered by recency (most recent first).
+    // Items already marked as favorites are surfaced in Preferite, so they don't
+    // duplicate here.
     if (mode === "recent") {
       const recentItems = recentLabels
         .map(label => allFns.find(f => f.label === label))
         .filter(Boolean) as Fn[];
+      const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
       const filtered = nquery
-        ? recentItems.filter(it => norm(it.label).includes(nquery))
-        : recentItems;
+        ? recentItemsFiltered.filter(it => norm(it.label).includes(nquery))
+        : recentItemsFiltered;
       return filtered.length
         ? [
             {
@@ -545,6 +548,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         : [];
     }
 
+
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
@@ -553,39 +557,36 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       })
       .filter(cat => cat.items.length > 0);
 
-    // In "all" mode surface favorites and recents as top vertical sections.
+    // In "all" mode surface a single merged section for favorites and recents.
+    // Favorites are shown first and marked with the filled star; recents follow
+    // only if they are not already favorites (no duplicate star).
     if (mode !== "all" || nquery) return base;
 
     const favItems = favorites
       .map(label => allFns.find(f => f.label === label))
       .filter(Boolean) as Fn[];
+    const sortedFavItems = favItems.sort(
+      (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
+    );
     const recentItems = recentLabels
       .map(label => allFns.find(f => f.label === label))
       .filter(Boolean) as Fn[];
+    const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
 
     const special: Category[] = [];
-    if (recentItems.length) {
+    if (sortedFavItems.length || recentItemsFiltered.length) {
       special.push({
-        id: "recenti",
-        title: "Più recenti",
-        icon: <RotateCcw className="h-4 w-4" />,
-        items: recentItems,
-        gradient: "from-emerald-400 to-emerald-600",
-        shadow: "shadow-emerald-900/20",
-      });
-    }
-    if (favItems.length) {
-      special.push({
-        id: "preferite",
-        title: "Preferite",
+        id: "recenti-e-preferite",
+        title: "Recenti e Preferite",
         icon: FavStarBadge,
-        items: favItems,
+        items: [...sortedFavItems, ...recentItemsFiltered],
         gradient: "from-amber-400 to-amber-600",
         shadow: "shadow-amber-900/20",
       });
     }
 
     return [...special, ...base];
+
   }, [visibleCategories, mode, favorites, recentLabels, usageCounts, nquery]);
 
   // Remember the exact label the user clicked so multi-label tabs (e.g. all
