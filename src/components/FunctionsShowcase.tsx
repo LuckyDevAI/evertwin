@@ -373,7 +373,7 @@ const labelToGame: Record<string, string> = {
 const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-type FilterMode = "all" | "favorites" | "recent";
+
 
 interface FunctionsShowcaseProps {
   activeTab?: string | null;
@@ -487,7 +487,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // ------- Filters -------
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<FilterMode>("all");
+
 
   const nquery = norm(query.trim());
 
@@ -501,52 +501,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   const filteredCategories = useMemo(() => {
     const allFns = visibleCategories.flatMap(c => c.items);
 
-    // "Preferite" mode: flat list, no categories, sorted by usage frequency (most used first).
-    if (mode === "favorites") {
-      const favItems = favorites
-        .map(label => allFns.find(f => f.label === label))
-        .filter(Boolean) as Fn[];
-      const sortedFavItems = favItems.sort(
-        (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
-      );
-      return sortedFavItems.length
-        ? [
-            {
-              id: "preferite",
-              title: "Preferite",
-              icon: FavStarBadge,
-              items: sortedFavItems,
-              gradient: "from-amber-400 to-amber-600",
-              shadow: "shadow-amber-900/20",
-            },
-          ]
-        : [];
-    }
-
-    // "Recenti" mode: flat list, no categories, ordered by recency (most recent first).
-    // Items already marked as favorites are surfaced in Preferite, so they don't
-    // duplicate here.
-    if (mode === "recent") {
-      const recentItems = recentLabels
-        .map(label => allFns.find(f => f.label === label))
-        .filter(Boolean) as Fn[];
-      const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
-      const filtered = nquery
-        ? recentItemsFiltered.filter(it => norm(it.label).includes(nquery))
-        : recentItemsFiltered;
-      return filtered.length
-        ? [
-            {
-              id: "recenti",
-              title: "Recenti",
-              icon: <Star className="h-4 w-4" />,
-              items: filtered,
-              gradient: "from-red-500 to-red-700",
-              shadow: "shadow-red-900/20",
-            },
-          ]
-        : [];
-    }
 
 
     const base = visibleCategories
@@ -557,10 +511,10 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       })
       .filter(cat => cat.items.length > 0);
 
-    // In "all" mode surface a single merged section for favorites and recents.
+    // Surface a single merged section for favorites and recents.
     // Favorites are shown first and marked with the filled star; recents follow
     // only if they are not already favorites (no duplicate star).
-    if (mode !== "all" || nquery) return base;
+    if (nquery) return base;
 
     const favItems = favorites
       .map(label => allFns.find(f => f.label === label))
@@ -587,7 +541,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
     return [...special, ...base];
 
-  }, [visibleCategories, mode, favorites, recentLabels, usageCounts, nquery]);
+  }, [visibleCategories, favorites, recentLabels, usageCounts, nquery]);
 
   // Remember the exact label the user clicked so multi-label tabs (e.g. all
   // games map to tab="games") can still resolve to Scacchi/Sudoku/etc. instead
@@ -678,28 +632,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               )}
             </div>
 
-            {/* Segmented control */}
-            <div className="flex bg-background/60 border border-primary/20 p-1 rounded-lg">
-              {([
-                { id: "all", label: "Tutte" },
-                { id: "favorites", label: "Preferite" },
-                { id: "recent", label: "Recenti" },
-              ] as { id: FilterMode; label: string }[]).map(seg => (
-                <button
-                  key={seg.id}
-                  type="button"
-                  onClick={() => setMode(seg.id)}
-                  className={cn(
-                    "flex-1 py-1.5 text-xs font-bold rounded-md transition-colors",
-                    mode === seg.id
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {seg.label}
-                </button>
-              ))}
-            </div>
 
           </div>
 
