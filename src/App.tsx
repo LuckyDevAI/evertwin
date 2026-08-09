@@ -44,6 +44,7 @@ const AdminBanners = lazy(() => import("./pages/AdminBanners"));
 const Explore = lazy(() => import("./pages/Explore"));
 const IosIapInfo = lazy(() => import("./pages/IosIapInfo"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 
 const queryClient = new QueryClient();
 
