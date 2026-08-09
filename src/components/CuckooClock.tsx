@@ -186,9 +186,12 @@ const CuckooClock = () => {
     };
   }, []);
 
+  const notifApiAvailable = typeof window !== "undefined" && "Notification" in window;
+
   const requestNotifPermission = async () => {
-    if (typeof Notification === "undefined") {
-      toast.error("Le notifiche non sono supportate da questo browser");
+    if (!notifApiAvailable) {
+      // WebView native (Android/iOS): il permesso è gestito dal sistema/app.
+      toast.info("Il Cucù suonerà comunque: le notifiche sono gestite dall'app.");
       return;
     }
     const p = await Notification.requestPermission();
@@ -199,6 +202,7 @@ const CuckooClock = () => {
       toast.error("Senza notifiche il Cucù potrebbe non suonare quando l'app è ridotta");
     }
   };
+
 
   const formatTime = (date: Date) =>
     date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
