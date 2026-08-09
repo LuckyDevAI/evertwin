@@ -40,7 +40,7 @@ const DeleteAccountButton = () => {
         onClick={() => setOpen(true)}
       >
         <Trash2 className="h-5 w-5" />
-        Cancella il mio account
+        Elimina il mio account e i dati
       </Button>
 
       <AlertDialog open={open} onOpenChange={setOpen}>

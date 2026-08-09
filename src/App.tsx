@@ -44,6 +44,7 @@ const AdminBanners = lazy(() => import("./pages/AdminBanners"));
 const Explore = lazy(() => import("./pages/Explore"));
 const IosIapInfo = lazy(() => import("./pages/IosIapInfo"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 
 const queryClient = new QueryClient();
 
@@ -178,7 +179,7 @@ const AppInner = () => {
 
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info"];
+const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info", "/delete-account"];
 
 const AnimatedRoutes = () => {
   return (
@@ -212,6 +213,7 @@ const AnimatedRoutes = () => {
       <Route path="/csae-policy" element={<PublicRoute><CsaePolicy /></PublicRoute>} />
       <Route path="/gift" element={<PublicRoute><Gift /></PublicRoute>} />
       <Route path="/ios-iap-info" element={<PublicRoute><IosIapInfo /></PublicRoute>} />
+      <Route path="/delete-account" element={<PublicRoute><DataDeletion /></PublicRoute>} />
       <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

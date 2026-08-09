@@ -10,6 +10,7 @@ const AppFooter = () => {
           <a href="/home" className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">Home</a>
           <a href="/faq" className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">F.A.Q.</a>
           <a href="/sitemap" className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">Sitemap</a>
+          <a href="/delete-account" className="px-4 py-1.5 rounded-full border-2 border-destructive bg-destructive/10 text-destructive hover:text-destructive transition-colors">Elimina dati</a>
           <ShareMenu compact variant="pill" />
         </div>
         {isNativeIOS ? (
