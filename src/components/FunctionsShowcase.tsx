@@ -511,10 +511,10 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       })
       .filter(cat => cat.items.length > 0);
 
-    // In "all" mode surface a single merged section for favorites and recents.
+    // Surface a single merged section for favorites and recents.
     // Favorites are shown first and marked with the filled star; recents follow
     // only if they are not already favorites (no duplicate star).
-    if (mode !== "all" || nquery) return base;
+    if (nquery) return base;
 
     const favItems = favorites
       .map(label => allFns.find(f => f.label === label))
