@@ -501,52 +501,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   const filteredCategories = useMemo(() => {
     const allFns = visibleCategories.flatMap(c => c.items);
 
-    // "Preferite" mode: flat list, no categories, sorted by usage frequency (most used first).
-    if (mode === "favorites") {
-      const favItems = favorites
-        .map(label => allFns.find(f => f.label === label))
-        .filter(Boolean) as Fn[];
-      const sortedFavItems = favItems.sort(
-        (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
-      );
-      return sortedFavItems.length
-        ? [
-            {
-              id: "preferite",
-              title: "Preferite",
-              icon: FavStarBadge,
-              items: sortedFavItems,
-              gradient: "from-amber-400 to-amber-600",
-              shadow: "shadow-amber-900/20",
-            },
-          ]
-        : [];
-    }
-
-    // "Recenti" mode: flat list, no categories, ordered by recency (most recent first).
-    // Items already marked as favorites are surfaced in Preferite, so they don't
-    // duplicate here.
-    if (mode === "recent") {
-      const recentItems = recentLabels
-        .map(label => allFns.find(f => f.label === label))
-        .filter(Boolean) as Fn[];
-      const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
-      const filtered = nquery
-        ? recentItemsFiltered.filter(it => norm(it.label).includes(nquery))
-        : recentItemsFiltered;
-      return filtered.length
-        ? [
-            {
-              id: "recenti",
-              title: "Recenti",
-              icon: <Star className="h-4 w-4" />,
-              items: filtered,
-              gradient: "from-red-500 to-red-700",
-              shadow: "shadow-red-900/20",
-            },
-          ]
-        : [];
-    }
 
 
     const base = visibleCategories
