@@ -541,7 +541,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
     return [...special, ...base];
 
-  }, [visibleCategories, mode, favorites, recentLabels, usageCounts, nquery]);
+  }, [visibleCategories, favorites, recentLabels, usageCounts, nquery]);
 
   // Remember the exact label the user clicked so multi-label tabs (e.g. all
   // games map to tab="games") can still resolve to Scacchi/Sudoku/etc. instead
