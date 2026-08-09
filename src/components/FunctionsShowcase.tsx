@@ -632,28 +632,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               )}
             </div>
 
-            {/* Segmented control */}
-            <div className="flex bg-background/60 border border-primary/20 p-1 rounded-lg">
-              {([
-                { id: "all", label: "Tutte" },
-                { id: "favorites", label: "Preferite" },
-                { id: "recent", label: "Recenti" },
-              ] as { id: FilterMode; label: string }[]).map(seg => (
-                <button
-                  key={seg.id}
-                  type="button"
-                  onClick={() => setMode(seg.id)}
-                  className={cn(
-                    "flex-1 py-1.5 text-xs font-bold rounded-md transition-colors",
-                    mode === seg.id
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {seg.label}
-                </button>
-              ))}
-            </div>
 
           </div>
 
