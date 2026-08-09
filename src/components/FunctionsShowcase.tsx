@@ -10,7 +10,7 @@ import {
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
-  Sun, Wrench, Sparkles, Settings,
+  Sun, Wrench, Sparkles,
   Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
