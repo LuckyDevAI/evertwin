@@ -111,19 +111,6 @@ type Category = {
 
 const categories: Category[] = [
   {
-    id: "giochi",
-    title: "Giochi",
-    icon: <Gamepad2 className="h-4 w-4" />,
-    gradient: "from-rose-400 to-rose-600",
-    shadow: "shadow-rose-900/20",
-    items: [
-      { icon: <Search className="h-6 w-6" />, label: "Word Hunt" },
-      { icon: <Grid3X3 className="h-6 w-6" />, label: "Cruciverba" },
-      { icon: <Hash className="h-6 w-6" />, label: "Sudoku" },
-      { icon: <Crown className="h-6 w-6" />, label: "Scacchi" },
-    ],
-  },
-  {
     id: "ogni-giorno",
     title: "Ogni giorno",
     icon: <Sun className="h-4 w-4" />,
@@ -163,6 +150,19 @@ const categories: Category[] = [
     ],
   },
   {
+    id: "giochi",
+    title: "Giochi",
+    icon: <Gamepad2 className="h-4 w-4" />,
+    gradient: "from-rose-400 to-rose-600",
+    shadow: "shadow-rose-900/20",
+    items: [
+      { icon: <Search className="h-6 w-6" />, label: "Word Hunt" },
+      { icon: <Grid3X3 className="h-6 w-6" />, label: "Cruciverba" },
+      { icon: <Hash className="h-6 w-6" />, label: "Sudoku" },
+      { icon: <Crown className="h-6 w-6" />, label: "Scacchi" },
+    ],
+  },
+  {
     id: "attrezzi",
     title: "Attrezzi",
     icon: <Wrench className="h-4 w-4" />,
@@ -180,8 +180,8 @@ const categories: Category[] = [
   },
   {
     id: "impostazioni",
-    title: "Impostazioni",
-    icon: <Settings className="h-4 w-4" />,
+    title: "Profilo",
+    icon: <User className="h-4 w-4" />,
     gradient: "from-slate-500 to-slate-700",
     shadow: "shadow-slate-900/20",
     items: [
