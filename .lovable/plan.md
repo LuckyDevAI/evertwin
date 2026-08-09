@@ -1,37 +1,56 @@
-# Layer ASR VibeVoice (client) — integrazione pronta all'uso
+# ASR multi-backend con selettore (3 fasi)
 
-Hai caricato tre versioni dello stesso client ASR (hook essenziale, service class, hook robusto con reconnect + coda offline). La proposta è portare in progetto **una sola versione unificata** — la v3 come base, con il pattern "service fuori da React" della v2 — tipizzata in TypeScript e con endpoint configurabile, così quando l'host VibeASR.cpp sarà attivo basterà inserire l'URL.
+Layer di trascrizione vocale unico per web e app native (WebToNative), con backend intercambiabili e selezione automatica + override manuale.
 
-Nota tecnica: l'app oggi usa `useSpeechRecognition` (Web Speech API) in `STTAgent`, più `useAudioRecorder` per il batch. Questo nuovo layer non sostituisce nulla: si aggiunge come backend alternativo, disattivo finché l'URL non è configurato.
+Premessa: il progetto non è React Native — è React/Vite in WebView. Niente `NativeModules`, niente suffissi `.native.ts` di Metro. La distinzione web/native si fa a runtime con l'hook `useIsNativeApp` già presente, e il "native engine" del codice inviato non è realizzabile: al suo posto ci sono i tre backend qui sotto.
 
-## Cosa viene creato
+## Architettura
 
-1. **Service ASR standalone** (`src/lib/asr/vibeVoiceASRService.ts`)
-   - Classe `EventTarget` (pattern v2) con eventi `status`, `partial`, `final`, `error`.
-   - Streaming WebSocket con PCM16 mono 16 kHz, riconnessione automatica con backoff esponenziale (max 10s).
-   - Batch REST con coda offline in IndexedDB e svuotamento automatico all'evento `online`.
-   - Hook per il bridge nativo WebToNative (haptic sul risultato finale).
+```text
+useASR()  ──▶  ASREngine (interfaccia comune)
+                 ├── gateway   (Edge Function → Lovable AI STT)   [Fase 1]
+                 ├── wasm      (Transformers.js ONNX on-device)   [Fase 2]
+                 └── remote    (VibeASR.cpp REST + WebSocket)     [Fase 3]
 
-2. **Hook React** (`src/hooks/useVibeVoiceASR.ts`)
-   - Wrapper sul service con reducer/state machine: `idle | connecting | streaming | transcribing | error`, `partialTranscript`, `transcript`, `error`.
-   - API: `startStreaming`, `stopStreaming`, `transcribeFile`, `isConfigured`.
+selectEngine() = override manuale (impostazioni) ?? capability probe
+```
 
-3. **Configurazione endpoint** (`src/lib/asr/config.ts`)
-   - URL letti da impostazione salvata (nessun URL hardcoded `TUO-BACKEND`).
-   - Se non configurato, `isConfigured = false` e l'hook non tenta connessioni: nessun errore in console, nessun impatto sull'app attuale.
+File nuovi:
+- `src/lib/asr/types.ts` — `ASRStatus`, `ASRResult`, `ASREngine`, `ASRBackendId`
+- `src/lib/asr/engines/gatewayEngine.ts`, `wasmEngine.ts`, `remoteEngine.ts`
+- `src/lib/asr/capabilities.ts` — probe e auto-selezione
+- `src/lib/asr/registry.ts` — risoluzione backend + fallback a catena
+- `src/hooks/useASR.ts` — hook condiviso (stato, start/stop, transcribeFile)
+- `src/lib/asr/wav.ts` — cattura PCM Web Audio + encoder WAV 16 kHz mono
 
-4. **Nessun cambio di UI in questa fase** — il layer resta disponibile ma non collegato. Se vuoi, in un secondo passaggio lo agganciamo a `STTAgent` come sorgente selezionabile.
+## Fase 1 — Scaffolding + backend gateway (attivo)
 
-## Correzioni rispetto al codice caricato
+- Tipi e hook come sopra; un solo backend attivo: **gateway**, che invia il WAV a una Edge Function che chiama la trascrizione Lovable AI (`openai/gpt-4o-mini-transcribe`). Nessuna chiave lato client.
+- Cattura audio via Web Audio + WAV completo (non frammenti `MediaRecorder`), come richiesto dalle linee guida STT: funziona anche su Safari/WebView iOS.
+- Guardia su registrazioni vuote e messaggi d'errore leggibili.
+- `wasm` e `remote` registrati ma disabilitati (`available: false`).
+- Collegamento UI: nuovo selettore "Motore" in `STTAgent`, accanto a Web Speech API, che resta il default finché non si sceglie altro.
 
-- **Bug backoff**: nella v3 `connectWS` dipende da `state.reconnectAttempt`, quindi la closure in `onclose` usa un valore stale e il delay non cresce. Passo il contatore a una `ref`.
-- **`transcribeFile` senza return**: nel ramo offline non restituisce nulla e non segnala al chiamante; aggiungo esito esplicito `{ queued: true }`.
-- **Cleanup mancante**: `useEffect` di unmount che chiude WS, processor, AudioContext e traccia microfono (evita microfono acceso dopo la navigazione).
-- **`ScriptProcessorNode`**: mantenuto (universale in WebView) ma con `AudioWorklet` usato quando disponibile, e nodo collegato a un gain muto invece che direttamente a `destination` (evita eco/feedback).
-- **JSON parsing non protetto**: `JSON.parse` in `onmessage` avvolto in try/catch.
-- **Coda offline**: connessioni IndexedDB chiuse, e blob salvati con MIME reale invece di forzare `audio.webm`.
-- **Tipi**: tutto in TypeScript, niente `.jsx`.
+## Fase 2 — Backend WASM on-device (dietro feature flag)
+
+- `@huggingface/transformers` con `device: 'wasm'`, modello ONNX quantizzato.
+- **Capability probe** prima di dichiararlo disponibile: `getUserMedia` presente, WebAssembly, `crossOriginIsolated`/`SharedArrayBuffer` per i thread, `navigator.deviceMemory >= 4`, `navigator.onLine`.
+- **Header COOP/COEP** (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`) aggiunti solo in dev via `vite.config.ts` e in produzione via `public/_headers`, **limitati alla rotta STT** per non rompere OAuth, iframe di preview e risorse esterne (badge store, immagini). Se l'isolamento non è attivo, il motore gira single-thread o resta indisponibile — mai crash.
+- **Download modello solo su Wi-Fi**: controllo `navigator.connection.effectiveType`/`saveData`, conferma esplicita dell'utente, cache persistente (Cache API) e barra di avanzamento.
+- **Smoke test iniziale con `onnx-community/whisper-tiny`** per validare tutta la pipeline; l'id modello resta configurabile, così si passa all'export ONNX di VibeVoice-ASR quando esiste davvero (oggi nessun artifact ONNX ufficiale verificato).
+- Flag di attivazione salvato in `user_preferences` (sync cross-device, già in uso).
+
+## Fase 3 — Client remoto VibeASR.cpp
+
+- `remoteEngine`: `POST /transcribe` (batch) e `WS /stream` (PCM16 16 kHz → parziali), endpoint configurabile nelle impostazioni, nessun URL hardcoded.
+- Riconnessione WS con backoff esponenziale via `ref` (evita il bug di closure stale), coda offline IndexedDB svuotata sull'evento `online`, JSON parsing protetto, cleanup completo su unmount (WS, processor, AudioContext, traccia microfono).
+- Autenticazione con token passato da Edge Function proxy, così il segreto non finisce nel client.
+- Indisponibile finché l'URL non è configurato: nessun errore in console.
+
+## Selezione e fallback
+
+Ordine automatico: `remote` (se configurato) → `wasm` (se il probe passa e il modello è in cache) → `gateway`. Override manuale nelle impostazioni STT con etichetta dello stato di ogni motore ("non configurato", "dispositivo non compatibile", "modello non scaricato"). Se `getUserMedia` manca nella WebView, tutti i motori di registrazione si disattivano e l'UI propone solo la trascrizione di un file, con messaggio esplicito.
 
 ## Fuori scope
 
-Il backend (wrapper Node/Python su VibeASR.cpp) resta da ospitare esternamente: Lovable Cloud usa Edge Functions Deno, che non possono eseguire binari nativi né tenere processi/WebSocket persistenti.
+Bridge nativo iOS/Android con llama.cpp/ONNX Runtime: incompatibile con WebToNative. L'host VibeASR.cpp resta esterno — le Edge Functions Deno non eseguono binari nativi né processi persistenti.
