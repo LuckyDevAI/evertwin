@@ -487,7 +487,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // ------- Filters -------
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<FilterMode>("all");
+
 
   const nquery = norm(query.trim());
 
