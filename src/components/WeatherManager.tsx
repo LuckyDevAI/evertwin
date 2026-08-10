@@ -3,6 +3,8 @@ import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, D
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PREF_KEYS, savePreference, loadPreference } from "@/lib/userPreferences";
+import { getApproximatePosition } from "@/lib/geo";
+
 
 
 interface CurrentWeather {
@@ -352,9 +354,8 @@ const WeatherManager = () => {
     setLoading(true);
     setError(null);
     try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000 });
-      });
+      const position = await getApproximatePosition();
+
       const { latitude, longitude } = position.coords;
 
       let locationName = "La tua posizione";
