@@ -352,9 +352,8 @@ const WeatherManager = () => {
     setLoading(true);
     setError(null);
     try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000 });
-      });
+      const position = await getApproximatePosition();
+
       const { latitude, longitude } = position.coords;
 
       let locationName = "La tua posizione";
