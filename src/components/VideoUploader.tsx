@@ -53,13 +53,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
     try {
       const camPerm = await navigator.permissions.query({ name: "camera" as PermissionName });
       const micPerm = await navigator.permissions.query({ name: "microphone" as PermissionName });
-      let locState = "prompt";
-      try {
-        const locPerm = await navigator.permissions.query({ name: "geolocation" as PermissionName });
-        locState = locPerm.state;
-        locPerm.onchange = () => setPermissionStatus(p => ({ ...p, location: locPerm.state }));
-      } catch { /* geolocation permission query not supported */ }
-      setPermissionStatus({ camera: camPerm.state, mic: micPerm.state, location: locState });
+      setPermissionStatus({ camera: camPerm.state, mic: micPerm.state });
       camPerm.onchange = () => setPermissionStatus(p => ({ ...p, camera: camPerm.state }));
       micPerm.onchange = () => setPermissionStatus(p => ({ ...p, mic: micPerm.state }));
     } catch {
@@ -71,14 +65,13 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       stream.getTracks().forEach(t => t.stop());
-      // Request geolocation
-      navigator.geolocation.getCurrentPosition(() => {}, () => {});
       checkPermissions();
-      toast({ title: "Permessi concessi!", description: "Fotocamera, microfono e posizione attivi" });
+      toast({ title: "Permessi concessi!", description: "Fotocamera e microfono attivi" });
     } catch {
-      toast({ title: "Permessi negati", description: "Abilita fotocamera, microfono e posizione nelle impostazioni del browser", variant: "destructive" });
+      toast({ title: "Permessi negati", description: "Abilita fotocamera e microfono nelle impostazioni del browser", variant: "destructive" });
     }
   };
+
 
   const startRecording = async () => {
     try {
