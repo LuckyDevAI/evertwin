@@ -783,6 +783,8 @@ const Home = () => {
         path="/home"
         noindex
       />
+      <StarfieldBackground />
+      <div className="relative z-10">
       {/* Gemini AI Banner */}
       <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden">
         <img
