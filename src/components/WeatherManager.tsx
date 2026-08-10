@@ -3,6 +3,8 @@ import { Cloud, CloudRain, CloudSnow, Sun, CloudLightning, CloudDrizzle, Wind, D
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PREF_KEYS, savePreference, loadPreference } from "@/lib/userPreferences";
+import { getApproximatePosition } from "@/lib/geo";
+
 
 
 interface CurrentWeather {
