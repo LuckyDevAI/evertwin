@@ -346,13 +346,13 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
       </div>
 
       {/* Permissions Banner */}
-      {(permissionStatus.camera !== "granted" || permissionStatus.mic !== "granted" || permissionStatus.location !== "granted") && (
+      {(permissionStatus.camera !== "granted" || permissionStatus.mic !== "granted") && (
         <div className="p-4 border border-primary/30 rounded-xl bg-primary/5 space-y-2">
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
             <h4 className="font-medium text-sm">Permessi richiesti</h4>
           </div>
-          <p className="text-xs text-muted-foreground">Per registrare video brevi serve l'accesso a fotocamera, microfono e posizione.</p>
+          <p className="text-xs text-muted-foreground">Per registrare video brevi serve l'accesso a fotocamera e microfono.</p>
           <div className="flex flex-wrap gap-2 text-xs">
             <span className={`px-2 py-0.5 rounded-full ${permissionStatus.camera === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
               <Camera className="h-3 w-3 inline mr-1" />Fotocamera: {permissionStatus.camera === "granted" ? "✓" : "—"}
@@ -360,10 +360,8 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
             <span className={`px-2 py-0.5 rounded-full ${permissionStatus.mic === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
               <Mic className="h-3 w-3 inline mr-1" />Microfono: {permissionStatus.mic === "granted" ? "✓" : "—"}
             </span>
-            <span className={`px-2 py-0.5 rounded-full ${permissionStatus.location === "granted" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
-              <MapPin className="h-3 w-3 inline mr-1" />Posizione: {permissionStatus.location === "granted" ? "✓" : "—"}
-            </span>
           </div>
+
           <Button size="sm" variant="outline" onClick={requestPermissions} className="mt-1">
             <Shield className="h-3 w-3 mr-1" /> Concedi permessi
           </Button>
