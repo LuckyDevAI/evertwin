@@ -1,5 +1,22 @@
 # Note di Release — Gemello 3AI
 
+## Compliance Google Play — scadenze 28 ottobre 2026
+
+**Autorizzazioni dei contatti**: l'app non dichiara `READ_CONTACTS` e non accede alla rubrica.
+`CallManager` e `WhatsAppManager` usano esclusivamente il **Contact Picker Android**
+(`navigator.contacts.select`), che restituisce solo il contatto scelto dall'utente. Requisito già soddisfatto.
+
+**Autorizzazioni di accesso alla posizione**: l'app non dichiara `ACCESS_FINE_LOCATION` e richiede
+solo la **posizione approssimata**. Tutte le richieste passano dall'helper condiviso
+`src/lib/geo.ts` (`getApproximatePosition`), che forza sempre `enableHighAccuracy: false` con cache
+di 5 minuti. La richiesta di posizione nel flusso permessi di `VideoUploader` è stata rimossa
+(la posizione non veniva utilizzata né salvata). Unico consumer attuale: `WeatherManager`, con
+richiesta contestuale all'azione dell'utente.
+
+---
+
+
+
 ## v40 (Android)
 
 **Data:** 2026-07-28
