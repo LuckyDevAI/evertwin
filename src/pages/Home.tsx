@@ -29,6 +29,7 @@ import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/a
 import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
 const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
+import StarfieldBackground from "@/components/StarfieldBackground";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -735,6 +736,8 @@ const Home = () => {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="min-h-screen bg-background relative"
       >
+        <StarfieldBackground />
+        <div className="relative z-10">
         {/* Fullscreen header bar */}
         <div
           className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"
@@ -761,6 +764,7 @@ const Home = () => {
             </div>
           </Suspense>
         </div>
+        </div>
       </motion.div>
     );
   }
@@ -779,6 +783,8 @@ const Home = () => {
         path="/home"
         noindex
       />
+      <StarfieldBackground />
+      <div className="relative z-10">
       {/* Gemini AI Banner */}
       <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden">
         <img
@@ -1037,6 +1043,7 @@ const Home = () => {
         </details>
       </div>
       <AppFooter />
+      </div>
     </motion.div>
   );
 };
