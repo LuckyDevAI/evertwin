@@ -141,7 +141,7 @@ const StarfieldBackground = () => {
 
     let animationId: number;
     let stars: { x: number; y: number; size: number; opacity: number; speed: number; hue: number; driftX: number; driftY: number; baseX: number; baseY: number }[] = [];
-    let robots: Robot[] = [];
+    let floaters: Floater[] = [];
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -164,9 +164,9 @@ const StarfieldBackground = () => {
         };
       });
 
-      // Create robots scattered across the canvas
-      const robotCount = Math.max(2, Math.floor((canvas.width * canvas.height) / 960000));
-      robots = Array.from({ length: robotCount }, () => ({
+      // Create floating neural cores scattered across the canvas
+      const floaterCount = Math.max(2, Math.floor((canvas.width * canvas.height) / 960000));
+      floaters = Array.from({ length: floaterCount }, () => ({
         x: 0, y: 0,
         baseX: Math.random() * canvas.width,
         baseY: Math.random() * canvas.height,
@@ -196,8 +196,8 @@ const StarfieldBackground = () => {
         ctx.fillRect(Math.floor(star.x), Math.floor(star.y), star.size, star.size);
       }
 
-      for (const robot of robots) {
-        drawRobot(ctx, robot, time, canvas.width);
+      for (const floater of floaters) {
+        drawNeuralCore(ctx, floater, time, canvas.width);
       }
 
       animationId = requestAnimationFrame(draw);
