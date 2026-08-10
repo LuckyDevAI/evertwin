@@ -1043,6 +1043,7 @@ const Home = () => {
         </details>
       </div>
       <AppFooter />
+      </div>
     </motion.div>
   );
 };
