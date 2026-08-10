@@ -29,6 +29,7 @@ import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/a
 import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
 const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
+import StarfieldBackground from "@/components/StarfieldBackground";
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
