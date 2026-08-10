@@ -736,6 +736,8 @@ const Home = () => {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="min-h-screen bg-background relative"
       >
+        <StarfieldBackground />
+        <div className="relative z-10">
         {/* Fullscreen header bar */}
         <div
           className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"
