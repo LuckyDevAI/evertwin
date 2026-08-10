@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Video, Upload, Trash2, Play, Calendar, Loader2, Zap, Camera, Mic, StopCircle, Shield, MapPin } from "lucide-react";
+import { Video, Upload, Trash2, Play, Calendar, Loader2, Zap, Camera, Mic, StopCircle, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStorageQuota, STORAGE_LIMITS_DISPLAY } from "@/hooks/useStorageQuota";
 import { useVideoConverter } from "@/hooks/useVideoConverter";
