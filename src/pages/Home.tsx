@@ -764,6 +764,7 @@ const Home = () => {
             </div>
           </Suspense>
         </div>
+        </div>
       </motion.div>
     );
   }
