@@ -36,7 +36,7 @@ const VideoUploader = ({ onSave }: VideoUploaderProps) => {
   const [enableCompression, setEnableCompression] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [permissionStatus, setPermissionStatus] = useState<{ camera: string; mic: string; location: string }>({ camera: "prompt", mic: "prompt", location: "prompt" });
+  const [permissionStatus, setPermissionStatus] = useState<{ camera: string; mic: string }>({ camera: "prompt", mic: "prompt" });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
