@@ -219,6 +219,26 @@ const Home = () => {
   // deep-link effect above will update activeTab). Otherwise a fresh navigation
   // like /home?tab=games&game=wordhunt would be overwritten by a stale
   // activeTab (e.g. "loyalty") before React commits the new state.
+  // Tasto "Home" della bottom nav: chiude tutte le funzioni/finestre aperte e
+  // torna alla dashboard. I processi in background (Cucù, timer, notifiche)
+  // continuano a funzionare perché vivono fuori dal componente della tab.
+  useEffect(() => {
+    const goHome = () => {
+      setNativeFullscreen(false);
+      setActiveTab(null);
+      setSelectedUpcoming(null);
+      setAutoStartVoice(false);
+      const next = new URLSearchParams(searchParams);
+      next.delete("tab");
+      next.delete("game");
+      next.delete("voice");
+      setSearchParams(next, { replace: true });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("gemello:go-home", goHome);
+    return () => window.removeEventListener("gemello:go-home", goHome);
+  }, [searchParams, setSearchParams]);
+
   useEffect(() => {
     if (!activeTab) return;
     const urlTab = searchParams.get("tab");
