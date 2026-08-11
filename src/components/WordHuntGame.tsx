@@ -10,7 +10,7 @@ import React, {
   useRef,
   
 } from "react";
-import { PREF_KEYS, hydrate, persist } from "@/lib/userPreferences";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
 
 // ─── TYPES ────────────────────────────────────────────────
 type Lang = "it" | "en";
@@ -920,6 +920,18 @@ function calculateWordScore(word: string, lang: Lang): number {
 
 // ─── PERSISTENCE ──────────────────────────────────────────
 const STORAGE_KEY = "wordhunt_records";
+const WORDHUNT_STATE_LS = "wordhuntSavedGame";
+
+interface WordHuntSaved {
+  lang: Lang;
+  gridSize: GridSize;
+  timeOption: TimeOption;
+  phase: "playing";
+  grid: Cell[][];
+  foundWords: FoundWord[];
+  score: number;
+  timeLeft: number;
+}
 
 function loadRecords(): Records {
   try {
