@@ -980,6 +980,52 @@ const WordHunt: React.FC = () => {
     return () => { alive = false; };
   }, []);
 
+  // ── Salvataggio/ripristino della partita in corso (locale + cloud) ────────
+  // Chiudendo con il tasto Home la partita non si perde: al rientro riprende
+  // esattamente da dove era rimasta.
+  const stateHydrated = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<WordHuntSaved | null>(WORDHUNT_STATE_LS, null);
+      const saved = await hydrate<WordHuntSaved | null>(
+        WORDHUNT_STATE_LS,
+        PREF_KEYS.wordHuntState,
+        local,
+        v => !v || v.phase !== "playing" || !v.grid?.length,
+      );
+      if (cancelled) return;
+      if (saved?.phase === "playing" && saved.grid?.length) {
+        setLang(saved.lang);
+        setGridSize(saved.gridSize);
+        setTimeOption(saved.timeOption);
+        setGrid(saved.grid);
+        setFoundWords(saved.foundWords ?? []);
+        setScore(saved.score ?? 0);
+        setTimeLeft(saved.timeLeft);
+        setPhase("playing");
+        // Le parole valide non vengono salvate (troppo pesanti): le ricalcoliamo.
+        if (saved.lang === "it") await loadItalianDictionary();
+        if (cancelled) return;
+        setAllValidWords(findAllWords(saved.grid, saved.lang));
+      }
+      stateHydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!stateHydrated.current) return;
+    if (phase === "playing" && grid.length) {
+      persist<WordHuntSaved>(WORDHUNT_STATE_LS, PREF_KEYS.wordHuntState, {
+        lang, gridSize, timeOption, phase, grid, foundWords, score, timeLeft,
+      });
+    } else {
+      persist<WordHuntSaved | null>(WORDHUNT_STATE_LS, PREF_KEYS.wordHuntState, null);
+    }
+  }, [phase, grid, foundWords, score, timeLeft, lang, gridSize, timeOption]);
+
 
   const gridRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
