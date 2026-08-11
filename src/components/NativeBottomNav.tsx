@@ -56,6 +56,13 @@ const NativeBottomNav = () => {
       return;
     }
     haptic("selection");
+    if (path === "/home") {
+      // Chiude tutte le finestre/funzioni aperte (senza fermare i processi in
+      // background come il Cucù) e torna alla dashboard.
+      navigate("/home", { replace: true });
+      window.dispatchEvent(new Event("gemello:go-home"));
+      return;
+    }
     navigate(path);
   };
 
