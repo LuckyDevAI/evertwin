@@ -346,17 +346,30 @@ export default function ChessGame() {
     return () => clearInterval(id);
   }, [started, turn, status]);
 
+  // Turno dell'IA. Ricalcolato ad ogni cambio di posizione: se la finestra
+  // viene chiusa (tasto Home) mentre l'IA sta pensando, al rientro la mossa
+  // riparte da sola invece di restare bloccata.
   useEffect(() => {
-    if (turn !== "b" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
+    const over = status === "checkmate" || status === "stalemate" || status === "timeout";
+    if (turn !== "b" || over) {
+      setThinking(false);
+      return;
+    }
+    let cancelled = false;
     setThinking(true);
     timer.current = setTimeout(() => {
+      if (cancelled) return;
       const mv = bestMove(board, "b", DEPTH[diff], ep, cs);
       if (mv) execMove(mv, board, ep, cs, "b");
       setThinking(false);
     }, 200);
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => {
+      cancelled = true;
+      if (timer.current) clearTimeout(timer.current);
+      setThinking(false);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turn, status, diff]);
+  }, [turn, status, diff, board, ep, cs]);
 
   const handleClick = (r: number, c: number) => {
     if (turn !== "w" || status === "checkmate" || status === "stalemate" || status === "timeout" || thinking) return;
