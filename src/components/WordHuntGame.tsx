@@ -10,7 +10,7 @@ import React, {
   useRef,
   
 } from "react";
-import { PREF_KEYS, hydrate, persist } from "@/lib/userPreferences";
+import { PREF_KEYS, hydrate, persist, readLocal } from "@/lib/userPreferences";
 
 // ─── TYPES ────────────────────────────────────────────────
 type Lang = "it" | "en";
@@ -920,6 +920,18 @@ function calculateWordScore(word: string, lang: Lang): number {
 
 // ─── PERSISTENCE ──────────────────────────────────────────
 const STORAGE_KEY = "wordhunt_records";
+const WORDHUNT_STATE_LS = "wordhuntSavedGame";
+
+interface WordHuntSaved {
+  lang: Lang;
+  gridSize: GridSize;
+  timeOption: TimeOption;
+  phase: "playing";
+  grid: Cell[][];
+  foundWords: FoundWord[];
+  score: number;
+  timeLeft: number;
+}
 
 function loadRecords(): Records {
   try {
@@ -979,6 +991,52 @@ const WordHunt: React.FC = () => {
       .catch(() => {});
     return () => { alive = false; };
   }, []);
+
+  // ── Salvataggio/ripristino della partita in corso (locale + cloud) ────────
+  // Chiudendo con il tasto Home la partita non si perde: al rientro riprende
+  // esattamente da dove era rimasta.
+  const stateHydrated = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const local = readLocal<WordHuntSaved | null>(WORDHUNT_STATE_LS, null);
+      const saved = await hydrate<WordHuntSaved | null>(
+        WORDHUNT_STATE_LS,
+        PREF_KEYS.wordHuntState,
+        local,
+        v => !v || v.phase !== "playing" || !v.grid?.length,
+      );
+      if (cancelled) return;
+      if (saved?.phase === "playing" && saved.grid?.length) {
+        setLang(saved.lang);
+        setGridSize(saved.gridSize);
+        setTimeOption(saved.timeOption);
+        setGrid(saved.grid);
+        setFoundWords(saved.foundWords ?? []);
+        setScore(saved.score ?? 0);
+        setTimeLeft(saved.timeLeft);
+        setPhase("playing");
+        // Le parole valide non vengono salvate (troppo pesanti): le ricalcoliamo.
+        if (saved.lang === "it") await loadItalianDictionary();
+        if (cancelled) return;
+        setAllValidWords(findAllWords(saved.grid, saved.lang));
+      }
+      stateHydrated.current = true;
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!stateHydrated.current) return;
+    if (phase === "playing" && grid.length) {
+      persist<WordHuntSaved>(WORDHUNT_STATE_LS, PREF_KEYS.wordHuntState, {
+        lang, gridSize, timeOption, phase, grid, foundWords, score, timeLeft,
+      });
+    } else {
+      persist<WordHuntSaved | null>(WORDHUNT_STATE_LS, PREF_KEYS.wordHuntState, null);
+    }
+  }, [phase, grid, foundWords, score, timeLeft, lang, gridSize, timeOption]);
 
 
   const gridRef = useRef<HTMLDivElement>(null);

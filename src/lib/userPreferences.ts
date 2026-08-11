@@ -11,6 +11,7 @@ export const PREF_KEYS = {
   chessState: "chess_state",
   sudokuState: "sudoku_state",
   crosswordState: "crossword_state",
+  wordHuntState: "wordhunt_state",
   dashboard: "dashboard_prefs",
 } as const;
 
