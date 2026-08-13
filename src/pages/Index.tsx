@@ -1,6 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import Navbar from "@/components/Navbar";
-import gemelloDigitaleBanner from "@/assets/gemini-hero-transparent-v8.png.asset.json";
+import gemelloDigitaleBanner from "@/assets/gemini-hero-transparent-v9.png.asset.json";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
