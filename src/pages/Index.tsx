@@ -96,8 +96,8 @@ const Index = () => {
         </Suspense>
       </div>
       <div className="relative z-10">
-        <div className="w-full">
-          <img src={gemelloDigitaleBanner.url} alt="Gemello Digitale – Sei tu la tua AI per sempre" className="w-[70%] h-auto object-cover mx-auto block" width={1920} height={1080} fetchPriority="high" decoding="sync" />
+        <div className="w-full bg-transparent">
+          <img src={gemelloDigitaleBanner.url} alt="Gemello Digitale – Sei tu la tua AI per sempre" className="w-[70%] h-auto object-contain bg-transparent mx-auto block" width={1920} height={1080} fetchPriority="high" decoding="sync" />
         </div>
         {/* Navbar removed from landing */}
         <HeroSection />

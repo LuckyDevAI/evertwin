@@ -94,14 +94,13 @@ const Download = () => {
       />
 
       {/* HERO */}
-      <header className="relative overflow-hidden">
+      <header className="relative overflow-hidden bg-transparent">
         <img
           src={heroBanner.url}
           alt="Gemello 3AI - la tua AI sei tu, vivremo per sempre"
-          className="w-full h-auto object-cover"
+          className="w-full h-auto object-contain bg-transparent"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       </header>
 
       <main>
