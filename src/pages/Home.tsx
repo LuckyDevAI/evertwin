@@ -26,7 +26,7 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { motion } from "framer-motion";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
-import gemelloDigitaleLogoAsset from "@/assets/gemello-digitale-logo.png.asset.json";
+import gemelloDigitaleLogoAsset from "@/assets/gemini-hero-transparent.png.asset.json";
 const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import StarfieldBackground from "@/components/StarfieldBackground";
