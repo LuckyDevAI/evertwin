@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Globe, Shield, Clock, Usb, HardDrive, Users, Brain, Infinity as InfinityIcon, Sparkles, Check, Star } from "lucide-react";
-import heroBanner from "@/assets/gemini-hero-transparent-v2.png.asset.json";
+import heroBanner from "@/assets/gemini-hero-transparent-v3.png.asset.json";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import AppFooter from "@/components/AppFooter";
