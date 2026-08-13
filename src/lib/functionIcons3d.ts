@@ -38,7 +38,7 @@ import eredi from "@/assets/icons3d/eredi.png";
 import lavora from "@/assets/icons3d/lavora.png";
 import lingua from "@/assets/icons3d/lingua.png";
 import profilo from "@/assets/icons3d/profilo.png";
-import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d.png.asset.json";
+import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v2.png.asset.json";
 import tema from "@/assets/icons3d/tema.png";
 
 export const functionIcons3d: Record<string, string> = {
