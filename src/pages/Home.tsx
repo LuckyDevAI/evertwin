@@ -806,11 +806,11 @@ const Home = () => {
       <StarfieldBackground />
       <div className="relative z-10">
       {/* Gemini AI Banner */}
-      <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden">
+      <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden bg-transparent">
         <img
           src={gemelloDigitaleBanner}
           alt="Gemello Digitale – Sei tu la tua AI per sempre"
-          className="w-full h-auto object-cover max-h-[40vh] sm:max-h-[35vh]"
+          className="w-full h-auto object-contain bg-transparent max-h-[40vh] sm:max-h-[35vh]"
         />
       </div>
       {/* Pull-to-refresh indicator */}
