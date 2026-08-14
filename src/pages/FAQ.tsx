@@ -81,6 +81,25 @@ const FAQ = () => {
         {/* FAQ Chatbot */}
         <FAQChatbot />
 
+        {/* Domande frequenti in chiaro (contenuto indicizzabile) */}
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Domande frequenti</h2>
+          {faqJsonLd.mainEntity.map((q) => (
+            <article key={q.name} className="rounded-xl border border-border bg-card p-4 space-y-2">
+              <h3 className="font-semibold text-base">{q.name}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{q.acceptedAnswer.text}</p>
+            </article>
+          ))}
+          <p className="text-sm text-muted-foreground">
+            Altre informazioni utili: <a href="/plans" className="text-primary underline">piani e prezzi</a>,{" "}
+            <a href="/privacy-eula" className="text-primary underline">privacy ed EULA</a>,{" "}
+            <a href="/download" className="text-primary underline">download dell'app</a> e{" "}
+            <a href="/contact" className="text-primary underline">contatti</a>.
+          </p>
+        </section>
+
+
+
         {/* Fonti scientifiche — richiesto da Apple Guideline 1.4.1 per info su salute/nutrizione */}
         <section className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h2 className="text-lg font-semibold flex items-center gap-2">

@@ -12,9 +12,31 @@ const Contact = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Contatti"
-        description="Contatta il team di Gemello AI per assistenza, collaborazioni o informazioni."
+        description="Contatta il team di Gemello 3AI: assistenza tecnica, privacy, eredità digitale, collaborazioni. Risposta entro 48 ore lavorative."
         path="/contact"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contatti Gemello 3AI",
+          url: "https://gemellodigitale.io/contact",
+          mainEntity: {
+            "@type": "Organization",
+            name: "E.T. – Eterny Twin",
+            url: "https://gemellodigitale.io",
+            email: "info@eternytwin.com",
+            areaServed: "IT",
+            contactPoint: [
+              {
+                "@type": "ContactPoint",
+                contactType: "customer support",
+                email: "info@eternytwin.com",
+                availableLanguage: ["it", "en"],
+              },
+            ],
+          },
+        }}
       />
+
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
@@ -79,7 +101,19 @@ const Contact = () => {
               </a>
             </p>
           </div>
+
+          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
+            <h2 className="text-lg font-semibold">Argomenti più richiesti</h2>
+            <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+              <li><a href="/faq" className="text-primary hover:underline">F.A.Q.</a> — risposte rapide su funzioni, voce e memorie</li>
+              <li><a href="/plans" className="text-primary hover:underline">Piani e prezzi</a> — piano gratuito, annuali e lifetime</li>
+              <li><a href="/privacy-eula" className="text-primary hover:underline">Privacy ed EULA</a> — trattamento dati e condizioni d'uso</li>
+              <li><a href="/delete-account" className="text-primary hover:underline">Eliminazione account e dati</a></li>
+              <li><a href="/download" className="text-primary hover:underline">Download app</a> — iOS, Android e web</li>
+            </ul>
+          </div>
         </div>
+
       </div>
       <AppFooter />
     </div>
