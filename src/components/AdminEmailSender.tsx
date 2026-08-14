@@ -48,15 +48,15 @@ const EMAIL_TEMPLATES = [
   },
   {
     label: "Nuova Funzione",
-    subject: "🆕 Nuova Funzione Aggiunta – Aggiorna il tuo Gemello 3AI!",
+    subject: "🆕 Nuova Funzione Aggiunta – Aggiorna il tuo Gemello AGI!",
     body: `<div style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;margin:0;">
   <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
     <div style="margin-bottom:24px;">
-      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello 3AI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
     <h1 style="color:rgb(5,255,3);font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🆕 Nuova Funzione Disponibile!</h1>
     <p style="font-size:18px;color:#e2e8f0;margin:12px 0 16px 0;">
-      Il tuo <strong style="color:#FFD700;">Gemello 3AI</strong> è diventato ancora più potente!
+      Il tuo <strong style="color:#FFD700;">Gemello AGI</strong> è diventato ancora più potente!
     </p>
     <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(255,215,0,0.2);">
       <p style="font-size:22px;font-weight:bold;margin:0 0 8px 0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
@@ -88,11 +88,11 @@ const EMAIL_TEMPLATES = [
   },
   {
     label: "Regalo Abbonamento",
-    subject: "🎁 Ti è stato regalato un abbonamento Gemello 3AI!",
+    subject: "🎁 Ti è stato regalato un abbonamento Gemello AGI!",
     body: `<div style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;margin:0;">
   <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
     <div style="margin-bottom:24px;">
-      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello 3AI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
     <h1 style="color:#FFD700;font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🎁 Hai ricevuto un regalo!</h1>
     <p style="font-size:18px;color:#e2e8f0;margin:12px 0 4px 0;">
@@ -101,7 +101,7 @@ const EMAIL_TEMPLATES = [
     <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(5,255,3,0.2);">
       <p style="font-size:13px;color:#94a3b8;margin:0 0 4px 0;text-transform:uppercase;letter-spacing:1px;">Piano regalo</p>
       <p style="font-size:26px;font-weight:bold;margin:0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-        Gemello 3AI – [NOME PIANO]
+        Gemello AGI – [NOME PIANO]
       </p>
     </div>
     <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">

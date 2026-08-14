@@ -34,7 +34,7 @@ const Explore = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Esplora — accesso libero senza registrazione"
-        description="Prova Gemello 3AI senza registrarti: giochi, timer, workout, assistenti AI e directory di software essenziali."
+        description="Prova Gemello AGI senza registrarti: giochi, timer, workout, assistenti AI e directory di software essenziali."
         path="/explore"
       />
 

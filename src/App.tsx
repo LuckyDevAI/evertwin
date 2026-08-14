@@ -91,7 +91,7 @@ const AppRouteFallback = () => (
     <div className="space-y-4">
       <div className="mx-auto w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       <div>
-        <p className="text-base font-semibold text-foreground">Gemello 3AI</p>
+        <p className="text-base font-semibold text-foreground">Gemello AGI</p>
         <p className="text-sm text-muted-foreground">Caricamento…</p>
       </div>
     </div>
@@ -121,7 +121,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
               G
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-foreground">Gemello 3AI</h1>
+              <h1 className="text-2xl font-bold text-foreground">Gemello AGI</h1>
               <p className="text-sm text-muted-foreground">
                 La schermata è stata protetta da un errore temporaneo. Ricarica oppure torna alla Home.
               </p>

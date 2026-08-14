@@ -647,7 +647,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
         {/* Personality selector */}
         <div className="p-3 rounded-lg border border-border bg-card space-y-2">
-          <span className="text-sm font-medium">🎭 Personalità Gemello 3AI</span>
+          <span className="text-sm font-medium">🎭 Personalità Gemello AGI</span>
           <Select value={personality} onValueChange={setPersonality}>
             <SelectTrigger className="w-full text-sm">
               <SelectValue placeholder="Scegli personalità…" />

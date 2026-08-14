@@ -1,4 +1,4 @@
-// Electron main process for Gemello 3AI Desktop
+// Electron main process for Gemello AGI Desktop
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('path');
 
@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     backgroundColor: '#0f172a',
-    title: 'Gemello 3AI',
+    title: 'Gemello AGI',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {

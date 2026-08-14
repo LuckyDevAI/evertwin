@@ -10,7 +10,7 @@ const IosIapInfo = () => {
     <div className="min-h-screen bg-background relative">
       <SEOHead
         title="In-App Purchases — Account-Based Services"
-        description="Why Gemello 3AI In-App Purchases require an account: cloud storage, cross-device sync, digital legacy and AI memory are account-based services."
+        description="Why Gemello AGI In-App Purchases require an account: cloud storage, cross-device sync, digital legacy and AI memory are account-based services."
         path="/ios-iap-info"
       />
       <StarfieldBackground />
@@ -22,7 +22,7 @@ const IosIapInfo = () => {
             In-App Purchases — Account-Based Services
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Reference page explaining why every In-App Purchase in Gemello 3AI is
+            Reference page explaining why every In-App Purchase in Gemello AGI is
             strictly tied to a user account, in compliance with App Store Review
             Guideline 5.1.1(v).
           </p>
@@ -31,7 +31,7 @@ const IosIapInfo = () => {
         <Card className="p-6 mb-6 bg-card/60 backdrop-blur">
           <h2 className="text-xl font-semibold mb-3">Summary</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            All In-App Purchases offered by Gemello 3AI (<strong>ARGENTO, ORO,
+            All In-App Purchases offered by Gemello AGI (<strong>ARGENTO, ORO,
             PLATINO, PALLADIO, URANIO, PLUTONIO, EINSTENIO</strong>) unlock
             <strong> cloud storage capacity</strong> and account-bound services
             that cannot exist without a user account. Registration is therefore
@@ -111,7 +111,7 @@ const IosIapInfo = () => {
         <Card className="p-6 bg-card/60 backdrop-blur">
           <h2 className="text-xl font-semibold mb-3">Compliance statement</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Registration in Gemello 3AI is required only for purchases of
+            Registration in Gemello AGI is required only for purchases of
             account-based services. It is the only technical mechanism that
             makes cross-device delivery, restore, digital legacy and AI memory
             possible — fully aligned with App Store Review Guideline 5.1.1(v).

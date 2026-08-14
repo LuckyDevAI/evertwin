@@ -14,7 +14,7 @@ const AppFooter = () => {
 
         </div>
         {isNativeIOS ? (
-          <span>© 2025–2030 Gemello 3AI</span>
+          <span>© 2025–2030 Gemello AGI</span>
         ) : (
           <span>© 2025–2030 E.T. (<a href="https://evertwin.ai" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors underline">evertwin.ai</a>)</span>
         )}

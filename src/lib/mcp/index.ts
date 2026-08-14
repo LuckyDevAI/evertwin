@@ -12,10 +12,10 @@ const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unse
 
 export default defineMcp({
   name: "gemello-3ai-mcp",
-  title: "Gemello 3AI",
+  title: "Gemello AGI",
   version: "0.1.0",
   instructions:
-    "Tools to read and update the signed-in user's Gemello 3AI digital twin: profile & subscription, life stories, memories, and reminders. All tools run as the authenticated user and respect the app's row-level security.",
+    "Tools to read and update the signed-in user's Gemello AGI digital twin: profile & subscription, life stories, memories, and reminders. All tools run as the authenticated user and respect the app's row-level security.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

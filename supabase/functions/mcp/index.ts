@@ -17,7 +17,7 @@ function supabaseForUser(ctx) {
 var get_profile_default = defineTool({
   name: "get_profile",
   title: "Get profile",
-  description: "Return the signed-in user's Gemello 3AI profile (name, email, phone, plan).",
+  description: "Return the signed-in user's Gemello AGI profile (name, email, phone, plan).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {
@@ -215,9 +215,9 @@ var list_memories_default = defineTool6({
 var projectRef = "msvftyilkmzpkkmkkses";
 var mcp_default = defineMcp({
   name: "gemello-3ai-mcp",
-  title: "Gemello 3AI",
+  title: "Gemello AGI",
   version: "0.1.0",
-  instructions: "Tools to read and update the signed-in user's Gemello 3AI digital twin: profile & subscription, life stories, memories, and reminders. All tools run as the authenticated user and respect the app's row-level security.",
+  instructions: "Tools to read and update the signed-in user's Gemello AGI digital twin: profile & subscription, life stories, memories, and reminders. All tools run as the authenticated user and respect the app's row-level security.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

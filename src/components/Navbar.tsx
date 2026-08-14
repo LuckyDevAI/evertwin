@@ -54,7 +54,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
             ) : (
               <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
             )}
-            <span className="font-display text-xl font-bold">Gemello 3AI</span>
+            <span className="font-display text-xl font-bold">Gemello AGI</span>
           </div>
 
           {/* Desktop Navigation */}

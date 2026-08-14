@@ -67,7 +67,7 @@ describe("iOS nativo — nascondere riferimenti Google Play / evertwin.ai", () =
       mockedIOS.mockReturnValue(true);
       const { container } = renderWith(<AppFooter />);
       expect(container.textContent).not.toMatch(/evertwin\.ai/i);
-      expect(container.textContent).toMatch(/Gemello 3AI/);
+      expect(container.textContent).toMatch(/Gemello AGI/);
     });
 
     it("su web mostra evertwin.ai", () => {

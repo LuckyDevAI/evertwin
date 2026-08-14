@@ -12,7 +12,7 @@ function supabaseForUser(ctx: ToolContext) {
 export default defineTool({
   name: "get_profile",
   title: "Get profile",
-  description: "Return the signed-in user's Gemello 3AI profile (name, email, phone, plan).",
+  description: "Return the signed-in user's Gemello AGI profile (name, email, phone, plan).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {

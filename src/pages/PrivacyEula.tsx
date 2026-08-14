@@ -197,7 +197,7 @@ const PrivacyEula = () => {
             <h2 className="text-2xl font-semibold border-b border-border pb-2">Apple App Store Terms</h2>
 
             <p className="text-muted-foreground leading-relaxed">
-              Questa sezione descrive il comportamento dell'applicazione <strong>Gemello 3AI</strong> distribuita tramite Apple App Store, in conformità con le linee guida Apple (Guideline 5.1.1, 3.1.1, 1.4.1).
+              Questa sezione descrive il comportamento dell'applicazione <strong>Gemello AGI</strong> distribuita tramite Apple App Store, in conformità con le linee guida Apple (Guideline 5.1.1, 3.1.1, 1.4.1).
             </p>
 
             <h3 className="text-lg font-medium mt-6">1. Dati raccolti in fase di registrazione</h3>

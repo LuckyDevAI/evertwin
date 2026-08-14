@@ -80,7 +80,7 @@ export default function OAuthConsent() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <SEOHead title="Autorizza connessione" description="Autorizza un'app esterna a collegarsi al tuo account Gemello 3AI." path="/.lovable/oauth/consent" noindex />
+      <SEOHead title="Autorizza connessione" description="Autorizza un'app esterna a collegarsi al tuo account Gemello AGI." path="/.lovable/oauth/consent" noindex />
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-lg space-y-5">
         {error && (
           <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
@@ -102,7 +102,7 @@ export default function OAuthConsent() {
                 Collega {details.client?.name ?? "un'app esterna"} al tuo account
               </h1>
               <p className="text-sm text-muted-foreground">
-                Questa app potrà usare gli strumenti di Gemello 3AI come te, mentre sei collegato.
+                Questa app potrà usare gli strumenti di Gemello AGI come te, mentre sei collegato.
               </p>
             </div>
 

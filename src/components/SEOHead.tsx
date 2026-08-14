@@ -9,11 +9,11 @@ interface SEOHeadProps {
   jsonLd?: Record<string, unknown>;
 }
 
-const SITE_NAME = "Gemello 3AI";
+const SITE_NAME = "Gemello AGI";
 const BASE_URL = "https://gemellodigitale.io";
-const DEFAULT_TITLE = "Gemello 3AI – Preserva la Tua Identità per Sempre";
+const DEFAULT_TITLE = "Gemello AGI – Preserva la Tua Identità per Sempre";
 const DEFAULT_DESC =
-  "Gemello 3AI: il tuo gemello digitale. Archivia memorie, clona la voce e lascia un'eredità eterna alle generazioni future.";
+  "Gemello AGI: il tuo gemello digitale. Archivia memorie, clona la voce e lascia un'eredità eterna alle generazioni future.";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/pwa-icon-512.png`;
 
 const SEOHead = ({

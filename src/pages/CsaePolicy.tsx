@@ -8,7 +8,7 @@ const CsaePolicy = () => {
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
         title="CSAE Policy"
-        description="Politica di tolleranza zero contro l'abuso e lo sfruttamento sessuale di minori (CSAE) su Gemello 3AI."
+        description="Politica di tolleranza zero contro l'abuso e lo sfruttamento sessuale di minori (CSAE) su Gemello AGI."
         path="/csae-policy"
       />
       <div className="max-w-3xl mx-auto px-4 py-12">

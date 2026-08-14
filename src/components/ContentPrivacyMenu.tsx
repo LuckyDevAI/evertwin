@@ -291,7 +291,7 @@ const ContentPrivacyMenu = ({
           <div className="grid grid-cols-5 gap-1">
             {(() => {
               const url = typeof window !== "undefined" ? window.location.href : "";
-              const title = `Gemello 3AI — ${contentId}`;
+              const title = `Gemello AGI — ${contentId}`;
               const text = `${title}\n${url}`;
               const enc = encodeURIComponent;
               const share = (u: string) => window.open(u, "_blank", "noopener,noreferrer");
@@ -318,7 +318,7 @@ const ContentPrivacyMenu = ({
           <div className="grid grid-cols-4 gap-1">
             {(() => {
               const url = typeof window !== "undefined" ? window.location.href : "";
-              const title = `Gemello 3AI — ${contentId}`;
+              const title = `Gemello AGI — ${contentId}`;
               const text = `${title}\n${url}`;
               const enc = encodeURIComponent;
               const items = [

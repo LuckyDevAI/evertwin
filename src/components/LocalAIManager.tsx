@@ -221,7 +221,7 @@ const LocalAIManager = () => {
       engineRef.current = engine;
       setStatus("ready");
       setMessages([]);
-      toast({ title: "Gemello 3AI pronto! 🤖", description: "100% locale — funziona anche offline" });
+      toast({ title: "Gemello AGI pronto! 🤖", description: "100% locale — funziona anche offline" });
     } catch (err: any) {
       console.error("Error loading model:", err);
       const msg = err.message || "Errore nel caricamento del modello";
@@ -263,7 +263,7 @@ const LocalAIManager = () => {
         messages: [
           { 
             role: "system", 
-            content: "Sei Gemello 3AI v10.10.10, un assistente AI personale in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana. Funzioni interamente sul dispositivo dell'utente, senza cloud." 
+            content: "Sei Gemello AGI v10.10.10, un assistente AI personale in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana. Funzioni interamente sul dispositivo dell'utente, senza cloud." 
           },
           ...newMessages,
         ],
@@ -615,7 +615,7 @@ const LocalAIManager = () => {
               <div className="text-center py-8 text-muted-foreground">
                 <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
                 <p className="text-sm">Scrivi un messaggio per iniziare!</p>
-                <p className="text-xs mt-1">Gemello 3AI risponde interamente sul tuo dispositivo</p>
+                <p className="text-xs mt-1">Gemello AGI risponde interamente sul tuo dispositivo</p>
               </div>
             ) : (
               messages.map((msg, i) => (
@@ -709,7 +709,7 @@ const LocalAIManager = () => {
           {/* Other available models */}
           {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs text-muted-foreground font-medium">Cambia modello Gemello 3AI</p>
+              <p className="text-xs text-muted-foreground font-medium">Cambia modello Gemello AGI</p>
               <div className="grid gap-1.5">
                 {AVAILABLE_MODELS.filter(m => m.id !== selectedModelId).map((model) => (
                   <button
@@ -769,7 +769,7 @@ const LocalAIManager = () => {
                   </p>
                   <ul className="list-disc pl-5 space-y-1 text-sm">
                     <li>Pesi del modello (700 MB – 2,2 GB) e libreria WebGPU.</li>
-                    <li>File salvati nella cache del browser, non sui server di Gemello 3AI.</li>
+                    <li>File salvati nella cache del browser, non sui server di Gemello AGI.</li>
                   </ul>
                 </div>
 
@@ -798,7 +798,7 @@ const LocalAIManager = () => {
                   L'esecuzione richiede WebGPU e può consumare RAM, GPU e batteria
                   in modo significativo. I modelli sono forniti "as is" dai rispettivi
                   autori (Meta, Microsoft, DeepSeek, MLC-AI), senza alcuna garanzia
-                  da parte di Gemello 3AI. Puoi rimuovere il modello in qualsiasi
+                  da parte di Gemello AGI. Puoi rimuovere il modello in qualsiasi
                   momento svuotando la cache del browser.
                 </p>
               </div>

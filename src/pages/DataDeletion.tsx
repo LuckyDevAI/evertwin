@@ -39,8 +39,8 @@ const DataDeletionPage = () => {
   return (
     <div className="min-h-screen bg-background text-foreground relative">
       <SEOHead
-        title="Elimina i tuoi dati — Gemello 3AI"
-        description="Richiedi l'eliminazione del tuo account e di tutti i dati associati su Gemello 3AI."
+        title="Elimina i tuoi dati — Gemello AGI"
+        description="Richiedi l'eliminazione del tuo account e di tutti i dati associati su Gemello AGI."
         path="/delete-account"
       />
       <Navbar />
