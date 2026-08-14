@@ -86,7 +86,7 @@ const QUICK_SUGGESTIONS = [
   "Cosa pensi del futuro?",
   "Dammi un consiglio",
   "Cosa ti rende felice?",
-  "Genera un'immagine di un tramonto",
+
 ];
 
 interface ChatWithSelfProps {
