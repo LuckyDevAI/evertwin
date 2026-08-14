@@ -4,6 +4,56 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+import fs from "fs";
+import { PRERENDER_ROUTES, SITE_URL } from "./prerender.config";
+
+// Emits a real static HTML file per public route so crawlers get title,
+// description, canonical and readable content without executing JS.
+const prerenderPlugin = () => ({
+  name: "seo-prerender",
+  apply: "build" as const,
+  closeBundle() {
+    const outDir = path.resolve(__dirname, "dist");
+    const shellPath = path.join(outDir, "index.html");
+    if (!fs.existsSync(shellPath)) return;
+    const shell = fs.readFileSync(shellPath, "utf-8");
+
+    for (const route of PRERENDER_ROUTES) {
+      const canonical = `${SITE_URL}${route.path}`;
+      let html = shell
+        .replace(/<title[^>]*>[\s\S]*?<\/title>/, `<title data-rh="true">${route.title}</title>`)
+        .replace(
+          /<meta data-rh="true" name="description"[^>]*>/,
+          `<meta data-rh="true" name="description" content="${route.description}" />`,
+        )
+        .replace(
+          /<link data-rh="true" rel="canonical"[^>]*>/,
+          `<link data-rh="true" rel="canonical" href="${canonical}" />`,
+        )
+        .replace(
+          /<meta data-rh="true" property="og:title"[^>]*>/,
+          `<meta data-rh="true" property="og:title" content="${route.title}" />`,
+        )
+        .replace(
+          /<meta data-rh="true" property="og:description"[^>]*>/,
+          `<meta data-rh="true" property="og:description" content="${route.description}" />`,
+        )
+        .replace(
+          /<meta data-rh="true" property="og:url"[^>]*>/,
+          `<meta data-rh="true" property="og:url" content="${canonical}" />`,
+        );
+
+      const staticBlock = `<div id="seo-prerender" style="position:absolute;left:-9999px;top:0;"><h1>${route.h1}</h1>${route.body
+        .map((paragraph) => `<p>${paragraph}</p>`)
+        .join("")}</div>`;
+      html = html.replace("</body>", `${staticBlock}</body>`);
+
+      const dir = path.join(outDir, route.path.replace(/^\//, ""));
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "index.html"), html);
+    }
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -18,6 +68,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     mcpPlugin(),
     mode === "development" && componentTagger(),
+    prerenderPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],

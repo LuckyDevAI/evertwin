@@ -129,8 +129,13 @@ if (!rootElement) {
   throw new Error("Root element not found");
 }
 
+// Remove the prerendered SEO block (emitted at build time for crawlers)
+// as soon as the React app takes over.
+document.getElementById("seo-prerender")?.remove();
+
 createRoot(rootElement).render(
   <HelmetProvider>
     <App />
   </HelmetProvider>
 );
+
