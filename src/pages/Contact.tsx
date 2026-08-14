@@ -12,9 +12,31 @@ const Contact = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Contatti"
-        description="Contatta il team di Gemello AI per assistenza, collaborazioni o informazioni."
+        description="Contatta il team di Gemello 3AI: assistenza tecnica, privacy, eredità digitale, collaborazioni. Risposta entro 48 ore lavorative."
         path="/contact"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contatti Gemello 3AI",
+          url: "https://gemellodigitale.io/contact",
+          mainEntity: {
+            "@type": "Organization",
+            name: "E.T. – Eterny Twin",
+            url: "https://gemellodigitale.io",
+            email: "info@eternytwin.com",
+            areaServed: "IT",
+            contactPoint: [
+              {
+                "@type": "ContactPoint",
+                contactType: "customer support",
+                email: "info@eternytwin.com",
+                availableLanguage: ["it", "en"],
+              },
+            ],
+          },
+        }}
       />
+
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
