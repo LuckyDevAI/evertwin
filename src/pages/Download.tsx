@@ -44,12 +44,12 @@ const StoreButtons = ({ size = "lg" }: { size?: "lg" | "md" }) => (
       target="_blank"
       rel="noopener noreferrer"
       onClick={openAppStore}
-      aria-label="Scarica Gemello 3AI su App Store"
+      aria-label="Scarica Gemello AGI su App Store"
       className="transition-transform hover:scale-105 active:scale-95"
     >
       <img
         src={appStoreBadge}
-        alt="Scarica Gemello 3AI su Apple App Store"
+        alt="Scarica Gemello AGI su Apple App Store"
         className={size === "lg" ? "h-14 w-auto" : "h-12 w-auto"}
         loading="lazy"
       />
@@ -59,12 +59,12 @@ const StoreButtons = ({ size = "lg" }: { size?: "lg" | "md" }) => (
       target="_blank"
       rel="noopener noreferrer"
       onClick={openGooglePlay}
-      aria-label="Scarica Gemello 3AI su Google Play"
+      aria-label="Scarica Gemello AGI su Google Play"
       className="transition-transform hover:scale-105 active:scale-95"
     >
       <img
         src={googlePlayBadge}
-        alt="Scarica Gemello 3AI su Google Play"
+        alt="Scarica Gemello AGI su Google Play"
         className={size === "lg" ? "h-14 w-auto" : "h-12 w-auto"}
         loading="lazy"
       />
@@ -81,12 +81,12 @@ const Download = () => {
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
         title="Download – Prova Gratis il Tuo Gemello Digitale"
-        description="Scarica Gemello 3AI su App Store e Google Play. Prova gratis: crea il tuo gemello digitale, preserva ricordi e voce con crittografia AES-256, per sempre."
+        description="Scarica Gemello AGI su App Store e Google Play. Prova gratis: crea il tuo gemello digitale, preserva ricordi e voce con crittografia AES-256, per sempre."
         path="/download"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          name: "Gemello 3AI",
+          name: "Gemello AGI",
           operatingSystem: "iOS, Android",
           applicationCategory: "LifestyleApplication",
           offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
@@ -97,7 +97,7 @@ const Download = () => {
       <header className="relative overflow-hidden bg-transparent">
         <img
           src={heroBanner.url}
-          alt="Gemello 3AI - la tua AI sei tu, vivremo per sempre"
+          alt="Gemello AGI - la tua AI sei tu, vivremo per sempre"
           className="w-full h-auto object-contain bg-transparent"
           fetchPriority="high"
         />
@@ -245,7 +245,7 @@ const Download = () => {
         {/* CTA FINALE */}
         <section className="px-4 py-12 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold">Inizia oggi, gratis.</h2>
-          <p className="mt-2 text-muted-foreground">Scarica Gemello 3AI e crea il tuo gemello digitale in pochi minuti.</p>
+          <p className="mt-2 text-muted-foreground">Scarica Gemello AGI e crea il tuo gemello digitale in pochi minuti.</p>
           <div className="mt-6">
             <StoreButtons size="md" />
           </div>

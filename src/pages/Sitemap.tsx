@@ -26,7 +26,7 @@ const Sitemap = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Sitemap"
-        description="Mappa completa delle pagine pubbliche e private di Gemello 3AI."
+        description="Mappa completa delle pagine pubbliche e private di Gemello AGI."
         path="/sitemap"
       />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">

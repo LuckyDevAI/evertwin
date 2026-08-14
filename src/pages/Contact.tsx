@@ -12,12 +12,12 @@ const Contact = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Contatti"
-        description="Contatta il team di Gemello 3AI: assistenza tecnica, privacy, eredità digitale, collaborazioni. Risposta entro 48 ore lavorative."
+        description="Contatta il team di Gemello AGI: assistenza tecnica, privacy, eredità digitale, collaborazioni. Risposta entro 48 ore lavorative."
         path="/contact"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ContactPage",
-          name: "Contatti Gemello 3AI",
+          name: "Contatti Gemello AGI",
           url: "https://gemellodigitale.io/contact",
           mainEntity: {
             "@type": "Organization",

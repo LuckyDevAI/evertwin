@@ -115,7 +115,7 @@ const Login = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
       <SEOHead
         title="Accedi"
-        description="Accedi al tuo account Gemello 3AI per gestire memorie, voce ed eredità digitale."
+        description="Accedi al tuo account Gemello AGI per gestire memorie, voce ed eredità digitale."
         path="/login"
         noindex
       />

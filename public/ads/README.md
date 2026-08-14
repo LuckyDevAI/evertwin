@@ -1,4 +1,4 @@
-# Google Ads HTML5 - Gemello 3AI
+# Google Ads HTML5 - Gemello AGI
 
 Cartella con creatività statiche HTML5 pronte per Google Ads Display.
 

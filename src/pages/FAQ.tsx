@@ -14,10 +14,10 @@ const FAQ = () => {
     mainEntity: [
       {
         "@type": "Question",
-        name: "Cos'è Gemello 3AI?",
+        name: "Cos'è Gemello AGI?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Gemello 3AI è il tuo gemello digitale: archivia memorie, clona la voce e gestisce la tua eredità digitale per le generazioni future.",
+          text: "Gemello AGI è il tuo gemello digitale: archivia memorie, clona la voce e gestisce la tua eredità digitale per le generazioni future.",
         },
       },
       {
@@ -38,7 +38,7 @@ const FAQ = () => {
       },
       {
         "@type": "Question",
-        name: "Quanto costa Gemello 3AI?",
+        name: "Quanto costa Gemello AGI?",
         acceptedAnswer: {
           "@type": "Answer",
           text: "C'è un piano gratuito e diversi piani a pagamento — dal piano Argento ai piani lifetime — descritti nella pagina Piani.",
@@ -59,7 +59,7 @@ const FAQ = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="F.A.Q."
-        description="Domande frequenti su Gemello 3AI: assistenza, funzionalità, piani e supporto tecnico."
+        description="Domande frequenti su Gemello AGI: assistenza, funzionalità, piani e supporto tecnico."
         path="/faq"
         jsonLd={faqJsonLd}
       />

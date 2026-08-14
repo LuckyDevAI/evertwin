@@ -16,7 +16,7 @@ const navItems = [
 ];
 
 const shareUrl = typeof window !== "undefined" ? window.location.origin : "https://gemellodigitale.io";
-const shareTitle = "Gemello 3AI — Il tuo Gemello Digitale";
+const shareTitle = "Gemello AGI — Il tuo Gemello Digitale";
 
 const NativeBottomNav = () => {
   useIsNativeApp();

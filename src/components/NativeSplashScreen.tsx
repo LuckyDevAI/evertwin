@@ -32,7 +32,7 @@ const NativeSplashScreen = ({ onComplete }: NativeSplashScreenProps) => {
           {/* App Icon */}
           <motion.img
             src="/pwa-icon-512.png"
-            alt="Gemello 3AI"
+            alt="Gemello AGI"
             className="w-28 h-28 rounded-3xl shadow-2xl"
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -46,7 +46,7 @@ const NativeSplashScreen = ({ onComplete }: NativeSplashScreenProps) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.4 }}
           >
-            Gemello 3AI
+            Gemello AGI
           </motion.h1>
 
           {/* Tagline */}

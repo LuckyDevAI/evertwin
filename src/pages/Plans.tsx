@@ -9,7 +9,7 @@ const Plans = () => {
     <div className="min-h-screen bg-background relative">
       <SEOHead
         title="Piani e Abbonamenti"
-        description="Scegli il piano Gemello 3AI: dalla versione gratuita ai piani lifetime con storage fino a 1 TB."
+        description="Scegli il piano Gemello AGI: dalla versione gratuita ai piani lifetime con storage fino a 1 TB."
         path="/plans"
       />
       <StarfieldBackground />
