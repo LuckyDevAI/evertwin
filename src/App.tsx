@@ -11,6 +11,8 @@ import LegalGuard from "./components/LegalGuard";
 import PublicRoute from "./components/PublicRoute";
 import { useOneSignal } from "./hooks/useOneSignal";
 import { useSessionKeepAlive } from "./hooks/useSessionKeepAlive";
+import { useForceSync } from "./hooks/useForceSync";
+
 
 import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
@@ -146,6 +148,8 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
 const AppInner = () => {
   useOneSignal();
   useSessionKeepAlive();
+  useForceSync();
+
   useEffect(() => {
     // Global auth listener: ensures the 30-day rolling window is recorded
     // regardless of which route captures the OAuth callback (Apple/Google
