@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { forceAccountSync } from "@/lib/forceSync";
+import { flushPendingPreferences } from "@/lib/userPreferences";
+import { recordSessionStart } from "@/lib/authSession";
 
 /**
  * Forces a full account sync on every access:
