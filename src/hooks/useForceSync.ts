@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { forceAccountSync } from "@/lib/forceSync";
+import { flushPendingPreferences } from "@/lib/userPreferences";
+import { recordSessionStart } from "@/lib/authSession";
 
 /**
  * Forces a full account sync on every access:
@@ -17,19 +19,29 @@ export function useForceSync() {
       }
     });
 
-    // Returning to the app (native WebView / tab switch): throttled re-sync.
-    const onForeground = () => {
-      if (document.visibilityState === "visible") void forceAccountSync(60_000);
+    // Closing / backgrounding the app: flush every pending write to the cloud
+    // and keep the session timestamp fresh so the 30-day window survives.
+    const onClosing = () => {
+      recordSessionStart();
+      void flushPendingPreferences();
     };
-    document.addEventListener("visibilitychange", onForeground);
-    window.addEventListener("focus", onForeground);
-    window.addEventListener("pageshow", onForeground);
+
+    // Returning to the app (native WebView / tab switch): throttled re-sync.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void forceAccountSync(60_000);
+      else onClosing();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", () => void forceAccountSync(60_000));
+    window.addEventListener("pageshow", () => void forceAccountSync(60_000));
+    window.addEventListener("pagehide", onClosing);
+    window.addEventListener("beforeunload", onClosing);
 
     return () => {
       sub.subscription.unsubscribe();
-      document.removeEventListener("visibilitychange", onForeground);
-      window.removeEventListener("focus", onForeground);
-      window.removeEventListener("pageshow", onForeground);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onClosing);
+      window.removeEventListener("beforeunload", onClosing);
     };
   }, []);
 }

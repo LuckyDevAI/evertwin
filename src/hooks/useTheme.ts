@@ -338,7 +338,17 @@ export function useTheme() {
       }
     });
 
-    return () => subscription.unsubscribe();
+    // Applied when forceAccountSync pulls the theme from the account.
+    const onRemoteTheme = (e: Event) => {
+      const id = (e as CustomEvent).detail as ThemeId;
+      if (id && themes.some(t => t.id === id)) setCurrentTheme(id);
+    };
+    window.addEventListener('gemello-theme-change', onRemoteTheme);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener('gemello-theme-change', onRemoteTheme);
+    };
   }, [forcedMobilePreview]);
 
   const setTheme = (themeId: ThemeId) => {

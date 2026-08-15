@@ -79,16 +79,35 @@ export function writeLocal<T>(storageKey: string, value: T): void {
  * Persist locally (immediate) and to the cloud (debounced, best-effort).
  */
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const pending = new Map<string, unknown>();
 export function persist<T>(storageKey: string, prefKey: PrefKey, value: T, delay = 600): void {
   writeLocal(storageKey, value);
+  pending.set(prefKey, value);
   const existing = timers.get(prefKey);
   if (existing) clearTimeout(existing);
   timers.set(
     prefKey,
     setTimeout(() => {
       timers.delete(prefKey);
+      pending.delete(prefKey);
       void savePreference(prefKey, value).catch(() => {});
     }, delay),
+  );
+}
+
+/**
+ * Flush every debounced write immediately.
+ * Called when the app is closing / going to background so nothing is lost.
+ */
+export async function flushPendingPreferences(): Promise<void> {
+  const entries = Array.from(pending.entries());
+  pending.clear();
+  timers.forEach((t) => clearTimeout(t));
+  timers.clear();
+  await Promise.all(
+    entries.map(([key, value]) =>
+      savePreference(key as PrefKey, value).catch(() => {}),
+    ),
   );
 }
 

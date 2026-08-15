@@ -76,6 +76,26 @@ export async function forceAccountSync(minIntervalMs = 0): Promise<boolean> {
       );
     }
 
+    // Profile: theme + language follow the account across devices.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("theme, language")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (profile?.theme) {
+      localStorage.setItem("gemello-theme", profile.theme as string);
+      window.dispatchEvent(
+        new CustomEvent("gemello-theme-change", { detail: profile.theme }),
+      );
+    }
+    if (profile?.language) {
+      localStorage.setItem("gemello-language", profile.language as string);
+      window.dispatchEvent(
+        new CustomEvent("gemello-language-change", { detail: profile.language }),
+      );
+    }
+
     lastRun = Date.now();
     window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { userId } }));
     return true;
