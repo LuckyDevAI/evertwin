@@ -125,19 +125,6 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     ],
   },
   {
-    path: "/eula",
-    title: "EULA — Contratto di licenza | Gemello AGI",
-    description:
-      "Contratto di licenza con l'utente finale (EULA) di Gemello AGI: licenza d'uso, abbonamenti, contenuti generati, limitazioni di responsabilità e recesso.",
-    h1: "EULA di Gemello AGI",
-    body: [
-      "L'EULA concede una licenza d'uso personale, non esclusiva e non trasferibile dell'applicazione Gemello AGI.",
-      "Definisce le regole sui contenuti caricati dall'utente, la tolleranza zero verso contenuti illeciti o offensivi e la moderazione dei contenuti generati.",
-      "Descrive abbonamenti, rinnovi, recesso, cancellazione dell'account con eliminazione completa dei dati e limitazioni di responsabilità.",
-      "Per qualsiasi chiarimento sul contratto puoi scrivere a info@eternytwin.com.",
-    ],
-  },
-  {
     path: "/csae-policy",
     title: "Child Safety Standards Policy | Gemello AGI",
     description:
