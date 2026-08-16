@@ -88,4 +88,89 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       "Registrandoti sblocchi memorie, clonazione vocale, eredi digitali e sincronizzazione cloud su tutti i dispositivi.",
     ],
   },
+  {
+    path: "/install",
+    title: "Installa l'app web | Gemello AGI",
+    description:
+      "Come installare Gemello AGI come app su Windows, macOS, Linux, iPhone e Android: guida rapida all'installazione della web app.",
+    h1: "Installa Gemello AGI sul tuo dispositivo",
+    body: [
+      "Gemello AGI è una web app installabile: dal browser scegli \"Installa app\" o \"Aggiungi alla schermata Home\" e l'icona compare come una normale applicazione.",
+      "Su Windows, macOS e Linux l'app si apre in finestra dedicata, funziona offline per le funzioni locali e riceve gli aggiornamenti automaticamente.",
+      "Su iPhone e iPad usa Safari, poi Condividi e Aggiungi alla schermata Home; su Android usa Chrome e il menu Installa applicazione.",
+    ],
+  },
+  {
+    path: "/store",
+    title: "App Store e Google Play | Gemello AGI",
+    description:
+      "Gemello AGI sugli store: scarica l'app nativa per iPhone e iPad dall'App Store e per Android da Google Play, con acquisti in-app per lo spazio cloud.",
+    h1: "Gemello AGI su App Store e Google Play",
+    body: [
+      "L'app nativa di Gemello AGI è disponibile per iOS su App Store e per Android su Google Play.",
+      "Gli acquisti in-app servono esclusivamente ad ampliare lo spazio cloud dedicato a memorie, video e backup crittografati.",
+      "Tutte le funzioni restano sincronizzate tra app native, web app e desktop tramite il tuo account.",
+    ],
+  },
+  {
+    path: "/gift",
+    title: "Regala un abbonamento | Gemello AGI",
+    description:
+      "Regala Gemello AGI: invia un abbonamento via email a una persona cara e donale il suo gemello digitale con memorie, voce ed eredità digitale.",
+    h1: "Regala Gemello AGI",
+    body: [
+      "Con il regalo digitale puoi donare un abbonamento a Gemello AGI: inserisci l'email del destinatario e riceverà il codice per attivare il piano.",
+      "Il destinatario attiva il piano al primo accesso, senza carte di credito né rinnovi automatici.",
+      "È il modo più semplice per aiutare un familiare a conservare ricordi, voce e storia personale per le generazioni future.",
+    ],
+  },
+  {
+    path: "/eula",
+    title: "EULA — Contratto di licenza | Gemello AGI",
+    description:
+      "Contratto di licenza con l'utente finale (EULA) di Gemello AGI: licenza d'uso, abbonamenti, contenuti generati, limitazioni di responsabilità e recesso.",
+    h1: "EULA di Gemello AGI",
+    body: [
+      "L'EULA concede una licenza d'uso personale, non esclusiva e non trasferibile dell'applicazione Gemello AGI.",
+      "Definisce le regole sui contenuti caricati dall'utente, la tolleranza zero verso contenuti illeciti o offensivi e la moderazione dei contenuti generati.",
+      "Descrive abbonamenti, rinnovi, recesso, cancellazione dell'account con eliminazione completa dei dati e limitazioni di responsabilità.",
+      "Per qualsiasi chiarimento sul contratto puoi scrivere a info@eternytwin.com.",
+    ],
+  },
+  {
+    path: "/csae-policy",
+    title: "Child Safety Standards Policy | Gemello AGI",
+    description:
+      "Policy CSAE di Gemello AGI: tolleranza zero verso abusi e sfruttamento sessuale di minori, moderazione, segnalazioni e contatti dedicati.",
+    h1: "Child Safety Standards Policy (CSAE)",
+    body: [
+      "Gemello AGI applica una politica di tolleranza zero verso contenuti di abuso e sfruttamento sessuale di minori (CSAE).",
+      "Ogni contenuto pubblico è soggetto a moderazione e filtro automatico; gli account che violano la policy vengono chiusi immediatamente.",
+      "Le segnalazioni possono essere inviate a info@eternytwin.com e vengono gestite con priorità, con collaborazione alle autorità competenti.",
+    ],
+  },
+  {
+    path: "/delete-account",
+    title: "Eliminazione account e dati | Gemello AGI",
+    description:
+      "Come richiedere l'eliminazione dell'account Gemello AGI e la cancellazione definitiva di tutti i dati personali, memorie e backup.",
+    h1: "Eliminazione dell'account Gemello AGI",
+    body: [
+      "Puoi eliminare l'account direttamente dall'app: la cancellazione rimuove in modo definitivo memorie, media, campioni vocali e preferenze.",
+      "In alternativa invia la richiesta a info@eternytwin.com indicando l'email dell'account: la cancellazione avviene entro 30 giorni.",
+      "L'eliminazione è irreversibile e non dà diritto a rimborsi per gli abbonamenti già attivi.",
+    ],
+  },
+  {
+    path: "/sitemap",
+    title: "Mappa del sito | Gemello AGI",
+    description:
+      "Mappa del sito Gemello AGI: tutte le sezioni pubbliche, funzioni, piani, download, assistenza e documenti legali in un unico indice.",
+    h1: "Mappa del sito Gemello AGI",
+    body: [
+      "Sezioni principali: Home, Esplora le funzioni, Piani e prezzi, Scarica l'app, Installa la web app, Store.",
+      "Assistenza e informazioni: F.A.Q., Contatti, Regala un abbonamento.",
+      "Documenti legali: Privacy Policy ed EULA, Contratto di licenza, Child Safety Standards Policy, Eliminazione account.",
+    ],
+  },
 ];
