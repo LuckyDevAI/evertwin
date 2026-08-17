@@ -71,6 +71,9 @@ const prerenderPlugin = () => ({
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, "index.html"), html);
     }
+
+    // robots.txt allineato alle rotte prerenderizzate (sovrascrive la copia di public/)
+    fs.writeFileSync(path.join(outDir, "robots.txt"), buildRobotsTxt());
   },
 });
 
