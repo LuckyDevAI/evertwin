@@ -1,9 +1,31 @@
 User-agent: *
 Allow: /
 
-# Le pagine private (dashboard, admin, viewer eredi, reset password, abbonamenti)
-# usano <meta name="robots" content="noindex, nofollow"> direttamente nell'HTML.
-# NON le blocchiamo qui: Google deve poterle scansionare per leggere il noindex
-# e rimuoverle correttamente dall'indice.
+# Pagine pubbliche prerenderizzate (HTML statico indicizzabile):
+# /faq
+# /contact
+# /privacy-eula
+# /plans
+# /download
+# /explore
+# /install
+# /store
+# /gift
+# /csae-policy
+# /delete-account
+# /sitemap
+
+# Pagine private: restano scansionabili perché usano
+# <meta name="robots" content="noindex, nofollow"> nell'HTML,
+# così Google può leggerle e rimuoverle dall'indice.
+# /home
+# /backups
+# /viewer
+# /login
+# /reset-password
+# /admin
+# /manager
+# /subscriptions
+# /my-plan
 
 Sitemap: https://gemellodigitale.io/sitemap.xml
