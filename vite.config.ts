@@ -5,7 +5,26 @@ import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import fs from "fs";
-import { PRERENDER_ROUTES, SITE_URL } from "./prerender.config";
+import { PRERENDER_ROUTES, PRIVATE_PATHS, SITE_URL } from "./prerender.config";
+
+// robots.txt generato dalla stessa configurazione del prerender, così crawler,
+// sitemap e pagine pubbliche restano sempre coerenti.
+const buildRobotsTxt = () =>
+  [
+    "User-agent: *",
+    "Allow: /",
+    "",
+    "# Pagine pubbliche prerenderizzate (HTML statico indicizzabile):",
+    ...PRERENDER_ROUTES.map((route) => `# ${route.path}`),
+    "",
+    "# Pagine private: restano scansionabili perché usano",
+    '# <meta name="robots" content="noindex, nofollow"> nell\'HTML,',
+    "# così Google può leggerle e rimuoverle dall'indice.",
+    ...PRIVATE_PATHS.map((path) => `# ${path}`),
+    "",
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+    "",
+  ].join("\n");
 
 // Emits a real static HTML file per public route so crawlers get title,
 // description, canonical and readable content without executing JS.
