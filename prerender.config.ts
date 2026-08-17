@@ -14,6 +14,22 @@ export interface PrerenderRoute {
 
 export const SITE_URL = "https://gemellodigitale.io";
 
+/**
+ * Percorsi privati/tecnici: restano crawlabili (hanno <meta robots="noindex">)
+ * ma non vengono prerenderizzati né inseriti nella sitemap.
+ */
+export const PRIVATE_PATHS = [
+  "/home",
+  "/backups",
+  "/viewer",
+  "/login",
+  "/reset-password",
+  "/admin",
+  "/manager",
+  "/subscriptions",
+  "/my-plan",
+];
+
 export const PRERENDER_ROUTES: PrerenderRoute[] = [
   {
     path: "/faq",
