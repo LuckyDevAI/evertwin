@@ -42,6 +42,10 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="/#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
               <li><a href="/plans" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
+              <li><a href="/download" className="hover:text-foreground transition-colors">Scarica l'app</a></li>
+              <li><a href="/explore" className="hover:text-foreground transition-colors">Esplora le funzioni</a></li>
+              <li><a href="/install" className="hover:text-foreground transition-colors">Installa la web app</a></li>
+              <li><a href="/store" className="hover:text-foreground transition-colors">App Store e Google Play</a></li>
             </ul>
           </div>
 
@@ -49,6 +53,9 @@ const Footer = () => {
             <h4 className="font-display font-semibold mb-4 text-vivid-green">{t('footer.company')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="/contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
+              <li><a href="/faq" className="hover:text-foreground transition-colors">Domande frequenti</a></li>
+              <li><a href="/gift" className="hover:text-foreground transition-colors">Regala un abbonamento</a></li>
+              <li><a href="/sitemap" className="hover:text-foreground transition-colors">Mappa del sito</a></li>
               <li><a href="/home" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
             </ul>
           </div>
@@ -59,9 +66,11 @@ const Footer = () => {
               <li><a href="/privacy-eula#privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
               <li><a href="/privacy-eula#terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
               <li><a href="/privacy-eula#eula" className="hover:text-foreground transition-colors">EULA</a></li>
-              
+              <li><a href="/csae-policy" className="hover:text-foreground transition-colors">Child Safety Policy</a></li>
+              <li><a href="/delete-account" className="hover:text-foreground transition-colors">Eliminazione account</a></li>
             </ul>
           </div>
+
         </div>
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
