@@ -484,6 +484,38 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       ) : (
         <>
 
+      {/* Passkey: metodo di accesso predefinito quando disponibile.
+          Web desktop/mobile + native (bridge WebToNative, iOS incluso se esposto). */}
+      {isLogin && (passkeyAvailable || nativePasskeyReady) && (
+        <div className="mb-6 space-y-2">
+          <Button
+            type="button"
+            variant="glow"
+            className="w-full h-12"
+            onClick={handleBiometricLogin}
+            disabled={loading || socialLoading !== null || biometricLoading}
+          >
+            {biometricLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <Fingerprint className="h-5 w-5 mr-2" />
+            )}
+            Accedi con passkey
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Consigliato: Face ID, Touch ID o impronta, senza password
+          </p>
+          <div className="relative pt-2">
+            <div className="absolute inset-0 flex items-center pt-2">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">oppure</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Social Login Buttons */}
       <div className="space-y-3 mb-6">
         {/* Google Login — hidden on any iOS device (Google blocks OAuth in iOS WebViews) */}
