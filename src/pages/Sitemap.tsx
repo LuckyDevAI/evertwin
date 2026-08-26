@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Map, ExternalLink, Lock } from "lucide-react";
+import { ArrowLeft, Map, ExternalLink } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 
