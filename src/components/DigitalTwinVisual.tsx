@@ -3,6 +3,7 @@ import { Activity, Cpu, Database, Wifi, Camera, Loader2, Trash2, RefreshCw } fro
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { resolveAvatarUrl } from "@/lib/avatarUrl";
 
 const ACCEPTED_FORMATS = ".jpeg,.jpg,.png,.gif";
 const MAX_SIZE_MB = 5;
@@ -25,7 +26,7 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id)
         .single();
 
-      if (data?.avatar_url) setAvatarUrl(data.avatar_url);
+      if (data?.avatar_url) setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
     };
     fetchAvatar();
   }, []);
@@ -57,19 +58,15 @@ const DigitalTwinVisual = () => {
         .upload(fileName, file, { upsert: true });
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("profile-avatars")
-        .getPublicUrl(fileName);
-
-      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      const signedUrl = await resolveAvatarUrl(fileName);
 
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ avatar_url: publicUrl })
+        .update({ avatar_url: fileName })
         .eq("user_id", user.id);
       if (updateError) throw updateError;
 
-      setAvatarUrl(publicUrl);
+      setAvatarUrl(signedUrl);
       toast.success("Foto del Gemello aggiornata!");
     } catch (error: any) {
       console.error("Upload error:", error);
