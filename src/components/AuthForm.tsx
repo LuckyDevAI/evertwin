@@ -527,24 +527,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Passkey / biometria: web desktop + mobile browser e Android nativo.
-          Escluso su iOS nativo (nessun bridge Passkey nel wrapper). */}
-      {isLogin && !isNativeIOS && (passkeyAvailable || (isNative && nativePasskeyReady)) && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full mb-6 border-primary/30 hover:bg-primary/10"
-          onClick={handleBiometricLogin}
-          disabled={loading || socialLoading !== null || biometricLoading}
-        >
-          {biometricLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          ) : (
-            <Fingerprint className="h-5 w-5 mr-2 text-primary" />
-          )}
-          Accedi con passkey
-        </Button>
-      )}
+
 
       {/* Divider */}
       <div className="relative mb-6">
