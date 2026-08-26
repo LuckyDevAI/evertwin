@@ -80,16 +80,16 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
-  // Passkey disponibili su web desktop + mobile browser e su Android nativo
-  // (bridge WebToNative). iOS nativo resta escluso: il wrapper non espone
-  // il bridge Passkey e WebAuthn nella WebView fallisce sempre.
+  // Passkey disponibili su web desktop + mobile browser e su native
+  // (bridge WebToNative). Su iOS nativo il pulsante compare solo se il
+  // wrapper espone il bridge Passkey (build con registerPasskey/authenticatePasskey).
   useEffect(() => {
     let cancelled = false;
-    if (isNative && !isNativeIOS) {
-      setNativePasskeyReady(hasNativePasskeySupport());
-    }
+    const nativeReady = isNative ? hasNativePasskeySupport() : false;
+    setNativePasskeyReady(nativeReady);
     if (isNativeIOS) {
-      setPasskeyAvailable(false);
+      // WebAuthn nella WebView iOS fallisce: solo il bridge nativo è valido.
+      setPasskeyAvailable(nativeReady);
       return;
     }
     // Mostra il pulsante ogni volta che il browser supporta WebAuthn
@@ -484,6 +484,38 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       ) : (
         <>
 
+      {/* Passkey: metodo di accesso predefinito quando disponibile.
+          Web desktop/mobile + native (bridge WebToNative, iOS incluso se esposto). */}
+      {isLogin && (passkeyAvailable || nativePasskeyReady) && (
+        <div className="mb-6 space-y-2">
+          <Button
+            type="button"
+            variant="glow"
+            className="w-full h-12"
+            onClick={handleBiometricLogin}
+            disabled={loading || socialLoading !== null || biometricLoading}
+          >
+            {biometricLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <Fingerprint className="h-5 w-5 mr-2" />
+            )}
+            Accedi con passkey
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Consigliato: Face ID, Touch ID o impronta, senza password
+          </p>
+          <div className="relative pt-2">
+            <div className="absolute inset-0 flex items-center pt-2">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">oppure</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Social Login Buttons */}
       <div className="space-y-3 mb-6">
         {/* Google Login — hidden on any iOS device (Google blocks OAuth in iOS WebViews) */}
@@ -527,24 +559,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         </Button>
       </div>
 
-      {/* Passkey / biometria: web desktop + mobile browser e Android nativo.
-          Escluso su iOS nativo (nessun bridge Passkey nel wrapper). */}
-      {isLogin && !isNativeIOS && (passkeyAvailable || (isNative && nativePasskeyReady)) && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full mb-6 border-primary/30 hover:bg-primary/10"
-          onClick={handleBiometricLogin}
-          disabled={loading || socialLoading !== null || biometricLoading}
-        >
-          {biometricLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          ) : (
-            <Fingerprint className="h-5 w-5 mr-2 text-primary" />
-          )}
-          Accedi con passkey
-        </Button>
-      )}
+
 
       {/* Divider */}
       <div className="relative mb-6">
