@@ -1,1 +1,7 @@
-/*    /index.html   200
+/landing          /              301
+/privacy          /privacy-eula  301
+/privacy-terms    /privacy-eula  301
+/privacy-policy   /privacy-eula  301
+/eula             /privacy-eula  301
+
+/*                /index.html    200

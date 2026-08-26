@@ -31,8 +31,8 @@ const Footer = () => {
               La piattaforma leader per i gemelli digitali in Italia.
             </p>
             <div className="flex flex-col gap-1">
-              <a href="/home" className="text-sm text-primary hover:text-foreground transition-colors">🏠 Home</a>
               <a href="/" className="text-sm text-primary hover:text-foreground transition-colors">🌐 Landing Page</a>
+              <a href="/download" className="text-sm text-primary hover:text-foreground transition-colors">⬇️ Download</a>
             </div>
           </div>
 
@@ -56,7 +56,7 @@ const Footer = () => {
               <li><a href="/faq" className="hover:text-foreground transition-colors">Domande frequenti</a></li>
               <li><a href="/gift" className="hover:text-foreground transition-colors">Regala un abbonamento</a></li>
               <li><a href="/sitemap" className="hover:text-foreground transition-colors">Mappa del sito</a></li>
-              <li><a href="/home" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
+              <li><a href="/contact" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
             </ul>
           </div>
 

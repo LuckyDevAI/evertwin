@@ -32,6 +32,18 @@ export const PRIVATE_PATHS = [
 
 export const PRERENDER_ROUTES: PrerenderRoute[] = [
   {
+    path: "/",
+    title: "Gemello AGI – Preserva la Tua Identità per Sempre",
+    description:
+      "Gemello AGI: il tuo gemello digitale. Archivia memorie, clona la voce e lascia un'eredità digitale sicura alle generazioni future.",
+    h1: "Gemello AGI: il tuo gemello digitale per sempre",
+    body: [
+      "Gemello AGI conserva ricordi, voce, preferenze e contenuti personali in un gemello digitale accessibile dal tuo account.",
+      "La piattaforma unisce memoria AI, agenda, gestione del tempo, backup crittografati, eredi digitali e sincronizzazione tra web app, desktop e app native.",
+      "Puoi iniziare gratis, esplorare le funzioni pubbliche e poi scegliere il piano cloud più adatto al tuo archivio personale.",
+    ],
+  },
+  {
     path: "/faq",
     title: "F.A.Q. — Domande frequenti | Gemello AGI",
     description:

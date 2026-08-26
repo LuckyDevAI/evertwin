@@ -1,6 +1,6 @@
 # Gemello AGI
 
-> Gemello AGI è il tuo gemello digitale: archivia memorie, clona la voce, gestisci agenda, salute ed eredità digitale per le generazioni future. Disponibile come web app e app native iOS/Android.
+> Gemello AGI è il tuo gemello digitale: archivia memorie, clona la voce, gestisci agenda, tempo ed eredità digitale per le generazioni future. Disponibile come web app e app native iOS/Android.
 
 ## Pages
 
@@ -14,7 +14,3 @@
 - [CSAE Policy](/csae-policy): Politica di tolleranza zero per la sicurezza dei minori.
 - [Gift](/gift): Regala un abbonamento Gemello AGI a una persona cara.
 - [Sitemap](/sitemap): Mappa completa delle pagine del sito.
-
-## Optional
-
-- [EULA](/eula): End User License Agreement.

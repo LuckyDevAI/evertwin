@@ -36,6 +36,13 @@ const prerenderPlugin = () => ({
     const shellPath = path.join(outDir, "index.html");
     if (!fs.existsSync(shellPath)) return;
     const shell = fs.readFileSync(shellPath, "utf-8");
+    const escapeHtml = (value: string) =>
+      value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
     for (const route of PRERENDER_ROUTES) {
       const canonical = `${SITE_URL}${route.path}`;
@@ -62,9 +69,9 @@ const prerenderPlugin = () => ({
           `<meta data-rh="true" property="og:url" content="${canonical}" />`,
         );
 
-      const staticBlock = `<div id="seo-prerender" style="position:absolute;left:-9999px;top:0;"><h1>${route.h1}</h1>${route.body
-        .map((paragraph) => `<p>${paragraph}</p>`)
-        .join("")}</div>`;
+      const staticBlock = `<main id="seo-prerender" aria-label="Contenuto statico della pagina"><h1>${escapeHtml(route.h1)}</h1>${route.body
+        .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+        .join("")}</main>`;
       html = html.replace("</body>", `${staticBlock}</body>`);
 
       const dir = path.join(outDir, route.path.replace(/^\//, ""));
