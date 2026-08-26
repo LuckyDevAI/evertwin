@@ -80,16 +80,16 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     if (savedEmail && !email) setEmail(savedEmail);
   }, []);
 
-  // Passkey disponibili su web desktop + mobile browser e su Android nativo
-  // (bridge WebToNative). iOS nativo resta escluso: il wrapper non espone
-  // il bridge Passkey e WebAuthn nella WebView fallisce sempre.
+  // Passkey disponibili su web desktop + mobile browser e su native
+  // (bridge WebToNative). Su iOS nativo il pulsante compare solo se il
+  // wrapper espone il bridge Passkey (build con registerPasskey/authenticatePasskey).
   useEffect(() => {
     let cancelled = false;
-    if (isNative && !isNativeIOS) {
-      setNativePasskeyReady(hasNativePasskeySupport());
-    }
+    const nativeReady = isNative ? hasNativePasskeySupport() : false;
+    setNativePasskeyReady(nativeReady);
     if (isNativeIOS) {
-      setPasskeyAvailable(false);
+      // WebAuthn nella WebView iOS fallisce: solo il bridge nativo è valido.
+      setPasskeyAvailable(nativeReady);
       return;
     }
     // Mostra il pulsante ogni volta che il browser supporta WebAuthn
