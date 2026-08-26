@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatarUrl } from "@/lib/avatarUrl";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
@@ -336,7 +337,7 @@ const Home = () => {
         .eq("user_id", user.id)
         .single();
       if (data) {
-        setProfileData({ first_name: data.first_name, last_name: data.last_name, relationship: data.relationship, avatar_url: data.avatar_url });
+        setProfileData({ first_name: data.first_name, last_name: data.last_name, relationship: data.relationship, avatar_url: await resolveAvatarUrl(data.avatar_url) });
       }
     };
     fetchProfile();

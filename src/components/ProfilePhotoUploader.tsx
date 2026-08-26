@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { Camera, Loader2, Upload, User, Trash2 } from "lucide-react";
+import { resolveAvatarUrl } from "@/lib/avatarUrl";
 
 const ProfilePhotoUploader = () => {
   const [loading, setLoading] = useState(true);
@@ -30,7 +31,7 @@ const ProfilePhotoUploader = () => {
       if (error && error.code !== "PGRST116") throw error;
       
       if (data) {
-        setAvatarUrl(data.avatar_url);
+        setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
         setDisplayName(data.display_name);
       }
     } catch (error) {
@@ -109,18 +110,13 @@ const ProfilePhotoUploader = () => {
 
       console.log("Upload: success, path:", uploadData?.path);
 
-      // Get public URL
-      const { data: urlData } = supabase.storage
-        .from("profile-avatars")
-        .getPublicUrl(fileName);
+      // Il bucket è privato: salviamo il path e generiamo un URL firmato
+      const signedUrl = await resolveAvatarUrl(fileName);
 
-      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
-      console.log("Upload: public URL:", publicUrl);
-
-      // Update profile with avatar URL
+      // Update profile with avatar path
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ avatar_url: publicUrl })
+        .update({ avatar_url: fileName })
         .eq("user_id", user.id);
 
       if (updateError) {
@@ -130,7 +126,7 @@ const ProfilePhotoUploader = () => {
         return;
       }
 
-      setAvatarUrl(publicUrl);
+      setAvatarUrl(signedUrl);
       toast.success("Foto profilo aggiornata!");
     } catch (error: any) {
       console.error("Upload catch error:", error?.message, error?.statusCode, JSON.stringify(error));

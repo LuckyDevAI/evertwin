@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatarUrl } from "@/lib/avatarUrl";
 import { useLanguage } from "@/hooks/useLanguage";
 import { Loader2, Users, ChevronDown, ChevronUp, User, Crown, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ const FamilyTreeVisualization = () => {
         name: profile?.display_name || profile?.first_name || null,
         relationship: null,
         type: "self",
-        avatarUrl: profile?.avatar_url,
+        avatarUrl: await resolveAvatarUrl(profile?.avatar_url),
       });
 
       // Fetch heirs (people I designated)

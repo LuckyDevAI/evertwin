@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveAvatarUrl } from '@/lib/avatarUrl';
 
 /**
  * Dynamically sets the browser favicon and apple-touch-icon
@@ -38,7 +39,8 @@ export function useDynamicFavicon() {
         .single();
 
       if (data?.avatar_url) {
-        setIcon(data.avatar_url);
+        const signed = await resolveAvatarUrl(data.avatar_url);
+        if (signed) setIcon(signed);
       }
     };
 
