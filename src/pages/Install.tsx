@@ -51,17 +51,17 @@ const Install = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <SEOHead
         title="Installa l'App"
-        description="Installa Gemello AI come app dal browser. Funziona offline, veloce e sempre aggiornata."
+        description="Installa Gemello AGI come app dal browser. Funziona offline, veloce e sempre aggiornata."
         path="/install"
       />
       <div className="max-w-md w-full space-y-8 text-center">
         <div>
           <img
             src="/pwa-icon-512.png"
-            alt="EternyTwin"
+            alt="Gemello AGI"
             className="w-24 h-24 mx-auto rounded-2xl shadow-lg mb-4"
           />
-          <h1 className="font-display text-2xl font-bold">Installa EternyTwin</h1>
+          <h1 className="font-display text-2xl font-bold">Installa Gemello AGI</h1>
           <p className="text-muted-foreground mt-2">
             Installa l'app sulla tua home screen per un accesso rapido e un'esperienza migliore.
           </p>
@@ -75,7 +75,7 @@ const Install = () => {
             </div>
             <div>
               <Button onClick={() => navigate("/home")} className="w-full">
-                Apri EternyTwin
+                Apri Gemello AGI
               </Button>
             </div>
           </div>
@@ -118,8 +118,8 @@ const Install = () => {
           Dopo l'installazione, la tua foto profilo diventerà l'icona dell'app.
         </p>
 
-        <Button variant="ghost" size="sm" onClick={() => navigate("/home")}>
-          Torna alla dashboard
+        <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
+          Torna alla pagina principale
         </Button>
       </div>
       <AppFooter />

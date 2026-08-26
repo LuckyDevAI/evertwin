@@ -5,18 +5,18 @@ import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 
 const pages = [
-  { path: "/", label: "Landing Page", description: "Pagina di atterraggio principale", public: true },
-  { path: "/explore", label: "Esplora (senza account)", description: "Giochi, timer, workout e assistenti AI senza registrazione", public: true },
-  { path: "/home", label: "Dashboard", description: "Dashboard personale del gemello digitale", public: false },
-  { path: "/faq", label: "F.A.Q.", description: "Domande frequenti e assistenza", public: true },
-  { path: "/plans", label: "Piani", description: "Piani di abbonamento disponibili", public: true },
-  { path: "/store", label: "Store", description: "Scarica l'app per il tuo dispositivo", public: true },
-  { path: "/install", label: "Installazione", description: "Guida all'installazione dell'app", public: true },
-  { path: "/backups", label: "Storage & Backup", description: "Gestisci spazio e backup dei dati", public: false },
-  { path: "/contact", label: "Contatti", description: "Come raggiungerci", public: true },
-  { path: "/privacy-eula", label: "Privacy, Termini & EULA", description: "Informativa privacy, termini e licenza d'uso", public: true },
-  { path: "/csae-policy", label: "CSAE Policy", description: "Politica sulla sicurezza dei minori", public: true },
-  { path: "/viewer", label: "Visualizzatore Eredi", description: "Accesso per gli eredi digitali", public: false },
+  { path: "/", label: "Landing Page", description: "Pagina di atterraggio principale" },
+  { path: "/download", label: "Download", description: "Scarica l'app e prova gratis Gemello AGI" },
+  { path: "/explore", label: "Esplora", description: "Giochi, timer, workout e assistenti AI senza registrazione" },
+  { path: "/plans", label: "Piani", description: "Piani di abbonamento disponibili" },
+  { path: "/faq", label: "F.A.Q.", description: "Domande frequenti e assistenza" },
+  { path: "/install", label: "Installazione", description: "Guida all'installazione dell'app" },
+  { path: "/store", label: "Store", description: "Scarica l'app per il tuo dispositivo" },
+  { path: "/contact", label: "Contatti", description: "Come raggiungerci" },
+  { path: "/gift", label: "Gift", description: "Regala un abbonamento Gemello AGI" },
+  { path: "/privacy-eula", label: "Privacy, Termini & EULA", description: "Informativa privacy, termini e licenza d'uso" },
+  { path: "/delete-account", label: "Eliminazione account", description: "Richiesta di cancellazione account e dati" },
+  { path: "/csae-policy", label: "CSAE Policy", description: "Politica sulla sicurezza dei minori" },
 ];
 
 const Sitemap = () => {
@@ -26,7 +26,7 @@ const Sitemap = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Sitemap"
-        description="Mappa completa delle pagine pubbliche e private di Gemello AGI."
+          description="Mappa completa delle pagine pubbliche indicizzabili di Gemello AGI."
         path="/sitemap"
       />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
@@ -55,9 +55,6 @@ const Sitemap = () => {
                   <span className="font-medium text-foreground group-hover:text-primary transition-colors">
                     {page.label}
                   </span>
-                  {!page.public && (
-                    <Lock className="h-3 w-3 text-muted-foreground" />
-                  )}
                 </div>
                 <p className="text-xs text-muted-foreground truncate">{page.description}</p>
               </div>
