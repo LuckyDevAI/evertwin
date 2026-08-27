@@ -59,7 +59,7 @@ const DigitalTwinVisual = () => {
         .upload(fileName, file, { upsert: true });
       if (uploadError) throw uploadError;
 
-      const signedUrl = await resolveAvatarUrl(fileName);
+      invalidateAvatarUrl(fileName);
 
       const { error: updateError } = await supabase
         .from("profiles")
@@ -67,7 +67,7 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id);
       if (updateError) throw updateError;
 
-      setAvatarUrl(signedUrl);
+      setAvatarPath(fileName);
       toast.success("Foto del Gemello aggiornata!");
     } catch (error: any) {
       console.error("Upload error:", error);
