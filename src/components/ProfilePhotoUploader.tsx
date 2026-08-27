@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { Camera, Loader2, Upload, User, Trash2 } from "lucide-react";
-import { resolveAvatarUrl } from "@/lib/avatarUrl";
+import { useSignedAvatarUrl, invalidateAvatarUrl } from "@/lib/avatarUrl";
 
 const ProfilePhotoUploader = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
