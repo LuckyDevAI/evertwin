@@ -112,7 +112,7 @@ const ProfilePhotoUploader = () => {
       console.log("Upload: success, path:", uploadData?.path);
 
       // Il bucket è privato: salviamo il path e generiamo un URL firmato
-      const signedUrl = await resolveAvatarUrl(fileName);
+      invalidateAvatarUrl(fileName);
 
       // Update profile with avatar path
       const { error: updateError } = await supabase
