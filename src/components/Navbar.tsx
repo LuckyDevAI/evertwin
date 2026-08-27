@@ -51,7 +51,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           <div className="flex items-center gap-2">
             {avatarUrl ? (
               <div className="w-[50px] h-[50px] rounded-full overflow-hidden flex-shrink-0 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                <img src={avatarUrl} alt="Profilo" className="w-full h-full object-cover" />
+                <img src={avatarUrl} alt="Profilo" onError={refreshAvatar} className="w-full h-full object-cover" />
               </div>
             ) : (
               <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
