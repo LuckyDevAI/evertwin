@@ -9,7 +9,8 @@ const ACCEPTED_FORMATS = ".jpeg,.jpg,.png,.gif";
 const MAX_SIZE_MB = 5;
 
 const DigitalTwinVisual = () => {
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const [uploading, setUploading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,7 +27,7 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id)
         .single();
 
-      if (data?.avatar_url) setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+      setAvatarPath(data?.avatar_url ?? null);
     };
     fetchAvatar();
   }, []);
