@@ -13,7 +13,8 @@ interface NavbarProps {
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -25,9 +26,9 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           .select("avatar_url")
           .eq("user_id", session.user.id)
           .single();
-        if (data?.avatar_url) setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+        setAvatarPath(data?.avatar_url ?? null);
       } else {
-        setAvatarUrl(null);
+        setAvatarPath(null);
       }
     };
     supabase.auth.getSession().then(({ data: { session } }) => loadSession(session));
