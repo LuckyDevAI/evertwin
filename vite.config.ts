@@ -164,7 +164,9 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // Modelli AI locali (WebLLM/onnx): caricati on-demand, mai precacheati
         globIgnores: ["**/index--*.js", "**/italian-words-*.js", "**/*.wasm", "**/transformers.web-*.js"],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB: evita cache/bitmap enormi su Android
+        // 4 MB in produzione (build minificata). In dev il bundle non è minificato
+        // e supererebbe il limite facendo fallire la build.
+        maximumFileSizeToCacheInBytes: mode === "production" ? 4 * 1024 * 1024 : 12 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/msvftyilkmzpkkmkkses\.supabase\.co\/storage\/.*/i,
