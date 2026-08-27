@@ -127,7 +127,7 @@ const ProfilePhotoUploader = () => {
         return;
       }
 
-      setAvatarUrl(signedUrl);
+      setAvatarPath(fileName);
       toast.success("Foto profilo aggiornata!");
     } catch (error: any) {
       console.error("Upload catch error:", error?.message, error?.statusCode, JSON.stringify(error));
