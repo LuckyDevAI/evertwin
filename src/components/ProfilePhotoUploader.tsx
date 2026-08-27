@@ -32,7 +32,7 @@ const ProfilePhotoUploader = () => {
       if (error && error.code !== "PGRST116") throw error;
       
       if (data) {
-        setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+        setAvatarPath(data.avatar_url ?? null);
         setDisplayName(data.display_name);
       }
     } catch (error) {
