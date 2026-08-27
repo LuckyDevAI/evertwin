@@ -205,7 +205,7 @@ const ProfilePhotoUploader = () => {
         <div className="relative">
           <Avatar className="h-40 w-40 border-4 border-primary/30 rounded-2xl">
             {avatarUrl ? (
-              <AvatarImage src={avatarUrl} alt="Foto profilo" className="object-cover" />
+              <AvatarImage src={avatarUrl} alt="Foto profilo" onError={refreshAvatar} className="object-cover" />
             ) : null}
             <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-4xl font-display rounded-2xl">
               {getInitials()}
