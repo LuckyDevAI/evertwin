@@ -1,4 +1,4 @@
-import { KokoroTTS } from "kokoro-js";
+import type { KokoroTTS } from "kokoro-js";
 
 let ttsPipeline: KokoroTTS | null = null;
 let loading = false;
@@ -15,6 +15,7 @@ export async function loadTTS(): Promise<KokoroTTS> {
     const cfg = (await import("../config/voice-config.json")).default;
     const model = cfg.models.textToSpeech;
 
+    const { KokoroTTS } = await import("kokoro-js");
     ttsPipeline = await KokoroTTS.from_pretrained(model.modelId, {
       dtype: model.dtype as "q8" | "fp32" | "fp16" | "q4" | "q4f16",
       device: "wasm",
