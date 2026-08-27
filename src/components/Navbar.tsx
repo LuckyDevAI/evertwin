@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import ThemeSelector from "./ThemeSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatarUrl } from "@/lib/avatarUrl";
+import { useSignedAvatarUrl } from "@/lib/avatarUrl";
 
 interface NavbarProps {
   onAccediClick?: () => void;
@@ -13,7 +13,8 @@ interface NavbarProps {
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -25,9 +26,9 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           .select("avatar_url")
           .eq("user_id", session.user.id)
           .single();
-        if (data?.avatar_url) setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+        setAvatarPath(data?.avatar_url ?? null);
       } else {
-        setAvatarUrl(null);
+        setAvatarPath(null);
       }
     };
     supabase.auth.getSession().then(({ data: { session } }) => loadSession(session));
@@ -50,7 +51,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
           <div className="flex items-center gap-2">
             {avatarUrl ? (
               <div className="w-[50px] h-[50px] rounded-full overflow-hidden flex-shrink-0 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                <img src={avatarUrl} alt="Profilo" className="w-full h-full object-cover" />
+                <img src={avatarUrl} alt="Profilo" onError={refreshAvatar} className="w-full h-full object-cover" />
               </div>
             ) : (
               <div className="h-8 w-8 rounded-lg bg-gradient-primary" />

@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { Camera, Loader2, Upload, User, Trash2 } from "lucide-react";
-import { resolveAvatarUrl } from "@/lib/avatarUrl";
+import { useSignedAvatarUrl, invalidateAvatarUrl } from "@/lib/avatarUrl";
 
 const ProfilePhotoUploader = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -31,7 +32,7 @@ const ProfilePhotoUploader = () => {
       if (error && error.code !== "PGRST116") throw error;
       
       if (data) {
-        setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+        setAvatarPath(data.avatar_url ?? null);
         setDisplayName(data.display_name);
       }
     } catch (error) {
@@ -111,7 +112,7 @@ const ProfilePhotoUploader = () => {
       console.log("Upload: success, path:", uploadData?.path);
 
       // Il bucket è privato: salviamo il path e generiamo un URL firmato
-      const signedUrl = await resolveAvatarUrl(fileName);
+      invalidateAvatarUrl(fileName);
 
       // Update profile with avatar path
       const { error: updateError } = await supabase
@@ -126,7 +127,7 @@ const ProfilePhotoUploader = () => {
         return;
       }
 
-      setAvatarUrl(signedUrl);
+      setAvatarPath(fileName);
       toast.success("Foto profilo aggiornata!");
     } catch (error: any) {
       console.error("Upload catch error:", error?.message, error?.statusCode, JSON.stringify(error));
@@ -161,7 +162,8 @@ const ProfilePhotoUploader = () => {
 
       if (updateError) throw updateError;
 
-      setAvatarUrl(null);
+      invalidateAvatarUrl(avatarPath);
+      setAvatarPath(null);
       toast.success("Foto profilo rimossa");
     } catch (error: any) {
       console.error("Error removing avatar:", error);
@@ -203,7 +205,7 @@ const ProfilePhotoUploader = () => {
         <div className="relative">
           <Avatar className="h-40 w-40 border-4 border-primary/30 rounded-2xl">
             {avatarUrl ? (
-              <AvatarImage src={avatarUrl} alt="Foto profilo" className="object-cover" />
+              <AvatarImage src={avatarUrl} alt="Foto profilo" onError={refreshAvatar} className="object-cover" />
             ) : null}
             <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-4xl font-display rounded-2xl">
               {getInitials()}

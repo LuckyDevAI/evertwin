@@ -3,13 +3,14 @@ import { Activity, Cpu, Database, Wifi, Camera, Loader2, Trash2, RefreshCw } fro
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { resolveAvatarUrl } from "@/lib/avatarUrl";
+import { useSignedAvatarUrl, invalidateAvatarUrl } from "@/lib/avatarUrl";
 
 const ACCEPTED_FORMATS = ".jpeg,.jpg,.png,.gif";
 const MAX_SIZE_MB = 5;
 
 const DigitalTwinVisual = () => {
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const [uploading, setUploading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,7 +27,7 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id)
         .single();
 
-      if (data?.avatar_url) setAvatarUrl(await resolveAvatarUrl(data.avatar_url));
+      setAvatarPath(data?.avatar_url ?? null);
     };
     fetchAvatar();
   }, []);
@@ -58,7 +59,7 @@ const DigitalTwinVisual = () => {
         .upload(fileName, file, { upsert: true });
       if (uploadError) throw uploadError;
 
-      const signedUrl = await resolveAvatarUrl(fileName);
+      invalidateAvatarUrl(fileName);
 
       const { error: updateError } = await supabase
         .from("profiles")
@@ -66,7 +67,7 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id);
       if (updateError) throw updateError;
 
-      setAvatarUrl(signedUrl);
+      setAvatarPath(fileName);
       toast.success("Foto del Gemello aggiornata!");
     } catch (error: any) {
       console.error("Upload error:", error);
@@ -94,7 +95,8 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id);
       if (updateError) throw updateError;
 
-      setAvatarUrl(null);
+      invalidateAvatarUrl(avatarPath);
+      setAvatarPath(null);
       toast.success("Foto del Gemello rimossa");
     } catch (error: any) {
       console.error("Remove error:", error);
@@ -130,6 +132,7 @@ const DigitalTwinVisual = () => {
           <img
             src={avatarUrl}
             alt="Gemello Digitale"
+            onError={refreshAvatar}
             className="w-full h-full object-cover"
           />
         ) : (
