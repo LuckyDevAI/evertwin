@@ -95,7 +95,8 @@ const DigitalTwinVisual = () => {
         .eq("user_id", user.id);
       if (updateError) throw updateError;
 
-      setAvatarUrl(null);
+      invalidateAvatarUrl(avatarPath);
+      setAvatarPath(null);
       toast.success("Foto del Gemello rimossa");
     } catch (error: any) {
       console.error("Remove error:", error);
