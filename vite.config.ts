@@ -162,6 +162,8 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // Modelli AI locali (WebLLM/onnx): caricati on-demand, mai precacheati
+        globIgnores: ["**/index--*.js", "**/italian-words-*.js", "**/*.wasm", "**/transformers.web-*.js"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB: evita cache/bitmap enormi su Android
         runtimeCaching: [
           {
