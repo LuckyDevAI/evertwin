@@ -197,7 +197,7 @@ export default defineConfig(({ mode }) => ({
           if (id.includes("three") || id.includes("@react-three")) return "vendor-three";
           if (id.includes("recharts") || id.includes("d3-")) return "vendor-charts";
           if (id.includes("@radix-ui")) return "vendor-ui";
-          return "vendor";
+          // il resto resta nei chunk dinamici: caricato solo quando serve
         },
       },
     },
