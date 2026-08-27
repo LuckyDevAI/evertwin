@@ -1,4 +1,3 @@
-import { pipeline } from "@huggingface/transformers";
 
 let sttPipeline: any = null;
 let loading = false;
@@ -16,6 +15,7 @@ export async function loadSTT() {
     const cfg = (await import("../config/voice-config.json")).default;
     const model = cfg.models.speechToText;
 
+    const { pipeline } = await import("@huggingface/transformers");
     sttPipeline = await pipeline(
       "automatic-speech-recognition",
       model.modelId,
