@@ -162,7 +162,7 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MB
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB: evita cache/bitmap enormi su Android
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/msvftyilkmzpkkmkkses\.supabase\.co\/storage\/.*/i,
@@ -170,8 +170,10 @@ export default defineConfig(({ mode }) => ({
             options: {
               cacheName: "supabase-storage-cache",
               expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
+                // Requisiti qualità Google Play: meno bitmap in memoria/cache
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 3, // 3 days
+                purgeOnQuotaError: true,
               },
             },
           },
@@ -179,6 +181,31 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ].filter(Boolean),
+  build: {
+    target: "es2020",
+    cssCodeSplit: true,
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // Chunk splitting: riduce il picco di memoria di parsing su Android
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router)/.test(id)) return "vendor-react";
+          if (id.includes("@supabase")) return "vendor-supabase";
+          if (id.includes("framer-motion")) return "vendor-motion";
+          if (id.includes("three") || id.includes("@react-three")) return "vendor-three";
+          if (id.includes("recharts") || id.includes("d3-")) return "vendor-charts";
+          if (id.includes("@radix-ui")) return "vendor-ui";
+          return "vendor";
+        },
+      },
+    },
+  },
+  esbuild: {
+    // Rimuove log e debugger dalla build di produzione (ottimizzazione codice)
+    drop: mode === "production" ? ["console", "debugger"] : [],
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -186,3 +213,4 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom", "framer-motion"],
   },
 }));
+
