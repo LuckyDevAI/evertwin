@@ -132,6 +132,7 @@ const DigitalTwinVisual = () => {
           <img
             src={avatarUrl}
             alt="Gemello Digitale"
+            onError={refreshAvatar}
             className="w-full h-full object-cover"
           />
         ) : (
