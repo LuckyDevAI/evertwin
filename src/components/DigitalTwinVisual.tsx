@@ -3,7 +3,7 @@ import { Activity, Cpu, Database, Wifi, Camera, Loader2, Trash2, RefreshCw } fro
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { resolveAvatarUrl } from "@/lib/avatarUrl";
+import { useSignedAvatarUrl, invalidateAvatarUrl } from "@/lib/avatarUrl";
 
 const ACCEPTED_FORMATS = ".jpeg,.jpg,.png,.gif";
 const MAX_SIZE_MB = 5;
