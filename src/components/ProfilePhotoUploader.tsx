@@ -162,7 +162,8 @@ const ProfilePhotoUploader = () => {
 
       if (updateError) throw updateError;
 
-      setAvatarUrl(null);
+      invalidateAvatarUrl(avatarPath);
+      setAvatarPath(null);
       toast.success("Foto profilo rimossa");
     } catch (error: any) {
       console.error("Error removing avatar:", error);
