@@ -7,7 +7,14 @@ export function useAudioRecorder(_sampleRate = 16000) {
   const chunks = useRef<Blob[]>([]);
 
   async function start() {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      // Messaggio chiaro quando l'utente ha bloccato il microfono per errore
+      const { micErrorMessage } = await import("@/lib/microphonePermission");
+      throw new Error(micErrorMessage(err));
+    }
     mediaRecorder.current = new MediaRecorder(stream);
     chunks.current = [];
     mediaRecorder.current.ondataavailable = (e) => chunks.current.push(e.data);
