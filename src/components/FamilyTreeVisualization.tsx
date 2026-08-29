@@ -85,17 +85,20 @@ const FamilyTreeVisualization = () => {
 
         const profileMap = new Map(ownerProfiles?.map(p => [p.user_id, p]) || []);
 
-        setPredecessors(myPredecessors.map(p => {
-          const profile = profileMap.get(p.owner_id);
-          return {
-            id: p.owner_id,
-            email: "",
-            name: profile?.display_name || profile?.first_name || "Gemello Digitale",
-            relationship: p.relationship,
-            type: "predecessor" as const,
-            avatarUrl: profile?.avatar_url,
-          };
-        }));
+        const resolvedPredecessors = await Promise.all(
+          myPredecessors.map(async (p) => {
+            const profile = profileMap.get(p.owner_id);
+            return {
+              id: p.owner_id,
+              email: "",
+              name: profile?.display_name || profile?.first_name || "Gemello Digitale",
+              relationship: p.relationship,
+              type: "predecessor" as const,
+              avatarUrl: await resolveAvatarUrl(profile?.avatar_url),
+            };
+          })
+        );
+        setPredecessors(resolvedPredecessors);
       }
 
     } catch (error) {
