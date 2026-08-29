@@ -8,6 +8,7 @@ import {
   saveProfile, listProfiles,
   deleteProfile, profileCount,
 } from "@/utils/voiceProfileStore";
+import { isMicPermissionDenied, micErrorMessage } from "@/lib/microphonePermission";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -41,6 +42,7 @@ export interface VoiceCloneState {
   waveform:         WaveformData | null;
   lastOutputUrl:    string | null; // object URL of the last generated WAV
   profileCount:     number;
+  micDenied:        boolean;       // permesso microfono bloccato dall'utente
 }
 
 const MIN_RECORDING_SEC = 5;
@@ -60,6 +62,7 @@ export function useVoiceClone() {
     waveform:         null,
     lastOutputUrl:    null,
     profileCount:     0,
+    micDenied:        false,
   });
 
   const mediaRecorderRef  = useRef<MediaRecorder | null>(null);
@@ -129,7 +132,7 @@ export function useVoiceClone() {
 
   const startRecording = useCallback(async () => {
     try {
-      setState(s => ({ ...s, error: null, recordingSeconds: 0, analysisProgress: 0 }));
+      setState(s => ({ ...s, error: null, micDenied: false, recordingSeconds: 0, analysisProgress: 0 }));
 
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -172,7 +175,13 @@ export function useVoiceClone() {
 
       setState(s => ({ ...s, recordingStatus: "recording" }));
     } catch (err) {
-      setErr(`Microfono non accessibile: ${(err as Error).message}`);
+      const denied = isMicPermissionDenied(err);
+      setState(s => ({
+        ...s,
+        error: micErrorMessage(err),
+        recordingStatus: "error",
+        micDenied: denied,
+      }));
     }
   }, []);
 

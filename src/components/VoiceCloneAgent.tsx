@@ -6,6 +6,7 @@ import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { semitonesToLabel } from "@/utils/voiceTransformer";
 import type { VoiceProfile } from "@/utils/voiceAnalyzer";
 import { markVoiceCloneCompleted } from "@/components/VoiceCloneBanner";
+import MicPermissionHelp from "@/components/MicPermissionHelp";
 import {
   friendlyVoiceCloneError, saveVoiceCloneStatus,
   STAGE_LABEL, STAGE_HINT, STAGE_CLASS, type VoiceCloneStage,
@@ -776,6 +777,12 @@ export default function VoiceCloneAgent() {
           {tab === "analyze" && !activeProfile && (
             <div className="flex flex-col items-center justify-center py-24 gap-4 text-zinc-700">
               <p className="text-sm font-mono">Nessun profilo attivo da analizzare.</p>
+            </div>
+          )}
+
+          {state.micDenied && (
+            <div className="mt-4">
+              <MicPermissionHelp onRetry={startRecording} />
             </div>
           )}
 
