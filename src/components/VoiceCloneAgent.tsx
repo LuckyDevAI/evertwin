@@ -475,6 +475,13 @@ export default function VoiceCloneAgent() {
             </div>
           </div>
 
+          {state.micDenied && (
+            <div className="mb-5">
+              <MicPermissionHelp onRetry={startRecording} />
+            </div>
+          )}
+
+
 
           {/* TAB: RECORD */}
           {tab === "record" && (
@@ -777,12 +784,6 @@ export default function VoiceCloneAgent() {
           {tab === "analyze" && !activeProfile && (
             <div className="flex flex-col items-center justify-center py-24 gap-4 text-zinc-700">
               <p className="text-sm font-mono">Nessun profilo attivo da analizzare.</p>
-            </div>
-          )}
-
-          {state.micDenied && (
-            <div className="mt-4">
-              <MicPermissionHelp onRetry={startRecording} />
             </div>
           )}
 
