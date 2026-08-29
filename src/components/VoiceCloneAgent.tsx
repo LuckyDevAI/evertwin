@@ -345,6 +345,29 @@ export default function VoiceCloneAgent() {
   const isProcessing = state.recordingStatus === "processing";
   const isSpeaking  = state.playbackStatus === "playing" || state.playbackStatus === "generating" || state.playbackStatus === "transforming";
 
+  // ── Stato di avanzamento (condiviso col banner in home) ────────────────────
+  const stage: VoiceCloneStage =
+    state.recordingStatus === "error" || state.playbackStatus === "error" ? "error"
+    : state.profiles.length > 0 ? "completed"
+    : state.recordingStatus === "processing" ? "processing"
+    : state.recordingStatus === "ready" ? "queued"
+    : state.recordingStatus === "recording" ? "processing"
+    : "not_started";
+
+  const lastStageRef = useRef<string>("");
+  useEffect(() => {
+    const signature = `${stage}|${state.error ?? ""}`;
+    if (lastStageRef.current === signature) return;
+    lastStageRef.current = signature;
+    if (stage === "completed") return; // gestito da markVoiceCloneCompleted
+    void saveVoiceCloneStatus({
+      stage,
+      message: stage === "error" ? (state.error ?? undefined) : undefined,
+    }).catch(() => {});
+  }, [stage, state.error]);
+
+
+
   const statusColor = {
     idle:         "text-zinc-500",
     recording:    "text-red-400",
