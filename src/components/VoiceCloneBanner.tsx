@@ -127,7 +127,17 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
           {description}
         </p>
       </button>
+      {micBlocked && (
+        <button
+          onClick={(e) => { e.stopPropagation(); void retryMic(); }}
+          disabled={retrying}
+          className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-destructive/50 text-destructive hover:bg-destructive/10 disabled:opacity-60"
+        >
+          {retrying ? "Verifico…" : "Sblocca microfono"}
+        </button>
+      )}
       <ChevronRight className="h-5 w-5 text-primary flex-shrink-0" />
+
       <button
         aria-label="Chiudi"
         onClick={(e) => {
