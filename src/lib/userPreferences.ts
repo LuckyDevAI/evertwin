@@ -13,6 +13,8 @@ export const PREF_KEYS = {
   crosswordState: "crossword_state",
   wordHuntState: "wordhunt_state",
   dashboard: "dashboard_prefs",
+  voiceClone: "voice_clone_onboarding",
+
 } as const;
 
 export type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];
