@@ -5,6 +5,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { semitonesToLabel } from "@/utils/voiceTransformer";
 import type { VoiceProfile } from "@/utils/voiceAnalyzer";
+import { markVoiceCloneCompleted } from "@/components/VoiceCloneBanner";
+
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const Ic = {
@@ -318,7 +320,12 @@ export default function VoiceCloneAgent() {
     if (state.profiles.length > 0 && !state.activeProfileId) {
       selectProfile(state.profiles[0].id);
     }
+    // Voice clone completed → never show the onboarding banner again (cloud-synced)
+    if (state.profiles.length > 0) {
+      void markVoiceCloneCompleted().catch(() => {});
+    }
   }, [state.profiles]);
+
 
   const handleCreateProfile = useCallback(() => {
     createProfile(profileName || `Voce ${new Date().toLocaleTimeString("it-IT")}`);
