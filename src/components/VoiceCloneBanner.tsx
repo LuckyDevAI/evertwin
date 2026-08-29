@@ -34,9 +34,13 @@ interface Props {
   onOpen: () => void;
 }
 
+const isMicError = (msg?: string) =>
+  /microfono|permission|notallowed|denied/i.test(msg ?? "");
+
 const VoiceCloneBanner = ({ onOpen }: Props) => {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +54,19 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
       setVisible(!done && (!dismissed || pref?.stage === "error"));
     };
 
-    void loadVoiceCloneStatus().then(apply);
+    void loadVoiceCloneStatus().then(async (pref) => {
+      // Errore microfono ormai superato (permesso riconcesso): azzera lo stato.
+      if (pref?.stage === "error" && isMicError(pref.message)) {
+        const state = await getMicPermissionState();
+        if (state === "granted") {
+          const reset: VoiceCloneStatus = { stage: "not_started" };
+          void saveVoiceCloneStatus(reset);
+          apply(reset);
+          return;
+        }
+      }
+      apply(pref);
+    });
 
     const onStatus = (e: Event) => apply((e as CustomEvent<VoiceCloneStatus>).detail ?? null);
     const hide = () => setVisible(false);
@@ -67,9 +83,25 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
   const stage: VoiceCloneStage = status?.stage ?? "not_started";
   const isError = stage === "error";
+  const micBlocked = isError && isMicError(status?.message);
   const description = isError
     ? friendlyVoiceCloneError(status?.message)
     : STAGE_HINT[stage];
+
+  const retryMic = async () => {
+    setRetrying(true);
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      await saveVoiceCloneStatus({ stage: "not_started" });
+      setStatus({ stage: "not_started" });
+    } catch (err) {
+      await saveVoiceCloneStatus({ stage: "error", message: micErrorMessage(err) });
+    } finally {
+      setRetrying(false);
+    }
+  };
+
 
   return (
     <div
