@@ -31,6 +31,8 @@ import gemelloDigitaleLogoAsset from "@/assets/gemini-hero-v11.png.asset.json";
 const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import StarfieldBackground from "@/components/StarfieldBackground";
+import VoiceCloneBanner from "@/components/VoiceCloneBanner";
+
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
