@@ -6,6 +6,11 @@ import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { semitonesToLabel } from "@/utils/voiceTransformer";
 import type { VoiceProfile } from "@/utils/voiceAnalyzer";
 import { markVoiceCloneCompleted } from "@/components/VoiceCloneBanner";
+import {
+  friendlyVoiceCloneError, saveVoiceCloneStatus,
+  STAGE_LABEL, STAGE_HINT, STAGE_CLASS, type VoiceCloneStage,
+} from "@/lib/voiceCloneStatus";
+
 
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
