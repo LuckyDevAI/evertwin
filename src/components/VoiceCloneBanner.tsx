@@ -11,6 +11,7 @@ import {
   type VoiceCloneStage,
   type VoiceCloneStatus,
 } from "@/lib/voiceCloneStatus";
+import { getMicPermissionState, micErrorMessage } from "@/lib/microphonePermission";
 
 const SESSION_DISMISS_KEY = "voice_clone_banner_dismissed";
 
