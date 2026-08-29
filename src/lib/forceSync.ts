@@ -15,6 +15,8 @@ export const PREF_LOCAL_KEYS: Record<PrefKey, string> = {
   [PREF_KEYS.crosswordState]: "crosswordSavedGame",
   [PREF_KEYS.wordHuntState]: "wordhuntSavedGame",
   [PREF_KEYS.dashboard]: "functionsDashboardPrefs",
+  [PREF_KEYS.voiceClone]: "voice_clone_onboarding",
+
 };
 
 export const SYNC_EVENT = "eterny:account-synced";
