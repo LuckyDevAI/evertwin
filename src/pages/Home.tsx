@@ -31,6 +31,8 @@ import gemelloDigitaleLogoAsset from "@/assets/gemini-hero-v11.png.asset.json";
 const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import StarfieldBackground from "@/components/StarfieldBackground";
+import VoiceCloneBanner from "@/components/VoiceCloneBanner";
+
 
 // Lazy-loaded components to reduce main bundle size and FID
 const HeirsManager = lazy(() => import("@/components/HeirsManager"));
@@ -854,7 +856,19 @@ const Home = () => {
           paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
         }}
       >
+        {/* Onboarding: clona la mia voce */}
+        <VoiceCloneBanner
+          onOpen={() => {
+            const next = new URLSearchParams(searchParams);
+            next.set("tab", "voicesuite");
+            next.set("sub", "clone");
+            setSearchParams(next, { replace: true });
+            setActiveTab("voicesuite");
+          }}
+        />
+
         {/* User Header */}
+
         <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-3">
             <div className="w-[60px] h-[60px] rounded-full bg-gradient-primary flex items-center justify-center overflow-hidden ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
