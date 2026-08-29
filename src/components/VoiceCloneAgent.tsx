@@ -421,6 +421,32 @@ export default function VoiceCloneAgent() {
         {/* Content */}
         <main className="flex-1 p-6 max-w-5xl mx-auto w-full">
 
+          {/* Stato di avanzamento del clone vocale */}
+          <div className={`mb-5 p-4 rounded-2xl border flex items-start gap-3 ${STAGE_CLASS[stage]}`}>
+            <div className="mt-0.5">
+              {stage === "processing"
+                ? <span className="block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                : Ic.info}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] font-mono uppercase tracking-widest font-bold">
+                Stato: {STAGE_LABEL[stage]}
+              </p>
+              <p className="text-xs mt-1 opacity-90">
+                {stage === "error" ? friendlyVoiceCloneError(state.error) : STAGE_HINT[stage]}
+              </p>
+              {(stage === "processing" || stage === "queued") && (
+                <div className="mt-2 h-1.5 bg-black/40 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-current rounded-full transition-all duration-500"
+                    style={{ width: `${stage === "queued" ? 10 : Math.max(10, state.analysisProgress)}%` }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+
           {/* TAB: RECORD */}
           {tab === "record" && (
             <div className="space-y-6">
