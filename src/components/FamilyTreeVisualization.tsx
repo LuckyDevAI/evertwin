@@ -145,6 +145,12 @@ const FamilyTreeVisualization = () => {
             src={node.avatarUrl} 
             alt={node.name || "Avatar"} 
             className="w-full h-full rounded-full object-cover"
+            onError={async (e) => {
+              const refreshed = await resolveAvatarUrl(node.avatarUrl, { forceRefresh: true });
+              if (refreshed) {
+                (e.currentTarget as HTMLImageElement).src = refreshed;
+              }
+            }}
           />
         ) : isCenter ? (
           <Crown className="h-6 w-6" />
