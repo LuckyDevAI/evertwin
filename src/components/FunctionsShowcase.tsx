@@ -594,12 +594,37 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   const totalFns = visibleCategories.reduce((n, c) => n + c.items.length, 0);
 
+  // Quando una funzione è aperta, il menu (header, ricerca, griglie) sparisce:
+  // resta solo il pannello della funzione con il pulsante Chiudi.
+  const functionOpen = !!(activeTab && renderContent);
+
+  const openPanel = functionOpen ? (
+    <div className="p-3">
+      <div ref={activeContentRef} className="scroll-mt-4 rounded-xl border border-primary/20 bg-background/40 p-3 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-primary">{activeFnLabel}</span>
+          <button
+            type="button"
+            onClick={() => { onSelectTab?.(""); navigate("/home", { replace: true }); }}
+            className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs text-muted-foreground hover:text-primary"
+          >
+            Chiudi
+          </button>
+        </div>
+        <Suspense fallback={<div className="text-sm text-muted-foreground">Caricamento…</div>}>
+          {renderContent!(activeTab!)}
+        </Suspense>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <section className="py-4 relative">
       <div className="absolute inset-0 grid-pattern opacity-20" />
       <div className="container mx-auto px-2 sm:px-3 relative z-10">
         <div className="max-w-2xl mx-auto rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background overflow-hidden">
           {/* Header */}
+          {!functionOpen && (
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
             <div className="text-center">
               <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
