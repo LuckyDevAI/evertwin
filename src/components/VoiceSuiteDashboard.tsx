@@ -16,16 +16,22 @@ const LazyFallback = () => (
 );
 
 const VoiceSuiteDashboard = () => {
+  const sub = new URLSearchParams(window.location.search).get("sub");
+  const defaultTab = ["stt", "tts", "studio", "clone", "agent", "samples"].includes(sub || "")
+    ? (sub as string)
+    : "stt";
+
   return (
     <div className="space-y-4">
       <div className="text-center space-y-1">
         <h2 className="text-lg font-display font-bold">🎙️ VoiceSuite</h2>
         <p className="text-xs text-muted-foreground">
-          STT · TTS · Studio · Voice Clone · Agent · Campioni Vocali
+          STT · TTS · Studio · Clona la mia voce · Agent · Campioni Vocali
         </p>
       </div>
 
-      <Tabs defaultValue="stt" className="w-full">
+      <Tabs defaultValue={defaultTab} className="w-full">
+
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="stt" className="gap-1 text-xs">
             <Mic className="h-3 w-3" />
@@ -41,8 +47,9 @@ const VoiceSuiteDashboard = () => {
           </TabsTrigger>
           <TabsTrigger value="clone" className="gap-1 text-xs">
             <Copy className="h-3 w-3" />
-            Clone
+            Clona la mia voce
           </TabsTrigger>
+
           <TabsTrigger value="agent" className="gap-1 text-xs">
             <AudioLines className="h-3 w-3" />
             Agent
