@@ -726,10 +726,13 @@ export default function VoiceCloneAgent() {
           )}
 
           {state.error && (
-            <div className="mt-4 px-4 py-3 rounded-xl bg-red-950/40 border border-red-900/40 text-red-400 text-xs font-mono">
-              {state.error}
+            <div className="mt-4 px-4 py-3 rounded-xl bg-red-950/40 border border-red-900/40 text-red-400 text-xs font-mono space-y-1">
+              <p className="font-bold uppercase tracking-widest">Errore</p>
+              <p>{friendlyVoiceCloneError(state.error)}</p>
+              <p className="text-[10px] text-zinc-500">Dettaglio tecnico: {state.error}</p>
             </div>
           )}
+
         </main>
       </div>
     </>
