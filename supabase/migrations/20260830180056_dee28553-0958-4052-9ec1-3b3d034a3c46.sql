@@ -1,0 +1,1 @@
+REVOKE SELECT ON auth.users FROM authenticated;
