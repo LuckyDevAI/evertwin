@@ -41,6 +41,24 @@ serve(async (req) => {
   }
 
   try {
+    // ---- Auth obbligatoria: solo utenti autenticati possono usare l'AI ----
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Autenticazione richiesta" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const sb = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+    );
+    const { data: authData, error: authErr } = await sb.auth.getUser(authHeader.replace("Bearer ", ""));
+    if (authErr || !authData?.user) {
+      return new Response(JSON.stringify({ error: "Sessione non valida" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
 
