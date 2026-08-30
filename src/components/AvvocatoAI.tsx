@@ -49,13 +49,16 @@ const AvvocatoAI = () => {
     if (target !== "ornith") { setStatus({ state: "idle" }); return; }
     setStatus({ state: "checking" });
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (!accessToken) { setStatus({ state: "error", message: "Accedi per usare Avvocato AI." }); return; }
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            Authorization: `Bearer ${accessToken}`,
           },
           body: JSON.stringify({ healthcheck: true, engine: target }),
         }
@@ -90,13 +93,20 @@ const AvvocatoAI = () => {
     let assistantSoFar = "";
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        toast({ title: "Accesso richiesto", description: "Effettua l'accesso per usare Avvocato AI.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            Authorization: `Bearer ${accessToken}`,
           },
           body: JSON.stringify({ messages: allMessages, engine }),
         }

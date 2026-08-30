@@ -3,6 +3,7 @@ import { Scale, Loader2, Play, Trophy, Timer, FileText, BookOpen, ShieldAlert } 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 type Engine = "gemini" | "ornith";
 
@@ -69,11 +70,20 @@ const AvvocatoCompare = () => {
     };
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        setResults(prev => ({
+          ...prev,
+          [engine]: { ...EMPTY, done: true, error: "Accedi per usare Avvocato AI." },
+        }));
+        return;
+      }
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ messages: [{ role: "user", content: prompt }], engine }),
       });
