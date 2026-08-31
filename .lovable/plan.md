@@ -1,23 +1,27 @@
-# GLM-5.2 (Z.ai) come modello opzionale in zai-chat
+# Fix banner "Clona la mia voce" bloccato in ERRORE microfono
 
-## Decisione
-Il file FP8 su HuggingFace non ci serve (modello MoE enorme, non eseguibile in locale/browser). Usiamo **GLM-5.2 via Z.ai API**, provider già integrato nella edge function `zai-chat` — nessun nuovo secret, riusiamo la chiave Z.AI esistente.
+## Problema
+In `/home` il banner mostra in permanenza lo stato ERRORE con "Microfono non accessibile…", anche quando l'utente non ha avviato nulla. Lo stato di errore viene salvato nelle preferenze cloud e il banner lo ripulisce solo se il permesso risulta esattamente `granted`. Su desktop web, dopo un rifiuto o un reset, il permesso torna `prompt` (o `unknown` se l'API Permissions non risponde per il microfono): l'errore resta salvato e il banner lo ripropone a ogni apertura, su ogni dispositivo.
 
-Default scelto: **GLM-5.2 come opzione selezionabile**, non default. Il default resta `glm-4-flash-250414` (veloce ed economico); GLM-5.2 costa di più e si attiva solo quando l'utente lo sceglie.
+## Cosa cambia
 
-## Modifiche
+1. **L'errore microfono non è più uno stato persistente**
+   - Gli errori di permesso microfono non vengono più salvati nelle preferenze cloud: restano solo locali alla sessione in cui accadono (dentro la pagina Clone, dove l'utente ha effettivamente cliccato).
+   - Gli errori reali di elaborazione del clone (upload, generazione) continuano a essere salvati come oggi.
 
-1. **`supabase/functions/zai-chat/index.ts`**
-   - Whitelist modelli consentiti: `glm-4-flash-250414` (default), `glm-4.5-flash`, `glm-5.2`.
-   - Rifiutare modelli fuori lista con 400 (evita abusi sulla chiave dell'utente).
-2. **Client chat che invoca `zai-chat`**
-   - Toggle touch-first "Rapido" / "Avanzato (GLM-5.2)" nel rispetto della UI (no viola/fucsia).
-   - Preferenza salvata in `user_preferences` (sync cross-device).
-3. **Verifica**
-   - Test reale alla edge function con entrambi i modelli; lettura risposta streaming.
-   - Se `glm-5.2` non è disponibile con la chiave attuale, fallback automatico a Flash con messaggio chiaro.
+2. **Auto-pulizia più robusta all'avvio**
+   - All'apertura, se lo stato salvato è un errore microfono e il permesso NON è `denied` (quindi `granted`, `prompt` o `unknown`), lo stato viene riportato a "non iniziato".
+
+3. **Banner in stato neutro**
+   - Con permesso microfono non concesso il banner mostra l'invito normale ("Clona la mia voce") con il pulsante "Sblocca microfono", senza badge rosso ERRORE.
+   - Il badge ERRORE resta solo per errori veri del processo di clonazione.
+   - Dopo "Sblocca microfono" riuscito, il banner torna subito allo stato invito; se l'utente nega di nuovo, compare un breve messaggio nella sessione corrente senza persistenza.
+
+4. **Chiusura rispettata**
+   - La X chiude il banner per la sessione; non verrà più riaperto da uno stato di errore microfono.
 
 ## Dettagli tecnici
-- Endpoint esistente: `https://open.bigmodel.cn/api/paas/v4/chat/completions` (già in uso, invariato).
-- Auth invariata: Bearer token utente obbligatorio (già presente).
-- Nessuna modifica DB; solo edge function + componente chat.
+- `src/lib/voiceCloneStatus.ts`: `saveVoiceCloneStatus` ignora/non persiste gli stage `error` con messaggio riconosciuto come errore permesso microfono (helper condiviso con `microphonePermission.ts`).
+- `src/components/VoiceCloneBanner.tsx`: reset dello stato quando il permesso non è `denied`; separazione tra "errore microfono" (UI neutra + pulsante) ed "errore clone" (badge rosso); stato mic-error mantenuto in `useState` locale.
+- `src/components/VoiceCloneAgent.tsx`: gli errori di getUserMedia aggiornano solo lo stato locale e mostrano `MicPermissionHelp`, senza scrivere sulle preferenze.
+- Nessuna modifica al database.
