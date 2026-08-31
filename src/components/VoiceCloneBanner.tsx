@@ -11,7 +11,11 @@ import {
   type VoiceCloneStage,
   type VoiceCloneStatus,
 } from "@/lib/voiceCloneStatus";
-import { getMicPermissionState, micErrorMessage } from "@/lib/microphonePermission";
+import {
+  getMicPermissionState,
+  micErrorMessage,
+  isMicPermissionErrorMessage,
+} from "@/lib/microphonePermission";
 
 const SESSION_DISMISS_KEY = "voice_clone_banner_dismissed";
 
@@ -35,13 +39,13 @@ interface Props {
   onOpen: () => void;
 }
 
-const isMicError = (msg?: string) =>
-  /microfono|permission|notallowed|denied/i.test(msg ?? "");
-
 const VoiceCloneBanner = ({ onOpen }: Props) => {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
   const [retrying, setRetrying] = useState(false);
+  /** Permesso microfono bloccato: stato locale, mai persistito. */
+  const [micBlocked, setMicBlocked] = useState(false);
+  const [micNotice, setMicNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,23 +55,30 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
       setStatus(pref);
       const done = pref?.done || pref?.stage === "completed";
       const dismissed = sessionStorage.getItem(SESSION_DISMISS_KEY) === "1";
-      // Un errore va sempre mostrato, anche se il banner era stato chiuso.
-      setVisible(!done && (!dismissed || pref?.stage === "error"));
+      setVisible(!done && !dismissed);
     };
 
-    void loadVoiceCloneStatus().then(async (pref) => {
-      // Errore microfono ormai superato (permesso riconcesso): azzera lo stato.
-      if (pref?.stage === "error" && isMicError(pref.message)) {
-        const state = await getMicPermissionState();
-        if (state === "granted") {
-          const reset: VoiceCloneStatus = { stage: "not_started" };
-          void saveVoiceCloneStatus(reset);
-          apply(reset);
-          return;
-        }
+    void (async () => {
+      const pref = await loadVoiceCloneStatus();
+      const micState = await getMicPermissionState();
+      if (cancelled) return;
+      setMicBlocked(micState === "denied");
+
+      // Errore microfono legacy salvato in cloud: ripulisci se il permesso
+      // non è più esplicitamente negato.
+      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message) && micState !== "denied") {
+        const reset: VoiceCloneStatus = { stage: "not_started" };
+        void saveVoiceCloneStatus(reset);
+        apply(reset);
+        return;
+      }
+      // Errore microfono legacy con permesso ancora negato: mostra UI neutra.
+      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
+        apply({ ...pref, stage: "not_started", message: undefined });
+        return;
       }
       apply(pref);
-    });
+    })();
 
     const onStatus = (e: Event) => apply((e as CustomEvent<VoiceCloneStatus>).detail ?? null);
     const hide = () => setVisible(false);
@@ -84,25 +95,25 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
   const stage: VoiceCloneStage = status?.stage ?? "not_started";
   const isError = stage === "error";
-  const micBlocked = isError && isMicError(status?.message);
   const description = isError
     ? friendlyVoiceCloneError(status?.message)
-    : STAGE_HINT[stage];
+    : micNotice ?? STAGE_HINT[stage];
 
   const retryMic = async () => {
     setRetrying(true);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       s.getTracks().forEach((t) => t.stop());
-      await saveVoiceCloneStatus({ stage: "not_started" });
+      setMicBlocked(false);
+      setMicNotice(null);
       setStatus({ stage: "not_started" });
     } catch (err) {
-      await saveVoiceCloneStatus({ stage: "error", message: micErrorMessage(err) });
+      setMicBlocked(true);
+      setMicNotice(micErrorMessage(err));
     } finally {
       setRetrying(false);
     }
   };
-
 
   return (
     <div
@@ -131,7 +142,7 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
         <button
           onClick={(e) => { e.stopPropagation(); void retryMic(); }}
           disabled={retrying}
-          className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-destructive/50 text-destructive hover:bg-destructive/10 disabled:opacity-60"
+          className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-60"
         >
           {retrying ? "Verifico…" : "Sblocca microfono"}
         </button>

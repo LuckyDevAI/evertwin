@@ -62,3 +62,8 @@ export const MIC_UNBLOCK_INSTRUCTIONS: { platform: string; steps: string }[] = [
     steps: "Impostazioni → App → Gemello → Autorizzazioni → Microfono → Consenti.",
   },
 ];
+
+/** True se il messaggio salvato descrive un problema di permesso/accesso al microfono. */
+export function isMicPermissionErrorMessage(msg?: string | null): boolean {
+  return /microfono|microphone|permission|notallowed|denied/i.test(msg ?? "");
+}
