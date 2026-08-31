@@ -72,8 +72,11 @@ export async function loadVoiceCloneStatus(): Promise<VoiceCloneStatus | null> {
  * Salva lo stato sull'account e notifica le altre viste aperte.
  * Il flag `done` (clone già completato) non viene mai perso: una volta
  * completato, errori o stati transitori non fanno riapparire il banner.
+ * Gli errori di permesso microfono NON vengono persistiti: sono transitori
+ * e locali al dispositivo, altrimenti il banner resterebbe rosso per sempre.
  */
 export async function saveVoiceCloneStatus(status: VoiceCloneStatus): Promise<void> {
+  if (status.stage === "error" && isMicPermissionErrorMessage(status.message)) return;
   const prev = await loadVoiceCloneStatus().catch(() => null);
   const wasDone = prev?.done === true || prev?.stage === "completed";
   const payload: VoiceCloneStatus = {
@@ -84,3 +87,4 @@ export async function saveVoiceCloneStatus(status: VoiceCloneStatus): Promise<vo
   window.dispatchEvent(new CustomEvent(VOICE_CLONE_STATUS_EVENT, { detail: payload }));
   await savePreference(PREF_KEYS.voiceClone, payload);
 }
+
