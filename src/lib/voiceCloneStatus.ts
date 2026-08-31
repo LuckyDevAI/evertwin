@@ -68,9 +68,19 @@ export async function loadVoiceCloneStatus(): Promise<VoiceCloneStatus | null> {
   return loadPreference<VoiceCloneStatus>(PREF_KEYS.voiceClone);
 }
 
-/** Salva lo stato sull'account e notifica le altre viste aperte. */
+/**
+ * Salva lo stato sull'account e notifica le altre viste aperte.
+ * Il flag `done` (clone già completato) non viene mai perso: una volta
+ * completato, errori o stati transitori non fanno riapparire il banner.
+ */
 export async function saveVoiceCloneStatus(status: VoiceCloneStatus): Promise<void> {
-  const payload: VoiceCloneStatus = { ...status, updatedAt: new Date().toISOString() };
+  const prev = await loadVoiceCloneStatus().catch(() => null);
+  const wasDone = prev?.done === true || prev?.stage === "completed";
+  const payload: VoiceCloneStatus = {
+    ...status,
+    done: status.done ?? (wasDone || undefined),
+    updatedAt: new Date().toISOString(),
+  };
   window.dispatchEvent(new CustomEvent(VOICE_CLONE_STATUS_EVENT, { detail: payload }));
   await savePreference(PREF_KEYS.voiceClone, payload);
 }

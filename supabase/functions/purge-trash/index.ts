@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    // Verify caller is admin
+    // Verify caller is admin (or the scheduled cron job using the service-role key)
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Non autorizzato" }), {
@@ -31,28 +31,33 @@ Deno.serve(async (req) => {
       });
     }
 
-    const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    const bearer = authHeader.replace("Bearer ", "").trim();
+    const isCron = bearer === serviceRoleKey;
 
-    const { data: { user } } = await callerClient.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Non autorizzato" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    if (!isCron) {
+      const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } },
       });
-    }
 
-    const { data: isAdmin } = await callerClient.rpc("has_role", {
-      _user_id: user.id,
-      _role: "admin",
-    });
+      const { data: { user } } = await callerClient.auth.getUser();
+      if (!user) {
+        return new Response(JSON.stringify({ error: "Non autorizzato" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
 
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Accesso negato: ruolo admin richiesto" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const { data: isAdmin } = await callerClient.rpc("has_role", {
+        _user_id: user.id,
+        _role: "admin",
       });
+
+      if (!isAdmin) {
+        return new Response(JSON.stringify({ error: "Accesso negato: ruolo admin richiesto" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Use service role for deletions
