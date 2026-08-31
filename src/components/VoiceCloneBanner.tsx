@@ -52,11 +52,21 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
     const apply = (pref: VoiceCloneStatus | null) => {
       if (cancelled) return;
-      setStatus(pref);
-      const done = pref?.done || pref?.stage === "completed";
+      // Gli errori di permesso microfono non devono mai rendere il banner
+      // "in errore": sono locali/transitori. Mostriamo lo stato neutro
+      // con il pulsante "Sblocca microfono".
+      let next = pref;
+      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
+        next = { ...pref, stage: "not_started", message: undefined };
+        setMicBlocked(true);
+        setMicNotice("Consenti l'accesso al microfono per registrare la tua voce.");
+      }
+      setStatus(next);
+      const done = next?.done || next?.stage === "completed";
       const dismissed = sessionStorage.getItem(SESSION_DISMISS_KEY) === "1";
       setVisible(!done && !dismissed);
     };
+
 
     void (async () => {
       const pref = await loadVoiceCloneStatus();
