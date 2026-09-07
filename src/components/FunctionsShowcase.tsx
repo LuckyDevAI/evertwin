@@ -507,6 +507,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
     { label: "Agenda AI", title: "Assistente", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
     { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
+    { label: "Parlo con me stesso", title: "Parlo con Me", desc: "Dialoga col tuo gemello", icon: MessageCircle, color: "rgb(255,5,3)" },
   ];
 
 
@@ -657,7 +658,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 Conserva e organizza la tua memoria personale
               </h2>
               <p className="text-muted-foreground text-[11px]">
-                Tre percorsi per iniziare · tu decidi cosa resta e chi accede
+                Quattro percorsi per iniziare · tu decidi cosa resta e chi accede
               </p>
             </div>
 
