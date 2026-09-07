@@ -136,7 +136,7 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
       </div>
       <button onClick={onOpen} className="flex-1 text-left min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-display font-bold text-sm">Clona la mia voce</p>
+          <p className="font-display font-bold text-sm">Clono la mia voce e addestro il mio gemello (solo 1 volta)</p>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-full border ${STAGE_CLASS[stage]}`}
           >
