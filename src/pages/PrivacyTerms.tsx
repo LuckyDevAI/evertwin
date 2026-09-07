@@ -80,7 +80,7 @@ const PrivacyTerms = () => {
           <h3 className="text-lg font-medium mt-6">2.3 Finalità e Base Giuridica</h3>
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Esecuzione del contratto (Art. 6.1.b):</strong> erogazione del Servizio, gestione account, assistenza</li>
-            <li><strong>Consenso esplicito (Art. 6.1.a):</strong> clonazione vocale, dati sanitari, marketing diretto</li>
+            <li><strong>Consenso esplicito (Art. 6.1.a):</strong> clonazione vocale, documenti riservati cifrati, invio di contenuti ai fornitori AI, marketing diretto</li>
             <li><strong>Interesse legittimo (Art. 6.1.f):</strong> sicurezza, prevenzione frodi, miglioramento del Servizio</li>
             <li><strong>Obbligo legale (Art. 6.1.c):</strong> adempimenti fiscali e normativi</li>
           </ul>
