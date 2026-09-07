@@ -478,16 +478,32 @@ export const translations: Record<string, Record<string, string>> = {
     'nav.start': 'Get Started',
     
     // Hero
-    'hero.badge': 'Digital Twin Technology',
-    'hero.title.1': 'Your',
-    'hero.title.2': 'Digital Twin',
-    'hero.title.3': 'for Smart People',
-    'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
+    'hero.badge': 'Personal memory, privacy and digital legacy',
+    'hero.title.1': 'Keep and organise',
+    'hero.title.2': 'your personal memory',
+    'hero.title.3': 'with full control over privacy and digital legacy',
+    'hero.description': 'One place for your memories, your personal assistant and the instructions for those who come after you. You decide what stays, who gets access and when.',
     'hero.cta.demo': 'Try for 10 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
     'hero.stat.monitoring': 'Alive & Kicking',
+    // Main paths
+    'hero.path.memories.title': 'Memories',
+    'hero.path.memories.desc': 'Photos, voice and notes, organised and easy to find.',
+    'hero.path.assistant.title': 'Personal assistant',
+    'hero.path.assistant.desc': 'Calendar, reminders and answers, every day.',
+    'hero.path.legacy.title': 'Digital legacy',
+    'hero.path.legacy.desc': 'Who gets access, when, and how everything is exported.',
+    // "Forever" guarantees
+    'hero.guarantee.export': 'Encrypted, verifiable export of your archive',
+    'hero.guarantee.format': 'Documented export format',
+    'hero.guarantee.heirs': 'Clear instructions for your heirs',
+    'hero.guarantee.delete': 'Account deletion and instant access revocation',
+    'hero.trust.link': 'Where does my data live?',
+    'hero.cta.demoTour': 'Try the guided demo',
+    'hero.cta.explore': 'Explore all features',
+
     
     // Features
     'features.title': 'Powerful',
