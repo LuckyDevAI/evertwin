@@ -112,7 +112,7 @@ const PrivacyTerms = () => {
 
           <h3 className="text-lg font-medium mt-6">2.7 Sicurezza</h3>
           <p className="text-muted-foreground leading-relaxed">
-            Adottiamo misure tecniche e organizzative adeguate per proteggere i dati personali, tra cui crittografia end-to-end per i dati sanitari, autenticazione a più fattori (WebAuthn/biometrica), backup crittografati e monitoraggio continuo degli accessi.
+            Adottiamo misure tecniche e organizzative adeguate: cifratura in transito (HTTPS/TLS), cifratura a riposo AES-256-GCM con chiave derivata dalla passphrase dell'utente per backup e documenti riservati (non leggibili dai nostri server), autenticazione a più fattori (WebAuthn/passkey/biometrica), Row Level Security, URL firmati a scadenza per i file privati, intestazioni di sicurezza HTTP (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy) e monitoraggio continuo degli accessi. Gli altri contenuti (memorie, chat, foto) non sono cifrati end-to-end e restano tecnicamente leggibili dal server.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.8 Autorità di Controllo</h3>
