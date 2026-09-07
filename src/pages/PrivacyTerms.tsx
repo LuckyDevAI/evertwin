@@ -70,9 +70,9 @@ const PrivacyTerms = () => {
           <h3 className="text-lg font-medium mt-6">2.2 Dati Raccolti</h3>
           <p className="text-muted-foreground leading-relaxed">Raccogliamo le seguenti categorie di dati:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li><strong>Dati di registrazione:</strong> nome, cognome, email, numero di telefono (opzionale)</li>
+            <li><strong>Dati di registrazione:</strong> email e password; nome, cognome e data di nascita sono facoltativi e aggiunti dal profilo. Il numero di telefono non viene richiesto.</li>
             <li><strong>Contenuti utente:</strong> memorie, storie, registrazioni vocali, foto, video</li>
-            <li><strong>Dati sanitari (opzionali):</strong> metriche salute, prescrizioni – crittografati end-to-end</li>
+            <li><strong>Documenti riservati (facoltativi):</strong> cifrati sul dispositivo con AES-256-GCM e chiave derivata dalla passphrase dell'utente, quindi non leggibili dai nostri server. Non richiediamo dati sanitari o medici.</li>
             <li><strong>Dati tecnici:</strong> indirizzo IP, tipo di browser, sistema operativo, dati di navigazione</li>
             <li><strong>Dati biometrici vocali:</strong> campioni vocali per la clonazione AI (previo consenso esplicito)</li>
           </ul>
