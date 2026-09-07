@@ -1,6 +1,34 @@
 import { useState, useRef, useCallback } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
+import { fetchFile } from "@ffmpeg/util";
+
+// Core FFmpeg servito da CDN con versione fissa + verifica di integrità SHA-256.
+// Il file .wasm pesa ~32 MB: non viene incluso nel bundle, ma nessun byte
+// diverso da quello atteso viene mai eseguito.
+const FFMPEG_CORE_BASE = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
+const FFMPEG_CORE_HASHES: Record<string, string> = {
+  "ffmpeg-core.js": "c972f5abeafcd5f3949e54edfbdc74a9badb27025809feb1945d468ffbcfb7f1",
+  "ffmpeg-core.wasm": "2390efa7fb66e7e42dbae15427571a5ffc96b829480904c30f471f0a78967f61",
+};
+
+const sha256Hex = async (buffer: ArrayBuffer) => {
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+};
+
+/** Scarica un asset pinnato, ne verifica l'hash e restituisce una blob URL locale. */
+const loadVerifiedAsset = async (fileName: string, mimeType: string): Promise<string> => {
+  const res = await fetch(`${FFMPEG_CORE_BASE}/${fileName}`, { cache: "force-cache" });
+  if (!res.ok) throw new Error(`Download ${fileName} fallito (${res.status})`);
+  const buffer = await res.arrayBuffer();
+  const hash = await sha256Hex(buffer);
+  if (hash !== FFMPEG_CORE_HASHES[fileName]) {
+    throw new Error(`Integrità non valida per ${fileName}`);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+};
 
 interface ConversionProgress {
   percent: number;
