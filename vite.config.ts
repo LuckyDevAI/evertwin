@@ -104,6 +104,8 @@ export default defineConfig(({ mode }) => ({
       selfDestroying: false,
       manifest: {
         name: "Gemello AGI – Preserva la Tua Identità per Sempre",
+        lang: "it",
+        dir: "ltr",
         short_name: "Gemello AGI",
         description: "Il tuo gemello AI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
         theme_color: "#0f172a",
