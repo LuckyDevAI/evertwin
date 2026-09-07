@@ -101,8 +101,8 @@ const PrivacyPolicy = () => {
             l'utente sceglie volontariamente di sottoporre a una funzione AI
             (Chat con il Gemello, F.A.Q. intelligente, Agenda AI, Avvocato AI,
             Tips, Dieta Smart, Traduttore, assistenti vocali). Non vengono
-            inviati dati sanitari, campioni biometrici vocali, file personali o
-            metadati di account.
+            inviati documenti riservati cifrati, campioni biometrici vocali,
+            file personali o metadati di account.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             <strong>Finalità:</strong> generare la risposta richiesta dall'utente.
