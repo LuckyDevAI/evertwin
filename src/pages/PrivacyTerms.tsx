@@ -87,7 +87,7 @@ const PrivacyTerms = () => {
 
           <h3 className="text-lg font-medium mt-6">2.4 Conservazione dei Dati</h3>
           <p className="text-muted-foreground leading-relaxed">
-            I dati personali sono conservati per la durata necessaria alle finalità per cui sono stati raccolti. I contenuti dell'utente (memorie, gemello digitale) sono conservati fino alla cancellazione dell'account o alla scadenza del piano di abbonamento. I dati sanitari crittografati sono eliminati entro 30 giorni dalla richiesta di cancellazione.
+            I dati personali sono conservati per la durata necessaria alle finalità per cui sono stati raccolti. I contenuti dell'utente (memorie, gemello digitale) sono conservati fino alla cancellazione dell'account o alla scadenza del piano di abbonamento. I documenti riservati cifrati sono eliminati entro 30 giorni dalla richiesta di cancellazione. Gli elementi spostati nel Cestino sono recuperabili per 30 giorni, poi cancellati definitivamente.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.5 Diritti dell'Interessato</h3>
