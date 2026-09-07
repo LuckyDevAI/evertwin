@@ -91,7 +91,7 @@ const FamilyTreeVisualization = () => {
             return {
               id: p.owner_id,
               email: "",
-              name: profile?.display_name || profile?.first_name || "Gemello Digitale",
+              name: profile?.display_name || profile?.first_name || "Gemello AGI",
               relationship: p.relationship,
               type: "predecessor" as const,
               avatarUrl: await resolveAvatarUrl(profile?.avatar_url),
@@ -271,7 +271,7 @@ const FamilyTreeVisualization = () => {
             <div className="my-4">
               <TreeNodeCard node={currentUser} isCenter />
               <div className="text-center mt-2 text-xs text-muted-foreground">
-                Il tuo Gemello Digitale
+                Il tuo Gemello AGI
               </div>
             </div>
           )}
@@ -322,7 +322,7 @@ const FamilyTreeVisualization = () => {
 
       {/* Info about chain */}
       <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/10 text-sm text-center">
-        <span className="text-primary">∞</span> Ogni erede può creare il proprio Gemello Digitale, 
+        <span className="text-primary">∞</span> Ogni erede può creare il proprio Gemello AGI, 
         perpetuando la catena di memoria attraverso le generazioni.
       </div>
     </div>

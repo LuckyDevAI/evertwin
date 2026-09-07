@@ -123,7 +123,7 @@ const FAQChatbot = () => {
   };
 
   const defaultSuggestions = [
-    "Come funziona il Gemello Digitale?",
+    "Come funziona il Gemello AGI?",
     "Come posso fare un backup dei miei dati?",
     "Come aggiungo un erede?",
     "Quali piani di abbonamento ci sono?",

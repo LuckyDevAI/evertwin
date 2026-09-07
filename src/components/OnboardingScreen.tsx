@@ -26,12 +26,12 @@ const onboardingI18n: Record<string, { skip: string; next: string; start: string
 
 const slideContent: Record<string, { title: string; description: string }[]> = {
   it: [
-    { title: "Benvenuto in Gemello AI", description: "Il tuo gemello digitale personale. Preserva la tua identità, i tuoi ricordi e la tua voce per sempre." },
+    { title: "Benvenuto in Gemello AGI", description: "Il tuo gemello digitale personale. Preserva la tua identità, i tuoi ricordi e la tua voce per sempre." },
     { title: "20+ Funzionalità", description: "Chat IA, clonazione vocale, memorie, salute, agenda, promemoria e molto altro — tutto in un'unica app." },
     { title: "Sicuro e Privato", description: "I tuoi dati sono crittografati e protetti. Designa eredi digitali per il futuro della tua eredità." },
   ],
   en: [
-    { title: "Welcome to Gemello AI", description: "Your personal digital twin. Preserve your identity, memories and voice forever." },
+    { title: "Welcome to Gemello AGI", description: "Your personal digital twin. Preserve your identity, memories and voice forever." },
     { title: "20+ Features", description: "AI chat, voice cloning, memories, health, agenda, reminders and more — all in one app." },
     { title: "Safe & Private", description: "Your data is encrypted and protected. Designate digital heirs for the future of your legacy." },
   ],

@@ -77,7 +77,7 @@ const Plans = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Piani e Abbonamenti"
-        description="Scegli il piano Gemello AI perfetto per te. Dalla versione gratuita ai piani lifetime con storage illimitato."
+        description="Scegli il piano Gemello AGI perfetto per te. Dalla versione gratuita ai piani lifetime con storage illimitato."
         path="/plans"
         noindex
       />

@@ -325,7 +325,7 @@ const HeirViewer = () => {
               <span>Torna alla Home</span>
             </Link>
             <h1 className="font-display text-xl font-bold">
-              Gemello Digitale <span className="text-primary">Viewer</span>
+              Gemello AGI <span className="text-primary">Viewer</span>
             </h1>
           </div>
         </div>
@@ -411,7 +411,7 @@ const HeirViewer = () => {
               </div>
               
               <h2 className="font-display text-2xl font-bold mb-2">
-                Accedi al Gemello Digitale
+                Accedi al Gemello AGI
               </h2>
               <p className="text-muted-foreground mb-6">
                 Carica il file .gdtwin e autenticati con la tua email autorizzata
@@ -454,7 +454,7 @@ const HeirViewer = () => {
                 <div className="space-y-4">
                   <div className="p-3 rounded-lg bg-secondary/50 text-sm">
                     <Shield className="h-4 w-4 inline mr-2 text-primary" />
-                    File del Gemello Digitale di <strong>{fileContent.ownerEmail}</strong>
+                    File del Gemello AGI di <strong>{fileContent.ownerEmail}</strong>
                   </div>
                   
                   <Input
@@ -499,7 +499,7 @@ const HeirViewer = () => {
                 <li>1. Il titolare ti ha designato come erede autorizzato</li>
                 <li>2. Carica il file .gdtwin che hai ricevuto</li>
                 <li>3. Accedi con l'email che è stata autorizzata</li>
-                <li>4. Visualizza i ricordi e i contenuti del Gemello Digitale</li>
+                <li>4. Visualizza i ricordi e i contenuti del Gemello AGI</li>
               </ol>
             </div>
           </div>
@@ -514,7 +514,7 @@ const HeirViewer = () => {
                 </div>
                 <div>
                   <h2 className="font-display text-2xl font-bold">
-                    Gemello Digitale
+                    Gemello AGI
                   </h2>
                   <p className="text-muted-foreground">
                     di {decryptedData?.owner.email}

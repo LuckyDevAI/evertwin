@@ -16,12 +16,12 @@ const PrivacyTerms = () => {
 
           <h3 className="text-lg font-medium mt-6">1.1 Accettazione dei Termini</h3>
           <p className="text-muted-foreground leading-relaxed">
-            Accedendo e utilizzando la piattaforma Gemello AI (di seguito "Servizio"), fornita da E.T. – Eterny Twin (di seguito "Titolare"), l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano tali condizioni, è necessario interrompere immediatamente l'uso del Servizio.
+            Accedendo e utilizzando la piattaforma Gemello AGI (di seguito "Servizio"), fornita da E.T. – Eterny Twin (di seguito "Titolare"), l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano tali condizioni, è necessario interrompere immediatamente l'uso del Servizio.
           </p>
 
           <h3 className="text-lg font-medium mt-6">1.2 Descrizione del Servizio</h3>
           <p className="text-muted-foreground leading-relaxed">
-            Gemello AI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
+            Gemello AGI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
           </p>
 
           <h3 className="text-lg font-medium mt-6">1.3 Registrazione e Account</h3>

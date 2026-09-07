@@ -449,7 +449,7 @@ const Home = () => {
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
       { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
       { id: "supermemory" as TabId, icon: BrainCircuit, label: "TeraMemory" },
-      { id: "flights" as TabId, icon: Plane, label: "FligthAwar" },
+      { id: "flights" as TabId, icon: Plane, label: "FlightAware" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -473,7 +473,7 @@ const Home = () => {
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
-    "FligthAwar": "flights",
+    "FlightAware": "flights",
   };
 
   const [favTabIds, setFavTabIds] = useState<string[]>([]);
@@ -812,7 +812,7 @@ const Home = () => {
       <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden bg-transparent">
         <img
           src={gemelloDigitaleBanner}
-          alt="Gemello Digitale – Sei tu la tua AI per sempre"
+          alt="Gemello AGI – Sei tu la tua AI per sempre"
           className="w-full h-auto object-contain bg-transparent max-h-[40vh] sm:max-h-[35vh]"
         />
       </div>

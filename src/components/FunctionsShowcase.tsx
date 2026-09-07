@@ -45,7 +45,7 @@ const labelToTab: Record<string, string> = {
   "Chiama": "call",
   "VideoChiama con Uazap": "uazap",
   "Traduttore": "translator",
-  "FligthAwar": "flights",
+  "FlightAware": "flights",
   "Socials": "social",
   "Sport": "sport",
   "Spazio e Backup": "storage",
@@ -175,7 +175,7 @@ const categories: Category[] = [
       { icon: <Users className="h-6 w-6" />, label: "Socials" },
       { icon: <Dumbbell className="h-6 w-6" />, label: "Sport" },
       { icon: <HardDrive className="h-6 w-6" />, label: "Spazio e Backup" },
-      { icon: <Plane className="h-6 w-6" />, label: "FligthAwar" },
+      { icon: <Plane className="h-6 w-6" />, label: "FlightAware" },
     ],
   },
   {
@@ -238,7 +238,7 @@ const fnColors: Record<string, string> = {
   "Chiama": "#22c55e",
   "VideoChiama con Uazap": "#25D366",
   "Traduttore": "#0ea5e9",
-  "FligthAwar": "#0305ff",
+  "FlightAware": "#0305ff",
   "Socials": "#0284c7",
   "Sport": "#f97316",
   "Spazio e Backup": "#94a3b8",
@@ -301,7 +301,7 @@ const fnDescriptions: Record<string, string> = {
   "Video": "Raccolta video personale.",
   "Carte Fedeltà": "Tutte le tue carte fedeltà.",
   // AI
-  "Parlo con me stesso": "Chat con il tuo Gemello AI.",
+  "Parlo con me stesso": "Chat con il tuo Gemello AGI.",
   "AI in locale": "AI che gira sul tuo dispositivo.",
   "Agenda AI": "Assistente AI per task e agenda.",
   "Avvocato AI": "Assistenza legale italiana AI.",
@@ -312,7 +312,7 @@ const fnDescriptions: Record<string, string> = {
   "Chiama": "Chiamate rapide ai tuoi contatti.",
   "VideoChiama con Uazap": "Videochiamata via WhatsApp.",
   "Traduttore": "Traduci frasi e testi.",
-  "FligthAwar": "Stato voli e tabelloni aeroporto.",
+  "FlightAware": "Stato voli e tabelloni aeroporto.",
   "Socials": "I tuoi social e condivisioni.",
   "Sport": "Allenamenti e tracking fitness.",
   "Spazio e Backup": "Backup, storage e ripristino.",
@@ -347,7 +347,7 @@ const fnDescriptions: Record<string, string> = {
   "Serie preferite": "Serie TV da seguire.",
   "Statistiche": "Statistiche personali.",
   "Testamento digitale": "Testamento e legacy digitale.",
-  "Twins For Business": "Gemello AI per il lavoro.",
+  "Twins For Business": "Gemello AGI per il lavoro.",
   "Viaggi": "Itinerari e ricordi di viaggio.",
   "3D Print": "Progetti e modelli 3D.",
 };
@@ -628,7 +628,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
             <div className="text-center">
               <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                Le Funzioni del tuo Gemello Digitale
+                Le Funzioni del tuo Gemello AGI
               </h2>
               <p className="text-muted-foreground text-[11px]">
                 {totalFns} funzioni · tocca per aprire · <Star className="inline h-3 w-3 text-primary" /> per preferite

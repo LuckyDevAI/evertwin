@@ -79,7 +79,7 @@ const EMAIL_TEMPLATES = [
     </div>
     <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
       <p style="color:#64748b;font-size:12px;margin:0;">
-        Gemello AI – La tua identità digitale per sempre<br>
+        Gemello AGI – La tua identità digitale per sempre<br>
         <a href="https://gemellodigitale.io" style="color:rgb(3,5,255);text-decoration:none;">gemellodigitale.io</a>
       </p>
     </div>
@@ -105,7 +105,7 @@ const EMAIL_TEMPLATES = [
       </p>
     </div>
     <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">
-      Scarica l'app Gemello AI e attiva il tuo piano regalo!
+      Scarica l'app Gemello AGI e attiva il tuo piano regalo!
     </p>
     <div style="margin:24px 0;">
       <a href="https://apps.apple.com/it/app/gemello-3ai/id6759787229" style="display:inline-block;margin:8px;padding:14px 28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0f172a;font-weight:bold;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 15px rgba(255,215,0,0.3);">
@@ -117,7 +117,7 @@ const EMAIL_TEMPLATES = [
     </div>
     <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
       <p style="color:#64748b;font-size:12px;margin:0;">
-        Gemello AI – La tua identità digitale per sempre<br>
+        Gemello AGI – La tua identità digitale per sempre<br>
         <a href="https://gemellodigitale.io" style="color:rgb(3,5,255);text-decoration:none;">gemellodigitale.io</a>
       </p>
     </div>

@@ -110,7 +110,7 @@ const EncryptedExport = () => {
         accessCodeLength: 10,
         encryptedPayload,
         instructions: {
-          it: "Questo file contiene un backup criptato del Gemello Digitale. Per decifrarlo serve il codice di accesso a 10 caratteri inviato via email.",
+          it: "Questo file contiene un backup criptato del Gemello AGI. Per decifrarlo serve il codice di accesso a 10 caratteri inviato via email.",
           en: "This file contains an encrypted Digital Twin backup. A 10-character access code sent via email is required to decrypt it.",
         },
       };
@@ -200,7 +200,7 @@ const EncryptedExport = () => {
           )}
         </div>
         <h3 className="font-display text-xl font-semibold mb-2">
-          Backup Gemello Digitale
+          Backup Gemello AGI
         </h3>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
           Scarica un backup criptato dei tuoi dati. Un codice di accesso a 10 caratteri verrà generato e inviato alla tua email.

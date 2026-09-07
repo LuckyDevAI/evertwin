@@ -167,7 +167,7 @@ export function useReminderNotifications() {
 
         if (isPushSubscribed) sendPush('EternyTwin – Promemoria', body);
 
-        showSystemNotification('Gemello Digitale – Promemoria', body, {
+        showSystemNotification('Gemello AGI – Promemoria', body, {
           tag: reminder.id,
           requireInteraction: true,
         });

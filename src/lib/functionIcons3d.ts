@@ -74,7 +74,7 @@ export const functionIcons3d: Record<string, string> = {
   "Chiama": chiama,
   "VideoChiama con Uazap": uazap,
   "Traduttore": traduttore,
-  "FligthAwar": flightawar3dAsset.url,
+  "FlightAware": flightawar3dAsset.url,
   "Socials": socials,
   "Sport": sport,
   "Spazio e Backup": backup,

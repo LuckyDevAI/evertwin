@@ -14,7 +14,7 @@ const WakeWordListener = ({ onActivate }: WakeWordListenerProps) => {
 
   const handleWakeWord = useCallback(() => {
     setShowPulse(true);
-    toast.success('Ciao! Il Gemello Digitale si sta attivando...', {
+    toast.success('Ciao! Il Gemello AGI si sta attivando...', {
       icon: <Volume2 className="h-5 w-5" />,
     });
     

@@ -35,7 +35,7 @@ export const translations: Record<string, Record<string, string>> = {
     // Hero
     'hero.badge': 'Tecnologia Digital Twin',
     'hero.title.1': 'Il Tuo',
-    'hero.title.2': 'Gemello Digitale',
+    'hero.title.2': 'Gemello AGI',
     'hero.title.3': 'per Persone Smart',
     'hero.description': 'Crea repliche virtuali dei tuoi asset fisici e processi. Monitora, analizza e ottimizza in tempo reale con la potenza dell\'intelligenza artificiale.',
     'hero.cta.demo': 'Inizia con il Piano Gratuito',
@@ -189,7 +189,7 @@ export const translations: Record<string, Record<string, string>> = {
     // Dashboard
     'dashboard.logout': 'Esci',
     'dashboard.done': 'Salva',
-    'dashboard.owner': 'del Gemello Digitale',
+    'dashboard.owner': 'del Gemello AGI',
     'dashboard.user': 'Utente',
     
     // Dashboard Tabs

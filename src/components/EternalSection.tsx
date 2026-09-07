@@ -18,7 +18,7 @@ const EternalSection = () => {
 
           {/* Main Message */}
           <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-            Il Tuo Gemello Digitale
+            Il Tuo Gemello AGI
             <br />
             <span className="text-gradient">Vivrà per Sempre</span>
           </h2>

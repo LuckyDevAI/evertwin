@@ -429,7 +429,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             ? "Recupera Password" 
             : isLogin 
               ? "Accedi al tuo Gemello" 
-              : "Crea il tuo Gemello Digitale"}
+              : "Crea il tuo Gemello AGI"}
         </h2>
         <p className="text-sm text-muted-foreground">
           {isForgotPassword
