@@ -434,7 +434,7 @@ export default function TwinVoiceAgent() {
     <div className="flex flex-col items-center gap-4 w-full max-w-md mx-auto">
       {/* Header */}
       <div className="text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-1">Gemello Digitale</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-1">Gemello AGI</p>
         <h1 className="text-xl font-display font-semibold">{TWIN_NAME}</h1>
       </div>
 

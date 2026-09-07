@@ -55,7 +55,7 @@ const PrivacyEula = () => {
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
         title="Privacy, EULA e Termini"
-        description="Informativa sulla privacy, contratto di licenza (EULA) e termini di servizio di Gemello AI."
+        description="Informativa sulla privacy, contratto di licenza (EULA) e termini di servizio di Gemello AGI."
         path="/privacy-eula"
       />
       <div className="max-w-3xl mx-auto px-4 py-6">
@@ -88,12 +88,12 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">1. Accettazione dei Termini</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Accedendo e utilizzando la piattaforma Gemello AI (di seguito "Servizio"), fornita da E.T. – Eterny Twin (di seguito "Titolare"), l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano tali condizioni, è necessario interrompere immediatamente l'uso del Servizio.
+              Accedendo e utilizzando la piattaforma Gemello AGI (di seguito "Servizio"), fornita da E.T. – Eterny Twin (di seguito "Titolare"), l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano tali condizioni, è necessario interrompere immediatamente l'uso del Servizio.
             </p>
 
             <h3 className="text-lg font-medium mt-6">2. Descrizione del Servizio</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Gemello AI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
+              Gemello AGI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
             </p>
 
             <h3 className="text-lg font-medium mt-6">3. Registrazione e Account</h3>
@@ -414,7 +414,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">8. Utilizzo del Microfono</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello Digitale, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
+              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-6">9. Utilizzo della Fotocamera</h3>
@@ -424,7 +424,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">10. Accesso alla Libreria Foto</h3>
             <p className="text-muted-foreground leading-relaxed">
-              L'accesso alla libreria fotografica del dispositivo è utilizzato per: (1) selezionare un'immagine esistente da impostare come foto del profilo, (2) caricare foto e immagini nella galleria dei ricordi personali del Gemello Digitale, (3) allegare immagini ai documenti sanitari o alle esperienze lavorative. Esempio: nella sezione Ricordi, tocca "Aggiungi ricordo" e seleziona una foto dalla tua galleria per conservarla nel tuo archivio digitale. Le immagini selezionate vengono caricate in modo crittografato (TLS) e archiviate nel tuo spazio privato; non vengono mai condivise con terze parti né utilizzate per finalità diverse da quelle indicate.
+              L'accesso alla libreria fotografica del dispositivo è utilizzato per: (1) selezionare un'immagine esistente da impostare come foto del profilo, (2) caricare foto e immagini nella galleria dei ricordi personali del Gemello AGI, (3) allegare immagini ai documenti sanitari o alle esperienze lavorative. Esempio: nella sezione Ricordi, tocca "Aggiungi ricordo" e seleziona una foto dalla tua galleria per conservarla nel tuo archivio digitale. Le immagini selezionate vengono caricate in modo crittografato (TLS) e archiviate nel tuo spazio privato; non vengono mai condivise con terze parti né utilizzate per finalità diverse da quelle indicate.
             </p>
 
             <h3 className="text-lg font-medium mt-6">11. Utilizzo della Posizione</h3>

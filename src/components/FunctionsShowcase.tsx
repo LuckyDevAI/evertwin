@@ -45,7 +45,7 @@ const labelToTab: Record<string, string> = {
   "Chiama": "call",
   "VideoChiama con Uazap": "uazap",
   "Traduttore": "translator",
-  "FligthAwar": "flights",
+  "FlightAware": "flights",
   "Socials": "social",
   "Sport": "sport",
   "Spazio e Backup": "storage",
@@ -175,7 +175,7 @@ const categories: Category[] = [
       { icon: <Users className="h-6 w-6" />, label: "Socials" },
       { icon: <Dumbbell className="h-6 w-6" />, label: "Sport" },
       { icon: <HardDrive className="h-6 w-6" />, label: "Spazio e Backup" },
-      { icon: <Plane className="h-6 w-6" />, label: "FligthAwar" },
+      { icon: <Plane className="h-6 w-6" />, label: "FlightAware" },
     ],
   },
   {
@@ -238,7 +238,7 @@ const fnColors: Record<string, string> = {
   "Chiama": "#22c55e",
   "VideoChiama con Uazap": "#25D366",
   "Traduttore": "#0ea5e9",
-  "FligthAwar": "#0305ff",
+  "FlightAware": "#0305ff",
   "Socials": "#0284c7",
   "Sport": "#f97316",
   "Spazio e Backup": "#94a3b8",
@@ -301,7 +301,7 @@ const fnDescriptions: Record<string, string> = {
   "Video": "Raccolta video personale.",
   "Carte Fedeltà": "Tutte le tue carte fedeltà.",
   // AI
-  "Parlo con me stesso": "Chat con il tuo Gemello AI.",
+  "Parlo con me stesso": "Chat con il tuo Gemello AGI.",
   "AI in locale": "AI che gira sul tuo dispositivo.",
   "Agenda AI": "Assistente AI per task e agenda.",
   "Avvocato AI": "Assistenza legale italiana AI.",
@@ -312,7 +312,7 @@ const fnDescriptions: Record<string, string> = {
   "Chiama": "Chiamate rapide ai tuoi contatti.",
   "VideoChiama con Uazap": "Videochiamata via WhatsApp.",
   "Traduttore": "Traduci frasi e testi.",
-  "FligthAwar": "Stato voli e tabelloni aeroporto.",
+  "FlightAware": "Stato voli e tabelloni aeroporto.",
   "Socials": "I tuoi social e condivisioni.",
   "Sport": "Allenamenti e tracking fitness.",
   "Spazio e Backup": "Backup, storage e ripristino.",
@@ -347,7 +347,7 @@ const fnDescriptions: Record<string, string> = {
   "Serie preferite": "Serie TV da seguire.",
   "Statistiche": "Statistiche personali.",
   "Testamento digitale": "Testamento e legacy digitale.",
-  "Twins For Business": "Gemello AI per il lavoro.",
+  "Twins For Business": "Gemello AGI per il lavoro.",
   "Viaggi": "Itinerari e ricordi di viaggio.",
   "3D Print": "Progetti e modelli 3D.",
 };
@@ -484,6 +484,32 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       return next;
     });
   };
+
+  // ------- Catalogo completo: chiuso di default -------
+  const [catalogOpen, setCatalogOpen] = useState(() => {
+    try {
+      const raw = localStorage.getItem("functionsCatalogOpen");
+      return raw ? JSON.parse(raw) : false;
+    } catch {
+      return false;
+    }
+  });
+  const toggleCatalog = () => {
+    setCatalogOpen(prev => {
+      const next = !prev;
+      try { localStorage.setItem("functionsCatalogOpen", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  // ------- Tre percorsi principali -------
+  const mainPaths = [
+    { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
+    { label: "Agenda AI", title: "Assistente", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
+    { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
+  ];
+
+
 
   // ------- Filters -------
   const [query, setQuery] = useState("");
@@ -628,11 +654,35 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
             <div className="text-center">
               <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                Le Funzioni del tuo Gemello Digitale
+                Conserva e organizza la tua memoria personale
               </h2>
               <p className="text-muted-foreground text-[11px]">
-                {totalFns} funzioni · tocca per aprire · <Star className="inline h-3 w-3 text-primary" /> per preferite
+                Tre percorsi per iniziare · tu decidi cosa resta e chi accede
               </p>
+            </div>
+
+            {/* Tre percorsi principali */}
+            <div className="grid grid-cols-3 gap-2">
+              {mainPaths.map(p => {
+                const Icon = p.icon;
+                return (
+                  <button
+                    key={p.title}
+                    type="button"
+                    onClick={() => handleItemClick(p.label)}
+                    className="flex flex-col items-center gap-1.5 rounded-xl border border-primary/20 bg-background/50 p-3 text-center transition-all hover:border-primary/50 active:scale-95"
+                  >
+                    <span
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-[26%]"
+                      style={{ background: p.color, boxShadow: `0 8px 18px -8px ${p.color}` }}
+                    >
+                      <Icon className="h-5 w-5 text-background" />
+                    </span>
+                    <span className="text-[13px] font-semibold leading-tight">{p.title}</span>
+                    <span className="text-[10px] text-muted-foreground leading-snug">{p.desc}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Search */}
@@ -657,7 +707,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               )}
             </div>
 
-
+            {/* Catalogo completo: nascosto finché non lo si chiede */}
+            <button
+              type="button"
+              onClick={toggleCatalog}
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-background/40 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+              aria-expanded={catalogOpen}
+            >
+              {catalogOpen ? "Nascondi il catalogo" : `Esplora tutte le funzioni (${totalFns})`}
+              {catalogOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
           </div>
           )}
 
@@ -665,8 +724,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {functionOpen && openPanel}
 
           {/* Sections */}
-          {!functionOpen && (
+          {!functionOpen && (catalogOpen || !!nquery) && (
           <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto scrollbar-hide">
+
             {filteredCategories.length === 0 && (
               <div className="text-center text-sm text-muted-foreground py-8">
                 Nessuna funzione trovata.

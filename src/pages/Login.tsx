@@ -121,7 +121,7 @@ const Login = () => {
       />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="font-display text-3xl font-bold text-foreground">Gemello Digitale</h1>
+          <h1 className="font-display text-3xl font-bold text-foreground">Gemello AGI</h1>
           <p className="text-muted-foreground mt-2">La tua eredità digitale</p>
         </div>
         <AuthForm onSuccess={() => navigate(safeRedirect)} />

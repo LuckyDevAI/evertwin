@@ -196,7 +196,7 @@ const ProfilePhotoUploader = () => {
           Foto del Titolare
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Carica una foto che ti rappresenti nel tuo Gemello Digitale
+          Carica una foto che ti rappresenti nel tuo Gemello AGI
         </p>
       </div>
 
@@ -225,7 +225,7 @@ const ProfilePhotoUploader = () => {
           <p className="text-sm font-medium">Consiglio</p>
           <p className="text-xs text-muted-foreground mt-1">
             Per risultati migliori, carica una foto a <strong>mezzo busto</strong> o a <strong>figura intera</strong>. 
-            La foto verrà mostrata nel tuo Gemello Digitale e agli eredi.
+            La foto verrà mostrata nel tuo Gemello AGI e agli eredi.
           </p>
         </div>
 

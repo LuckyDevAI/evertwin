@@ -32,8 +32,8 @@ const PUSH_TEMPLATES: PushTemplate[] = [
     id: "welcome",
     label: "🎉 Benvenuto",
     icon: <PartyPopper className="h-4 w-4" />,
-    title: "Benvenuto su Gemello Digitale! 🎉",
-    message: "Ciao! Il tuo Gemello Digitale è pronto. Inizia a creare ricordi, storie e molto altro. Esplora ora!",
+    title: "Benvenuto su Gemello AGI! 🎉",
+    message: "Ciao! Il tuo Gemello AGI è pronto. Inizia a creare ricordi, storie e molto altro. Esplora ora!",
     url: "https://gemellodigitale.io/home",
   },
   {
@@ -49,7 +49,7 @@ const PUSH_TEMPLATES: PushTemplate[] = [
     label: "🚀 Aggiornamento",
     icon: <Sparkles className="h-4 w-4" />,
     title: "Nuova funzionalità disponibile! 🚀",
-    message: "Abbiamo aggiunto nuove funzionalità al tuo Gemello Digitale. Scoprile subito!",
+    message: "Abbiamo aggiunto nuove funzionalità al tuo Gemello AGI. Scoprile subito!",
     url: "https://gemellodigitale.io/home",
   },
   {
@@ -72,7 +72,7 @@ const PUSH_TEMPLATES: PushTemplate[] = [
     id: "review",
     label: "⭐ Recensione",
     icon: <Star className="h-4 w-4" />,
-    title: "Ti piace Gemello Digitale? ⭐",
+    title: "Ti piace Gemello AGI? ⭐",
     message: "Se ti piace l'app, lasciaci una recensione sullo store! Il tuo feedback ci aiuta a migliorare.",
   },
 ];

@@ -78,7 +78,7 @@ const FlightAwareManager = () => {
       await call({ action: "save_key", api_key: apiKey });
       setApiKey("");
       setConnected(true);
-      toast({ title: "Chiave collegata", description: "FligthAwar è pronto all'uso." });
+      toast({ title: "Chiave collegata", description: "FlightAware è pronto all'uso." });
     } catch (e) {
       toast({ title: "Errore", description: (e as Error).message, variant: "destructive" });
     } finally {
@@ -141,7 +141,7 @@ const FlightAwareManager = () => {
       <div className="space-y-5 max-w-xl mx-auto">
         <div className="text-center space-y-1">
           <Plane className="h-8 w-8 mx-auto text-primary" />
-          <h2 className="text-lg font-display font-bold">FligthAwar</h2>
+          <h2 className="text-lg font-display font-bold">FlightAware</h2>
           <p className="text-xs text-muted-foreground">
             Collega la tua chiave personale FlightAware AeroAPI per seguire i voli in tempo reale.
           </p>
@@ -190,7 +190,7 @@ const FlightAwareManager = () => {
     <div className="space-y-4 max-w-2xl mx-auto">
       <div className="text-center space-y-1">
         <h2 className="text-lg font-display font-bold flex items-center justify-center gap-2">
-          <Plane className="h-5 w-5 text-primary" /> FligthAwar
+          <Plane className="h-5 w-5 text-primary" /> FlightAware
         </h2>
         <p className="text-xs text-muted-foreground">Stato voli e tabelloni aeroporto</p>
       </div>

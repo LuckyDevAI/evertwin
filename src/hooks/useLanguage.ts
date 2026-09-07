@@ -101,20 +101,20 @@ export function useLanguage() {
     const isEvertwin = host === 'evertwin.ai' || host === 'www.evertwin.ai';
 
     if (isEvertwin || currentLanguage === 'en') {
-      document.title = 'Gemello AI – Preserve Your Identity Forever';
+      document.title = 'Gemello AGI – Preserve Your Identity Forever';
       document.querySelector('meta[name="description"]')?.setAttribute('content',
-        'Gemello AI: your intelligent digital twin. Archive memories, clone your voice, manage your digital legacy and leave an eternal mark for future generations.');
+        'Gemello AGI: your intelligent digital twin. Archive memories, clone your voice, manage your digital legacy and leave an eternal mark for future generations.');
       document.querySelector('meta[property="og:title"]')?.setAttribute('content',
-        'Gemello AI – Preserve Your Identity Forever');
+        'Gemello AGI – Preserve Your Identity Forever');
       document.querySelector('meta[property="og:description"]')?.setAttribute('content',
         'Archive memories, clone your voice and leave an eternal digital legacy. Your personal AI twin.');
       document.querySelector('meta[property="og:locale"]')?.setAttribute('content', 'en_US');
     } else if (currentLanguage === 'it') {
-      document.title = 'Gemello AI – Preserva la Tua Identità per Sempre';
+      document.title = 'Gemello AGI – Preserva la Tua Identità per Sempre';
       document.querySelector('meta[name="description"]')?.setAttribute('content',
-        'Gemello AI: il tuo gemello digitale intelligente. Archivia memorie, clona la tua voce, gestisci la tua eredità digitale e lascia un segno eterno alle generazioni future.');
+        'Gemello AGI: il tuo gemello digitale intelligente. Archivia memorie, clona la tua voce, gestisci la tua eredità digitale e lascia un segno eterno alle generazioni future.');
       document.querySelector('meta[property="og:title"]')?.setAttribute('content',
-        'Gemello AI – Preserva la Tua Identità per Sempre');
+        'Gemello AGI – Preserva la Tua Identità per Sempre');
       document.querySelector('meta[property="og:description"]')?.setAttribute('content',
         'Archivia memorie, clona la tua voce e lascia un\'eredità digitale eterna. Il tuo gemello AI personale.');
       document.querySelector('meta[property="og:locale"]')?.setAttribute('content', 'it_IT');

@@ -75,7 +75,7 @@ const Footer = () => {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2026 Gemello Digitale. {t('footer.rights')}
+            © 2026 Gemello AGI. {t('footer.rights')}
           </p>
         </div>
 

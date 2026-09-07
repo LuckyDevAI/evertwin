@@ -13,7 +13,7 @@ interface ShareMenuProps {
 
 const ShareMenu = ({ compact = false, variant = "primary" }: ShareMenuProps) => {
   const shareUrl = typeof window !== "undefined" ? window.location.origin : "https://gemellodigitale.io";
-  const shareTitle = "Gemello AGI — Il tuo Gemello Digitale";
+  const shareTitle = "Gemello AGI — Il tuo Gemello AGI";
   const shareText = `${shareTitle}\n${shareUrl}`;
 
   const enc = encodeURIComponent;

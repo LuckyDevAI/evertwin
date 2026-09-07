@@ -80,7 +80,7 @@ const Download = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
-        title="Download – Prova Gratis il Tuo Gemello Digitale"
+        title="Download – Prova Gratis il Tuo Gemello AGI"
         description="Scarica Gemello AGI su App Store e Google Play. Prova gratis: crea il tuo gemello digitale, preserva ricordi e voce con crittografia AES-256, per sempre."
         path="/download"
         jsonLd={{
@@ -111,7 +111,7 @@ const Download = () => {
           </span>
 
           <h1 className="mt-5 text-3xl sm:text-5xl font-bold leading-tight">
-            Il Tuo Gemello Digitale
+            Il Tuo Gemello AGI
             <br />
             <span className="text-rainbow">Vivrà per Sempre</span>
           </h1>
@@ -154,7 +154,7 @@ const Download = () => {
               Decine di funzioni attive e decine in arrivo
             </h2>
             <p className="mt-2 text-center text-muted-foreground">
-              Tutto controllato da te e dal tuo Gemello Digitale.
+              Tutto controllato da te e dal tuo Gemello AGI.
             </p>
 
             <div className="mt-6 grid grid-cols-4 gap-3 sm:gap-4">
