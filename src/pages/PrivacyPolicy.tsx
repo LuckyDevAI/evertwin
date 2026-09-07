@@ -46,7 +46,7 @@ const PrivacyPolicy = () => {
                   <td className="p-3">Esecuzione del contratto (Art. 6.1.b)</td>
                 </tr>
                 <tr className="border-b border-border">
-                  <td className="p-3">Clonazione vocale, trattamento dati sanitari</td>
+                  <td className="p-3">Clonazione vocale, documenti riservati cifrati</td>
                   <td className="p-3">Consenso esplicito (Art. 6.1.a / Art. 9.2.a)</td>
                 </tr>
                 <tr className="border-b border-border">
