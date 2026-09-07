@@ -151,12 +151,14 @@ const PrivacyPolicy = () => {
         <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">9. Misure di Sicurezza</h2>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li>Crittografia end-to-end per i dati sanitari (AES-256-GCM)</li>
-            <li>Autenticazione multifattore (WebAuthn / biometrica)</li>
-            <li>Backup crittografati con chiave derivata dall'utente</li>
+            <li>Cifratura in transito (HTTPS/TLS) per tutte le comunicazioni</li>
+            <li>Cifratura a riposo AES-256-GCM, con chiave derivata dalla passphrase dell'utente, per backup <code>.gdtwin</code> e documenti riservati: non leggibili dai nostri server</li>
+            <li>Gli altri contenuti (memorie, chat, foto) sono cifrati a riposo dal provider di archiviazione ma restano tecnicamente leggibili dal server: per correttezza non li definiamo "end-to-end"</li>
+            <li>Autenticazione multifattore (WebAuthn / passkey / biometrica)</li>
             <li>Monitoraggio continuo degli accessi e audit log</li>
             <li>Separazione dei dati per utente con Row Level Security</li>
-            <li>HTTPS/TLS per tutte le comunicazioni</li>
+            <li>File privati accessibili solo tramite URL firmati con scadenza 1 ora</li>
+            <li>Intestazioni di sicurezza HTTP: CSP, HSTS, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy</li>
           </ul>
         </section>
 
