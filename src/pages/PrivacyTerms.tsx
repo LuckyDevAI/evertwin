@@ -70,9 +70,9 @@ const PrivacyTerms = () => {
           <h3 className="text-lg font-medium mt-6">2.2 Dati Raccolti</h3>
           <p className="text-muted-foreground leading-relaxed">Raccogliamo le seguenti categorie di dati:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li><strong>Dati di registrazione:</strong> nome, cognome, email, numero di telefono (opzionale)</li>
+            <li><strong>Dati di registrazione:</strong> email e password; nome, cognome e data di nascita sono facoltativi e aggiunti dal profilo. Il numero di telefono non viene richiesto.</li>
             <li><strong>Contenuti utente:</strong> memorie, storie, registrazioni vocali, foto, video</li>
-            <li><strong>Dati sanitari (opzionali):</strong> metriche salute, prescrizioni – crittografati end-to-end</li>
+            <li><strong>Documenti riservati (facoltativi):</strong> cifrati sul dispositivo con AES-256-GCM e chiave derivata dalla passphrase dell'utente, quindi non leggibili dai nostri server. Non richiediamo dati sanitari o medici.</li>
             <li><strong>Dati tecnici:</strong> indirizzo IP, tipo di browser, sistema operativo, dati di navigazione</li>
             <li><strong>Dati biometrici vocali:</strong> campioni vocali per la clonazione AI (previo consenso esplicito)</li>
           </ul>
@@ -80,14 +80,14 @@ const PrivacyTerms = () => {
           <h3 className="text-lg font-medium mt-6">2.3 Finalità e Base Giuridica</h3>
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Esecuzione del contratto (Art. 6.1.b):</strong> erogazione del Servizio, gestione account, assistenza</li>
-            <li><strong>Consenso esplicito (Art. 6.1.a):</strong> clonazione vocale, dati sanitari, marketing diretto</li>
+            <li><strong>Consenso esplicito (Art. 6.1.a):</strong> clonazione vocale, documenti riservati cifrati, invio di contenuti ai fornitori AI, marketing diretto</li>
             <li><strong>Interesse legittimo (Art. 6.1.f):</strong> sicurezza, prevenzione frodi, miglioramento del Servizio</li>
             <li><strong>Obbligo legale (Art. 6.1.c):</strong> adempimenti fiscali e normativi</li>
           </ul>
 
           <h3 className="text-lg font-medium mt-6">2.4 Conservazione dei Dati</h3>
           <p className="text-muted-foreground leading-relaxed">
-            I dati personali sono conservati per la durata necessaria alle finalità per cui sono stati raccolti. I contenuti dell'utente (memorie, gemello digitale) sono conservati fino alla cancellazione dell'account o alla scadenza del piano di abbonamento. I dati sanitari crittografati sono eliminati entro 30 giorni dalla richiesta di cancellazione.
+            I dati personali sono conservati per la durata necessaria alle finalità per cui sono stati raccolti. I contenuti dell'utente (memorie, gemello digitale) sono conservati fino alla cancellazione dell'account o alla scadenza del piano di abbonamento. I documenti riservati cifrati sono eliminati entro 30 giorni dalla richiesta di cancellazione. Gli elementi spostati nel Cestino sono recuperabili per 30 giorni, poi cancellati definitivamente.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.5 Diritti dell'Interessato</h3>
@@ -112,7 +112,7 @@ const PrivacyTerms = () => {
 
           <h3 className="text-lg font-medium mt-6">2.7 Sicurezza</h3>
           <p className="text-muted-foreground leading-relaxed">
-            Adottiamo misure tecniche e organizzative adeguate per proteggere i dati personali, tra cui crittografia end-to-end per i dati sanitari, autenticazione a più fattori (WebAuthn/biometrica), backup crittografati e monitoraggio continuo degli accessi.
+            Adottiamo misure tecniche e organizzative adeguate: cifratura in transito (HTTPS/TLS), cifratura a riposo AES-256-GCM con chiave derivata dalla passphrase dell'utente per backup e documenti riservati (non leggibili dai nostri server), autenticazione a più fattori (WebAuthn/passkey/biometrica), Row Level Security, URL firmati a scadenza per i file privati, intestazioni di sicurezza HTTP (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy) e monitoraggio continuo degli accessi. Gli altri contenuti (memorie, chat, foto) non sono cifrati end-to-end e restano tecnicamente leggibili dal server.
           </p>
 
           <h3 className="text-lg font-medium mt-6">2.8 Autorità di Controllo</h3>

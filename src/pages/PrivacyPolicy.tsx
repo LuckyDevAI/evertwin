@@ -24,7 +24,7 @@ const PrivacyPolicy = () => {
             <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente indirizzo email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
             <li><strong>Contenuti generati dall'utente:</strong> memorie testuali, fotografie, video, registrazioni audio, storie personali</li>
             <li><strong>Dati biometrici vocali:</strong> campioni vocali forniti volontariamente per la funzionalità di clonazione vocale AI (trattati previo consenso esplicito ai sensi dell'Art. 9.2.a GDPR)</li>
-            <li><strong>Dati relativi alla salute:</strong> metriche sanitarie, prescrizioni mediche, promemoria farmaci – tutti crittografati end-to-end con chiave derivata dall'utente</li>
+            <li><strong>Documenti e note personali riservate (facoltativi):</strong> caricati dall'utente in uno spazio protetto e cifrati sul dispositivo con AES-256-GCM tramite una chiave derivata dalla passphrase dell'utente (PBKDF2-SHA256, 100.000 iterazioni). Poiché la chiave non è nota al Titolare, questi contenuti non sono leggibili dai nostri server. Non richiediamo dati sanitari o medici e queste informazioni non vengono mai inviate ai fornitori AI.</li>
             <li><strong>Dati tecnici:</strong> indirizzo IP, tipo e versione del browser, sistema operativo, dati di navigazione, log di accesso</li>
             <li><strong>Dati relativi all'eredità digitale:</strong> informazioni sugli eredi designati (nome, email, relazione)</li>
           </ul>
@@ -46,7 +46,7 @@ const PrivacyPolicy = () => {
                   <td className="p-3">Esecuzione del contratto (Art. 6.1.b)</td>
                 </tr>
                 <tr className="border-b border-border">
-                  <td className="p-3">Clonazione vocale, trattamento dati sanitari</td>
+                  <td className="p-3">Clonazione vocale, documenti riservati cifrati</td>
                   <td className="p-3">Consenso esplicito (Art. 6.1.a / Art. 9.2.a)</td>
                 </tr>
                 <tr className="border-b border-border">
@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Dati dell'account:</strong> per tutta la durata del rapporto contrattuale e per 5 anni successivi alla cancellazione (obblighi legali)</li>
             <li><strong>Contenuti utente:</strong> fino alla cancellazione dell'account o alla scadenza del piano di abbonamento</li>
-            <li><strong>Dati sanitari crittografati:</strong> eliminati entro 30 giorni dalla richiesta di cancellazione</li>
+            <li><strong>Documenti riservati cifrati:</strong> eliminati entro 30 giorni dalla richiesta di cancellazione</li>
             <li><strong>Campioni vocali:</strong> conservati fino alla revoca del consenso o cancellazione dell'account</li>
             <li><strong>Log tecnici:</strong> conservati per un massimo di 12 mesi</li>
           </ul>
@@ -101,8 +101,8 @@ const PrivacyPolicy = () => {
             l'utente sceglie volontariamente di sottoporre a una funzione AI
             (Chat con il Gemello, F.A.Q. intelligente, Agenda AI, Avvocato AI,
             Tips, Dieta Smart, Traduttore, assistenti vocali). Non vengono
-            inviati dati sanitari, campioni biometrici vocali, file personali o
-            metadati di account.
+            inviati documenti riservati cifrati, campioni biometrici vocali,
+            file personali o metadati di account.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             <strong>Finalità:</strong> generare la risposta richiesta dall'utente.
@@ -151,12 +151,14 @@ const PrivacyPolicy = () => {
         <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">9. Misure di Sicurezza</h2>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-            <li>Crittografia end-to-end per i dati sanitari (AES-256-GCM)</li>
-            <li>Autenticazione multifattore (WebAuthn / biometrica)</li>
-            <li>Backup crittografati con chiave derivata dall'utente</li>
+            <li>Cifratura in transito (HTTPS/TLS) per tutte le comunicazioni</li>
+            <li>Cifratura a riposo AES-256-GCM, con chiave derivata dalla passphrase dell'utente, per backup <code>.gdtwin</code> e documenti riservati: non leggibili dai nostri server</li>
+            <li>Gli altri contenuti (memorie, chat, foto) sono cifrati a riposo dal provider di archiviazione ma restano tecnicamente leggibili dal server: per correttezza non li definiamo "end-to-end"</li>
+            <li>Autenticazione multifattore (WebAuthn / passkey / biometrica)</li>
             <li>Monitoraggio continuo degli accessi e audit log</li>
             <li>Separazione dei dati per utente con Row Level Security</li>
-            <li>HTTPS/TLS per tutte le comunicazioni</li>
+            <li>File privati accessibili solo tramite URL firmati con scadenza 1 ora</li>
+            <li>Intestazioni di sicurezza HTTP: CSP, HSTS, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy</li>
           </ul>
         </section>
 
