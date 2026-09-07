@@ -24,7 +24,7 @@ const PrivacyPolicy = () => {
             <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente indirizzo email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
             <li><strong>Contenuti generati dall'utente:</strong> memorie testuali, fotografie, video, registrazioni audio, storie personali</li>
             <li><strong>Dati biometrici vocali:</strong> campioni vocali forniti volontariamente per la funzionalità di clonazione vocale AI (trattati previo consenso esplicito ai sensi dell'Art. 9.2.a GDPR)</li>
-            <li><strong>Dati relativi alla salute:</strong> metriche sanitarie, prescrizioni mediche, promemoria farmaci – tutti crittografati end-to-end con chiave derivata dall'utente</li>
+            <li><strong>Documenti e note personali riservate (facoltativi):</strong> caricati dall'utente in uno spazio protetto e cifrati sul dispositivo con AES-256-GCM tramite una chiave derivata dalla passphrase dell'utente (PBKDF2-SHA256, 100.000 iterazioni). Poiché la chiave non è nota al Titolare, questi contenuti non sono leggibili dai nostri server. Non richiediamo dati sanitari o medici e queste informazioni non vengono mai inviate ai fornitori AI.</li>
             <li><strong>Dati tecnici:</strong> indirizzo IP, tipo e versione del browser, sistema operativo, dati di navigazione, log di accesso</li>
             <li><strong>Dati relativi all'eredità digitale:</strong> informazioni sugli eredi designati (nome, email, relazione)</li>
           </ul>
