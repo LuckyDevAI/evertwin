@@ -68,6 +68,22 @@ const Explore = () => {
           </Button>
         </div>
 
+        {demoOpen ? (
+          <GuidedDemo onClose={closeDemo} />
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="glow" onClick={() => setDemoOpen(true)}>
+              Prova la demo guidata
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => navigate("/i-miei-dati")}>
+              <ShieldCheck className="h-4 w-4 mr-1" />
+              Dove vivono i miei dati?
+            </Button>
+          </div>
+        )}
+
+
+
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <TabsList className="grid grid-cols-3 sm:grid-cols-6 h-auto gap-1">
             {tabs.map((t) => {
