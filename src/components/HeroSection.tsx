@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Play, Images, CalendarCheck, Users, ShieldCheck, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import DigitalTwinVisual from "./DigitalTwinVisual";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -8,16 +8,47 @@ const HeroSection = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
+  const paths = [
+    {
+      icon: Images,
+      title: t("hero.path.memories.title"),
+      desc: t("hero.path.memories.desc"),
+      to: "/home?tab=photo",
+      color: "rgb(255,5,3)",
+    },
+    {
+      icon: CalendarCheck,
+      title: t("hero.path.assistant.title"),
+      desc: t("hero.path.assistant.desc"),
+      to: "/home?tab=agenda",
+      color: "rgb(5,255,3)",
+    },
+    {
+      icon: Users,
+      title: t("hero.path.legacy.title"),
+      desc: t("hero.path.legacy.desc"),
+      to: "/home?tab=heirs",
+      color: "rgb(3,5,255)",
+    },
+  ];
+
+  const guarantees = [
+    t("hero.guarantee.export"),
+    t("hero.guarantee.format"),
+    t("hero.guarantee.heirs"),
+    t("hero.guarantee.delete"),
+  ];
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
       {/* Background Grid */}
       <div className="absolute inset-0 grid-pattern opacity-50" />
-      
+
       {/* Gradient Orbs */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-vivid-red/20 blur-[100px] animate-pulse-glow" />
       <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-vivid-blue/20 blur-[100px] animate-pulse-glow" />
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container mx-auto px-6 relative z-10 py-12">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Content */}
           <div className="text-center lg:text-left">
@@ -26,11 +57,11 @@ const HeroSection = () => {
               <span className="text-sm text-muted-foreground">{t('hero.badge')}</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6">
               {t('hero.title.1')}{" "}
               <span className="text-gradient">{t('hero.title.2')}</span>
               <br />
-              {t('hero.title.3')}
+              <span className="text-2xl sm:text-3xl md:text-4xl">{t('hero.title.3')}</span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
@@ -42,15 +73,21 @@ const HeroSection = () => {
                 {t('hero.cta.demo')}
                 <ArrowRight className="h-5 w-5" />
               </Button>
-              <Button variant="outline" size="xl" onClick={() => navigate("/explore")}>
+              <Button variant="outline" size="xl" onClick={() => navigate("/explore?demo=1")}>
                 <Play className="h-5 w-5" />
-                Prova senza account
+                {t('hero.cta.demoTour')}
               </Button>
             </div>
 
-            <p className="text-sm text-muted-foreground mt-4 text-center lg:text-left">
-              20+ Funzioni AI e tante altre in arrivo. Abbonati subito per avere tutte le novità.
-            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3 justify-center lg:justify-start">
+              <Button variant="ghost" size="sm" onClick={() => navigate("/explore")}>
+                Prova senza account
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/i-miei-dati")}>
+                <ShieldCheck className="h-4 w-4" />
+                {t('hero.trust.link')}
+              </Button>
+            </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-border/50">
@@ -74,6 +111,40 @@ const HeroSection = () => {
             <DigitalTwinVisual />
           </div>
         </div>
+
+        {/* Tre percorsi principali */}
+        <div className="grid gap-4 sm:grid-cols-3 mt-14">
+          {paths.map((p) => {
+            const Icon = p.icon;
+            return (
+              <button
+                key={p.title}
+                type="button"
+                onClick={() => navigate(p.to)}
+                className="text-left rounded-2xl border border-border bg-secondary/40 p-5 transition-all hover:border-primary/50 hover:bg-secondary/60 active:scale-[0.98]"
+              >
+                <span
+                  className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[26%]"
+                  style={{ background: p.color, boxShadow: `0 8px 20px -8px ${p.color}` }}
+                >
+                  <Icon className="h-5 w-5 text-background" />
+                </span>
+                <h2 className="font-display text-lg font-bold mb-1">{p.title}</h2>
+                <p className="text-sm text-muted-foreground">{p.desc}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Garanzie concrete al posto della promessa di immortalità */}
+        <ul className="grid gap-2 sm:grid-cols-2 mt-8 max-w-3xl mx-auto lg:mx-0">
+          {guarantees.map((g) => (
+            <li key={g} className="flex items-start gap-2 text-sm text-muted-foreground">
+              <Check className="h-4 w-4 mt-0.5 text-vivid-green shrink-0" />
+              <span>{g}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
