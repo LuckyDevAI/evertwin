@@ -107,7 +107,7 @@ export default defineConfig(({ mode }) => ({
         lang: "it",
         dir: "ltr",
         short_name: "Gemello AGI",
-        description: "Il tuo gemello AI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
+        description: "Il tuo gemello AGI personale. Archivia memorie, clona la tua voce e gestisci la tua eredità digitale.",
         theme_color: "#0f172a",
         background_color: "#0f172a",
         display: "standalone",
