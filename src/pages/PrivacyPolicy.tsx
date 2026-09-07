@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Dati dell'account:</strong> per tutta la durata del rapporto contrattuale e per 5 anni successivi alla cancellazione (obblighi legali)</li>
             <li><strong>Contenuti utente:</strong> fino alla cancellazione dell'account o alla scadenza del piano di abbonamento</li>
-            <li><strong>Dati sanitari crittografati:</strong> eliminati entro 30 giorni dalla richiesta di cancellazione</li>
+            <li><strong>Documenti riservati cifrati:</strong> eliminati entro 30 giorni dalla richiesta di cancellazione</li>
             <li><strong>Campioni vocali:</strong> conservati fino alla revoca del consenso o cancellazione dell'account</li>
             <li><strong>Log tecnici:</strong> conservati per un massimo di 12 mesi</li>
           </ul>
