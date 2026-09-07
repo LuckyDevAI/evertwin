@@ -133,7 +133,7 @@ const PrivacyEula = () => {
               <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
               <li><strong>Contenuti generati:</strong> memorie, foto, video, audio, storie</li>
               <li><strong>Dati biometrici vocali:</strong> campioni vocali (consenso esplicito Art. 9.2.a GDPR)</li>
-              <li><strong>Dati sanitari:</strong> crittografati end-to-end AES-256-GCM</li>
+              <li><strong>Documenti personali caricati dall'utente:</strong> archiviati in spazio privato e cifrati con AES-256-GCM tramite una chiave derivata dalla passphrase scelta dall'utente. Non sono richiesti né trattati dati sanitari o medici: l'utente è tenuto a non caricare referti o informazioni cliniche.</li>
               <li><strong>Dati tecnici:</strong> IP, browser, sistema operativo, log di accesso</li>
               <li><strong>Eredità digitale:</strong> informazioni sugli eredi designati</li>
             </ul>
