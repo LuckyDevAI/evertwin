@@ -163,9 +163,10 @@ const PrivacyEula = () => {
             <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
               <li>Account: durata contratto + 5 anni</li>
               <li>Contenuti: fino a cancellazione account</li>
-              <li>Dati sanitari: eliminati entro 30 gg dalla richiesta</li>
+              <li>Documenti personali cifrati: eliminati entro 30 gg dalla richiesta</li>
               <li>Campioni vocali: fino a revoca consenso</li>
               <li>Log tecnici: max 12 mesi</li>
+              <li>Cestino (soft-delete): recupero entro 30 gg, poi cancellazione definitiva</li>
             </ul>
 
             <h3 className="text-lg font-medium mt-6">Diritti dell'Interessato (Artt. 15-22)</h3>
@@ -173,12 +174,50 @@ const PrivacyEula = () => {
               Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
             </p>
 
+            <h3 className="text-lg font-medium mt-6">Fornitori e destinatari dei dati</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-muted-foreground border border-border rounded-lg">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="text-left p-3 font-medium">Fornitore</th>
+                    <th className="text-left p-3 font-medium">Dati trattati</th>
+                    <th className="text-left p-3 font-medium">Finalità e conservazione</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-border">
+                    <td className="p-3">Lovable Cloud / Supabase (UE-USA, SCC)</td>
+                    <td className="p-3">Account, contenuti, file, log</td>
+                    <td className="p-3">Hosting database, autenticazione e archiviazione. Conservati fino alla cancellazione dell'account.</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="p-3">Google Gemini e MiniMax (tramite Lovable AI Gateway)</td>
+                    <td className="p-3">Solo il testo della richiesta e il contesto strettamente necessario</td>
+                    <td className="p-3">Generazione delle risposte AI. Invio solo dopo consenso esplicito e revocabile; nessun addestramento sui contenuti; nessuna conservazione lato nostro oltre la cronologia della chat.</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="p-3">OneSignal (USA, SCC)</td>
+                    <td className="p-3">Identificativo del dispositivo, token push, ID utente interno, lingua e piattaforma</td>
+                    <td className="p-3">Invio delle notifiche push. Dati cancellati alla disattivazione delle notifiche o alla chiusura dell'account.</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3">ElevenLabs (USA, SCC)</td>
+                    <td className="p-3">Campioni vocali per la clonazione della voce</td>
+                    <td className="p-3">Sintesi vocale personalizzata. Solo con consenso esplicito; cancellati alla revoca.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
             <h3 className="text-lg font-medium mt-6">Sicurezza</h3>
             <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-              <li>Crittografia end-to-end AES-256-GCM per dati sanitari</li>
-              <li>Autenticazione multifattore WebAuthn / biometrica</li>
-              <li>Row Level Security per isolamento dati utente</li>
-              <li>HTTPS/TLS per tutte le comunicazioni</li>
+              <li>Cifratura <strong>in transito</strong> (HTTPS/TLS) per tutte le comunicazioni</li>
+              <li>Cifratura <strong>a riposo</strong> AES-256-GCM per backup <code>.gdtwin</code> e documenti personali, con chiave derivata via PBKDF2-SHA256 (100.000 iterazioni) dalla passphrase dell'utente: questi contenuti non sono leggibili dai nostri server</li>
+              <li>Gli altri contenuti (memorie, chat, foto) sono cifrati a riposo dal provider di archiviazione ma <strong>tecnicamente leggibili dal server</strong>: per questo <em>non</em> li descriviamo come cifratura end-to-end</li>
+              <li>Autenticazione a più fattori con WebAuthn/passkey (ECDSA P-256)</li>
+              <li>Row Level Security: separazione dei dati fra utenti applicata lato server</li>
+              <li>File in bucket privati accessibili solo tramite URL firmati a scadenza breve (1 ora)</li>
+              <li>Intestazioni di sicurezza HTTP attive (CSP, HSTS, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy)</li>
             </ul>
 
             <h3 className="text-lg font-medium mt-6">Autorità di Controllo</h3>
