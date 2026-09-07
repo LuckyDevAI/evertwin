@@ -628,11 +628,35 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
             <div className="text-center">
               <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                Le Funzioni del tuo Gemello AGI
+                Conserva e organizza la tua memoria personale
               </h2>
               <p className="text-muted-foreground text-[11px]">
-                {totalFns} funzioni · tocca per aprire · <Star className="inline h-3 w-3 text-primary" /> per preferite
+                Tre percorsi per iniziare · tu decidi cosa resta e chi accede
               </p>
+            </div>
+
+            {/* Tre percorsi principali */}
+            <div className="grid grid-cols-3 gap-2">
+              {mainPaths.map(p => {
+                const Icon = p.icon;
+                return (
+                  <button
+                    key={p.title}
+                    type="button"
+                    onClick={() => handleItemClick(p.label)}
+                    className="flex flex-col items-center gap-1.5 rounded-xl border border-primary/20 bg-background/50 p-3 text-center transition-all hover:border-primary/50 active:scale-95"
+                  >
+                    <span
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-[26%]"
+                      style={{ background: p.color, boxShadow: `0 8px 18px -8px ${p.color}` }}
+                    >
+                      <Icon className="h-5 w-5 text-background" />
+                    </span>
+                    <span className="text-[13px] font-semibold leading-tight">{p.title}</span>
+                    <span className="text-[10px] text-muted-foreground leading-snug">{p.desc}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Search */}
@@ -657,7 +681,16 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               )}
             </div>
 
-
+            {/* Catalogo completo: nascosto finché non lo si chiede */}
+            <button
+              type="button"
+              onClick={toggleCatalog}
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-background/40 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+              aria-expanded={catalogOpen}
+            >
+              {catalogOpen ? "Nascondi il catalogo" : `Esplora tutte le funzioni (${totalFns})`}
+              {catalogOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
           </div>
           )}
 
@@ -665,8 +698,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {functionOpen && openPanel}
 
           {/* Sections */}
-          {!functionOpen && (
+          {!functionOpen && (catalogOpen || !!nquery) && (
           <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto scrollbar-hide">
+
             {filteredCategories.length === 0 && (
               <div className="text-center text-sm text-muted-foreground py-8">
                 Nessuna funzione trovata.
