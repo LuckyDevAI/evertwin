@@ -485,6 +485,32 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     });
   };
 
+  // ------- Catalogo completo: chiuso di default -------
+  const [catalogOpen, setCatalogOpen] = useState(() => {
+    try {
+      const raw = localStorage.getItem("functionsCatalogOpen");
+      return raw ? JSON.parse(raw) : false;
+    } catch {
+      return false;
+    }
+  });
+  const toggleCatalog = () => {
+    setCatalogOpen(prev => {
+      const next = !prev;
+      try { localStorage.setItem("functionsCatalogOpen", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  // ------- Tre percorsi principali -------
+  const mainPaths = [
+    { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
+    { label: "Agenda AI", title: "Assistente", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
+    { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
+  ];
+
+
+
   // ------- Filters -------
   const [query, setQuery] = useState("");
 
