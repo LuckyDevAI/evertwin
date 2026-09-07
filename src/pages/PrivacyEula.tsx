@@ -149,7 +149,9 @@ const PrivacyEula = () => {
                 </thead>
                 <tbody>
                   <tr className="border-b border-border"><td className="p-3">Erogazione del Servizio</td><td className="p-3">Art. 6.1.b</td></tr>
-                  <tr className="border-b border-border"><td className="p-3">Clonazione vocale, dati sanitari</td><td className="p-3">Art. 6.1.a / Art. 9.2.a</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Clonazione vocale (dati biometrici)</td><td className="p-3">Art. 6.1.a / Art. 9.2.a</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Invio contenuti a provider AI</td><td className="p-3">Art. 6.1.a (consenso revocabile)</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Notifiche push (OneSignal)</td><td className="p-3">Art. 6.1.a</td></tr>
                   <tr className="border-b border-border"><td className="p-3">Sicurezza, analytics</td><td className="p-3">Art. 6.1.f</td></tr>
                   <tr className="border-b border-border"><td className="p-3">Marketing diretto</td><td className="p-3">Art. 6.1.a</td></tr>
                   <tr><td className="p-3">Obblighi fiscali</td><td className="p-3">Art. 6.1.c</td></tr>
