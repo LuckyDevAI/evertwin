@@ -658,7 +658,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 Conserva e organizza la tua memoria personale
               </h2>
               <p className="text-muted-foreground text-[11px]">
-                Tre percorsi per iniziare · tu decidi cosa resta e chi accede
+                Quattro percorsi per iniziare · tu decidi cosa resta e chi accede
               </p>
             </div>
 
