@@ -33,16 +33,32 @@ export const translations: Record<string, Record<string, string>> = {
     'nav.start': 'Inizia Ora',
     
     // Hero
-    'hero.badge': 'Tecnologia Digital Twin',
-    'hero.title.1': 'Il Tuo',
-    'hero.title.2': 'Gemello AGI',
-    'hero.title.3': 'per Persone Smart',
-    'hero.description': 'Crea repliche virtuali dei tuoi asset fisici e processi. Monitora, analizza e ottimizza in tempo reale con la potenza dell\'intelligenza artificiale.',
+    'hero.badge': 'Memoria personale, privacy ed eredità digitale',
+    'hero.title.1': 'Conserva e organizza',
+    'hero.title.2': 'la tua memoria personale',
+    'hero.title.3': 'con pieno controllo su privacy ed eredità digitale',
+    'hero.description': 'Un solo posto per i tuoi ricordi, il tuo assistente personale e le istruzioni per chi verrà dopo di te. Tu decidi cosa resta, chi accede e quando.',
     'hero.cta.demo': 'Inizia con il Piano Gratuito',
     'hero.cta.video': 'Guarda il Video',
     'hero.stat.accuracy': 'Accuratezza',
     'hero.stat.clients': 'Clienti',
     'hero.stat.monitoring': 'Attivo e Vegeto',
+    // Percorsi principali
+    'hero.path.memories.title': 'Ricordi',
+    'hero.path.memories.desc': 'Foto, voce e testi organizzati e sempre ritrovabili.',
+    'hero.path.assistant.title': 'Assistente personale',
+    'hero.path.assistant.desc': 'Agenda, promemoria e risposte, ogni giorno.',
+    'hero.path.legacy.title': 'Eredità digitale',
+    'hero.path.legacy.desc': 'Chi accede, quando, e come si esporta tutto.',
+    // Garanzie "per sempre"
+    'hero.guarantee.export': 'Esportazione cifrata e verificabile del tuo archivio',
+    'hero.guarantee.format': 'Formato di esportazione documentato',
+    'hero.guarantee.heirs': 'Istruzioni chiare per i tuoi eredi',
+    'hero.guarantee.delete': 'Cancellazione account e revoca immediata degli accessi',
+    'hero.trust.link': 'Dove vivono i miei dati?',
+    'hero.cta.demoTour': 'Prova la demo guidata',
+    'hero.cta.explore': 'Esplora tutte le funzioni',
+
     
     // Features
     'features.title': 'Funzionalità',
