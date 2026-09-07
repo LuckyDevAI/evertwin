@@ -75,11 +75,10 @@ export const useVideoConverter = (): UseVideoConverterReturn => {
         });
       });
 
-      // Load FFmpeg core from CDN
-      const baseURL = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
+      // Core pinnato + verifica SHA-256 prima dell'esecuzione
       await ffmpeg.load({
-        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+        coreURL: await loadVerifiedAsset("ffmpeg-core.js", "text/javascript"),
+        wasmURL: await loadVerifiedAsset("ffmpeg-core.wasm", "application/wasm"),
       });
 
       loadedRef.current = true;
