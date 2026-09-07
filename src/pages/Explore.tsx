@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowLeft, Gamepad2, Timer, HelpCircle, Scale, Wrench, Dumbbell, LogIn } from "lucide-react";
+import { ArrowLeft, Gamepad2, Timer, HelpCircle, Scale, Wrench, Dumbbell, LogIn, ShieldCheck } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import AppFooter from "@/components/AppFooter";
 import GamesSection from "@/components/GamesSection";
@@ -11,6 +11,7 @@ import FAQChatbot from "@/components/FAQChatbot";
 import AvvocatoAI from "@/components/AvvocatoAI";
 import IndispensabiliManager from "@/components/IndispensabiliManager";
 import WorkoutPlanner from "@/components/WorkoutPlanner";
+import GuidedDemo from "@/components/GuidedDemo";
 
 /**
  * Public exploration page — no login required.
@@ -19,7 +20,16 @@ import WorkoutPlanner from "@/components/WorkoutPlanner";
  */
 const Explore = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState("games");
+  const [demoOpen, setDemoOpen] = useState(() => searchParams.get("demo") === "1");
+
+  const closeDemo = () => {
+    setDemoOpen(false);
+    const next = new URLSearchParams(searchParams);
+    next.delete("demo");
+    setSearchParams(next, { replace: true });
+  };
 
   const tabs = [
     { id: "games", label: "Giochi", icon: Gamepad2 },
@@ -29,6 +39,7 @@ const Explore = () => {
     { id: "faq", label: "FAQ AI", icon: HelpCircle },
     { id: "law", label: "Avvocato AI", icon: Scale },
   ];
+
 
   return (
     <div className="min-h-screen bg-background">
