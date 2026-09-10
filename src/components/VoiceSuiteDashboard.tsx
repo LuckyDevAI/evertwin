@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Transcriber from '@/components/Transcriber';
 import TTSPlayer from '@/components/TTSPlayer';
 import VoiceClonePanel from '@/components/VoiceClonePanel';
@@ -16,11 +17,20 @@ const LazyFallback = () => (
 );
 
 const VoiceSuiteDashboard = () => {
-  const sub = new URLSearchParams(window.location.search).get("sub");
+  const [searchParams] = useSearchParams();
+  const sub = searchParams.get("sub");
   const defaultTab = ["stt", "tts", "studio", "clone", "agent", "samples"].includes(sub || "")
     ? (sub as string)
     : "stt";
   const [activeTab, setActiveTab] = useState(defaultTab);
+
+  // Reagisce ai deep link (es. banner "Addestro il mio Gemello") anche
+  // quando il componente è già montato.
+  useEffect(() => {
+    if (sub && ["stt", "tts", "studio", "clone", "agent", "samples"].includes(sub)) {
+      setActiveTab(sub);
+    }
+  }, [sub]);
 
   return (
     <div className="space-y-4">
