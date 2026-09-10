@@ -11,11 +11,7 @@ import {
   type VoiceCloneStage,
   type VoiceCloneStatus,
 } from "@/lib/voiceCloneStatus";
-import {
-  getMicPermissionState,
-  micErrorMessage,
-  isMicPermissionErrorMessage,
-} from "@/lib/microphonePermission";
+import { isMicPermissionErrorMessage } from "@/lib/microphonePermission";
 
 const SESSION_DISMISS_KEY = "voice_clone_banner_dismissed";
 
@@ -42,9 +38,7 @@ interface Props {
 const VoiceCloneBanner = ({ onOpen }: Props) => {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  /** Permesso microfono bloccato: stato locale, mai persistito. */
-  const [micBlocked, setMicBlocked] = useState(false);
+  /** Nota microfono bloccato: solo testo informativo, mai persistito. */
   const [micNotice, setMicNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,11 +48,10 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
       if (cancelled) return;
       // Gli errori di permesso microfono non devono mai rendere il banner
       // "in errore": sono locali/transitori. Mostriamo lo stato neutro
-      // con il pulsante "Sblocca microfono".
+      // con una nota testuale.
       let next = pref;
       if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
         next = { ...pref, stage: "not_started", message: undefined };
-        setMicBlocked(true);
         setMicNotice("Consenti l'accesso al microfono per registrare la tua voce.");
       }
       setStatus(next);
@@ -70,21 +63,13 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
     void (async () => {
       const pref = await loadVoiceCloneStatus();
-      const micState = await getMicPermissionState();
       if (cancelled) return;
-      setMicBlocked(micState === "denied");
 
-      // Errore microfono legacy salvato in cloud: ripulisci se il permesso
-      // non è più esplicitamente negato.
-      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message) && micState !== "denied") {
+      // Errore microfono legacy salvato in cloud: ripulisci e mostra stato neutro.
+      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
         const reset: VoiceCloneStatus = { stage: "not_started" };
         void saveVoiceCloneStatus(reset);
         apply(reset);
-        return;
-      }
-      // Errore microfono legacy con permesso ancora negato: mostra UI neutra.
-      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
-        apply({ ...pref, stage: "not_started", message: undefined });
         return;
       }
       apply(pref);
@@ -109,34 +94,24 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
     ? friendlyVoiceCloneError(status?.message)
     : micNotice ?? STAGE_HINT[stage];
 
-  const retryMic = async () => {
-    setRetrying(true);
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach((t) => t.stop());
-      setMicBlocked(false);
-      setMicNotice(null);
-      setStatus({ stage: "not_started" });
-    } catch (err) {
-      setMicBlocked(true);
-      setMicNotice(micErrorMessage(err));
-    } finally {
-      setRetrying(false);
-    }
-  };
-
   return (
     <div
-      className={`relative rounded-2xl border p-4 flex items-center gap-3 ${
-        isError ? "border-destructive/40 bg-destructive/10" : "border-primary/30 bg-primary/10"
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+      className={`relative rounded-2xl border p-4 flex items-center gap-3 cursor-pointer transition-colors ${
+        isError
+          ? "border-destructive/40 bg-destructive/10 hover:bg-destructive/15"
+          : "border-primary/30 bg-primary/10 hover:bg-primary/15"
       }`}
     >
       <div className="w-11 h-11 rounded-xl bg-gradient-primary flex items-center justify-center flex-shrink-0">
         <Mic className="h-5 w-5 text-primary-foreground" />
       </div>
-      <button onClick={onOpen} className="flex-1 text-left min-w-0">
+      <div className="flex-1 text-left min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-display font-bold text-sm">Clono la mia voce e addestro il mio gemello (solo 1 volta)</p>
+          <p className="font-display font-bold text-sm">Addestro il mio Gemello clonando la mia voce</p>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-full border ${STAGE_CLASS[stage]}`}
           >
@@ -147,16 +122,7 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
         <p className={`text-xs leading-snug mt-0.5 ${isError ? "text-destructive" : "text-muted-foreground"}`}>
           {description}
         </p>
-      </button>
-      {micBlocked && (
-        <button
-          onClick={(e) => { e.stopPropagation(); void retryMic(); }}
-          disabled={retrying}
-          className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-60"
-        >
-          {retrying ? "Verifico…" : "Sblocca microfono"}
-        </button>
-      )}
+      </div>
       <ChevronRight className="h-5 w-5 text-primary flex-shrink-0" />
 
       <button
