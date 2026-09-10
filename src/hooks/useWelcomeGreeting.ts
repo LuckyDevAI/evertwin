@@ -24,52 +24,24 @@ export function useWelcomeGreeting() {
       try {
         setIsPlaying(true);
 
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.access_token) {
-          setIsPlaying(false);
-          return;
-        }
-
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
+        const { audio } = await speakWithTwinVoice(
+          'Ciao gemello Vero, come stiamo?',
           {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-              'Authorization': `Bearer ${session.access_token}`,
+            onEnded: () => {
+              setIsPlaying(false);
+              audioRef.current = null;
             },
-            body: JSON.stringify({
-              text: 'Ciao gemello Vero, come stiamo?',
-              userId: user.id,
-            }),
-          }
+            onError: () => {
+              setIsPlaying(false);
+              audioRef.current = null;
+            },
+          },
         );
 
-        if (!response.ok) {
-          console.error('Errore generazione saluto:', response.status);
-          setIsPlaying(false);
-          return;
-        }
-
-        const data = await response.json();
-
-        if (data.audioContent) {
-          const audioUrl = `data:audio/mpeg;base64,${data.audioContent}`;
-          const audio = new Audio(audioUrl);
+        if (audio) {
           audioRef.current = audio;
-
-          audio.onended = () => {
-            setIsPlaying(false);
-            audioRef.current = null;
-          };
-
-          audio.onerror = () => {
-            setIsPlaying(false);
-            audioRef.current = null;
-          };
-
-          await audio.play();
+        } else {
+          setIsPlaying(false);
         }
       } catch (error) {
         console.error('Errore saluto vocale:', error);
