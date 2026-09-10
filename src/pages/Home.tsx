@@ -856,17 +856,6 @@ const Home = () => {
           paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
         }}
       >
-        {/* Onboarding: clona la mia voce */}
-        <VoiceCloneBanner
-          onOpen={() => {
-            const next = new URLSearchParams(searchParams);
-            next.set("tab", "voicesuite");
-            next.set("sub", "clone");
-            setSearchParams(next, { replace: true });
-            setActiveTab("voicesuite");
-          }}
-        />
-
         {/* User Header */}
 
         <div className="flex items-center justify-between pt-4">
@@ -933,6 +922,17 @@ const Home = () => {
             </Button>
           )}
         </div>
+
+        {/* Onboarding: clona la mia voce */}
+        <VoiceCloneBanner
+          onOpen={() => {
+            const next = new URLSearchParams(searchParams);
+            next.set("tab", "voicesuite");
+            next.set("sub", "clone");
+            setSearchParams(next, { replace: true });
+            setActiveTab("voicesuite");
+          }}
+        />
 
         <FunctionsShowcase
           activeTab={activeTab}
