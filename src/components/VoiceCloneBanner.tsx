@@ -11,11 +11,7 @@ import {
   type VoiceCloneStage,
   type VoiceCloneStatus,
 } from "@/lib/voiceCloneStatus";
-import {
-  getMicPermissionState,
-  micErrorMessage,
-  isMicPermissionErrorMessage,
-} from "@/lib/microphonePermission";
+import { isMicPermissionErrorMessage } from "@/lib/microphonePermission";
 
 const SESSION_DISMISS_KEY = "voice_clone_banner_dismissed";
 
@@ -42,9 +38,7 @@ interface Props {
 const VoiceCloneBanner = ({ onOpen }: Props) => {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  /** Permesso microfono bloccato: stato locale, mai persistito. */
-  const [micBlocked, setMicBlocked] = useState(false);
+  /** Nota microfono bloccato: solo testo informativo, mai persistito. */
   const [micNotice, setMicNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,11 +48,10 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
       if (cancelled) return;
       // Gli errori di permesso microfono non devono mai rendere il banner
       // "in errore": sono locali/transitori. Mostriamo lo stato neutro
-      // con il pulsante "Sblocca microfono".
+      // con una nota testuale.
       let next = pref;
       if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
         next = { ...pref, stage: "not_started", message: undefined };
-        setMicBlocked(true);
         setMicNotice("Consenti l'accesso al microfono per registrare la tua voce.");
       }
       setStatus(next);
@@ -70,21 +63,13 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
     void (async () => {
       const pref = await loadVoiceCloneStatus();
-      const micState = await getMicPermissionState();
       if (cancelled) return;
-      setMicBlocked(micState === "denied");
 
-      // Errore microfono legacy salvato in cloud: ripulisci se il permesso
-      // non è più esplicitamente negato.
-      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message) && micState !== "denied") {
+      // Errore microfono legacy salvato in cloud: ripulisci e mostra stato neutro.
+      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
         const reset: VoiceCloneStatus = { stage: "not_started" };
         void saveVoiceCloneStatus(reset);
         apply(reset);
-        return;
-      }
-      // Errore microfono legacy con permesso ancora negato: mostra UI neutra.
-      if (pref?.stage === "error" && isMicPermissionErrorMessage(pref.message)) {
-        apply({ ...pref, stage: "not_started", message: undefined });
         return;
       }
       apply(pref);
@@ -108,22 +93,6 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
   const description = isError
     ? friendlyVoiceCloneError(status?.message)
     : micNotice ?? STAGE_HINT[stage];
-
-  const retryMic = async () => {
-    setRetrying(true);
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach((t) => t.stop());
-      setMicBlocked(false);
-      setMicNotice(null);
-      setStatus({ stage: "not_started" });
-    } catch (err) {
-      setMicBlocked(true);
-      setMicNotice(micErrorMessage(err));
-    } finally {
-      setRetrying(false);
-    }
-  };
 
   return (
     <div
