@@ -9,6 +9,7 @@ import {
   deleteProfile, profileCount,
 } from "@/utils/voiceProfileStore";
 import { isMicPermissionDenied, micErrorMessage } from "@/lib/microphonePermission";
+import { supabase } from "@/integrations/supabase/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
