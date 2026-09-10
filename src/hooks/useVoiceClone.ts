@@ -299,13 +299,14 @@ export function useVoiceClone() {
       // eleven_multilingual_v2 automatically speaks Italian when input is Italian text.
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const { data: { session } } = await supabase.auth.getSession();
 
       const ttsResponse = await fetch(`${supabaseUrl}/functions/v1/twin-tts`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
+          "Authorization": `Bearer ${session?.access_token ?? supabaseKey}`,
         },
         body: JSON.stringify({ text: text.substring(0, 500) }),
       });
