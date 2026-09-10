@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { speakWithTwinVoice } from '@/lib/twinVoice';
 
 export function useWelcomeGreeting() {
   const [isPlaying, setIsPlaying] = useState(false);
