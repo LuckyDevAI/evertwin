@@ -923,6 +923,17 @@ const Home = () => {
           )}
         </div>
 
+        {/* Onboarding: clona la mia voce */}
+        <VoiceCloneBanner
+          onOpen={() => {
+            const next = new URLSearchParams(searchParams);
+            next.set("tab", "voicesuite");
+            next.set("sub", "clone");
+            setSearchParams(next, { replace: true });
+            setActiveTab("voicesuite");
+          }}
+        />
+
         <FunctionsShowcase
           activeTab={activeTab}
           onSelectTab={(tab) => setActiveTab(tab as TabId)}
