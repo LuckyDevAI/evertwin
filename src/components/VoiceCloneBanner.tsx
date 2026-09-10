@@ -127,16 +127,22 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
 
   return (
     <div
-      className={`relative rounded-2xl border p-4 flex items-center gap-3 ${
-        isError ? "border-destructive/40 bg-destructive/10" : "border-primary/30 bg-primary/10"
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+      className={`relative rounded-2xl border p-4 flex items-center gap-3 cursor-pointer transition-colors ${
+        isError
+          ? "border-destructive/40 bg-destructive/10 hover:bg-destructive/15"
+          : "border-primary/30 bg-primary/10 hover:bg-primary/15"
       }`}
     >
       <div className="w-11 h-11 rounded-xl bg-gradient-primary flex items-center justify-center flex-shrink-0">
         <Mic className="h-5 w-5 text-primary-foreground" />
       </div>
-      <button onClick={onOpen} className="flex-1 text-left min-w-0">
+      <div className="flex-1 text-left min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-display font-bold text-sm">Clono la mia voce e addestro il mio gemello (solo 1 volta)</p>
+          <p className="font-display font-bold text-sm">Addestro il mio Gemello clonando la mia voce</p>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-full border ${STAGE_CLASS[stage]}`}
           >
@@ -147,16 +153,7 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
         <p className={`text-xs leading-snug mt-0.5 ${isError ? "text-destructive" : "text-muted-foreground"}`}>
           {description}
         </p>
-      </button>
-      {micBlocked && (
-        <button
-          onClick={(e) => { e.stopPropagation(); void retryMic(); }}
-          disabled={retrying}
-          className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-60"
-        >
-          {retrying ? "Verifico…" : "Sblocca microfono"}
-        </button>
-      )}
+      </div>
       <ChevronRight className="h-5 w-5 text-primary flex-shrink-0" />
 
       <button
