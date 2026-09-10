@@ -62,7 +62,26 @@ serve(async (req) => {
       });
     }
 
-    const selectedVoice = voiceId || DEFAULT_VOICE_ID;
+    // Di default usa la voce clonata dell'utente, se ne ha una pronta
+    let selectedVoice = voiceId || DEFAULT_VOICE_ID;
+    if (!voiceId) {
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: sample } = await admin
+        .from("voice_samples")
+        .select("elevenlabs_voice_id")
+        .eq("user_id", userData.user.id)
+        .in("status", ["cloned", "ready"])
+        .not("elevenlabs_voice_id", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (sample?.elevenlabs_voice_id && VOICE_ID_REGEX.test(sample.elevenlabs_voice_id)) {
+        selectedVoice = sample.elevenlabs_voice_id;
+      }
+    }
 
     // Call ElevenLabs with eleven_multilingual_v2 — automatically speaks Italian
     // when the input text is in Italian, no accent issues

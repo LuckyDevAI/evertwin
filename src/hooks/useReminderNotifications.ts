@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
+import { speakWithTwinVoice } from '@/lib/twinVoice';
 
 
 interface Reminder {
@@ -66,62 +67,34 @@ export function useReminderNotifications() {
     try {
       setIsPlaying(true);
       
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) return;
-      
       // Compose the message
       const message = reminder.description 
         ? `Promemoria: ${reminder.title}. ${reminder.description}`
         : `Promemoria: ${reminder.title}`;
 
-      // Request audio from edge function
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ 
-            text: message,
-            userId: session.user.id 
-          }),
-        }
-      );
+      const { audio, usedClonedVoice } = await speakWithTwinVoice(message, {
+        onEnded: () => {
+          setIsPlaying(false);
+          audioRef.current = null;
+        },
+        onError: () => {
+          setIsPlaying(false);
+          audioRef.current = null;
+        },
+      });
 
-      if (!response.ok) {
-        throw new Error('Errore generazione audio');
-      }
-
-      const data = await response.json();
-      
-      if (data.audioContent) {
-        // Play using data URI
-        const audioUrl = `data:audio/mpeg;base64,${data.audioContent}`;
-        const audio = new Audio(audioUrl);
+      if (audio) {
         audioRef.current = audio;
-        
-        audio.onended = () => {
-          setIsPlaying(false);
-          audioRef.current = null;
-        };
-
-        audio.onerror = () => {
-          setIsPlaying(false);
-          audioRef.current = null;
-        };
-
-        await audio.play();
 
         // Show toast with voice indicator
         toast.success(reminder.title, {
-          description: data.isClonedVoice 
+          description: usedClonedVoice
             ? '🎙️ Parlando con la tua voce clonata...'
             : '🔊 Promemoria vocale',
           duration: 5000,
         });
+      } else {
+        setIsPlaying(false);
       }
     } catch (error) {
       console.error('Error speaking reminder:', error);
