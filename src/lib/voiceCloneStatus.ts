@@ -1,5 +1,5 @@
 // Stato di avanzamento del clone vocale, condiviso tra il banner in home
-// e la pagina "Clona la mia voce". Sincronizzato sull'account (user_preferences).
+// e la sezione "Addestro il mio Gemello clonando la mia voce". Sincronizzato sull'account (user_preferences).
 import { loadPreference, savePreference, PREF_KEYS } from "@/lib/userPreferences";
 import { isMicPermissionErrorMessage } from "@/lib/microphonePermission";
 
