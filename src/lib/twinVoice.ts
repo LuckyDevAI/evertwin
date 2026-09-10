@@ -1,0 +1,108 @@
+// Riproduzione vocale del Gemello con la voce dell'utente, di default per tutti gli account.
+//
+// Ordine di preferenza:
+//  1. Voce clonata su ElevenLabs (se l'utente l'ha creata) — gestita lato edge function
+//  2. Voce base + trasformazione locale del profilo vocale registrato (IndexedDB)
+//  3. Voce base
+//
+// Espone un'unica funzione usata da saluto di benvenuto, promemoria e altre notifiche vocali.
+
+import { supabase } from '@/integrations/supabase/client';
+import { listProfiles } from '@/utils/voiceProfileStore';
+import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransformer';
+
+function base64ToArrayBuffer(base64: string): ArrayBuffer {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+/** Applica il profilo vocale locale più recente all'audio MP3, se disponibile. */
+async function applyLocalClone(mp3: ArrayBuffer): Promise<string | null> {
+  try {
+    const profiles = await listProfiles();
+    if (!profiles.length) return null;
+    const profile = [...profiles].sort(
+      (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0),
+    )[0];
+
+    const ctx = new AudioContext({ sampleRate: 44100 });
+    let buffer: AudioBuffer;
+    try {
+      buffer = await ctx.decodeAudioData(mp3.slice(0));
+    } finally {
+      ctx.close();
+    }
+
+    const transformed = await applyVoiceProfileToBuffer(buffer, profile);
+    return URL.createObjectURL(audioBufferToWav(transformed));
+  } catch (e) {
+    console.error('Trasformazione voce locale fallita:', e);
+    return null;
+  }
+}
+
+export interface TwinSpeakResult {
+  audio: HTMLAudioElement | null;
+  objectUrl: string | null;
+  usedClonedVoice: boolean;
+}
+
+/**
+ * Genera l'audio del testo con la voce del gemello e lo riproduce.
+ * Restituisce l'elemento audio così che il chiamante possa gestire stop/eventi.
+ */
+export async function speakWithTwinVoice(
+  text: string,
+  handlers?: { onEnded?: () => void; onError?: () => void },
+): Promise<TwinSpeakResult> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) {
+    return { audio: null, objectUrl: null, usedClonedVoice: false };
+  }
+
+  const response = await fetch(
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ text, userId: session.user.id }),
+    },
+  );
+
+  if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);
+
+  const data = await response.json();
+  if (!data?.audioContent) {
+    return { audio: null, objectUrl: null, usedClonedVoice: false };
+  }
+
+  const mp3 = base64ToArrayBuffer(data.audioContent);
+  let src = `data:audio/mpeg;base64,${data.audioContent}`;
+  let objectUrl: string | null = null;
+  let usedClonedVoice = Boolean(data.isClonedVoice);
+
+  if (!usedClonedVoice) {
+    const localUrl = await applyLocalClone(mp3);
+    if (localUrl) {
+      objectUrl = localUrl;
+      src = localUrl;
+      usedClonedVoice = true;
+    }
+  }
+
+  const audio = new Audio(src);
+  const cleanup = () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  };
+  audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
+  audio.onerror = () => { cleanup(); handlers?.onError?.(); };
+
+  await audio.play();
+  return { audio, objectUrl, usedClonedVoice };
+}
