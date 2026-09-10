@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import Transcriber from '@/components/Transcriber';
 import TTSPlayer from '@/components/TTSPlayer';
 import VoiceClonePanel from '@/components/VoiceClonePanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mic, Volume2, Copy, AudioLines, Upload, SlidersHorizontal } from 'lucide-react';
+import { Mic, Volume2, AudioLines, Upload, SlidersHorizontal, Copy, Sparkles } from 'lucide-react';
 
 const STTAgent = lazy(() => import('@/components/STTAgent'));
 const VoiceSamplesUploader = lazy(() => import('@/components/VoiceSamplesUploader'));
@@ -20,19 +20,20 @@ const VoiceSuiteDashboard = () => {
   const defaultTab = ["stt", "tts", "studio", "clone", "agent", "samples"].includes(sub || "")
     ? (sub as string)
     : "stt";
+  const [activeTab, setActiveTab] = useState(defaultTab);
 
   return (
     <div className="space-y-4">
       <div className="text-center space-y-1">
         <h2 className="text-lg font-display font-bold">🎙️ VoiceSuite</h2>
         <p className="text-xs text-muted-foreground">
-          STT · TTS · Studio · Clona la mia voce · Agent · Campioni Vocali
+          STT · TTS · Studio · Agent · Campioni Vocali
         </p>
       </div>
 
-      <Tabs defaultValue={defaultTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
 
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="stt" className="gap-1 text-xs">
             <Mic className="h-3 w-3" />
             STT
@@ -45,11 +46,6 @@ const VoiceSuiteDashboard = () => {
             <SlidersHorizontal className="h-3 w-3" />
             Studio
           </TabsTrigger>
-          <TabsTrigger value="clone" className="gap-1 text-xs">
-            <Copy className="h-3 w-3" />
-            Clona la mia voce
-          </TabsTrigger>
-
           <TabsTrigger value="agent" className="gap-1 text-xs">
             <AudioLines className="h-3 w-3" />
             Agent
