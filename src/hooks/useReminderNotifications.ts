@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
+import { speakWithTwinVoice } from '@/lib/twinVoice';
 
 
 interface Reminder {
