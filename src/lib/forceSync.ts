@@ -3,6 +3,7 @@
 // the device always starts from the account's latest state.
 import { supabase } from "@/integrations/supabase/client";
 import { PREF_KEYS, writeLocal, type PrefKey } from "@/lib/userPreferences";
+import { pullVoiceProfiles } from "@/lib/voiceProfileSync";
 
 /** Maps each cloud preference key to the localStorage key components read. */
 export const PREF_LOCAL_KEYS: Record<PrefKey, string> = {
@@ -16,6 +17,7 @@ export const PREF_LOCAL_KEYS: Record<PrefKey, string> = {
   [PREF_KEYS.wordHuntState]: "wordhuntSavedGame",
   [PREF_KEYS.dashboard]: "functionsDashboardPrefs",
   [PREF_KEYS.voiceClone]: "voice_clone_onboarding",
+  [PREF_KEYS.voiceProfiles]: "voice_clone_profiles",
 
 };
 
@@ -97,6 +99,9 @@ export async function forceAccountSync(minIntervalMs = 0): Promise<boolean> {
         new CustomEvent("gemello-language-change", { detail: profile.language }),
       );
     }
+
+    // Voice: restore the account's cloned-voice profiles into this device.
+    await pullVoiceProfiles();
 
     lastRun = Date.now();
     window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { userId } }));
