@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Scale, Send, Loader2, Trash2, User, Check, AlertTriangle, RefreshCw } from "lucide-react";
+import { Scale, Send, Loader2, Trash2, User, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
