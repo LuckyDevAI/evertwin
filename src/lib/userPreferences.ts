@@ -14,6 +14,8 @@ export const PREF_KEYS = {
   wordHuntState: "wordhunt_state",
   dashboard: "dashboard_prefs",
   voiceClone: "voice_clone_onboarding",
+  voiceProfiles: "voice_clone_profiles",
+
 
 } as const;
 
