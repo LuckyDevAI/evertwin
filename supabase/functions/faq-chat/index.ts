@@ -73,8 +73,7 @@ serve(async (req) => {
         ? `\n\nRisposte precedenti apprezzate dagli utenti:\n${recentConvos.map(c => `Q: ${c.question}\nA: ${c.answer}`).join("\n\n")}`
         : "";
 
-      const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-      if (!LOVABLE_API_KEY) {
+      if (!Deno.env.get("NVIDIA_API_KEY") && !Deno.env.get("LOVABLE_API_KEY")) {
         return new Response(JSON.stringify({ error: "AI non configurata" }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -112,20 +111,12 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
 - Sicurezza: crittografia AES-256-GCM per backup .gdtwin, RLS su tutte le tabelle, sessioni max 30 giorni.
 ${faqContext}${learnedContext}`;
 
-      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: sanitizedQuestion },
-          ],
-          stream: false,
-        }),
+      const { response } = await aiChat({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: sanitizedQuestion },
+        ],
+        stream: false,
       });
 
       if (!response.ok) {
