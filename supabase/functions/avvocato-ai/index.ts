@@ -63,44 +63,13 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");
 
-    const { messages: rawMessages, engine, healthcheck } = await req.json();
+    const { messages: rawMessages, healthcheck } = await req.json();
 
-    // ---- Health check: verifica configurazione e validità del token ----
+    // ---- Health check ----
     if (healthcheck) {
-      const json = (b: Record<string, unknown>, status = 200) =>
-        new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
-      if (engine !== "ornith") return json({ ok: true, engine: "gemini" });
-
-      const token = Deno.env.get("HF_TOKEN");
-      if (!token) return json({ ok: false, code: "missing", error: "HF_TOKEN non configurato nel backend." });
-
-      try {
-        const probe = await fetch("https://router.huggingface.co/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "deepreinforce-ai/Ornith-1.0-35B:deepinfra",
-            messages: [{ role: "user", content: "ping" }],
-            max_tokens: 1,
-          }),
-        });
-        if (probe.ok) {
-          await probe.text();
-          return json({ ok: true, engine: "ornith" });
-        }
-        const detail = (await probe.text()).slice(0, 300);
-        const map: Record<number, string> = {
-          401: "Token HF non valido o scaduto. Rigeneralo su huggingface.co e risalvalo.",
-          403: "Token HF senza permessi: serve un token con accesso agli Inference Providers.",
-          402: "Credito Hugging Face esaurito per questo modello.",
-          404: "Modello Ornith non disponibile su questo provider.",
-          429: "Troppe richieste verso Hugging Face. Riprova tra poco.",
-        };
-        return json({ ok: false, code: String(probe.status), error: map[probe.status] || `Errore Hugging Face ${probe.status}`, detail });
-      } catch (e) {
-        return json({ ok: false, code: "network", error: "Impossibile contattare Hugging Face.", detail: String(e).slice(0, 200) });
-      }
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
