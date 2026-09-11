@@ -15,6 +15,61 @@ const QUERY_MAP: Record<string, string> = {
   sport: "historic sports moment",
 };
 
+// Traduzioni delle query per lingua (la musica resta neutra)
+const LANG_QUERY_MAP: Record<string, Record<string, string>> = {
+  it: {
+    film: "trailer film italiano",
+    televisione: "sigla programma tv italiano",
+    pubblicita: "carosello pubblicità italiana",
+    videogiochi: "gameplay retro italiano",
+    sport: "momento storico sport italiano",
+  },
+  en: {
+    film: "movie trailer",
+    televisione: "tv show opening",
+    pubblicita: "vintage tv advert uk",
+    videogiochi: "retro gameplay",
+    sport: "historic sports moment",
+  },
+  us: {
+    film: "movie trailer",
+    televisione: "tv show intro",
+    pubblicita: "vintage tv commercial usa",
+    videogiochi: "retro gameplay",
+    sport: "historic sports moment",
+  },
+  es: {
+    film: "trailer pelicula español",
+    televisione: "cabecera programa television española",
+    pubblicita: "anuncio television español",
+    videogiochi: "gameplay retro español",
+    sport: "momento historico deporte español",
+  },
+  fr: {
+    film: "bande annonce film français",
+    televisione: "générique émission tv française",
+    pubblicita: "publicité télé française",
+    videogiochi: "gameplay rétro français",
+    sport: "moment historique sport français",
+  },
+  de: {
+    film: "film trailer deutsch",
+    televisione: "tv sendung intro deutsch",
+    pubblicita: "werbung deutsch klassiker",
+    videogiochi: "retro gameplay deutsch",
+    sport: "historischer sportmoment deutsch",
+  },
+};
+
+const LANG_META: Record<string, { relevance: string; region: string }> = {
+  it: { relevance: "it", region: "IT" },
+  en: { relevance: "en", region: "GB" },
+  us: { relevance: "en", region: "US" },
+  es: { relevance: "es", region: "ES" },
+  fr: { relevance: "fr", region: "FR" },
+  de: { relevance: "de", region: "DE" },
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
