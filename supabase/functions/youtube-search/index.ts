@@ -15,6 +15,61 @@ const QUERY_MAP: Record<string, string> = {
   sport: "historic sports moment",
 };
 
+// Traduzioni delle query per lingua (la musica resta neutra)
+const LANG_QUERY_MAP: Record<string, Record<string, string>> = {
+  it: {
+    film: "trailer film italiano",
+    televisione: "sigla programma tv italiano",
+    pubblicita: "carosello pubblicità italiana",
+    videogiochi: "gameplay retro italiano",
+    sport: "momento storico sport italiano",
+  },
+  en: {
+    film: "movie trailer",
+    televisione: "tv show opening",
+    pubblicita: "vintage tv advert uk",
+    videogiochi: "retro gameplay",
+    sport: "historic sports moment",
+  },
+  us: {
+    film: "movie trailer",
+    televisione: "tv show intro",
+    pubblicita: "vintage tv commercial usa",
+    videogiochi: "retro gameplay",
+    sport: "historic sports moment",
+  },
+  es: {
+    film: "trailer pelicula español",
+    televisione: "cabecera programa television española",
+    pubblicita: "anuncio television español",
+    videogiochi: "gameplay retro español",
+    sport: "momento historico deporte español",
+  },
+  fr: {
+    film: "bande annonce film français",
+    televisione: "générique émission tv française",
+    pubblicita: "publicité télé française",
+    videogiochi: "gameplay rétro français",
+    sport: "moment historique sport français",
+  },
+  de: {
+    film: "film trailer deutsch",
+    televisione: "tv sendung intro deutsch",
+    pubblicita: "werbung deutsch klassiker",
+    videogiochi: "retro gameplay deutsch",
+    sport: "historischer sportmoment deutsch",
+  },
+};
+
+const LANG_META: Record<string, { relevance: string; region: string }> = {
+  it: { relevance: "it", region: "IT" },
+  en: { relevance: "en", region: "GB" },
+  us: { relevance: "en", region: "US" },
+  es: { relevance: "es", region: "ES" },
+  fr: { relevance: "fr", region: "FR" },
+  de: { relevance: "de", region: "DE" },
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -28,7 +83,7 @@ serve(async (req) => {
     const apiKey = Deno.env.get("YOUTUBE_API_KEY");
     if (!apiKey) return json({ error: "YOUTUBE_API_KEY non configurata" }, 500);
 
-    const { year, category, maxResults } = await req.json();
+    const { year, category, maxResults, lang } = await req.json();
     const y = Number(year);
     if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) {
       return json({ error: "Anno non valido" }, 400);
@@ -37,10 +92,23 @@ serve(async (req) => {
     if (!QUERY_MAP[cat]) return json({ error: "Categoria non valida" }, 400);
 
     const limit = Math.min(Math.max(Number(maxResults) || 6, 1), 12);
-    const query = `${QUERY_MAP[cat]} ${y}`;
-    const url =
+
+    // Il filtro lingua non si applica alla musica
+    const langKey = typeof lang === "string" && LANG_META[lang] ? lang : "";
+    const useLang = langKey && cat !== "musica";
+
+    const base = useLang
+      ? (LANG_QUERY_MAP[langKey]?.[cat] ?? QUERY_MAP[cat])
+      : QUERY_MAP[cat];
+    const query = `${base} ${y}`;
+
+    let url =
       `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${limit}` +
       `&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&key=${apiKey}`;
+    if (useLang) {
+      const meta = LANG_META[langKey];
+      url += `&relevanceLanguage=${meta.relevance}&regionCode=${meta.region}`;
+    }
 
     const res = await fetch(url);
     const data = await res.json();

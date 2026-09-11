@@ -21,21 +21,33 @@ const CATEGORIES = [
   { id: "sport", label: "Sport", emoji: "🏆" },
 ];
 
+const LANGUAGES = [
+  { id: "it", label: "Italiano", flag: "🇮🇹" },
+  { id: "en", label: "Inglese", flag: "🇬🇧" },
+  { id: "us", label: "U.S.A.", flag: "🇺🇸" },
+  { id: "es", label: "Spagnolo", flag: "🇪🇸" },
+  { id: "fr", label: "Francese", flag: "🇫🇷" },
+  { id: "de", label: "Tedesco", flag: "🇩🇪" },
+];
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 const TimeMachine = () => {
   const [year, setYear] = useState<number>(1985);
   const [category, setCategory] = useState<string>("musica");
+  const [lang, setLang] = useState<string>("it");
   const [loading, setLoading] = useState(false);
   const [videos, setVideos] = useState<Video[]>([]);
   const [selected, setSelected] = useState<Video | null>(null);
+
+  const langEnabled = category !== "musica";
 
   const travel = async () => {
     setLoading(true);
     setSelected(null);
     try {
       const { data, error } = await supabase.functions.invoke("youtube-search", {
-        body: { year, category, maxResults: 6 },
+        body: { year, category, maxResults: 6, lang: langEnabled ? lang : undefined },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
@@ -101,6 +113,29 @@ const TimeMachine = () => {
               {c.label}
             </button>
           ))}
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-sm text-muted-foreground">
+            Lingua {!langEnabled && <span className="text-xs">(non applicabile alla musica)</span>}
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.id}
+                onClick={() => setLang(l.id)}
+                disabled={!langEnabled}
+                className={`rounded-xl px-2 py-2 text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                  langEnabled && lang === l.id
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border bg-background/40 text-muted-foreground hover:bg-secondary"
+                } ${!langEnabled ? "opacity-40 cursor-not-allowed" : ""}`}
+              >
+                <span className="text-base leading-none">{l.flag}</span>
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <Button onClick={travel} disabled={loading} variant="glow" className="w-full">
