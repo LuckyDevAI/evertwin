@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,10 +40,7 @@ serve(async (req) => {
     const { data: claims, error: claimsErr } = await supabase.auth.getUser(token);
     if (claimsErr || !claims.user) return json({ error: "Invalid token" }, 401);
 
-    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: isAdmin } = await userClient.rpc("has_role", { _user_id: claims.user.id, _role: "admin" });
+    const isAdmin = await isAdminUser(claims.user.id);
     if (!isAdmin) return json({ error: "Admin access required" }, 403);
 
     const body = await req.json();
