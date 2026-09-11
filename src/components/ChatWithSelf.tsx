@@ -14,6 +14,8 @@ import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { speakWithTwinVoice } from "@/lib/twinVoice";
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Message {
@@ -291,7 +293,23 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       if (isVoiceActive) { stt.resume(); }
     };
 
-    // Se voce clonata attiva e profilo disponibile, usa quella
+    // 1) Voce clonata sul cloud (ElevenLabs) collegata all'account
+    if (useClonedVoice) {
+      try {
+        const result = await speakWithTwinVoice(text.substring(0, 500), {
+          onEnded: onDone,
+          onError: onDone,
+        });
+        if (result.audio) {
+          audioRef.current = result.audio;
+          return;
+        }
+      } catch (e) {
+        console.warn("Voce cloud non disponibile, uso profilo locale:", e);
+      }
+    }
+
+    // 2) Profilo vocale locale registrato
     if (useClonedVoice && hasCloneProfile) {
       try {
         await voiceClone.speakWithClone(text.substring(0, 500));
@@ -302,7 +320,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       }
     }
 
-    // Motore principale: Kokoro TTS (locale, offline, nessun costo API)
+    // 3) Motore standard: Kokoro TTS (locale, offline, nessun costo API)
     try {
       await kokoroTTS.speak(text.substring(0, 500));
       onDone();
@@ -311,6 +329,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       onDone();
     }
   }, [ttsEnabled, useClonedVoice, isVoiceActive, hasCloneProfile]);
+
 
   // Auto ri-istruzione when unread data detected
   useEffect(() => {
@@ -527,9 +546,13 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       return;
     }
     setChatActive(true);
+    setMode("voice");
+    setTtsEnabled(true);
+    setUseClonedVoice(true);
     lastProcessedRef.current = "";
     stt.clearTranscript();
     stt.start();
+
   }, [toast, stt]);
 
   const stopVoice = useCallback(() => { stt.stop(); }, [stt]);
