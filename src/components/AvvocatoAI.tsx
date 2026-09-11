@@ -5,7 +5,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import AIConsentGate from "@/components/AIConsentGate";
-import AvvocatoCompare from "@/components/AvvocatoCompare";
 
 
 interface Message {
@@ -22,21 +21,10 @@ const SUGGESTIONS = [
   "Quali sono i diritti dell'inquilino in caso di sfratto?",
 ];
 
-type Engine = "gemini" | "ornith";
-
-type TokenStatus =
-  | { state: "idle" }
-  | { state: "checking" }
-  | { state: "ok" }
-  | { state: "error"; message: string; detail?: string };
-
 const AvvocatoAI = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [engine, setEngine] = useState<Engine>("gemini");
-  const [mode, setMode] = useState<"chat" | "compare">("chat");
-  const [status, setStatus] = useState<TokenStatus>({ state: "idle" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -44,34 +32,6 @@ const AvvocatoAI = () => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
-  const checkEngine = useCallback(async (target: Engine) => {
-    if (target !== "ornith") { setStatus({ state: "idle" }); return; }
-    setStatus({ state: "checking" });
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
-      if (!accessToken) { setStatus({ state: "error", message: "Accedi per usare Avvocato AI." }); return; }
-      const resp = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/avvocato-ai`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ healthcheck: true, engine: target }),
-        }
-      );
-      const data = await resp.json().catch(() => null);
-      if (data?.ok) setStatus({ state: "ok" });
-      else setStatus({ state: "error", message: data?.error || `Errore ${resp.status}`, detail: data?.detail });
-    } catch {
-      setStatus({ state: "error", message: "Impossibile verificare il token (rete non disponibile)." });
-    }
-  }, []);
-
-  useEffect(() => { checkEngine(engine); }, [engine, checkEngine]);
 
 
   const sendMessage = useCallback(async (text: string) => {
@@ -108,7 +68,7 @@ const AvvocatoAI = () => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${accessToken}`,
           },
-          body: JSON.stringify({ messages: allMessages, engine }),
+          body: JSON.stringify({ messages: allMessages }),
         }
       );
 
@@ -177,7 +137,7 @@ const AvvocatoAI = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [messages, isLoading, engine]);
+  }, [messages, isLoading]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -203,80 +163,6 @@ const AvvocatoAI = () => {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">Ricerca leggi italiane, sentenze e normativa</p>
-          <div className="mt-1.5 inline-flex rounded-lg border border-border/60 overflow-hidden">
-            {([
-              { id: "gemini" as Engine, label: "Gemini" },
-              { id: "ornith" as Engine, label: "Ornith 35B" },
-            ]).map((e) => (
-              <button
-                key={e.id}
-                type="button"
-                onClick={() => setEngine(e.id)}
-                className={`px-2.5 py-1 text-[10px] font-medium transition-colors ${
-                  engine === e.id
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary/40 text-muted-foreground hover:bg-secondary"
-                }`}
-              >
-                {e.label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-1.5 ml-2 inline-flex rounded-lg border border-border/60 overflow-hidden align-middle">
-            {([
-              { id: "chat" as const, label: "Chat" },
-              { id: "compare" as const, label: "Confronto" },
-            ]).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setMode(m.id)}
-                className={`px-2.5 py-1 text-[10px] font-medium transition-colors ${
-                  mode === m.id
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary/40 text-muted-foreground hover:bg-secondary"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-
-          {engine === "ornith" && status.state !== "idle" && (
-            <div className="mt-1.5">
-              {status.state === "checking" && (
-                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/60">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Verifica token HF...
-                </span>
-              )}
-              {status.state === "ok" && (
-                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-                  <Check className="h-3 w-3" /> HF_TOKEN valido — Ornith pronto
-                </span>
-              )}
-              {status.state === "error" && (
-                <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 max-w-md">
-                  <div className="flex items-start gap-1.5">
-                    <AlertTriangle className="h-3.5 w-3.5 text-destructive mt-[1px] shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-destructive">{status.message}</p>
-                      {status.detail && (
-                        <p className="text-[10px] text-muted-foreground break-words mt-0.5">{status.detail}</p>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => checkEngine("ornith")}
-                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-foreground/80 hover:text-foreground underline underline-offset-2"
-                      >
-                        <RefreshCw className="h-3 w-3" /> Riprova
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </div>
         {messages.length > 0 && (
           <Button
@@ -295,9 +181,7 @@ const AvvocatoAI = () => {
         ⚖️ Strumento di ricerca e informazione giuridica. Non costituisce consulenza legale. Per questioni specifiche, consultare un avvocato.
       </div>
 
-      {mode === "compare" ? (
-        <AvvocatoCompare />
-      ) : (
+      {false ? null : (
       <>
       {/* Messages */}
       <div className="h-[350px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
