@@ -85,33 +85,12 @@ serve(async (req) => {
     }
 
 
-    const useOrnith = engine === "ornith";
-    const HF_TOKEN = Deno.env.get("HF_TOKEN");
-
-    if (useOrnith && !HF_TOKEN) {
-      return new Response(JSON.stringify({ error: "Motore Ornith non configurato (HF_TOKEN mancante)" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
     const chatMessages = [
       { role: "system", content: SYSTEM_PROMPT },
       ...messages,
     ];
 
-    const aiResponse = useOrnith
-      ? await fetch("https://router.huggingface.co/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${HF_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "deepreinforce-ai/Ornith-1.0-35B:deepinfra",
-            messages: chatMessages,
-            stream: true,
-          }),
-        })
-      : (await aiChat({ messages: chatMessages, stream: true })).response;
+    const aiResponse = (await aiChat({ messages: chatMessages, stream: true })).response;
 
 
     if (!aiResponse.ok) {
