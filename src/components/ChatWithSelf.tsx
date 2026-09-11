@@ -544,9 +544,13 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       return;
     }
     setChatActive(true);
+    setMode("voice");
+    setTtsEnabled(true);
+    setUseClonedVoice(true);
     lastProcessedRef.current = "";
     stt.clearTranscript();
     stt.start();
+
   }, [toast, stt]);
 
   const stopVoice = useCallback(() => { stt.stop(); }, [stt]);
