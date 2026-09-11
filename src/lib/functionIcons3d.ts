@@ -63,6 +63,7 @@ export const functionIcons3d: Record<string, string> = {
   "Foto": foto,
   "Video": video,
   "Carte Fedeltà": fedeltaAsset.url,
+  "Time Machine": timeMachineAsset.url,
   // Funzioni A.I.
   "Parlo con me stesso": parla,
   "AI in locale": localai,
