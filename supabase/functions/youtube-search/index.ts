@@ -83,7 +83,7 @@ serve(async (req) => {
     const apiKey = Deno.env.get("YOUTUBE_API_KEY");
     if (!apiKey) return json({ error: "YOUTUBE_API_KEY non configurata" }, 500);
 
-    const { year, category, maxResults } = await req.json();
+    const { year, category, maxResults, lang } = await req.json();
     const y = Number(year);
     if (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear()) {
       return json({ error: "Anno non valido" }, 400);
@@ -92,10 +92,23 @@ serve(async (req) => {
     if (!QUERY_MAP[cat]) return json({ error: "Categoria non valida" }, 400);
 
     const limit = Math.min(Math.max(Number(maxResults) || 6, 1), 12);
-    const query = `${QUERY_MAP[cat]} ${y}`;
-    const url =
+
+    // Il filtro lingua non si applica alla musica
+    const langKey = typeof lang === "string" && LANG_META[lang] ? lang : "";
+    const useLang = langKey && cat !== "musica";
+
+    const base = useLang
+      ? (LANG_QUERY_MAP[langKey]?.[cat] ?? QUERY_MAP[cat])
+      : QUERY_MAP[cat];
+    const query = `${base} ${y}`;
+
+    let url =
       `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${limit}` +
       `&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&key=${apiKey}`;
+    if (useLang) {
+      const meta = LANG_META[langKey];
+      url += `&relevanceLanguage=${meta.relevance}&regionCode=${meta.region}`;
+    }
 
     const res = await fetch(url);
     const data = await res.json();
