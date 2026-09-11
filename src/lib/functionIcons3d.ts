@@ -22,7 +22,7 @@ import fedeltaAsset from "@/assets/icons3d/fedelta-3d.png.asset.json";
 import parla from "@/assets/icons3d/parla.png";
 import localai from "@/assets/icons3d/localai.png";
 import agenda from "@/assets/icons3d/agenda.png";
-import avvocato from "@/assets/icons3d/avvocato.png";
+import avvocato from "@/assets/icons3d/avvocato.png.asset.json";
 import consigli from "@/assets/icons3d/consigli.png";
 import faq from "@/assets/icons3d/faq.png";
 import voicesuite from "@/assets/icons3d/voicesuite.png";
@@ -68,7 +68,7 @@ export const functionIcons3d: Record<string, string> = {
   "Parlo con me stesso": parla,
   "AI in locale": localai,
   "Agenda AI": agenda,
-  "Avvocato AI": avvocato,
+  "Avvocato AI": avvocato.url,
   "Consigli": consigli,
   "F.A.Q.": faq,
   "VoiceSuite": voicesuite,
