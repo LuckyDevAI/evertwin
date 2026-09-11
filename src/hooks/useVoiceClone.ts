@@ -9,6 +9,7 @@ import {
   deleteProfile, profileCount,
 } from "@/utils/voiceProfileStore";
 import { isMicPermissionDenied, micErrorMessage } from "@/lib/microphonePermission";
+import { pullVoiceProfiles, pushVoiceProfiles } from "@/lib/voiceProfileSync";
 import { supabase } from "@/integrations/supabase/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -79,6 +80,8 @@ export function useVoiceClone() {
   // ── Load profiles on mount ─────────────────────────────────────────────────
   useEffect(() => {
     const load = async () => {
+      // Restore the account's voice profiles (new device / reinstall) first.
+      await pullVoiceProfiles();
       const profiles = await listProfiles();
       const count    = await profileCount();
       setState(s => ({ ...s, profiles, profileCount: count }));
@@ -241,6 +244,7 @@ export function useVoiceClone() {
       const profile = await analyzeVoice(buffer, name.trim() || `Voce ${Date.now()}`, blob);
       setState(s => ({ ...s, analysisProgress: 70 }));
       await saveProfile(profile);
+      void pushVoiceProfiles();
       const profiles = await listProfiles();
       setState(s => ({
         ...s,
@@ -264,6 +268,7 @@ export function useVoiceClone() {
 
   const removeProfile = useCallback(async (id: string) => {
     await deleteProfile(id);
+    void pushVoiceProfiles();
     const profiles = await listProfiles();
     setState(s => ({
       ...s,

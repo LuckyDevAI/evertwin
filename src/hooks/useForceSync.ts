@@ -8,8 +8,22 @@ import { recordSessionStart } from "@/lib/authSession";
  * Forces a full account sync on every access:
  * app start, sign-in / token refresh, and when the app returns to foreground.
  */
+/** Ask the service worker for a fresh build so a reinstalled app never shows stale UI. */
+async function refreshAppVersion() {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.update().catch(() => {})));
+  } catch {
+    /* best effort */
+  }
+}
+
 export function useForceSync() {
   useEffect(() => {
+    // Every app open: pull the latest build, then the latest account state.
+    void refreshAppVersion();
+
     // Every access = every app start.
     void forceAccountSync();
 
@@ -28,7 +42,10 @@ export function useForceSync() {
 
     // Returning to the app (native WebView / tab switch): throttled re-sync.
     const onVisibility = () => {
-      if (document.visibilityState === "visible") void forceAccountSync(60_000);
+      if (document.visibilityState === "visible") {
+        void refreshAppVersion();
+        void forceAccountSync(60_000);
+      }
       else onClosing();
     };
     document.addEventListener("visibilitychange", onVisibility);
