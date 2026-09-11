@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -37,10 +38,7 @@ Deno.serve(async (req) => {
     }
 
     // Check if caller is admin OR deleting their own account
-    const { data: roleData } = await callerClient.rpc("has_role", {
-      _user_id: caller.id,
-      _role: "admin",
-    });
+    const roleData = await isAdminUser(caller.id);
 
     const { user_id } = await req.json();
     if (!user_id) {

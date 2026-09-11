@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,10 +48,7 @@ Deno.serve(async (req) => {
         });
       }
 
-      const { data: isAdmin } = await callerClient.rpc("has_role", {
-        _user_id: user.id,
-        _role: "admin",
-      });
+      const isAdmin = await isAdminUser(user.id);
 
       if (!isAdmin) {
         return new Response(JSON.stringify({ error: "Accesso negato: ruolo admin richiesto" }), {

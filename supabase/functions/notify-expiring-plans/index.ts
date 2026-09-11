@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.10";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,14 +40,7 @@ serve(async (req) => {
         });
       }
 
-      // Use user-context client so auth.uid() is set for has_role check
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: isAdmin } = await userClient.rpc("has_role", {
-        _user_id: userData.user.id,
-        _role: "admin",
-      });
+      const isAdmin = await isAdminUser(userData.user.id);
 
       if (!isAdmin) {
         return new Response(JSON.stringify({ error: "Admin access required" }), {
