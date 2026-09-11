@@ -181,7 +181,7 @@ const AvvocatoAI = () => {
         ⚖️ Strumento di ricerca e informazione giuridica. Non costituisce consulenza legale. Per questioni specifiche, consultare un avvocato.
       </div>
 
-      {false ? null : (
+      {(
       <>
       {/* Messages */}
       <div className="h-[350px] overflow-y-auto border border-border rounded-xl p-4 space-y-4 bg-secondary/20">
