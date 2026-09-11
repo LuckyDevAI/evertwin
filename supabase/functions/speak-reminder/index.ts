@@ -95,8 +95,9 @@ serve(async (req) => {
         .eq("user_id", targetUserId)
         .in("status", ["cloned", "ready"])
         .not("elevenlabs_voice_id", "is", null)
+        .order("created_at", { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (voiceSample?.elevenlabs_voice_id) {
         voiceId = voiceSample.elevenlabs_voice_id;
