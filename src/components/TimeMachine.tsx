@@ -115,6 +115,29 @@ const TimeMachine = () => {
           ))}
         </div>
 
+        <div className="space-y-2">
+          <span className="text-sm text-muted-foreground">
+            Lingua {!langEnabled && <span className="text-xs">(non applicabile alla musica)</span>}
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.id}
+                onClick={() => setLang(l.id)}
+                disabled={!langEnabled}
+                className={`rounded-xl px-2 py-2 text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                  langEnabled && lang === l.id
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border bg-background/40 text-muted-foreground hover:bg-secondary"
+                } ${!langEnabled ? "opacity-40 cursor-not-allowed" : ""}`}
+              >
+                <span className="text-base leading-none">{l.flag}</span>
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <Button onClick={travel} disabled={loading} variant="glow" className="w-full">
           {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
           Viaggia nel {year}
