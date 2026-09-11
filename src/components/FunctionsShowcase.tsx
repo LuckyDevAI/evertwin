@@ -11,7 +11,7 @@ import {
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
   Sun, Wrench, Sparkles,
-  Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp
+  Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp, History
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
@@ -46,6 +46,7 @@ const labelToTab: Record<string, string> = {
   "VideoChiama con Uazap": "uazap",
   "Traduttore": "translator",
   "FlightAware": "flights",
+  "Time Machine": "timemachine",
   "Socials": "social",
   "Sport": "sport",
   "Spazio e Backup": "storage",
@@ -131,6 +132,7 @@ const categories: Category[] = [
       { icon: <Camera className="h-6 w-6" />, label: "Foto" },
       { icon: <Video className="h-6 w-6" />, label: "Video" },
       { icon: <CreditCard className="h-6 w-6" />, label: "Carte Fedeltà" },
+      { icon: <History className="h-6 w-6" />, label: "Time Machine" },
     ],
   },
   {
