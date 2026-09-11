@@ -68,7 +68,7 @@ export const functionIcons3d: Record<string, string> = {
   "Parlo con me stesso": parla,
   "AI in locale": localai,
   "Agenda AI": agenda,
-  "Avvocato AI": avvocato,
+  "Avvocato AI": avvocato.url,
   "Consigli": consigli,
   "F.A.Q.": faq,
   "VoiceSuite": voicesuite,
