@@ -123,25 +123,26 @@ serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const endpoint = useOrnith
-      ? "https://router.huggingface.co/v1/chat/completions"
-      : "https://ai.gateway.lovable.dev/v1/chat/completions";
+    const chatMessages = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...messages,
+    ];
 
-    const aiResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${useOrnith ? HF_TOKEN : LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: useOrnith ? "deepreinforce-ai/Ornith-1.0-35B:deepinfra" : "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...messages,
-        ],
-        stream: true,
-      }),
-    });
+    const aiResponse = useOrnith
+      ? await fetch("https://router.huggingface.co/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${HF_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "deepreinforce-ai/Ornith-1.0-35B:deepinfra",
+            messages: chatMessages,
+            stream: true,
+          }),
+        })
+      : (await aiChat({ messages: chatMessages, stream: true })).response;
+
 
     if (!aiResponse.ok) {
       const errText = await aiResponse.text();
