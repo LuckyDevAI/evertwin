@@ -83,6 +83,7 @@ const IndispensabiliManager = lazy(() => import("@/components/IndispensabiliMana
 const DietPlanner = lazy(() => import("@/components/DietPlanner"));
 const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
 const FlightAwareManager = lazy(() => import("@/components/FlightAwareManager"));
+const TimeMachine = lazy(() => import("@/components/TimeMachine"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
