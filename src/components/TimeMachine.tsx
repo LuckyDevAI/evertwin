@@ -21,21 +21,33 @@ const CATEGORIES = [
   { id: "sport", label: "Sport", emoji: "🏆" },
 ];
 
+const LANGUAGES = [
+  { id: "it", label: "Italiano", flag: "🇮🇹" },
+  { id: "en", label: "Inglese", flag: "🇬🇧" },
+  { id: "us", label: "U.S.A.", flag: "🇺🇸" },
+  { id: "es", label: "Spagnolo", flag: "🇪🇸" },
+  { id: "fr", label: "Francese", flag: "🇫🇷" },
+  { id: "de", label: "Tedesco", flag: "🇩🇪" },
+];
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 const TimeMachine = () => {
   const [year, setYear] = useState<number>(1985);
   const [category, setCategory] = useState<string>("musica");
+  const [lang, setLang] = useState<string>("it");
   const [loading, setLoading] = useState(false);
   const [videos, setVideos] = useState<Video[]>([]);
   const [selected, setSelected] = useState<Video | null>(null);
+
+  const langEnabled = category !== "musica";
 
   const travel = async () => {
     setLoading(true);
     setSelected(null);
     try {
       const { data, error } = await supabase.functions.invoke("youtube-search", {
-        body: { year, category, maxResults: 6 },
+        body: { year, category, maxResults: 6, lang: langEnabled ? lang : undefined },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
