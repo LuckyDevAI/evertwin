@@ -14,6 +14,8 @@ import SavedChatsRegistry from "@/components/SavedChatsRegistry";
 import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { speakWithTwinVoice } from "@/lib/twinVoice";
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Message {
