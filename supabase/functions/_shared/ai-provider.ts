@@ -8,7 +8,7 @@
 const NVIDIA_ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
 const LOVABLE_ENDPOINT = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-export const NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
+export const NVIDIA_MODEL = "nvidia/llama-3.1-nemotron-70b-instruct";
 export const FALLBACK_MODEL = "google/gemini-3-flash-preview";
 
 export interface AiChatOptions {
