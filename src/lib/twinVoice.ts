@@ -10,6 +10,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { listProfiles } from '@/utils/voiceProfileStore';
 import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransformer';
+import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
 
 function base64ToArrayBuffer(base64: string): ArrayBuffer {
   const binary = atob(base64);
@@ -21,6 +22,9 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
 /** Applica il profilo vocale locale più recente all'audio MP3, se disponibile. */
 async function applyLocalClone(mp3: ArrayBuffer): Promise<string | null> {
   try {
+    // On a new installation IndexedDB starts empty: restore the account's
+    // profile before choosing the local fallback voice.
+    await pullVoiceProfiles();
     const profiles = await listProfiles();
     if (!profiles.length) return null;
     const profile = [...profiles].sort(

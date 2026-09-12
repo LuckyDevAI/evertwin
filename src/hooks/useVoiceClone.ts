@@ -84,7 +84,15 @@ export function useVoiceClone() {
       await pullVoiceProfiles();
       const profiles = await listProfiles();
       const count    = await profileCount();
-      setState(s => ({ ...s, profiles, profileCount: count }));
+      const latestProfile = [...profiles].sort(
+        (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0),
+      )[0];
+      setState(s => ({
+        ...s,
+        profiles,
+        profileCount: count,
+        activeProfileId: s.activeProfileId ?? latestProfile?.id ?? null,
+      }));
     };
     load();
     return () => {
