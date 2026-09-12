@@ -478,6 +478,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
   const requestCloseChat = useCallback(() => {
     stt.abort();
+    speakPlayIdRef.current++;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     kokoroTTS.stop();
     setIsSpeaking(false);
