@@ -147,6 +147,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     loadConversations();
     return () => {
       stt.abort();
+      speakPlayIdRef.current++;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -984,7 +985,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
                 <Volume2 className="h-4 w-4" /> Riprendi
               </Button>
             )}
-            <Button onClick={() => { kokoroTTS.stop(); setIsSpeaking(false); }} variant="destructive" size="sm" className="gap-1.5 rounded-full">
+            <Button onClick={() => { speakPlayIdRef.current++; kokoroTTS.stop(); if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; } setIsSpeaking(false); }} variant="destructive" size="sm" className="gap-1.5 rounded-full">
               <Square className="h-4 w-4" />
             </Button>
           </>
