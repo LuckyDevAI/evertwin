@@ -507,7 +507,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   // ------- Tre percorsi principali -------
   const mainPaths = [
     { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
-    { label: "Agenda AI", title: "Assistente", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
+    { label: "Agenda AI", title: "Gemello", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
     { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
     { label: "Parlo con me stesso", title: "Parlo con Me", desc: "Dialoga col tuo gemello", icon: MessageCircle, color: "rgb(255,5,3)" },
   ];
