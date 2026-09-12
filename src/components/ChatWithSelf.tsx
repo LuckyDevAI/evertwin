@@ -278,6 +278,34 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
   }, [stt.state.segments]);
 
+  // Split long replies into speakable chunks (speak-reminder accepts max 1000 chars)
+  const splitTextIntoChunks = useCallback((text: string, maxLen = 900): string[] => {
+    const clean = text.trim();
+    if (clean.length <= maxLen) return [clean];
+    const chunks: string[] = [];
+    let rest = clean;
+    while (rest.length > maxLen) {
+      let cut = maxLen;
+      // prefer ending at sentence boundary within the window
+      const window = rest.slice(0, maxLen);
+      const sentenceEnd = Math.max(
+        window.lastIndexOf(". "),
+        window.lastIndexOf("! "),
+        window.lastIndexOf("? "),
+        window.lastIndexOf("\n"),
+      );
+      if (sentenceEnd > maxLen * 0.4) cut = sentenceEnd + 1;
+      else {
+        const space = window.lastIndexOf(" ");
+        if (space > maxLen * 0.4) cut = space;
+      }
+      chunks.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) chunks.push(rest);
+    return chunks.filter(c => c.length > 0);
+  }, []);
+
   const speakText = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
@@ -288,22 +316,34 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     }
     setIsSpeaking(true);
 
+    // Playback token: a newer speakText call invalidates older loops
+    const playId = ++speakPlayIdRef.current;
+
     const onDone = () => {
+      if (playId !== speakPlayIdRef.current) return;
       setIsSpeaking(false);
       if (isVoiceActive) { stt.resume(); }
     };
 
+    const chunks = splitTextIntoChunks(text);
+
     // 1) Voce clonata sul cloud (ElevenLabs) collegata all'account
     if (useClonedVoice) {
       try {
-        const result = await speakWithTwinVoice(text.substring(0, 500), {
-          onEnded: onDone,
-          onError: onDone,
-        });
-        if (result.audio) {
-          audioRef.current = result.audio;
-          return;
+        for (const chunk of chunks) {
+          if (playId !== speakPlayIdRef.current) return; // interrotto
+          await new Promise<void>((resolve) => {
+            speakWithTwinVoice(chunk, {
+              onEnded: () => resolve(),
+              onError: () => resolve(),
+            }).then((result) => {
+              if (result.audio) audioRef.current = result.audio;
+              else resolve(); // nessun audio: passa oltre
+            }).catch(() => resolve());
+          });
         }
+        onDone();
+        return;
       } catch (e) {
         console.warn("Voce cloud non disponibile, uso profilo locale:", e);
       }
@@ -312,7 +352,10 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     // 2) Profilo vocale locale registrato
     if (useClonedVoice && hasCloneProfile) {
       try {
-        await voiceClone.speakWithClone(text.substring(0, 500));
+        for (const chunk of chunks) {
+          if (playId !== speakPlayIdRef.current) return;
+          await voiceClone.speakWithClone(chunk);
+        }
         onDone();
         return;
       } catch {
@@ -322,7 +365,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
     // 3) Motore standard: Kokoro TTS (locale, offline, nessun costo API)
     try {
-      await kokoroTTS.speak(text.substring(0, 500));
+      await kokoroTTS.speak(chunks.join(" "));
       onDone();
     } catch (e) {
       console.warn("Kokoro fallback to browser TTS:", e);
