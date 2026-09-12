@@ -412,7 +412,7 @@ serve(async (req) => {
       ? `Stai parlando direttamente con ${userName}, il tuo "originale".`
       : `Stai parlando con qualcuno che ha accesso al gemello digitale di ${userName}. Rispondi come se fossi ${userName}.`;
 
-    const personalityHint = PERSONALITY_PROMPTS[personality] || PERSONALITY_PROMPTS.friendly;
+    const personalityHint = PERSONALITY_PROMPTS[personality] || PERSONALITY_PROMPTS.synthetic;
 
     const systemPrompt = `Sei il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
 ${fullContext}
@@ -420,6 +420,8 @@ ${viewerContext}
 
 TONO E PERSONALITÀ:
 ${personalityHint}
+
+${BREVITY_RULE}
 
 Il tuo ruolo è:
 - Rappresentare autenticamente ${userName} attraverso i suoi ricordi, storie, routine e valori

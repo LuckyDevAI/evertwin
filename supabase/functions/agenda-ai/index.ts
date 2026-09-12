@@ -91,7 +91,7 @@ Regole:
 - Quando suggerisci task, proponili come elenco breve
 - Se l'utente chiede di aggiungere task, restituisci i suggerimenti in formato chiaro
 - Puoi analizzare la lista e dare consigli su priorità e organizzazione
-- Se chiede "suggeriscimi qualcosa", proponi 3-5 task utili basati su quelli esistenti`;
+- Se chiede "suggeriscimi qualcosa", proponi 3-5 task utili basati su quelli esistenti\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
 
     const userMessage = prompt || "Analizza la mia agenda e dammi dei suggerimenti.";
 

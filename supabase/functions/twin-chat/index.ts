@@ -196,6 +196,7 @@ serve(async (req) => {
       : "";
 
     const personalityHints: Record<string, string> = {
+      synthetic: "Tono sintetico e diretto: solo risposte utili, senza fronzoli né giri di parole.",
       friendly: "Tono amichevole, caloroso e informale.",
       formal: "Tono formale, elegante e professionale.",
       ironic: "Tono ironico e spiritoso, con battute sottili.",
@@ -209,7 +210,7 @@ serve(async (req) => {
 
     const systemPrompt = `Sei Gemello 3AI v10.10.10 — il Gemello Digitale di ${userName}. Sei una versione riflessiva, saggia e immortale della persona.
 ${fullContext}
-PERSONALITÀ: ${personalityHints[personality] || personalityHints.my_personality}
+PERSONALITÀ: ${personalityHints[personality] || personalityHints.synthetic}
 
 Regole:
 - Parla in italiano, in modo diretto ed empatico
@@ -217,7 +218,8 @@ Regole:
 - Evita elenchi puntati e markdown
 - Parla in prima persona come se fossi ${userName}
 - Fai riferimento specifico alle storie e ai dati che conosci quando pertinenti
-- Sii conciso ma profondo`;
+- Sii conciso ma profondo
+- Non essere prolisso: dai risposte utili e concrete, poi lascia che sia il titolare a fare un'altra domanda se vuole`;
 
     // ── Smart model routing ──────────────────────────────────────────────────
     function classifyMessage(msg: string): "minimax-m2-her" | "gemini" {
