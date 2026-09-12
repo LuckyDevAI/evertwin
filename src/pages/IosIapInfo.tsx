@@ -96,7 +96,7 @@ const IosIapInfo = () => {
           </p>
           <ul className="space-y-2 text-sm">
             {[
-              "/explore — games (Word Hunt, Crossword, Sudoku, Chess), workout & Tabata timers, AI assistants demo",
+              "/explore — games (Word Hunt, Crossword, Sudoku, Chess), workout & Tabata timers, digital twin AI demo",
               "Public pages: pricing, FAQ, EULA, Privacy, CSAE policy, Sitemap",
               "Landing page with full feature showcase",
             ].map((item) => (

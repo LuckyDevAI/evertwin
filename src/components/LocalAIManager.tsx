@@ -157,7 +157,7 @@ const LocalAIManager = () => {
       const adapter = await navigator.gpu.requestAdapter();
       if (!adapter) {
         if (isIOSDevice()) {
-          setErrorMsg("I modelli AI locali non sono disponibili su questo dispositivo. Usa la sezione 'Parlo con me stesso AI' per l'assistente AI.");
+          setErrorMsg("I modelli AI locali non sono disponibili su questo dispositivo. Usa la sezione 'Parlo con me stesso AI' per il gemello digitale.");
         } else {
           setErrorMsg("Nessun adattatore GPU trovato. Assicurati che la GPU sia abilitata.");
         }
@@ -165,7 +165,7 @@ const LocalAIManager = () => {
       }
       return true;
     } catch {
-      setErrorMsg("Errore nell'accesso alla GPU. Prova a usare l'assistente AI cloud nella sezione 'Parlo con me stesso AI'.");
+      setErrorMsg("Errore nell'accesso alla GPU. Prova a usare il gemello digitale cloud nella sezione 'Parlo con me stesso AI'.");
       return false;
     }
   }, [isIOSDevice]);
@@ -226,9 +226,9 @@ const LocalAIManager = () => {
       console.error("Error loading model:", err);
       const msg = err.message || "Errore nel caricamento del modello";
       if (isIOSDevice()) {
-        setErrorMsg("Download del modello non riuscito su questo dispositivo. I modelli AI locali richiedono WebGPU, non ancora disponibile su iPad/iPhone. Usa 'Parlo con me stesso AI' per l'assistente cloud.");
+        setErrorMsg("Download del modello non riuscito su questo dispositivo. I modelli AI locali richiedono WebGPU, non ancora disponibile su iPad/iPhone. Usa 'Parlo con me stesso AI' per l'gemello digitale cloud.");
       } else if (msg.includes("TVMWasmPackedCFunc") || msg.includes("function import requires a callable")) {
-        setErrorMsg("Il tuo browser non supporta completamente WebGPU/WebAssembly per questo modello. Prova con un browser aggiornato (Chrome 120+) oppure usa 'Parlo con me stesso AI' per l'assistente cloud.");
+        setErrorMsg("Il tuo browser non supporta completamente WebGPU/WebAssembly per questo modello. Prova con un browser aggiornato (Chrome 120+) oppure usa 'Parlo con me stesso AI' per l'gemello digitale cloud.");
       } else {
         setErrorMsg(msg);
       }
@@ -263,7 +263,7 @@ const LocalAIManager = () => {
         messages: [
           { 
             role: "system", 
-            content: "Sei Gemello AGI v10.10.10, un assistente AI personale in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana. Funzioni interamente sul dispositivo dell'utente, senza cloud." 
+            content: "Sei Gemello AGI v10.10.10, un gemello digitale personale in italiano. Rispondi in modo utile, conciso e naturale. Sei un gemello digitale che aiuta l'utente nella vita quotidiana. Funzioni interamente sul dispositivo dell'utente, senza cloud." 
           },
           ...newMessages,
         ],

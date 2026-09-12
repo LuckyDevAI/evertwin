@@ -305,7 +305,7 @@ const fnDescriptions: Record<string, string> = {
   // AI
   "Parlo con me stesso": "Chat con il tuo Gemello AGI.",
   "AI in locale": "AI che gira sul tuo dispositivo.",
-  "Agenda AI": "Assistente AI per task e agenda.",
+  "Agenda AI": "Gemello digitale per task e agenda.",
   "Avvocato AI": "Assistenza legale italiana AI.",
   "Consigli": "Risposte pratiche stile wikiHow.",
   "F.A.Q.": "Domande frequenti e assistenza.",
@@ -507,7 +507,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   // ------- Tre percorsi principali -------
   const mainPaths = [
     { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
-    { label: "Agenda AI", title: "Assistente", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
+    { label: "Agenda AI", title: "Gemello", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
     { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
     { label: "Parlo con me stesso", title: "Parlo con Me", desc: "Dialoga col tuo gemello", icon: MessageCircle, color: "rgb(255,5,3)" },
   ];
