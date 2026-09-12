@@ -396,7 +396,7 @@ const AgendaManager = () => {
           <CardContent className="pt-4 space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-semibold text-primary">Assistente AI</h4>
+              <h4 className="text-sm font-semibold text-primary">Gemello digitale</h4>
             </div>
 
             {/* Quick actions */}

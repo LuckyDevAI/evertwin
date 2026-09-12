@@ -305,7 +305,7 @@ const fnDescriptions: Record<string, string> = {
   // AI
   "Parlo con me stesso": "Chat con il tuo Gemello AGI.",
   "AI in locale": "AI che gira sul tuo dispositivo.",
-  "Agenda AI": "Assistente AI per task e agenda.",
+  "Agenda AI": "Gemello digitale per task e agenda.",
   "Avvocato AI": "Assistenza legale italiana AI.",
   "Consigli": "Risposte pratiche stile wikiHow.",
   "F.A.Q.": "Domande frequenti e assistenza.",

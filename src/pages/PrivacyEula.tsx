@@ -93,7 +93,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">2. Descrizione del Servizio</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Gemello AGI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un assistente AI personalizzato.
+              Gemello AGI è una piattaforma digitale che consente agli utenti di creare e gestire un gemello digitale personale, archiviare memorie (testo, audio, foto, video), clonare la propria voce tramite intelligenza artificiale, gestire la propria eredità digitale e interagire con un gemello digitale personalizzato.
             </p>
 
             <h3 className="text-lg font-medium mt-6">3. Registrazione e Account</h3>
@@ -414,7 +414,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">8. Utilizzo del Microfono</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali all'assistente AI, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
+              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali al gemello digitale, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-6">9. Utilizzo della Fotocamera</h3>
@@ -429,12 +429,12 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">11. Utilizzo della Posizione</h3>
             <p className="text-muted-foreground leading-relaxed">
-              La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti dell'assistente AI in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
+              La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti delil gemello digitale in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-6">12. Salvataggio nella Libreria Foto</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dall'assistente AI, (3) scaricare documenti sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
+              Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dal gemello digitale, (3) scaricare documenti sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-8 pt-4 border-t border-border">13. Termini Specifici Apple App Store / Apple App Store Specific Terms</h3>

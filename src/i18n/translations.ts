@@ -37,7 +37,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.1': 'Conserva e organizza',
     'hero.title.2': 'la tua memoria personale',
     'hero.title.3': 'con pieno controllo su privacy ed eredità digitale',
-    'hero.description': 'Un solo posto per i tuoi ricordi, il tuo assistente personale e le istruzioni per chi verrà dopo di te. Tu decidi cosa resta, chi accede e quando.',
+    'hero.description': 'Un solo posto per i tuoi ricordi, il tuo gemello digitale e le istruzioni per chi verrà dopo di te. Tu decidi cosa resta, chi accede e quando.',
     'hero.cta.demo': 'Inizia con il Piano Gratuito',
     'hero.cta.video': 'Guarda il Video',
     'hero.stat.accuracy': 'Accuratezza',
@@ -46,7 +46,7 @@ export const translations: Record<string, Record<string, string>> = {
     // Percorsi principali
     'hero.path.memories.title': 'Ricordi',
     'hero.path.memories.desc': 'Foto, voce e testi organizzati e sempre ritrovabili.',
-    'hero.path.assistant.title': 'Assistente personale',
+    'hero.path.assistant.title': 'Gemello digitale',
     'hero.path.assistant.desc': 'Agenda, promemoria e risposte, ogni giorno.',
     'hero.path.legacy.title': 'Eredità digitale',
     'hero.path.legacy.desc': 'Chi accede, quando, e come si esporta tutto.',

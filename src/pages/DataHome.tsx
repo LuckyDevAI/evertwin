@@ -18,7 +18,7 @@ const providers = [
   },
   {
     name: "Modelli AI (Gemini, MiniMax) via gateway",
-    data: "Solo il testo della richiesta che invii all'assistente",
+    data: "Solo il testo della richiesta che invii al gemello digitale",
     purpose: "Generare la risposta richiesta",
     where: "Nessun addestramento sui tuoi contenuti; nulla viene conservato dal fornitore per profilazione",
   },

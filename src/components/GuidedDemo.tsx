@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: Mic,
-    title: "Assistente personale",
-    lead: "Detti una nota, l'assistente la trascrive, la organizza e te la ricorda al momento giusto.",
+    title: "Gemello digitale",
+    lead: "Detti una nota, il gemello digitale la trascrive, la organizza e te la ricorda al momento giusto.",
     sample: sampleData.voice,
     color: "rgb(5,255,3)",
   },
@@ -148,7 +148,7 @@ const GuidedDemo = ({ onClose }: GuidedDemoProps) => {
         </Button>
         <Button variant="ghost" size="sm" onClick={() => navigate("/home?tab=agenda")}>
           <CalendarCheck className="h-4 w-4" />
-          Vai all'assistente
+          Vai al gemello digitale
         </Button>
       </div>
     </section>
