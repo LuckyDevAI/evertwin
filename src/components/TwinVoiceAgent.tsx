@@ -34,6 +34,7 @@ interface Conversation {
 const TWIN_NAME = "Echo";
 
 const PERSONALITIES = [
+  { key: "synthetic", label: "⚡ Sintetico" },
   { key: "my_personality", label: "🪞 Mia Personalità" },
   { key: "friendly", label: "😊 Amichevole" },
   { key: "ironic", label: "😏 Ironico" },
@@ -132,7 +133,7 @@ export default function TwinVoiceAgent() {
   const [error, setError] = useState<string | null>(null);
   const [inputText, setInputText] = useState("");
   const [mode, setMode] = useState<"voice" | "text">("voice");
-  const [personality, setPersonality] = useState("my_personality");
+  const [personality, setPersonality] = useState("synthetic");
   const [aiModel, setAiModel] = useState("auto");
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [conversationId, setConversationId] = useState<string | null>(null);
