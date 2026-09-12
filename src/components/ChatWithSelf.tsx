@@ -72,6 +72,7 @@ const CLOSE_PHRASES = [
 ];
 
 const PERSONALITIES = [
+  { key: "synthetic", label: "⚡ Sintetico", icon: Smile },
   { key: "my_personality", label: "🪞 Mia Personalità", icon: Smile },
   { key: "friendly", label: "😊 Amichevole", icon: Smile },
   { key: "formal", label: "👔 Formale", icon: Briefcase },
@@ -106,7 +107,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [useClonedVoice, setUseClonedVoice] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [personality, setPersonality] = useState("my_personality");
+  const [personality, setPersonality] = useState("synthetic");
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isReinstructing, setIsReinstructing] = useState(false);
   const [unreadInfo, setUnreadInfo] = useState<{ hasUnread: boolean; totalNew: number; categories: { category: string; newItems: number }[] } | null>(null);

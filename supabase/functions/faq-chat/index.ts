@@ -109,7 +109,7 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
 - Piani disponibili: Free, Argento (€10/anno), Oro (€20), Platino (€30), Palladio (€50), Uranio (€70), Plutonio (€100), Einstenio (€991 lifetime). Su iOS gli abbonamenti sono solo per espansione storage cloud (Apple Guideline 3.1.1).
 - Conformità Apple: nessun dato sanitario raccolto, permessi solo contestuali, consenso AI esplicito prima di inviare dati a provider esterni.
 - Sicurezza: crittografia AES-256-GCM per backup .gdtwin, RLS su tutte le tabelle, sessioni max 30 giorni.
-${faqContext}${learnedContext}`;
+${faqContext}${learnedContext}\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
 
       const { response } = await aiChat({
         messages: [

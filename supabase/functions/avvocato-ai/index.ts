@@ -34,7 +34,7 @@ REGOLE:
 - Usa elenchi puntati e formattazione per facilitare la lettura
 
 DISCLAIMER da includere alla fine di ogni risposta:
-"⚖️ Le informazioni fornite hanno carattere puramente informativo e non costituiscono consulenza legale. Per questioni specifiche, si raccomanda di consultare un avvocato."`;
+"⚖️ Le informazioni fornite hanno carattere puramente informativo e non costituiscono consulenza legale. Per questioni specifiche, si raccomanda di consultare un avvocato."\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {

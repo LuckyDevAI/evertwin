@@ -27,7 +27,7 @@ REGOLE:
 6. Usa il formato markdown per una migliore leggibilità
 7. Se non sei sicuro della risposta, dillo chiaramente e suggerisci dove cercare
 
-STILE: Amichevole, pratico, diretto. Come un amico esperto che ti spiega come fare qualcosa.`;
+STILE: Amichevole, pratico, diretto. Come un amico esperto che ti spiega come fare qualcosa.\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
