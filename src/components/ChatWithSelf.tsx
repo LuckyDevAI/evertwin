@@ -122,6 +122,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [showHistory, setShowHistory] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakPlayIdRef = useRef(0);
   const lastProcessedRef = useRef("");
   const { toast } = useToast();
   const { t } = useLanguage();
