@@ -482,7 +482,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.1': 'Keep and organise',
     'hero.title.2': 'your personal memory',
     'hero.title.3': 'with full control over privacy and digital legacy',
-    'hero.description': 'One place for your memories, your personal assistant and the instructions for those who come after you. You decide what stays, who gets access and when.',
+    'hero.description': 'One place for your memories, your digital twin and the instructions for those who come after you. You decide what stays, who gets access and when.',
     'hero.cta.demo': 'Try for 10 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
@@ -491,7 +491,7 @@ export const translations: Record<string, Record<string, string>> = {
     // Main paths
     'hero.path.memories.title': 'Memories',
     'hero.path.memories.desc': 'Photos, voice and notes, organised and easy to find.',
-    'hero.path.assistant.title': 'Personal assistant',
+    'hero.path.assistant.title': 'Digital twin',
     'hero.path.assistant.desc': 'Calendar, reminders and answers, every day.',
     'hero.path.legacy.title': 'Digital legacy',
     'hero.path.legacy.desc': 'Who gets access, when, and how everything is exported.',
