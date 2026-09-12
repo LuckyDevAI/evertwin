@@ -24,7 +24,14 @@ function validateUUID(id: unknown): id is string {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
 
+const BREVITY_RULE = `REGOLA GENERALE DI BREVITÀ (sempre valida):
+- Rispondi in modo utile e concreto, mai prolisso.
+- Vai dritto al punto: massimo 3-4 frasi brevi, salvo richiesta esplicita di approfondire.
+- Niente premesse, disclaimer inutili o ripetizioni della domanda.
+- Se servono dettagli in più, lascia che sia il titolare a chiederli con un'altra domanda.`;
+
 const PERSONALITY_PROMPTS: Record<string, string> = {
+  synthetic: "Rispondi in modo sintetico e diretto: solo l'informazione utile, senza fronzoli, senza giri di parole. Una o due frasi quando basta.",
   friendly: "Rispondi con un tono amichevole, caloroso e informale. Usa espressioni colloquiali e emoticon quando appropriato.",
   formal: "Rispondi con un tono formale, elegante e professionale. Usa un linguaggio ricercato ma accessibile.",
   ironic: "Rispondi con un tono ironico e spiritoso, con battute sottili e osservazioni argute. Mantieni comunque empatia.",
