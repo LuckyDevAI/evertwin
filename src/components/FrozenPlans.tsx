@@ -204,10 +204,10 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         <Button
           variant="outline"
           onClick={handleRestore}
-          disabled={loading}
+          disabled={restoring}
           className="w-full"
         >
-          {loading ? (
+          {restoring ? (
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
           ) : (
             <RotateCcw className="h-4 w-4 mr-2" />
