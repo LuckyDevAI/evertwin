@@ -332,21 +332,26 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
     // 1) Voce clonata sul cloud (ElevenLabs) collegata all'account
     if (useClonedVoice) {
+      let cloudOk = true;
       try {
         for (const chunk of chunks) {
           if (playId !== speakPlayIdRef.current) return; // interrotto
-          await new Promise<void>((resolve) => {
+          const played = await new Promise<boolean>((resolve) => {
             speakWithTwinVoice(chunk, {
-              onEnded: () => resolve(),
-              onError: () => resolve(),
+              onEnded: () => resolve(true),
+              onError: () => resolve(false),
             }).then((result) => {
               if (result.audio) audioRef.current = result.audio;
-              else resolve(); // nessun audio: passa oltre
-            }).catch(() => resolve());
+              else resolve(false); // nessun audio: fallback
+            }).catch(() => resolve(false));
           });
+          if (!played) { cloudOk = false; break; }
         }
-        onDone();
-        return;
+        if (cloudOk) {
+          onDone();
+          return;
+        }
+        console.warn("Voce cloud non disponibile, provo il profilo locale.");
       } catch (e) {
         console.warn("Voce cloud non disponibile, uso profilo locale:", e);
       }
