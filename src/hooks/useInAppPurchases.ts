@@ -188,6 +188,12 @@ export const useInAppPurchases = (userId?: string) => {
       };
       log("purchase() invoked", { productId });
 
+      // Il bridge può essere iniettato con qualche istante di ritardo: attendi
+      // fino a 5s prima di dichiarare lo Store irraggiungibile.
+      if (!hasWTNBridge()) {
+        setState((s) => ({ ...s, purchasing: productId }));
+        await waitForBridge(5000);
+      }
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
         console.warn("[IAP] WebToNative bridge missing", { hasWindow: typeof window !== "undefined" });
