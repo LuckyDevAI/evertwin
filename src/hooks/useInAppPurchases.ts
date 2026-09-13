@@ -400,8 +400,8 @@ export const useInAppPurchases = (userId?: string) => {
               .filter((entry: any) => entry.productId && entry.transactionId);
 
             if (restoredPurchases.length === 0) {
-              setState((s) => ({ ...s, loading: false, error: null }));
-              resolve(false);
+              setState((s) => ({ ...s, restoring: false, error: null }));
+              done({ ok: false, reason: "nothing" });
               return;
             }
 
