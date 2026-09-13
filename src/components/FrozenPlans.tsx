@@ -29,7 +29,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   const isNativeAndroid = useIsNativeAndroid();
-  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
+  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, restoring } = useInAppPurchases(userId);
 
   const [errorDialog, setErrorDialog] = useState<PurchaseErrorInfo | null>(null);
 
