@@ -14,6 +14,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   error: PurchaseErrorInfo | null;
   onRestore: () => Promise<void> | void;
+  onRetry?: () => Promise<void> | void;
   restoring?: boolean;
 }
 
