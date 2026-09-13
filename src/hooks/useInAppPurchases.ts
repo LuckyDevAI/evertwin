@@ -214,16 +214,16 @@ export const useInAppPurchases = (userId?: string) => {
         const safetyTimeout = window.setTimeout(() => {
           if (settled) return;
           settled = true;
-          console.error("[IAP] Purchase callback TIMEOUT (30s)", { productId, platform });
+          console.error("[IAP] Purchase callback TIMEOUT (45s)", { productId, platform });
           setState((s) =>
             s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
           );
           resolve({
             ok: false,
             reason: "timeout",
-            errorMessage: "Lo Store non ha risposto entro 30 secondi",
+            errorMessage: "Lo Store non ha risposto entro 45 secondi",
           });
-        }, 30000);
+        }, 45000);
 
         try {
           const purchaseParams: any = {
