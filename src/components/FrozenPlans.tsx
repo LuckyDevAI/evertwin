@@ -66,18 +66,28 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const handleRestore = async () => {
     const toastId = toast.loading("Ripristino acquisti in corso...");
     try {
-      const ok = await restorePurchases();
+      const res = await restorePurchases();
       toast.dismiss(toastId);
-      if (ok) {
+      if (res.ok) {
         toast.success("Acquisti ripristinati con successo");
         setErrorDialog(null);
-      } else {
+      } else if (res.reason === "nothing") {
         toast.info("Nessun acquisto da ripristinare trovato");
+      } else {
+        toast.error(res.errorMessage || "Ripristino non riuscito");
       }
     } catch {
       toast.dismiss(toastId);
       toast.error("Errore nel ripristino degli acquisti");
+    } finally {
+      toast.dismiss(toastId);
     }
+  };
+
+  const handleRetry = async () => {
+    const productId = errorDialog?.productId;
+    setErrorDialog(null);
+    if (productId) await handlePurchase(productId);
   };
 
   return (
