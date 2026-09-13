@@ -430,25 +430,33 @@ export const useInAppPurchases = (userId?: string) => {
                 .maybeSingle();
 
               if (sub) {
-                setState((s) => ({ ...s, currentPlan: sub.plan, loading: false, error: null }));
-                resolve(true);
+                setState((s) => ({ ...s, currentPlan: sub.plan, restoring: false, error: null }));
+                done({ ok: true, reason: "restored" });
                 return;
               }
             }
 
             setState((s) => ({
               ...s,
-              loading: false,
+              restoring: false,
               error: hasValidationError ? "Ripristino acquisti non riuscito" : null,
             }));
-            resolve(!hasValidationError);
+            done(
+              hasValidationError
+                ? {
+                    ok: false,
+                    reason: "validation_failed",
+                    errorMessage: "Ripristino acquisti non riuscito",
+                  }
+                : { ok: true, reason: "restored" },
+            );
           },
         });
       });
     } catch (err: any) {
       console.error("[IAP] Restore error:", err);
-      setState((s) => ({ ...s, error: err.message || "Errore nel ripristino", loading: false }));
-      return false;
+      setState((s) => ({ ...s, error: err.message || "Errore nel ripristino", restoring: false }));
+      return { ok: false, reason: "exception", errorMessage: err?.message };
     }
   }, [platform, userId]);
 
