@@ -99,6 +99,7 @@ export const useInAppPurchases = (userId?: string) => {
       owned: false,
     })),
     loading: true,
+    restoring: false,
     purchasing: null,
     error: null,
     currentPlan: null,
