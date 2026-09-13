@@ -78,6 +78,16 @@ const hasWTNBridge = (): boolean => {
   return !!getNativeBridge()?.inAppPurchase;
 };
 
+/** Wait (up to timeoutMs) for the WebToNative bridge to be injected */
+const waitForBridge = async (timeoutMs = 5000): Promise<boolean> => {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (hasWTNBridge()) return true;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return hasWTNBridge();
+};
+
 export const useInAppPurchases = (userId?: string) => {
   const platform = detectPlatform();
 
