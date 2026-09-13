@@ -29,10 +29,17 @@ export type IAPState = {
   ready: boolean;
   products: IAPProduct[];
   loading: boolean;
+  restoring: boolean;
   purchasing: string | null;
   error: string | null;
   currentPlan: string | null;
   platform: "android" | "ios" | "web";
+};
+
+export type RestoreResult = {
+  ok: boolean;
+  reason?: "restored" | "nothing" | "timeout" | "no_bridge" | "validation_failed" | "exception";
+  errorMessage?: string;
 };
 
 type NativePurchaseBridge = {
