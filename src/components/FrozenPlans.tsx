@@ -244,7 +244,8 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         onOpenChange={(o) => !o && setErrorDialog(null)}
         error={errorDialog}
         onRestore={handleRestore}
-        restoring={loading}
+        onRetry={handleRetry}
+        restoring={restoring}
       />
     </div>
   );
