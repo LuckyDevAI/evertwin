@@ -36,12 +36,17 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
   const handleRestore = async () => {
     toast.info(t('sub.restoring'));
     const restored = await restorePurchases();
-    if (restored) {
+    if (restored.ok) {
       toast.success(t('sub.restored'));
       return;
     }
 
-    toast.error("Ripristino non riuscito");
+    if (restored.reason === "nothing") {
+      toast.info("Nessun acquisto da ripristinare trovato");
+      return;
+    }
+
+    toast.error(restored.errorMessage || "Ripristino non riuscito");
   };
 
   if (platform === "web") {

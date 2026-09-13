@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, RotateCcw, Loader2 } from "lucide-react";
+import { AlertCircle, RotateCcw, RefreshCw, Loader2 } from "lucide-react";
 
 export type PurchaseErrorInfo = {
   reason?: string;
@@ -14,6 +14,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   error: PurchaseErrorInfo | null;
   onRestore: () => Promise<void> | void;
+  onRetry?: () => Promise<void> | void;
   restoring?: boolean;
 }
 
@@ -44,7 +45,7 @@ const REASON_HINT: Record<string, string> = {
     "Errore imprevisto durante la comunicazione con lo Store. Riprova fra qualche istante.",
 };
 
-const PurchaseUnavailableDialog = ({ open, onOpenChange, error, onRestore, restoring }: Props) => {
+const PurchaseUnavailableDialog = ({ open, onOpenChange, error, onRestore, onRetry, restoring }: Props) => {
   const reason = error?.reason || "store_error";
   const title = REASON_TITLE[reason] || "Acquisto non disponibile";
   const hint = REASON_HINT[reason] || REASON_HINT.store_error;
@@ -76,10 +77,16 @@ const PurchaseUnavailableDialog = ({ open, onOpenChange, error, onRestore, resto
           <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
             Chiudi
           </Button>
-          <Button onClick={() => onRestore()} disabled={restoring} className="w-full sm:w-auto">
+          <Button variant="outline" onClick={() => onRestore()} disabled={restoring} className="w-full sm:w-auto">
             {restoring ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-2" />}
             Ripristina acquisti
           </Button>
+          {onRetry && (
+            <Button onClick={() => onRetry()} disabled={restoring} className="w-full sm:w-auto">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Riprova
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

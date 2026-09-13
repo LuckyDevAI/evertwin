@@ -68,13 +68,15 @@ const PricingSection = () => {
   const handleGuestRestore = async () => {
     const tid = toast.loading("Ripristino acquisti...");
     try {
-      const ok = await restorePurchases();
+      const res = await restorePurchases();
       toast.dismiss(tid);
-      if (ok) {
+      if (res.ok) {
         toast.success("Acquisti ripristinati. Accedi per associarli al tuo account.");
         navigate("/login");
-      } else {
+      } else if (res.reason === "nothing") {
         toast.info("Nessun acquisto da ripristinare");
+      } else {
+        toast.error(res.errorMessage || "Ripristino non riuscito");
       }
     } catch {
       toast.dismiss(tid);

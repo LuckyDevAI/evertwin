@@ -29,7 +29,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   const isNativeAndroid = useIsNativeAndroid();
-  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, loading } = useInAppPurchases(userId);
+  const { products, purchasing, purchase, currentPlan, ready, restorePurchases, restoring } = useInAppPurchases(userId);
 
   const [errorDialog, setErrorDialog] = useState<PurchaseErrorInfo | null>(null);
 
@@ -66,18 +66,28 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
   const handleRestore = async () => {
     const toastId = toast.loading("Ripristino acquisti in corso...");
     try {
-      const ok = await restorePurchases();
+      const res = await restorePurchases();
       toast.dismiss(toastId);
-      if (ok) {
+      if (res.ok) {
         toast.success("Acquisti ripristinati con successo");
         setErrorDialog(null);
-      } else {
+      } else if (res.reason === "nothing") {
         toast.info("Nessun acquisto da ripristinare trovato");
+      } else {
+        toast.error(res.errorMessage || "Ripristino non riuscito");
       }
     } catch {
       toast.dismiss(toastId);
       toast.error("Errore nel ripristino degli acquisti");
+    } finally {
+      toast.dismiss(toastId);
     }
+  };
+
+  const handleRetry = async () => {
+    const productId = errorDialog?.productId;
+    setErrorDialog(null);
+    if (productId) await handlePurchase(productId);
   };
 
   return (
@@ -194,10 +204,10 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         <Button
           variant="outline"
           onClick={handleRestore}
-          disabled={loading}
+          disabled={restoring}
           className="w-full"
         >
-          {loading ? (
+          {restoring ? (
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
           ) : (
             <RotateCcw className="h-4 w-4 mr-2" />
@@ -234,7 +244,8 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         onOpenChange={(o) => !o && setErrorDialog(null)}
         error={errorDialog}
         onRestore={handleRestore}
-        restoring={loading}
+        onRetry={handleRetry}
+        restoring={restoring}
       />
     </div>
   );

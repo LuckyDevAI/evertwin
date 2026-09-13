@@ -29,10 +29,17 @@ export type IAPState = {
   ready: boolean;
   products: IAPProduct[];
   loading: boolean;
+  restoring: boolean;
   purchasing: string | null;
   error: string | null;
   currentPlan: string | null;
   platform: "android" | "ios" | "web";
+};
+
+export type RestoreResult = {
+  ok: boolean;
+  reason?: "restored" | "nothing" | "timeout" | "no_bridge" | "validation_failed" | "exception";
+  errorMessage?: string;
 };
 
 type NativePurchaseBridge = {
@@ -71,6 +78,16 @@ const hasWTNBridge = (): boolean => {
   return !!getNativeBridge()?.inAppPurchase;
 };
 
+/** Wait (up to timeoutMs) for the WebToNative bridge to be injected */
+const waitForBridge = async (timeoutMs = 5000): Promise<boolean> => {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (hasWTNBridge()) return true;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return hasWTNBridge();
+};
+
 export const useInAppPurchases = (userId?: string) => {
   const platform = detectPlatform();
 
@@ -82,6 +99,7 @@ export const useInAppPurchases = (userId?: string) => {
       owned: false,
     })),
     loading: true,
+    restoring: false,
     purchasing: null,
     error: null,
     currentPlan: null,
@@ -170,6 +188,12 @@ export const useInAppPurchases = (userId?: string) => {
       };
       log("purchase() invoked", { productId });
 
+      // Il bridge può essere iniettato con qualche istante di ritardo: attendi
+      // fino a 5s prima di dichiarare lo Store irraggiungibile.
+      if (!hasWTNBridge()) {
+        setState((s) => ({ ...s, purchasing: productId }));
+        await waitForBridge(5000);
+      }
       const bridge = getNativeBridge();
       if (!bridge?.inAppPurchase) {
         console.warn("[IAP] WebToNative bridge missing", { hasWindow: typeof window !== "undefined" });
@@ -190,16 +214,16 @@ export const useInAppPurchases = (userId?: string) => {
         const safetyTimeout = window.setTimeout(() => {
           if (settled) return;
           settled = true;
-          console.error("[IAP] Purchase callback TIMEOUT (30s)", { productId, platform });
+          console.error("[IAP] Purchase callback TIMEOUT (45s)", { productId, platform });
           setState((s) =>
             s.purchasing === productId ? { ...s, purchasing: null, error: null } : s,
           );
           resolve({
             ok: false,
             reason: "timeout",
-            errorMessage: "Lo Store non ha risposto entro 30 secondi",
+            errorMessage: "Lo Store non ha risposto entro 45 secondi",
           });
-        }, 30000);
+        }, 45000);
 
         try {
           const purchaseParams: any = {
@@ -313,19 +337,46 @@ export const useInAppPurchases = (userId?: string) => {
     [platform, userId],
   );
 
-  const restorePurchases = useCallback(async (): Promise<boolean> => {
+  const restorePurchases = useCallback(async (): Promise<RestoreResult> => {
+    if (!getNativeBridge()?.getAllPurchases) {
+      await waitForBridge(3000);
+    }
     const bridge = getNativeBridge();
     if (!bridge?.getAllPurchases) {
-      setState((s) => ({ ...s, error: null }));
-      return false;
+      setState((s) => ({ ...s, error: null, restoring: false }));
+      return {
+        ok: false,
+        reason: "no_bridge",
+        errorMessage: "Store non raggiungibile: riapri completamente l'app e riprova.",
+      };
     }
 
-    setState((s) => ({ ...s, loading: true, error: null }));
+    setState((s) => ({ ...s, restoring: true, error: null }));
 
     try {
-      return await new Promise<boolean>((resolve) => {
+      return await new Promise<RestoreResult>((resolve) => {
+        let settled = false;
+        const done = (result: RestoreResult) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(restoreTimeout);
+          resolve(result);
+        };
+        const restoreTimeout = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          console.error("[IAP] Restore TIMEOUT (20s)");
+          setState((s) => ({ ...s, restoring: false, error: null }));
+          resolve({
+            ok: false,
+            reason: "timeout",
+            errorMessage: "Lo Store non ha risposto entro 20 secondi",
+          });
+        }, 20000);
+
         bridge.getAllPurchases!({
           callback: async (data: any) => {
+            if (settled) return;
             console.log("[IAP] Restore callback:", data);
 
             const rawPurchases = Array.isArray(data)
@@ -349,8 +400,8 @@ export const useInAppPurchases = (userId?: string) => {
               .filter((entry: any) => entry.productId && entry.transactionId);
 
             if (restoredPurchases.length === 0) {
-              setState((s) => ({ ...s, loading: false, error: null }));
-              resolve(false);
+              setState((s) => ({ ...s, restoring: false, error: null }));
+              done({ ok: false, reason: "nothing" });
               return;
             }
 
@@ -379,25 +430,33 @@ export const useInAppPurchases = (userId?: string) => {
                 .maybeSingle();
 
               if (sub) {
-                setState((s) => ({ ...s, currentPlan: sub.plan, loading: false, error: null }));
-                resolve(true);
+                setState((s) => ({ ...s, currentPlan: sub.plan, restoring: false, error: null }));
+                done({ ok: true, reason: "restored" });
                 return;
               }
             }
 
             setState((s) => ({
               ...s,
-              loading: false,
+              restoring: false,
               error: hasValidationError ? "Ripristino acquisti non riuscito" : null,
             }));
-            resolve(!hasValidationError);
+            done(
+              hasValidationError
+                ? {
+                    ok: false,
+                    reason: "validation_failed",
+                    errorMessage: "Ripristino acquisti non riuscito",
+                  }
+                : { ok: true, reason: "restored" },
+            );
           },
         });
       });
     } catch (err: any) {
       console.error("[IAP] Restore error:", err);
-      setState((s) => ({ ...s, error: err.message || "Errore nel ripristino", loading: false }));
-      return false;
+      setState((s) => ({ ...s, error: err.message || "Errore nel ripristino", restoring: false }));
+      return { ok: false, reason: "exception", errorMessage: err?.message };
     }
   }, [platform, userId]);
 
