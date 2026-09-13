@@ -337,19 +337,46 @@ export const useInAppPurchases = (userId?: string) => {
     [platform, userId],
   );
 
-  const restorePurchases = useCallback(async (): Promise<boolean> => {
+  const restorePurchases = useCallback(async (): Promise<RestoreResult> => {
+    if (!getNativeBridge()?.getAllPurchases) {
+      await waitForBridge(3000);
+    }
     const bridge = getNativeBridge();
     if (!bridge?.getAllPurchases) {
-      setState((s) => ({ ...s, error: null }));
-      return false;
+      setState((s) => ({ ...s, error: null, restoring: false }));
+      return {
+        ok: false,
+        reason: "no_bridge",
+        errorMessage: "Store non raggiungibile: riapri completamente l'app e riprova.",
+      };
     }
 
-    setState((s) => ({ ...s, loading: true, error: null }));
+    setState((s) => ({ ...s, restoring: true, error: null }));
 
     try {
-      return await new Promise<boolean>((resolve) => {
+      return await new Promise<RestoreResult>((resolve) => {
+        let settled = false;
+        const done = (result: RestoreResult) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(restoreTimeout);
+          resolve(result);
+        };
+        const restoreTimeout = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          console.error("[IAP] Restore TIMEOUT (20s)");
+          setState((s) => ({ ...s, restoring: false, error: null }));
+          resolve({
+            ok: false,
+            reason: "timeout",
+            errorMessage: "Lo Store non ha risposto entro 20 secondi",
+          });
+        }, 20000);
+
         bridge.getAllPurchases!({
           callback: async (data: any) => {
+            if (settled) return;
             console.log("[IAP] Restore callback:", data);
 
             const rawPurchases = Array.isArray(data)
