@@ -329,13 +329,16 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     };
 
     const chunks = splitTextIntoChunks(text);
+    // Indice del primo chunk non ancora pronunciato: evita ripetizioni nei fallback
+    let nextIndex = 0;
 
     // 1) Voce clonata sul cloud (ElevenLabs) collegata all'account
     if (useClonedVoice) {
       let cloudOk = true;
       try {
-        for (const chunk of chunks) {
+        for (let i = 0; i < chunks.length; i++) {
           if (playId !== speakPlayIdRef.current) return; // interrotto
+          const chunk = chunks[i];
           const played = await new Promise<boolean>((resolve) => {
             speakWithTwinVoice(chunk, {
               onEnded: () => resolve(true),
@@ -346,6 +349,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             }).catch(() => resolve(false));
           });
           if (!played) { cloudOk = false; break; }
+          nextIndex = i + 1;
         }
         if (cloudOk) {
           onDone();
@@ -357,10 +361,13 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       }
     }
 
+    const remaining = chunks.slice(nextIndex);
+    if (remaining.length === 0) { onDone(); return; }
+
     // 2) Profilo vocale locale registrato
     if (useClonedVoice && hasCloneProfile) {
       try {
-        for (const chunk of chunks) {
+        for (const chunk of remaining) {
           if (playId !== speakPlayIdRef.current) return;
           await voiceClone.speakWithClone(chunk);
         }
@@ -373,7 +380,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
     // 3) Motore standard: Kokoro TTS (locale, offline, nessun costo API)
     try {
-      await kokoroTTS.speak(chunks.join(" "));
+      await kokoroTTS.speak(remaining.join(" "));
       onDone();
     } catch (e) {
       console.warn("Kokoro fallback to browser TTS:", e);

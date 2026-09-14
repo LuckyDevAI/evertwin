@@ -267,11 +267,15 @@ export default function TwinVoiceAgent() {
     setAgentState("thinking");
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Sessione scaduta, accedi di nuovo");
+
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/twin-chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           message: text.trim(),
