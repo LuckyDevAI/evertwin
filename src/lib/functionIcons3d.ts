@@ -23,7 +23,7 @@ import parla from "@/assets/icons3d/parla.png";
 import localaiAsset from "@/assets/icons3d/localai.png.asset.json";
 import agenda from "@/assets/icons3d/agenda.png";
 import avvocato from "@/assets/icons3d/avvocato.png.asset.json";
-import consigli from "@/assets/icons3d/consigli.png";
+import consigliAsset from "@/assets/icons3d/consigli.png.asset.json";
 import faq from "@/assets/icons3d/faq.png";
 import voicesuiteAsset from "@/assets/icons3d/voicesuite.png.asset.json";
 import chiama from "@/assets/icons3d/chiama.png";
@@ -68,7 +68,7 @@ export const functionIcons3d: Record<string, string> = {
   "AI in locale": localaiAsset.url,
   "Agenda AI": agenda,
   "Avvocato AI": avvocato.url,
-  "Consigli": consigli,
+  "Consigli": consigliAsset.url,
   "F.A.Q.": faq,
   "VoiceSuite": voicesuiteAsset.url,
   // Attrezzi
