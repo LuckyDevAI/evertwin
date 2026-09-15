@@ -24,7 +24,7 @@ import localaiAsset from "@/assets/icons3d/localai.png.asset.json";
 import agenda from "@/assets/icons3d/agenda.png";
 import avvocato from "@/assets/icons3d/avvocato.png.asset.json";
 import consigliAsset from "@/assets/icons3d/consigli.png.asset.json";
-import faq from "@/assets/icons3d/faq.png";
+import faqAsset from "@/assets/icons3d/faq.png.asset.json";
 import voicesuiteAsset from "@/assets/icons3d/voicesuite.png.asset.json";
 import chiama from "@/assets/icons3d/chiama.png";
 import uazap from "@/assets/icons3d/uazap.png";
@@ -33,12 +33,12 @@ import flightawar3dAsset from "@/assets/icons3d/flightawar-3d.png.asset.json";
 import socials from "@/assets/icons3d/socials.png";
 import sport from "@/assets/icons3d/sport.png";
 import backup from "@/assets/icons3d/backup.png";
-import eredi from "@/assets/icons3d/eredi.png";
-import lavora from "@/assets/icons3d/lavora.png";
-import lingua from "@/assets/icons3d/lingua.png";
+import erediAsset from "@/assets/icons3d/eredi.png.asset.json";
+import lavoraAsset from "@/assets/icons3d/lavora.png.asset.json";
+import linguaAsset from "@/assets/icons3d/lingua.png.asset.json";
 import profiloAsset from "@/assets/icons3d/profilo.png.asset.json";
-import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v2.png.asset.json";
-import tema from "@/assets/icons3d/tema.png";
+import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v3.png.asset.json";
+import temaAsset from "@/assets/icons3d/tema.png.asset.json";
 import timeMachineAsset from "@/assets/icons3d/time-machine-3d.jpg.asset.json";
 
 export const functionIcons3d: Record<string, string> = {
@@ -69,7 +69,7 @@ export const functionIcons3d: Record<string, string> = {
   "Agenda AI": agenda,
   "Avvocato AI": avvocato.url,
   "Consigli": consigliAsset.url,
-  "F.A.Q.": faq,
+  "F.A.Q.": faqAsset.url,
   "VoiceSuite": voicesuiteAsset.url,
   // Attrezzi
   "Chiama": chiama,
@@ -80,10 +80,10 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Eredi": eredi,
-  "Lavora con noi": lavora,
-  "Lingua": lingua,
+  "Eredi": erediAsset.url,
+  "Lavora con noi": lavoraAsset.url,
+  "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Avi e Prole": aviEProleAsset.url,
-  "Tema": tema,
+  "Tema": temaAsset.url,
 };
