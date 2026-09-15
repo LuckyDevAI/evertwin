@@ -522,8 +522,8 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // Stellina "Preferite": badge circolare blu vivido con stella piena (stile screen1).
   const FavStarBadge = (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
-      <Star className="h-3.5 w-3.5 fill-[rgb(255,5,3)] text-[rgb(255,5,3)]" />
+    <span className="inline-flex h-[17px] w-[17px] items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
+      <Star className="h-[10px] w-[10px] fill-[rgb(255,5,3)] text-[rgb(255,5,3)]" />
     </span>
   );
 
@@ -909,7 +909,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     )}
                                     aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
                                   >
-                                    <Star className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", isFav && "fill-current")} />
+                                    <Star className={cn("h-[7.2px] w-[7.2px] sm:h-[8.6px] sm:w-[8.6px]", isFav && "fill-current")} />
                                   </button>
                                 )}
                               </div>
