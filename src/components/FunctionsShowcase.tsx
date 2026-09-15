@@ -522,7 +522,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // Stellina "Preferite": badge circolare blu vivido con stella piena (stile screen1).
   const FavStarBadge = (
-    <span className="inline-flex h-[17px] w-[17px] items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
+    <span className="inline-flex !h-[17px] w-[17px] flex-shrink-0 items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
       <Star className="h-[10px] w-[10px] fill-[rgb(255,5,3)] text-[rgb(255,5,3)]" />
     </span>
   );
@@ -902,14 +902,14 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                     type="button"
                                     onClick={(e) => toggleFavorite(fn.label, e)}
                                     className={cn(
-                                      "shrink-0 mt-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border transition-colors z-10",
+                                      "shrink-0 mt-0.5 w-[11.5px] h-[11.5px] sm:w-[14.5px] sm:h-[14.5px] rounded-full flex items-center justify-center border transition-colors z-10",
                                       isFav
                                         ? "bg-primary border-primary text-primary-foreground"
                                         : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
                                     )}
                                     aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
                                   >
-                                    <Star className={cn("h-[7.2px] w-[7.2px] sm:h-[8.6px] sm:w-[8.6px]", isFav && "fill-current")} />
+                                    <Star className={cn("h-[5.2px] w-[5.2px] sm:h-[6.2px] sm:w-[6.2px]", isFav && "fill-current")} />
                                   </button>
                                 )}
                               </div>
