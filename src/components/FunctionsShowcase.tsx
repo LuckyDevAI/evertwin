@@ -174,7 +174,8 @@ const categories: Category[] = [
     shadow: "shadow-sky-900/20",
     items: [
       { icon: <Phone className="h-6 w-6" />, label: "Chiama" },
-      { icon: <Languages className="h-6 w-6" />, label: "Traduttore" },
+      { icon: <Video className="h-6 w-6" />, label: "VideoChiama con Uazap" },
+
       { icon: <Users className="h-6 w-6" />, label: "Socials" },
       { icon: <Dumbbell className="h-6 w-6" />, label: "Sport" },
       { icon: <HardDrive className="h-6 w-6" />, label: "Spazio e Backup" },
