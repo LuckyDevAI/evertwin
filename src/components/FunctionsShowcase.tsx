@@ -149,7 +149,9 @@ const categories: Category[] = [
       { icon: <Lightbulb className="h-6 w-6" />, label: "Consigli" },
       { icon: <HelpCircle className="h-6 w-6" />, label: "F.A.Q." },
       { icon: <Mic className="h-6 w-6" />, label: "VoiceSuite" },
+      { icon: <Languages className="h-6 w-6" />, label: "Traduttore" },
     ],
+
   },
   {
     id: "giochi",
