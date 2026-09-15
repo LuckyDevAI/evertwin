@@ -669,7 +669,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {/* Header */}
           {!functionOpen && (
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
-            {/* Recentie Preferiti: 4 icone x 2 righe (max 8) */}
+            {/* Recenti e Preferiti: 4 icone grandi x 2 righe (max 8) */}
             {highlightedItems.length > 0 && (
               <>
                 <div className="text-center">
@@ -677,20 +677,20 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                     Recenti e Preferiti
                   </h2>
                 </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-x-1 gap-y-4">
                 {highlightedItems.map(fn => {
                   const icon3d = functionIcons3d[fn.label];
                   const color = fnColors[fn.label] || "#60a5fa";
                   const hasTab = !!labelToTab[fn.label];
                   const isFav = favorites.includes(fn.label);
                   return (
-                    <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
+                    <div key={fn.label} className="flex min-w-0 flex-col items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleItemClick(fn.label)}
                         disabled={!hasTab}
                         className={cn(
-                          "group/tile relative h-8 w-8 transition-all active:scale-95",
+                          "group/tile relative aspect-square w-[72px] max-w-full sm:w-[88px] transition-all active:scale-95",
                           !hasTab && "opacity-50 cursor-default"
                         )}
                         aria-label={fn.label}
