@@ -669,14 +669,14 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {/* Header */}
           {!functionOpen && (
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
-            <div className="text-center">
-              <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                I tuoi accessi rapidi
-              </h2>
-            </div>
-
             {/* Accessi rapidi: 3 icone x 2 righe (max 6 da recenti e preferite) */}
             {highlightedItems.length > 0 && (
+              <>
+                <div className="text-center">
+                  <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
+                    I tuoi accessi rapidi
+                  </h2>
+                </div>
               <div className="grid grid-cols-3 gap-2">
                 {highlightedItems.map(fn => {
                   const icon3d = functionIcons3d[fn.label];
