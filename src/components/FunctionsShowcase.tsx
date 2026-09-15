@@ -669,12 +669,12 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {/* Header */}
           {!functionOpen && (
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
-            {/* Recenti e Preferiti: 4 icone grandi x 2 righe (max 8) */}
+            {/* Recenti e Preferite: 4 icone grandi x 2 righe (max 8) */}
             {highlightedItems.length > 0 && (
               <>
                 <div className="text-center">
                   <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                    Recenti e Preferiti
+                    Recenti e Preferite
                   </h2>
                 </div>
               <div className="grid grid-cols-4 gap-x-1 gap-y-4">
