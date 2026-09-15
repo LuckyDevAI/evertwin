@@ -80,9 +80,9 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Eredi": eredi,
-  "Lavora con noi": lavora,
-  "Lingua": lingua,
+  "Eredi": erediAsset.url,
+  "Lavora con noi": lavoraAsset.url,
+  "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Avi e Prole": aviEProleAsset.url,
   "Tema": tema,
