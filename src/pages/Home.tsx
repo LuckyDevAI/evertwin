@@ -444,7 +444,7 @@ const Home = () => {
       { id: "sport" as TabId, icon: Dumbbell, label: t('tab.sport') },
       { id: "weather" as TabId, icon: CloudSun, label: t('tab.weather') },
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
-      { id: "subscription" as TabId, icon: Crown, label: t('tab.subscription') },
+      
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
       { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
@@ -673,6 +673,11 @@ const Home = () => {
           <ProfilePhotoUploader />
           <BiometricSettings />
           <StorageQuotaDisplay />
+          {userId && (
+            <div className="pt-4 border-t border-border">
+              <SubscriptionManager userId={userId} />
+            </div>
+          )}
           <div className="pt-4 border-t border-border space-y-4">
             <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
               <LogOut className="h-5 w-5" />
