@@ -26,7 +26,6 @@ import avvocato from "@/assets/icons3d/avvocato.png.asset.json";
 import consigli from "@/assets/icons3d/consigli.png";
 import faq from "@/assets/icons3d/faq.png";
 import voicesuiteAsset from "@/assets/icons3d/voicesuite.png.asset.json";
-const voicesuite = voicesuiteAsset.url;
 import chiama from "@/assets/icons3d/chiama.png";
 import uazap from "@/assets/icons3d/uazap.png";
 import traduttore from "@/assets/icons3d/traduttore.png";
@@ -72,7 +71,7 @@ export const functionIcons3d: Record<string, string> = {
   "Avvocato AI": avvocato.url,
   "Consigli": consigli,
   "F.A.Q.": faq,
-  "VoiceSuite": voicesuite,
+  "VoiceSuite": voicesuiteAsset.url,
   // Attrezzi
   "Chiama": chiama,
   "VideoChiama con Uazap": uazap,
