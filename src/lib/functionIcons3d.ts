@@ -28,7 +28,7 @@ import faq from "@/assets/icons3d/faq.png";
 import voicesuiteAsset from "@/assets/icons3d/voicesuite.png.asset.json";
 import chiama from "@/assets/icons3d/chiama.png";
 import uazap from "@/assets/icons3d/uazap.png";
-import traduttore from "@/assets/icons3d/traduttore.png";
+import traduttoreAsset from "@/assets/icons3d/traduttore.png.asset.json";
 import flightawar3dAsset from "@/assets/icons3d/flightawar-3d.png.asset.json";
 import socials from "@/assets/icons3d/socials.png";
 import sport from "@/assets/icons3d/sport.png";
@@ -75,7 +75,7 @@ export const functionIcons3d: Record<string, string> = {
   // Attrezzi
   "Chiama": chiama,
   "VideoChiama con Uazap": uazap,
-  "Traduttore": traduttore,
+  "Traduttore": traduttoreAsset.url,
   "FlightAware": flightawar3dAsset.url,
   "Socials": socials,
   "Sport": sport,
