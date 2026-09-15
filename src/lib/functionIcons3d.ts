@@ -80,7 +80,6 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Abbonamento": abbonamento,
   "Eredi": eredi,
   "Lavora con noi": lavora,
   "Lingua": lingua,
