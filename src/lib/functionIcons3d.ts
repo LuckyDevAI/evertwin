@@ -33,7 +33,6 @@ import flightawar3dAsset from "@/assets/icons3d/flightawar-3d.png.asset.json";
 import socials from "@/assets/icons3d/socials.png";
 import sport from "@/assets/icons3d/sport.png";
 import backup from "@/assets/icons3d/backup.png";
-import abbonamento from "@/assets/icons3d/abbonamento.png";
 import eredi from "@/assets/icons3d/eredi.png";
 import lavora from "@/assets/icons3d/lavora.png";
 import lingua from "@/assets/icons3d/lingua.png";
@@ -81,7 +80,6 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Abbonamento": abbonamento,
   "Eredi": eredi,
   "Lavora con noi": lavora,
   "Lingua": lingua,
