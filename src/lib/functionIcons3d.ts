@@ -33,9 +33,9 @@ import flightawar3dAsset from "@/assets/icons3d/flightawar-3d.png.asset.json";
 import socials from "@/assets/icons3d/socials.png";
 import sport from "@/assets/icons3d/sport.png";
 import backup from "@/assets/icons3d/backup.png";
-import eredi from "@/assets/icons3d/eredi.png";
-import lavora from "@/assets/icons3d/lavora.png";
-import lingua from "@/assets/icons3d/lingua.png";
+import erediAsset from "@/assets/icons3d/eredi.png.asset.json";
+import lavoraAsset from "@/assets/icons3d/lavora.png.asset.json";
+import linguaAsset from "@/assets/icons3d/lingua.png.asset.json";
 import profiloAsset from "@/assets/icons3d/profilo.png.asset.json";
 import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v2.png.asset.json";
 import tema from "@/assets/icons3d/tema.png";
@@ -80,9 +80,9 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Eredi": eredi,
-  "Lavora con noi": lavora,
-  "Lingua": lingua,
+  "Eredi": erediAsset.url,
+  "Lavora con noi": lavoraAsset.url,
+  "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Avi e Prole": aviEProleAsset.url,
   "Tema": tema,
