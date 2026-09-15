@@ -20,7 +20,7 @@ import foto from "@/assets/icons3d/foto.png";
 import video from "@/assets/icons3d/video.png";
 import fedeltaAsset from "@/assets/icons3d/fedelta-3d.png.asset.json";
 import parla from "@/assets/icons3d/parla.png";
-import localai from "@/assets/icons3d/localai.png";
+import localaiAsset from "@/assets/icons3d/localai.png.asset.json";
 import agenda from "@/assets/icons3d/agenda.png";
 import avvocato from "@/assets/icons3d/avvocato.png.asset.json";
 import consigli from "@/assets/icons3d/consigli.png";
@@ -66,7 +66,7 @@ export const functionIcons3d: Record<string, string> = {
   "Time Machine": timeMachineAsset.url,
   // Funzioni A.I.
   "Parlo con me stesso": parla,
-  "AI in locale": localai,
+  "AI in locale": localaiAsset.url,
   "Agenda AI": agenda,
   "Avvocato AI": avvocato.url,
   "Consigli": consigli,
