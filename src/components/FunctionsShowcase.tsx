@@ -504,13 +504,27 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     });
   };
 
-  // ------- Tre percorsi principali -------
-  const mainPaths = [
-    { label: "Foto", title: "Ricordi", desc: "Foto, voce e testi", icon: Images, color: "rgb(255,5,3)" },
-    { label: "Agenda AI", title: "Gemello", desc: "Agenda e promemoria", icon: CalendarCheck, color: "rgb(5,255,3)" },
-    { label: "Eredi", title: "Eredità", desc: "Chi accede e quando", icon: Users, color: "rgb(3,5,255)" },
-    { label: "Parlo con me stesso", title: "Parlo con Me", desc: "Dialoga col tuo gemello", icon: MessageCircle, color: "rgb(255,5,3)" },
-  ];
+  // ------- Accessi rapidi: recenti + preferite (max 6) -------
+  const highlightedItems = useMemo(() => {
+    const allFns = visibleCategories.flatMap(c => c.items);
+    const favItems = favorites
+      .map(label => allFns.find(f => f.label === label))
+      .filter(Boolean) as Fn[];
+    const sortedFavItems = favItems.sort(
+      (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
+    );
+    const recentItems = recentLabels
+      .map(label => allFns.find(f => f.label === label))
+      .filter(Boolean) as Fn[];
+    const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
+    const combined = [...sortedFavItems, ...recentItemsFiltered];
+    const seen = new Set<string>();
+    return combined.filter(it => {
+      if (seen.has(it.label)) return false;
+      seen.add(it.label);
+      return true;
+    }).slice(0, 6);
+  }, [visibleCategories, favorites, recentLabels, usageCounts]);
 
 
 
