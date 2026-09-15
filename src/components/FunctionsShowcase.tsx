@@ -522,7 +522,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // Stellina "Preferite": badge circolare blu vivido con stella piena (stile screen1).
   const FavStarBadge = (
-    <span className="inline-flex h-[17px] w-[17px] flex-shrink-0 items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
+    <span className="inline-flex !h-[17px] w-[17px] flex-shrink-0 items-center justify-center rounded-full bg-[hsl(220,100%,55%)] ring-2 ring-background shadow-md">
       <Star className="h-[10px] w-[10px] fill-[rgb(255,5,3)] text-[rgb(255,5,3)]" />
     </span>
   );
