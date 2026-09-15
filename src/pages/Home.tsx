@@ -473,7 +473,7 @@ const Home = () => {
     "Parlo con me stesso": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
     "Consigli": "tips", "F.A.Q.": "faq", "VoiceSuite": "voicesuite", "Giochi": "games",
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
-    "Abbonamento": "subscription", "Eredi": "heirs", "Lavora con noi": "careers",
+    "Abbonamento": "profile", "Eredi": "heirs", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
     "FlightAware": "flights", "Time Machine": "timemachine",
   };

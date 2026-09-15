@@ -62,7 +62,7 @@ const labelToTab: Record<string, string> = {
   "Cruciverba": "games",
   "Sudoku": "games",
   "Scacchi": "games",
-  "Abbonamento": "subscription",
+  "Abbonamento": "profile",
   "Eredi": "heirs",
   "Lavora con noi": "careers",
   "Lingua": "language",
