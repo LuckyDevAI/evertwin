@@ -69,7 +69,7 @@ export const functionIcons3d: Record<string, string> = {
   "Agenda AI": agenda,
   "Avvocato AI": avvocato.url,
   "Consigli": consigliAsset.url,
-  "F.A.Q.": faq,
+  "F.A.Q.": faqAsset.url,
   "VoiceSuite": voicesuiteAsset.url,
   // Attrezzi
   "Chiama": chiama,
@@ -80,10 +80,10 @@ export const functionIcons3d: Record<string, string> = {
   "Sport": sport,
   "Spazio e Backup": backup,
   // Impostazioni
-  "Eredi": eredi,
-  "Lavora con noi": lavora,
-  "Lingua": lingua,
+  "Eredi": erediAsset.url,
+  "Lavora con noi": lavoraAsset.url,
+  "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Avi e Prole": aviEProleAsset.url,
-  "Tema": tema,
+  "Tema": temaAsset.url,
 };
