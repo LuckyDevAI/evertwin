@@ -523,7 +523,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
       if (seen.has(it.label)) return false;
       seen.add(it.label);
       return true;
-    }).slice(0, 6);
+    }).slice(0, 8);
   }, [visibleCategories, favorites, recentLabels, usageCounts]);
 
 
@@ -669,15 +669,15 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {/* Header */}
           {!functionOpen && (
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
-            {/* Accessi rapidi: 3 icone x 2 righe (max 6 da recenti e preferite) */}
+            {/* Recentie Preferiti: 4 icone x 2 righe (max 8) */}
             {highlightedItems.length > 0 && (
               <>
                 <div className="text-center">
                   <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                    I tuoi accessi rapidi
+                    Recenti e Preferiti
                   </h2>
                 </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-1.5">
                 {highlightedItems.map(fn => {
                   const icon3d = functionIcons3d[fn.label];
                   const color = fnColors[fn.label] || "#60a5fa";
