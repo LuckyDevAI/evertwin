@@ -62,7 +62,7 @@ const labelToTab: Record<string, string> = {
   "Cruciverba": "games",
   "Sudoku": "games",
   "Scacchi": "games",
-  "Abbonamento": "subscription",
+  "Abbonamento": "profile",
   "Eredi": "heirs",
   "Lavora con noi": "careers",
   "Lingua": "language",
@@ -187,7 +187,7 @@ const categories: Category[] = [
     gradient: "from-slate-500 to-slate-700",
     shadow: "shadow-slate-900/20",
     items: [
-      { icon: <Crown className="h-6 w-6" />, label: "Abbonamento" },
+      
       { icon: <Shield className="h-6 w-6" />, label: "Eredi" },
       { icon: <Briefcase className="h-6 w-6" />, label: "Lavora con noi" },
       { icon: <Globe className="h-6 w-6" />, label: "Lingua" },
