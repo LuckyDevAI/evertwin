@@ -672,16 +672,10 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
             {/* Recentie Preferiti: 4 icone x 2 righe (max 8) */}
             {highlightedItems.length > 0 && (
               <>
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Star className="h-3 w-3 fill-current" />
-                    </span>
-                    <h2 className="font-display text-xs font-bold tracking-wide uppercase">
-                      Recenti e Preferiti
-                    </h2>
-                  </div>
-                  <span className="text-xs font-semibold text-muted-foreground">{highlightedItems.length}</span>
+                <div className="text-center">
+                  <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
+                    Recenti e Preferiti
+                  </h2>
                 </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {highlightedItems.map(fn => {
