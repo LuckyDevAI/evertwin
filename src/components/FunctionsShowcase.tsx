@@ -682,19 +682,19 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                   const icon3d = functionIcons3d[fn.label];
                   const color = fnColors[fn.label] || "#60a5fa";
                   const hasTab = !!labelToTab[fn.label];
+                  const isFav = favorites.includes(fn.label);
                   return (
-                    <button
-                      key={fn.label}
-                      type="button"
-                      onClick={() => handleItemClick(fn.label)}
-                      disabled={!hasTab}
-                      className={cn(
-                        "group/tile flex flex-col items-center gap-1 rounded-xl border border-primary/20 bg-background/50 p-1.5 text-center transition-all hover:border-primary/50 active:scale-95",
-                        !hasTab && "opacity-50 cursor-default"
-                      )}
-                      aria-label={fn.label}
-                    >
-                      <span className="relative inline-flex h-8 w-8 items-center justify-center rounded-[22%] overflow-hidden">
+                    <div key={fn.label} className="flex flex-col items-center gap-1 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => handleItemClick(fn.label)}
+                        disabled={!hasTab}
+                        className={cn(
+                          "group/tile relative h-8 w-8 transition-all active:scale-95",
+                          !hasTab && "opacity-50 cursor-default"
+                        )}
+                        aria-label={fn.label}
+                      >
                         {icon3d ? (
                           <img
                             src={icon3d}
@@ -722,9 +722,26 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                             </span>
                           </>
                         )}
-                      </span>
-                      <span className="text-[12px] font-semibold leading-tight line-clamp-2">{fn.label}</span>
-                    </button>
+                      </button>
+                      <div className="flex items-start justify-center gap-0.5 px-0.5">
+                        <span className="text-[12px] font-semibold leading-tight line-clamp-2 text-center">{fn.label}</span>
+                        {hasTab && (
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavorite(fn.label, e)}
+                            className={cn(
+                              "shrink-0 mt-0.5 w-[11.5px] h-[11.5px] rounded-full flex items-center justify-center border transition-colors z-10",
+                              isFav
+                                ? "bg-primary border-primary text-primary-foreground"
+                                : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
+                            )}
+                            aria-label={isFav ? "Rimuovi da preferite" : "Aggiungi a preferite"}
+                          >
+                            <Star className={cn("h-[5.2px] w-[5.2px]", isFav && "fill-current")} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
