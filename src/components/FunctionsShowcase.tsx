@@ -671,36 +671,64 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
             <div className="text-center">
               <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
-                Conserva e organizza la tua memoria personale
+                I tuoi accessi rapidi
               </h2>
-              <p className="text-muted-foreground text-[11px]">
-                Quattro percorsi per iniziare · tu decidi cosa resta e chi accede
-              </p>
             </div>
 
-            {/* Quattro percorsi principali */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {mainPaths.map(p => {
-                const Icon = p.icon;
-                return (
-                  <button
-                    key={p.title}
-                    type="button"
-                    onClick={() => handleItemClick(p.label)}
-                    className="flex flex-col items-center gap-1.5 rounded-xl border border-primary/20 bg-background/50 p-3 text-center transition-all hover:border-primary/50 active:scale-95"
-                  >
-                    <span
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-[26%]"
-                      style={{ background: p.color, boxShadow: `0 8px 18px -8px ${p.color}` }}
+            {/* Accessi rapidi: 3 icone x 2 righe (max 6 da recenti e preferite) */}
+            {highlightedItems.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {highlightedItems.map(fn => {
+                  const icon3d = functionIcons3d[fn.label];
+                  const color = fnColors[fn.label] || "#60a5fa";
+                  const hasTab = !!labelToTab[fn.label];
+                  return (
+                    <button
+                      key={fn.label}
+                      type="button"
+                      onClick={() => handleItemClick(fn.label)}
+                      disabled={!hasTab}
+                      className={cn(
+                        "group/tile flex flex-col items-center gap-1 rounded-xl border border-primary/20 bg-background/50 p-1.5 text-center transition-all hover:border-primary/50 active:scale-95",
+                        !hasTab && "opacity-50 cursor-default"
+                      )}
+                      aria-label={fn.label}
                     >
-                      <Icon className="h-5 w-5 text-background" />
-                    </span>
-                    <span className="text-[13px] font-semibold leading-tight">{p.title}</span>
-                    <span className="text-[10px] text-muted-foreground leading-snug">{p.desc}</span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span className="relative inline-flex h-8 w-8 items-center justify-center rounded-[22%] overflow-hidden">
+                        {icon3d ? (
+                          <img
+                            src={icon3d}
+                            alt=""
+                            loading="lazy"
+                            width={128}
+                            height={128}
+                            className="h-full w-full object-contain transition-transform duration-200 group-hover/tile:scale-105"
+                          />
+                        ) : (
+                          <>
+                            <span
+                              className="absolute inset-0 rounded-[22%]"
+                              style={{
+                                background: `linear-gradient(160deg, ${color} 0%, ${color} 45%, ${color}d9 100%)`,
+                                boxShadow: `0 3px 6px rgba(0,0,0,.22), 0 8px 16px -8px ${color}cc, inset 0 1px 1px rgba(255,255,255,.35)`,
+                              }}
+                              aria-hidden
+                            />
+                            <span className="absolute inset-0 rounded-[22%] overflow-hidden" aria-hidden>
+                              <span className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/30 to-transparent" />
+                            </span>
+                            <span className="relative z-10 h-[70%] w-[70%] text-white [&_svg]:!h-full [&_svg]:!w-full [&_svg]:!stroke-[1.3]">
+                              {fn.icon}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                      <span className="text-[12px] font-semibold leading-tight line-clamp-2">{fn.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Search */}
             <div className="relative">
