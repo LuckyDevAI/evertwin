@@ -559,32 +559,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     // only if they are not already favorites (no duplicate star).
     if (nquery) return base;
 
-    const favItems = favorites
-      .map(label => allFns.find(f => f.label === label))
-      .filter(Boolean) as Fn[];
-    const sortedFavItems = favItems.sort(
-      (a, b) => (usageCounts[b.label] || 0) - (usageCounts[a.label] || 0)
-    );
-    const recentItems = recentLabels
-      .map(label => allFns.find(f => f.label === label))
-      .filter(Boolean) as Fn[];
-    const recentItemsFiltered = recentItems.filter(it => !favorites.includes(it.label));
+    return base;
 
-    const special: Category[] = [];
-    if (sortedFavItems.length || recentItemsFiltered.length) {
-      special.push({
-        id: "recenti-e-preferite",
-        title: "Recenti e Preferite",
-        icon: FavStarBadge,
-        items: [...sortedFavItems, ...recentItemsFiltered],
-        gradient: "from-amber-400 to-amber-600",
-        shadow: "shadow-amber-900/20",
-      });
-    }
-
-    return [...special, ...base];
-
-  }, [visibleCategories, favorites, recentLabels, usageCounts, nquery]);
+  }, [visibleCategories, nquery]);
 
   // Remember the exact label the user clicked so multi-label tabs (e.g. all
   // games map to tab="games") can still resolve to Scacchi/Sudoku/etc. instead
