@@ -728,6 +728,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                   );
                 })}
               </div>
+              </>
             )}
 
             {/* Search */}
