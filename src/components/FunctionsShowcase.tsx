@@ -889,12 +889,20 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                 </button>
 
 
+                              </div>
+                              <div className="flex items-start justify-center gap-1 px-0.5">
+                                <span className={cn(
+                                  "text-[13px] sm:text-[15px] text-center leading-snug font-medium tracking-tight line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem]",
+                                  isActiveFn ? "text-primary" : "text-foreground/90"
+                                )}>
+                                  {fn.label}
+                                </span>
                                 {hasTab && (
                                   <button
                                     type="button"
                                     onClick={(e) => toggleFavorite(fn.label, e)}
                                     className={cn(
-                                      "absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border transition-colors z-10",
+                                      "shrink-0 mt-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center border transition-colors z-10",
                                       isFav
                                         ? "bg-primary border-primary text-primary-foreground"
                                         : "bg-background/80 border-primary/30 text-muted-foreground hover:text-primary"
@@ -905,12 +913,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   </button>
                                 )}
                               </div>
-                              <span className={cn(
-                                "text-[13px] sm:text-[15px] text-center leading-snug font-medium tracking-tight line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] flex items-center justify-center px-0.5",
-                                isActiveFn ? "text-primary" : "text-foreground/90"
-                              )}>
-                                {fn.label}
-                              </span>
                             </div>
                           );
                         })}
