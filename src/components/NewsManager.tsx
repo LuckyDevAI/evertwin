@@ -75,7 +75,7 @@ const NewsManager = () => {
     if (!silent) setLoading(true);
     try {
       const params: Record<string, string | number> = {
-        per_page: 20,
+        per_page: 10,
         page: pageNum,
         language: "it",
         sort_by: "published_at",

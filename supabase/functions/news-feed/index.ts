@@ -50,10 +50,14 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Default to 20 articles per page
-    if (!queryParams.has('per_page')) {
-      queryParams.set('per_page', '20');
-    }
+    // APITube plan allows max 10 results per page — clamp any caller value
+    const MAX_PER_PAGE = 10;
+    const requested = Number(queryParams.get('per_page') ?? MAX_PER_PAGE);
+    const perPage = Number.isFinite(requested) && requested > 0
+      ? Math.min(Math.floor(requested), MAX_PER_PAGE)
+      : MAX_PER_PAGE;
+    queryParams.set('per_page', String(perPage));
+
 
     // Supported endpoints
     const validEndpoints = ['everything', 'top-headlines'];

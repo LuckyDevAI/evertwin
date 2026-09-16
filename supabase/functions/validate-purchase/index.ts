@@ -20,23 +20,86 @@ const PRODUCT_MAP: Record<string, { plan: string; storageGb: number; priceYearly
 
 // ── Apple App Store Server API v2 ──────────────────────────────
 
+// Wrap a SEC1 "EC PRIVATE KEY" (P-256) body into a PKCS#8 container so that
+// WebCrypto can import it. Apple normally issues PKCS#8, but keys re-exported
+// with openssl (or pasted with escaped newlines) often arrive in SEC1 form.
+function sec1ToPkcs8(sec1: Uint8Array): Uint8Array {
+  // PKCS#8 prefix for id-ecPublicKey + prime256v1, followed by the SEC1 blob
+  // wrapped in an OCTET STRING.
+  const algId = [
+    0x30, 0x13,
+    0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, // id-ecPublicKey
+    0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, // prime256v1
+  ];
+
+  const derLen = (len: number): number[] => {
+    if (len < 0x80) return [len];
+    if (len < 0x100) return [0x81, len];
+    return [0x82, (len >> 8) & 0xff, len & 0xff];
+  };
+
+  const octet = [0x04, ...derLen(sec1.length), ...sec1];
+  const version = [0x02, 0x01, 0x00];
+  const body = [...version, ...algId, ...octet];
+  return new Uint8Array([0x30, ...derLen(body.length), ...body]);
+}
+
 async function importApplePrivateKey(pemContents: string): Promise<CryptoKey> {
-  // Strip PEM header/footer and whitespace
-  const stripped = pemContents
-    .replace(/-----BEGIN PRIVATE KEY-----/, "")
-    .replace(/-----END PRIVATE KEY-----/, "")
+  // Normalise: strip surrounding quotes and turn literal "\n" into real newlines
+  let pem = (pemContents ?? "").trim();
+  if (
+    (pem.startsWith('"') && pem.endsWith('"')) ||
+    (pem.startsWith("'") && pem.endsWith("'"))
+  ) {
+    pem = pem.slice(1, -1);
+  }
+  pem = pem.replace(/\\r/g, "").replace(/\\n/g, "\n");
+
+  const isSec1 = /BEGIN EC PRIVATE KEY/.test(pem);
+
+  // Strip any PEM header/footer and all whitespace
+  const stripped = pem
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
     .replace(/\s/g, "");
 
-  const binaryDer = Uint8Array.from(atob(stripped), (c) => c.charCodeAt(0));
+  // Accept base64url-encoded secrets too
+  const b64 = stripped.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
 
-  return crypto.subtle.importKey(
-    "pkcs8",
-    binaryDer,
-    { name: "ECDSA", namedCurve: "P-256" },
-    false,
-    ["sign"]
+  let raw: Uint8Array;
+  try {
+    raw = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+  } catch {
+    throw new Error(
+      "APPLE_IAP_PRIVATE_KEY is not valid base64 — re-paste the .p8 file contents",
+    );
+  }
+
+  const candidates = isSec1 ? [sec1ToPkcs8(raw), raw] : [raw, sec1ToPkcs8(raw)];
+
+  let lastErr: unknown;
+  for (const der of candidates) {
+    try {
+      return await crypto.subtle.importKey(
+        "pkcs8",
+        der,
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["sign"],
+      );
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  throw new Error(
+    `APPLE_IAP_PRIVATE_KEY could not be imported as an ES256 key (${
+      (lastErr as Error)?.message ?? lastErr
+    }). Paste the whole .p8 file, including the BEGIN/END lines.`,
   );
 }
+
 
 function base64url(input: Uint8Array): string {
   return btoa(String.fromCharCode(...input))
