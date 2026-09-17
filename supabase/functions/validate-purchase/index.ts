@@ -158,20 +158,26 @@ function base64url(input: Uint8Array): string {
     .replace(/=+$/, "");
 }
 
-async function createAppleJWT(): Promise<string> {
-  const keyId = Deno.env.get("APPLE_IAP_KEY_ID")!;
-  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID")!;
+// Apple accepts two JWT shapes depending on the key type:
+//  - "team": App Store Connect API key → iss = issuer id (+ bid)
+//  - "inapp": In-App Purchase key → no iss, bid identifies the app
+type AppleJwtVariant = "team" | "inapp";
+
+async function createAppleJWT(variant: AppleJwtVariant = "team"): Promise<string> {
+  const keyId = (Deno.env.get("APPLE_IAP_KEY_ID") ?? "").trim();
+  const issuerId = (Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "").trim();
   const privateKeyPem = Deno.env.get("APPLE_IAP_PRIVATE_KEY")!;
 
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "ES256", kid: keyId, typ: "JWT" };
-  const payload = {
-    iss: issuerId,
+  const payload: Record<string, unknown> = {
     iat: now,
     exp: now + 3600, // 1 hour
     aud: "appstoreconnect-v1",
     bid: "com.lucadev3ai.gemellodigitale", // App bundle ID
   };
+  if (variant === "team") payload.iss = issuerId;
+
 
   const enc = new TextEncoder();
   const headerB64 = base64url(enc.encode(JSON.stringify(header)));
