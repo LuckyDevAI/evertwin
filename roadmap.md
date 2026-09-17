@@ -3,3 +3,4 @@
 1. **Griglia "Recenti e Preferiti"** — 4 colonne × 2 righe (max 8 funzioni), titolo aggiornato e icone grandi in stile iPhone. ✅
 2. **Sposta "Abbonamento" dentro "Profilo"** — scheda rimossa dalla navigazione, gestione piano ora nella schermata Profilo. ✅
 3. **Icone Profilo a pieno riquadro** — Eredi, Lavora con noi, Lingua e Tema senza margini esterni, con squircle fino ai bordi. ✅
+4. **World Alert multilingue** — prima la lingua scelta dal titolare, poi inglese, quindi le altre lingue. ✅

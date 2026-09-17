@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   Search, RefreshCw, ExternalLink, Clock, Globe, ChevronLeft, ChevronRight,
   TrendingUp, Briefcase, Cpu, Heart, Dumbbell, Film, FlaskConical, Landmark,
@@ -19,6 +20,7 @@ interface Article {
   published_at?: string;
   image_url?: string;
   categories?: { name?: string }[];
+  language?: string;
 }
 
 const CATEGORIES = [
@@ -59,7 +61,23 @@ const getUrgencyLevel = (dateStr?: string): "live" | "recent" | "normal" => {
   return "normal";
 };
 
+const prioritizeByLanguage = (articles: Article[], selectedLanguage: string): Article[] => {
+  const preferred = selectedLanguage.toLowerCase().split("-")[0];
+  const rank = (article: Article) => {
+    const language = article.language?.toLowerCase().split("-")[0];
+    if (language === preferred) return 0;
+    if (language === "en") return preferred === "en" ? 0 : 1;
+    return preferred === "en" ? 1 : 2;
+  };
+
+  return articles
+    .map((article, index) => ({ article, index }))
+    .sort((a, b) => rank(a.article) - rank(b.article) || a.index - b.index)
+    .map(({ article }) => article);
+};
+
 const NewsManager = () => {
+  const { currentLanguage } = useLanguage();
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
@@ -77,7 +95,6 @@ const NewsManager = () => {
       const params: Record<string, string | number> = {
         per_page: 10,
         page: pageNum,
-        language: "it",
         sort_by: "published_at",
       };
 
@@ -104,7 +121,7 @@ const NewsManager = () => {
         throw new Error(data?.error || error?.message || "Errore nel caricamento");
       }
 
-      const results = data.results || [];
+      const results = prioritizeByLanguage(data.results || [], currentLanguage);
 
       if (silent && reset && articles.length > 0) {
         // Count genuinely new articles
@@ -129,13 +146,13 @@ const NewsManager = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, category, articles]);
+  }, [search, category, articles, currentLanguage]);
 
   // Initial load
   useEffect(() => {
     fetchNews(1, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category]);
+  }, [category, currentLanguage]);
 
   // Auto-refresh
   useEffect(() => {
