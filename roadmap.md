@@ -4,3 +4,4 @@
 2. **Sposta "Abbonamento" dentro "Profilo"** — scheda rimossa dalla navigazione, gestione piano ora nella schermata Profilo. ✅
 3. **Icone Profilo a pieno riquadro** — Eredi, Lavora con noi, Lingua e Tema senza margini esterni, con squircle fino ai bordi. ✅
 4. **World Alert multilingue** — prima la lingua scelta dal titolare, poi inglese, quindi le altre lingue. ✅
+5. **Nuova icona Lingua** — globo rotondo con dieci bandierine, squircle pieno senza margini esterni. ✅

@@ -35,7 +35,7 @@ import sport from "@/assets/icons3d/sport.png";
 import backup from "@/assets/icons3d/backup.png";
 import erediAsset from "@/assets/icons3d/eredi.png.asset.json";
 import lavoraAsset from "@/assets/icons3d/lavora.png.asset.json";
-import linguaAsset from "@/assets/icons3d/lingua.png.asset.json";
+import linguaAsset from "@/assets/icons3d/lingua-flags.png.asset.json";
 import profiloAsset from "@/assets/icons3d/profilo.png.asset.json";
 import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v2.png.asset.json";
 import temaAsset from "@/assets/icons3d/tema.png.asset.json";
