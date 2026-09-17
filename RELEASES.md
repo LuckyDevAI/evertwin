@@ -19,7 +19,7 @@ richiesta contestuale all'azione dell'utente.
 
 **Data:** 2026-09-17  
 **Versione precedente:** 1.0.1 (Android versionCode 41)  
-**Versione corrente:** **1.0.2** (Android versionCode 42) / nuova build iOS
+**Versione corrente:** **1.10.0** (Android versionCode 10) / nuova build iOS
 
 ### Cambiamenti principali
 
@@ -36,7 +36,7 @@ richiesta contestuale all'azione dell'utente.
 
 - Il codice React del frontend è stato pubblicato su `https://gemellodigitale.io`.
 - Per vedere le correzioni sul dispositivo è necessario rigenerare le build native Android e iOS dalla **dashboard WebToNative**, usando l'URL pubblicato come sorgente.
-- Versionamento Android consigliato: `versionName` **1.0.2**, `versionCode` **42**.
+- Versionamento Android richiesto: `versionName` **1.10.0**, `versionCode` **10**.
 
 ---
 
@@ -91,7 +91,7 @@ A partire dal 31 agosto 2026 le nuove app e gli aggiornamenti devono targettizza
 
 **Date:** 2026-09-17  
 **Previous version:** 1.0.1 (Android versionCode 41)  
-**Current version:** **1.0.2** (Android versionCode 42) / new iOS build
+**Current version:** **1.10.0** (Android versionCode 10) / new iOS build
 
 ### Main changes
 
@@ -108,7 +108,7 @@ A partire dal 31 agosto 2026 le nuove app e gli aggiornamenti devono targettizza
 
 - The React frontend code has been published to `https://gemellodigitale.io`.
 - To see the fixes on the device, regenerate the native Android and iOS builds from the **WebToNative dashboard**, using the published URL as source.
-- Recommended Android versioning: `versionName` **1.0.2**, `versionCode` **42**.
+- Required Android versioning: `versionName` **1.10.0**, `versionCode` **10**.
 
 ---
 
