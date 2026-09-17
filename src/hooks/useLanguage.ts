@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { LanguageId, languages, translations } from '@/i18n/translations';
 import { supabase } from '@/integrations/supabase/client';
+import { updateProfileFields } from '@/lib/profileSync';
 
 const STORAGE_KEY = 'gemello-language';
 const EVENT_NAME = 'gemello-language-change';
@@ -88,11 +89,7 @@ export function useLanguage() {
     document.documentElement.lang = currentLanguage;
     // Persist to cloud on every change (only after cloud hydration)
     if (!hydratedFromCloudRef.current) return;
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      await supabase.from('profiles').update({ language: currentLanguage }).eq('user_id', user.id);
-    })();
+    void updateProfileFields({ language: currentLanguage });
   }, [currentLanguage]);
 
   // Update SEO meta tags based on language and domain
