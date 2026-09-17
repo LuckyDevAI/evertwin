@@ -158,20 +158,26 @@ function base64url(input: Uint8Array): string {
     .replace(/=+$/, "");
 }
 
-async function createAppleJWT(): Promise<string> {
-  const keyId = Deno.env.get("APPLE_IAP_KEY_ID")!;
-  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID")!;
+// Apple accepts two JWT shapes depending on the key type:
+//  - "team": App Store Connect API key → iss = issuer id (+ bid)
+//  - "inapp": In-App Purchase key → no iss, bid identifies the app
+type AppleJwtVariant = "team" | "inapp";
+
+async function createAppleJWT(variant: AppleJwtVariant = "team"): Promise<string> {
+  const keyId = (Deno.env.get("APPLE_IAP_KEY_ID") ?? "").trim();
+  const issuerId = (Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "").trim();
   const privateKeyPem = Deno.env.get("APPLE_IAP_PRIVATE_KEY")!;
 
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "ES256", kid: keyId, typ: "JWT" };
-  const payload = {
-    iss: issuerId,
+  const payload: Record<string, unknown> = {
     iat: now,
     exp: now + 3600, // 1 hour
     aud: "appstoreconnect-v1",
     bid: "com.lucadev3ai.gemellodigitale", // App bundle ID
   };
+  if (variant === "team") payload.iss = issuerId;
+
 
   const enc = new TextEncoder();
   const headerB64 = base64url(enc.encode(JSON.stringify(header)));
@@ -338,28 +344,36 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
     return { valid: false, reason: "missing_secrets", detail: JSON.stringify(secretsPresent) };
   }
 
-  let jwt: string;
+  let jwtTeam: string;
+  let jwtInapp: string;
   try {
-    jwt = await createAppleJWT();
-    console.log(`[APPLE] JWT created OK (len=${jwt.length}) for tx=${transactionId}`);
+    jwtTeam = await createAppleJWT("team");
+    jwtInapp = await createAppleJWT("inapp");
+    console.log(`[APPLE] JWT created OK (len=${jwtTeam.length}) for tx=${transactionId}`);
   } catch (err: any) {
     console.error(`[APPLE] JWT creation FAILED: ${err?.message || err}`);
     return { valid: false, reason: "jwt_creation_failed", detail: String(err?.message || err) };
   }
 
-  const environments: Array<{ name: "production" | "sandbox"; url: string }> = [
+  const baseEnvs: Array<{ name: "production" | "sandbox"; url: string }> = [
     { name: "production", url: `https://api.storekit.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
     { name: "sandbox", url: `https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
+  ];
+
+  // Try the App Store Connect key shape first, then the In-App Purchase key shape.
+  const environments = [
+    ...baseEnvs.map((e) => ({ ...e, name: `${e.name}` as const, jwt: jwtTeam, variant: "team" })),
+    ...baseEnvs.map((e) => ({ ...e, name: `${e.name}` as const, jwt: jwtInapp, variant: "inapp" })),
   ];
 
   const attempts: Array<{ env: string; status: number; bodySnippet?: string }> = [];
 
   try {
     for (const env of environments) {
-      console.log(`[APPLE] → Calling ${env.name}: ${env.url}`);
+      console.log(`[APPLE] → Calling ${env.name} (${env.variant}): ${env.url}`);
       let res: Response;
       try {
-        res = await fetch(env.url, { headers: { Authorization: `Bearer ${jwt}` } });
+        res = await fetch(env.url, { headers: { Authorization: `Bearer ${env.jwt}` } });
       } catch (fetchErr: any) {
         console.error(`[APPLE] Network error on ${env.name}: ${fetchErr?.message || fetchErr}`);
         attempts.push({ env: env.name, status: -1, bodySnippet: String(fetchErr?.message || fetchErr) });
@@ -386,7 +400,7 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
       let bodyText = "";
       try { bodyText = await res.text(); } catch { /* ignore */ }
       const snippet = bodyText.slice(0, 500);
-      attempts.push({ env: env.name, status: res.status, bodySnippet: snippet });
+      attempts.push({ env: `${env.name}:${env.variant}`, status: res.status, bodySnippet: snippet });
       console.error(`[APPLE] ✗ ${env.name} status=${res.status} body=${snippet}`);
 
       if (res.status === 404) continue; // try next environment
