@@ -127,6 +127,7 @@ async function diagnoseAppleKey(): Promise<Record<string, unknown>> {
     looksBase64: /^[A-Za-z0-9+/_\-=]*$/.test(body),
     keyIdLength: keyId.length,
     keyIdLooksValid: /^[A-Z0-9]{10}$/.test(keyId.trim()),
+    keyIdMatchesUploaded: keyId.trim() === "PXA6HPXS4H",
     issuerIdLooksValid:
       /^[0-9a-fA-F-]{36}$/.test(issuerId.trim()),
     importOk: false,
