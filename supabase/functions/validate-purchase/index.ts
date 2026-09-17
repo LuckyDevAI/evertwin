@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -390,7 +391,22 @@ serve(async (req) => {
     const userId = userData.user.id;
 
     // Parse request body
-    const { platform, productId, transactionId, receipt, restore } = await req.json();
+    const { action, platform, productId, transactionId, receipt, restore } = await req.json();
+
+    // Admin-only self-diagnosis of the Apple signing key (no secret material returned)
+    if (action === "diagnose_apple_key") {
+      if (!(await isAdminUser(userId))) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(await diagnoseAppleKey()), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
 
     if (!platform || !productId) {
       return new Response(JSON.stringify({ error: "Missing platform or productId" }), {
