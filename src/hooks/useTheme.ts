@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { isNativeApp } from '@/hooks/useIsNativeApp';
 import { supabase } from '@/integrations/supabase/client';
+import { updateProfileFields } from '@/lib/profileSync';
 
 
 export type ThemeId = 'gold' | 'green' | 'rose' | 'sky' | 'bw' | 'pink' | 'coffee' | 'platis' | 'earth' | 'rainbow' | 'mobile';
@@ -312,9 +313,7 @@ export function useTheme() {
         // Push local theme up to profile if remote is empty
         const local = (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY)) as ThemeId | null;
         if (local && themes.some(t => t.id === local)) {
-          await (supabase.from('profiles') as any)
-            .update({ theme: local })
-            .eq('user_id', userId);
+          await updateProfileFields({ theme: local });
         }
         hydratedRef.current = true;
       }
@@ -353,11 +352,11 @@ export function useTheme() {
 
   const setTheme = (themeId: ThemeId) => {
     setCurrentTheme(themeId);
-    const uid = userIdRef.current;
-    if (uid && !forcedMobilePreview) {
-      void (supabase.from('profiles') as any)
-        .update({ theme: themeId })
-        .eq('user_id', uid);
+    try { localStorage.setItem(STORAGE_KEY, themeId); } catch { /* quota */ }
+    if (!forcedMobilePreview) {
+      // Always resolve the account server-side: on Android the local session
+      // ref may not be ready yet and the choice would never reach the cloud.
+      void updateProfileFields({ theme: themeId });
     }
   };
 
