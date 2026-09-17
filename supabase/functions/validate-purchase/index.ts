@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -98,6 +99,55 @@ async function importApplePrivateKey(pemContents: string): Promise<CryptoKey> {
       (lastErr as Error)?.message ?? lastErr
     }). Paste the whole .p8 file, including the BEGIN/END lines.`,
   );
+}
+
+// Admin diagnostics: never returns or logs any part of the key itself.
+async function diagnoseAppleKey(): Promise<Record<string, unknown>> {
+  const raw = Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "";
+  const keyId = Deno.env.get("APPLE_IAP_KEY_ID") ?? "";
+  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "";
+
+  const normalised = raw.trim().replace(/\\r/g, "").replace(/\\n/g, "\n");
+  const body = normalised
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s/g, "");
+
+  const result: Record<string, unknown> = {
+    present: raw.length > 0,
+    length: raw.length,
+    hasBeginLine: /-----BEGIN [^-]+-----/.test(normalised),
+    hasEndLine: /-----END [^-]+-----/.test(normalised),
+    detectedFormat: /BEGIN EC PRIVATE KEY/.test(normalised)
+      ? "sec1"
+      : /BEGIN PRIVATE KEY/.test(normalised)
+      ? "pkcs8"
+      : "no-pem-header",
+    base64BodyLength: body.length,
+    looksBase64: /^[A-Za-z0-9+/_\-=]*$/.test(body),
+    keyIdLength: keyId.length,
+    keyIdLooksValid: /^[A-Z0-9]{10}$/.test(keyId.trim()),
+    issuerIdLooksValid:
+      /^[0-9a-fA-F-]{36}$/.test(issuerId.trim()),
+    importOk: false,
+    signOk: false,
+  };
+
+  try {
+    const key = await importApplePrivateKey(raw);
+    result.importOk = true;
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      key,
+      new TextEncoder().encode("diagnostic"),
+    );
+    result.signOk = true;
+  } catch (err) {
+    result.errorName = (err as Error)?.name ?? "Error";
+    result.errorMessage = String((err as Error)?.message ?? err).slice(0, 300);
+  }
+
+  return result;
 }
 
 
@@ -390,7 +440,22 @@ serve(async (req) => {
     const userId = userData.user.id;
 
     // Parse request body
-    const { platform, productId, transactionId, receipt, restore } = await req.json();
+    const { action, platform, productId, transactionId, receipt, restore } = await req.json();
+
+    // Admin-only self-diagnosis of the Apple signing key (no secret material returned)
+    if (action === "diagnose_apple_key") {
+      if (!(await isAdminUser(userId))) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(await diagnoseAppleKey()), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
 
     if (!platform || !productId) {
       return new Response(JSON.stringify({ error: "Missing platform or productId" }), {
