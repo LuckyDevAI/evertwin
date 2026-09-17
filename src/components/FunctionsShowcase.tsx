@@ -628,7 +628,17 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <span className="text-sm font-semibold text-primary">{activeFnLabel}</span>
           <button
             type="button"
-            onClick={() => { window.dispatchEvent(new CustomEvent("gemello:go-home")); onSelectTab?.(""); navigate("/home", { replace: true }); }}
+            onClick={() => {
+              void (async () => {
+                try {
+                  await flushPendingPreferences();
+                  await forceAccountSync(0);
+                } catch { /* sync best-effort */ }
+              })();
+              window.dispatchEvent(new CustomEvent("gemello:go-home"));
+              onSelectTab?.("");
+              navigate("/home", { replace: true });
+            }}
             className="rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
           >
             Chiudi
