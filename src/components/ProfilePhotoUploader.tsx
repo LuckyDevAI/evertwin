@@ -5,6 +5,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { Camera, Loader2, Upload, User, Trash2 } from "lucide-react";
 import { useSignedAvatarUrl, invalidateAvatarUrl } from "@/lib/avatarUrl";
+import { updateProfileFields } from "@/lib/profileSync";
 
 const ProfilePhotoUploader = () => {
   const [loading, setLoading] = useState(true);
@@ -114,15 +115,11 @@ const ProfilePhotoUploader = () => {
       // Il bucket è privato: salviamo il path e generiamo un URL firmato
       invalidateAvatarUrl(fileName);
 
-      // Update profile with avatar path
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: fileName })
-        .eq("user_id", user.id);
+      // Update profile with avatar path (creates the row if missing)
+      const saved = await updateProfileFields({ avatar_url: fileName });
 
-      if (updateError) {
-        console.error("Profile update error:", JSON.stringify(updateError));
-        toast.error(`Errore aggiornamento profilo: ${updateError.message}`);
+      if (!saved) {
+        toast.error("Errore aggiornamento profilo");
         setUploading(false);
         return;
       }
