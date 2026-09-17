@@ -400,7 +400,7 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
       let bodyText = "";
       try { bodyText = await res.text(); } catch { /* ignore */ }
       const snippet = bodyText.slice(0, 500);
-      attempts.push({ env: env.name, status: res.status, bodySnippet: snippet });
+      attempts.push({ env: `${env.name}:${env.variant}`, status: res.status, bodySnippet: snippet });
       console.error(`[APPLE] ✗ ${env.name} status=${res.status} body=${snippet}`);
 
       if (res.status === 404) continue; // try next environment
