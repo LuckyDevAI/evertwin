@@ -628,7 +628,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           <button
             type="button"
             onClick={() => { window.dispatchEvent(new CustomEvent("gemello:go-home")); onSelectTab?.(""); navigate("/home", { replace: true }); }}
-            className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs text-muted-foreground hover:text-primary"
+            className="rounded-lg border-2 border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
           >
             Chiudi
           </button>
