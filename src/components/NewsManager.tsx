@@ -36,6 +36,7 @@ const CATEGORIES = [
 ];
 
 const AUTO_REFRESH_MS = 60_000; // 60s
+const NEWS_PAGE_SIZE = 10;
 
 const getTimeDiff = (dateStr?: string): string => {
   if (!dateStr) return "";
@@ -93,7 +94,7 @@ const NewsManager = () => {
     if (!silent) setLoading(true);
     try {
       const params: Record<string, string | number> = {
-        per_page: 10,
+        per_page: NEWS_PAGE_SIZE,
         page: pageNum,
         sort_by: "published_at",
       };
@@ -135,7 +136,7 @@ const NewsManager = () => {
       } else {
         setArticles(prev => [...prev, ...results]);
       }
-      setHasMore(results.length >= 20);
+      setHasMore(results.length >= NEWS_PAGE_SIZE);
       setPage(pageNum);
       setLastUpdate(new Date());
     } catch (err: any) {
