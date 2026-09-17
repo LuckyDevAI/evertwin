@@ -44,17 +44,25 @@ export function useForceSync() {
     const onVisibility = () => {
       if (document.visibilityState === "visible") {
         void refreshAppVersion();
-        void forceAccountSync(60_000);
+        void forceAccountSync(10_000);
       }
       else onClosing();
     };
     document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", () => void forceAccountSync(60_000));
-    window.addEventListener("pageshow", () => void forceAccountSync(60_000));
+    window.addEventListener("focus", () => void forceAccountSync(10_000));
+    window.addEventListener("pageshow", () => void forceAccountSync(10_000));
+
+    // Periodic sync while the app is open: pull + flush every 30 seconds.
+    const PERIODIC_SYNC_MS = 30_000;
+    const syncTimer = window.setInterval(() => {
+      void flushPendingPreferences();
+      if (document.visibilityState === "visible") void forceAccountSync(10_000);
+    }, PERIODIC_SYNC_MS);
     window.addEventListener("pagehide", onClosing);
     window.addEventListener("beforeunload", onClosing);
 
     return () => {
+      window.clearInterval(syncTimer);
       sub.subscription.unsubscribe();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onClosing);
