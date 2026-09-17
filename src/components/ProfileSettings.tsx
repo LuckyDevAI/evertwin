@@ -9,6 +9,7 @@ import { Calendar, Loader2, AlertCircle, LogOut, Cloud, CheckCircle2 } from "luc
 import DeleteAccountButton from "@/components/DeleteAccountButton";
 import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
+import { updateProfileFields } from "@/lib/profileSync";
 
 interface ProfileData {
   birth_date: string | null;
@@ -82,16 +83,13 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
     setSaveStatus("saving");
     saveTimerRef.current = setTimeout(async () => {
       try {
-        const { error } = await supabase
-          .from("profiles")
-          .update({
-            birth_date: profile.birth_date || null,
-            death_date: profile.death_date || null,
-            release_mode: profile.release_mode,
-            release_active: profile.release_active,
-          })
-          .eq("user_id", userIdRef.current!);
-        if (error) throw error;
+        const ok = await updateProfileFields({
+          birth_date: profile.birth_date || null,
+          death_date: profile.death_date || null,
+          release_mode: profile.release_mode,
+          release_active: profile.release_active,
+        });
+        if (!ok) throw new Error("update failed");
         setSaveStatus("saved");
         onSave?.();
         if (savedTimerRef.current) clearTimeout(savedTimerRef.current);

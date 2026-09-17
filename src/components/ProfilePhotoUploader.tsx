@@ -152,12 +152,8 @@ const ProfilePhotoUploader = () => {
       if (deleteError) console.warn("Storage delete warning:", deleteError);
 
       // Update profile
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: null })
-        .eq("user_id", user.id);
-
-      if (updateError) throw updateError;
+      const cleared = await updateProfileFields({ avatar_url: null });
+      if (!cleared) throw new Error("update failed");
 
       invalidateAvatarUrl(avatarPath);
       setAvatarPath(null);
