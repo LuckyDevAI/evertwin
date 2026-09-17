@@ -344,28 +344,36 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
     return { valid: false, reason: "missing_secrets", detail: JSON.stringify(secretsPresent) };
   }
 
-  let jwt: string;
+  let jwtTeam: string;
+  let jwtInapp: string;
   try {
-    jwt = await createAppleJWT();
-    console.log(`[APPLE] JWT created OK (len=${jwt.length}) for tx=${transactionId}`);
+    jwtTeam = await createAppleJWT("team");
+    jwtInapp = await createAppleJWT("inapp");
+    console.log(`[APPLE] JWT created OK (len=${jwtTeam.length}) for tx=${transactionId}`);
   } catch (err: any) {
     console.error(`[APPLE] JWT creation FAILED: ${err?.message || err}`);
     return { valid: false, reason: "jwt_creation_failed", detail: String(err?.message || err) };
   }
 
-  const environments: Array<{ name: "production" | "sandbox"; url: string }> = [
+  const baseEnvs: Array<{ name: "production" | "sandbox"; url: string }> = [
     { name: "production", url: `https://api.storekit.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
     { name: "sandbox", url: `https://api.storekit-sandbox.itunes.apple.com/inApps/v1/transactions/${transactionId}` },
+  ];
+
+  // Try the App Store Connect key shape first, then the In-App Purchase key shape.
+  const environments = [
+    ...baseEnvs.map((e) => ({ ...e, name: `${e.name}` as const, jwt: jwtTeam, variant: "team" })),
+    ...baseEnvs.map((e) => ({ ...e, name: `${e.name}` as const, jwt: jwtInapp, variant: "inapp" })),
   ];
 
   const attempts: Array<{ env: string; status: number; bodySnippet?: string }> = [];
 
   try {
     for (const env of environments) {
-      console.log(`[APPLE] → Calling ${env.name}: ${env.url}`);
+      console.log(`[APPLE] → Calling ${env.name} (${env.variant}): ${env.url}`);
       let res: Response;
       try {
-        res = await fetch(env.url, { headers: { Authorization: `Bearer ${jwt}` } });
+        res = await fetch(env.url, { headers: { Authorization: `Bearer ${env.jwt}` } });
       } catch (fetchErr: any) {
         console.error(`[APPLE] Network error on ${env.name}: ${fetchErr?.message || fetchErr}`);
         attempts.push({ env: env.name, status: -1, bodySnippet: String(fetchErr?.message || fetchErr) });
