@@ -87,6 +87,31 @@ A partire dal 31 agosto 2026 le nuove app e gli aggiornamenti devono targettizza
 
 # Release Notes — Gemello 3AI
 
+## v1.0.2 — Native build requested (Android / iOS)
+
+**Date:** 2026-09-17  
+**Previous version:** 1.0.1 (Android versionCode 41)  
+**Current version:** **1.0.2** (Android versionCode 42) / new iOS build
+
+### Main changes
+
+- **iOS — Session persistence**: the session is also saved to a protected copy (cookie + IndexedDB) that survives app closure; on reopening, the user stays signed in without logging in again (up to 30 days).
+- **Android — Preferences persistence**: theme, language, owner's photo and profile data are now written directly to the online profile, so they survive local WebView data cleanup.
+- **More frequent sync**: preferences sync with the cloud every 30 seconds and 10 seconds after returning to the foreground.
+- **Time Machine**: Year, Type and Language filters grouped in a single row with 3 dropdown menus.
+- **World Alert**: news articles are now ordered with the owner's chosen language first, then English, then other languages.
+- **3D icons**: icons cropped with no empty outer borders and reduced favorites star.
+- **News pagination fix**: the "Load more" button now correctly enables when 10 articles arrive.
+- **Apple purchase validation fix**: the `.p8` private key is normalized and supports both PKCS#8 and SEC1 formats.
+
+### Technical notes
+
+- The React frontend code has been published to `https://gemellodigitale.io`.
+- To see the fixes on the device, regenerate the native Android and iOS builds from the **WebToNative dashboard**, using the published URL as source.
+- Recommended Android versioning: `versionName` **1.0.2**, `versionCode` **42**.
+
+---
+
 ## v40 (Android)
 
 **Date:** 2026-07-28
