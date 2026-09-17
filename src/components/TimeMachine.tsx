@@ -81,68 +81,60 @@ const TimeMachine = () => {
       </div>
 
       <div className="rounded-2xl border border-border bg-secondary/20 p-4 space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Anno</span>
-            <Input
-              type="number"
-              value={year}
-              min={1900}
-              max={CURRENT_YEAR}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className="w-24 h-8 text-center font-display font-bold"
-            />
-          </div>
-          <input
-            type="range"
-            min={1900}
-            max={CURRENT_YEAR}
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="w-full accent-primary"
-            aria-label="Seleziona anno"
-          />
-        </div>
-
         <div className="grid grid-cols-3 gap-2">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => setCategory(c.id)}
-              className={`rounded-xl px-2 py-3 text-xs font-semibold border transition-colors ${
-                category === c.id
-                  ? "border-primary bg-primary/15 text-primary"
-                  : "border-border bg-background/40 text-muted-foreground hover:bg-secondary"
-              }`}
-            >
-              <span className="block text-lg leading-none mb-1">{c.emoji}</span>
-              {c.label}
-            </button>
-          ))}
-        </div>
+          <div className="space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Anno</span>
+            <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
+              <SelectTrigger className="h-9 w-full text-xs">
+                <SelectValue placeholder="Anno" />
+              </SelectTrigger>
+              <SelectContent>
+                {Array.from({ length: CURRENT_YEAR - 1900 + 1 }, (_, i) => CURRENT_YEAR - i).map((y) => (
+                  <SelectItem key={y} value={String(y)} className="text-xs">
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-2">
-          <span className="text-sm text-muted-foreground">
-            Lingua {!langEnabled && <span className="text-xs">(non applicabile alla musica)</span>}
-          </span>
-          <div className="grid grid-cols-3 gap-2">
-            {LANGUAGES.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => setLang(l.id)}
-                disabled={!langEnabled}
-                className={`rounded-xl px-2 py-2 text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
-                  langEnabled && lang === l.id
-                    ? "border-primary bg-primary/15 text-primary"
-                    : "border-border bg-background/40 text-muted-foreground hover:bg-secondary"
-                } ${!langEnabled ? "opacity-40 cursor-not-allowed" : ""}`}
-              >
-                <span className="text-base leading-none">{l.flag}</span>
-                {l.label}
-              </button>
-            ))}
+          <div className="space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Tipo</span>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="h-9 w-full text-xs">
+                <SelectValue placeholder="Tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((c) => (
+                  <SelectItem key={c.id} value={c.id} className="text-xs">
+                    <span className="mr-1">{c.emoji}</span>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Lingua</span>
+            <Select value={lang} onValueChange={setLang} disabled={!langEnabled}>
+              <SelectTrigger className="h-9 w-full text-xs">
+                <SelectValue placeholder="Lingua" />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGES.map((l) => (
+                  <SelectItem key={l.id} value={l.id} className="text-xs">
+                    <span className="mr-1">{l.flag}</span>
+                    {l.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
+        {!langEnabled && (
+          <p className="text-[10px] text-muted-foreground">La lingua non si applica alla categoria Musica.</p>
+        )}
 
         <Button onClick={travel} disabled={loading} variant="glow" className="w-full">
           {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
