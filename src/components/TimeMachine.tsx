@@ -53,7 +53,7 @@ const TimeMachine = () => {
     setSelected(null);
     try {
       const { data, error } = await supabase.functions.invoke("youtube-search", {
-        body: { year, category, maxResults: 6, lang: langEnabled ? lang : undefined },
+        body: { year, category, maxResults: 10, lang: langEnabled ? lang : undefined },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
