@@ -16,7 +16,8 @@ import {
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { PREF_KEYS, hydrate, persist, readLocal, writeLocal } from "@/lib/userPreferences";
+import { PREF_KEYS, hydrate, persist, readLocal, writeLocal, flushPendingPreferences } from "@/lib/userPreferences";
+import { forceAccountSync } from "@/lib/forceSync";
 
 type DashboardPrefs = {
   recent: string[];
