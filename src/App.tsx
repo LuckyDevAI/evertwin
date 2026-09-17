@@ -152,6 +152,16 @@ const AppInner = () => {
   useForceSync();
 
   useEffect(() => {
+    // Keep a durable copy of the session (cookie + IndexedDB) so a WebView
+    // storage wipe on native iOS can never log the user out.
+    let stopWatch: (() => void) | undefined;
+    void import("@/lib/durableSession").then(({ watchDurableSession }) => {
+      stopWatch = watchDurableSession();
+    });
+    return () => stopWatch?.();
+  }, []);
+
+  useEffect(() => {
     // Global auth listener: ensures the 30-day rolling window is recorded
     // regardless of which route captures the OAuth callback (Apple/Google
     // redirects on native iOS often land directly on /home, bypassing /login).

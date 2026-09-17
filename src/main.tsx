@@ -133,9 +133,26 @@ if (!rootElement) {
 // as soon as the React app takes over.
 document.getElementById("seo-prerender")?.remove();
 
-createRoot(rootElement).render(
-  <HelmetProvider>
-    <App />
-  </HelmetProvider>
-);
+const renderApp = () =>
+  createRoot(rootElement).render(
+    <HelmetProvider>
+      <App />
+    </HelmetProvider>
+  );
+
+// On native iOS the WebView storage can be wiped between app launches, which
+// would log the user out. Restore the session from the durable backup first
+// (max 2s, then render anyway so the app never hangs on a white screen).
+void (async () => {
+  try {
+    const { restoreDurableSession } = await import("./lib/durableSession");
+    await Promise.race([
+      restoreDurableSession(),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+  } catch (e) {
+    console.warn("[Session restore] skipped:", e);
+  }
+  renderApp();
+})();
 
