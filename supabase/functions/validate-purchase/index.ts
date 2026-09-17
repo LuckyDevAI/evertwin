@@ -101,6 +101,55 @@ async function importApplePrivateKey(pemContents: string): Promise<CryptoKey> {
   );
 }
 
+// Admin diagnostics: never returns or logs any part of the key itself.
+async function diagnoseAppleKey(): Promise<Record<string, unknown>> {
+  const raw = Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "";
+  const keyId = Deno.env.get("APPLE_IAP_KEY_ID") ?? "";
+  const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "";
+
+  const normalised = raw.trim().replace(/\\r/g, "").replace(/\\n/g, "\n");
+  const body = normalised
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s/g, "");
+
+  const result: Record<string, unknown> = {
+    present: raw.length > 0,
+    length: raw.length,
+    hasBeginLine: /-----BEGIN [^-]+-----/.test(normalised),
+    hasEndLine: /-----END [^-]+-----/.test(normalised),
+    detectedFormat: /BEGIN EC PRIVATE KEY/.test(normalised)
+      ? "sec1"
+      : /BEGIN PRIVATE KEY/.test(normalised)
+      ? "pkcs8"
+      : "no-pem-header",
+    base64BodyLength: body.length,
+    looksBase64: /^[A-Za-z0-9+/_\-=]*$/.test(body),
+    keyIdLength: keyId.length,
+    keyIdLooksValid: /^[A-Z0-9]{10}$/.test(keyId.trim()),
+    issuerIdLooksValid:
+      /^[0-9a-fA-F-]{36}$/.test(issuerId.trim()),
+    importOk: false,
+    signOk: false,
+  };
+
+  try {
+    const key = await importApplePrivateKey(raw);
+    result.importOk = true;
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      key,
+      new TextEncoder().encode("diagnostic"),
+    );
+    result.signOk = true;
+  } catch (err) {
+    result.errorName = (err as Error)?.name ?? "Error";
+    result.errorMessage = String((err as Error)?.message ?? err).slice(0, 300);
+  }
+
+  return result;
+}
+
 
 function base64url(input: Uint8Array): string {
   return btoa(String.fromCharCode(...input))
