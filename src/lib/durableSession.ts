@@ -1,0 +1,181 @@
+/**
+ * Durable session backup for native iOS (WebToNative / WKWebView).
+ *
+ * iOS can wipe a WebView's localStorage when the app is closed, after an
+ * update or under storage pressure. When that happens Supabase finds no
+ * session on the next launch and the user is asked to sign in again.
+ *
+ * We therefore mirror the session tokens into two additional stores that
+ * survive an app restart on iOS:
+ *   - a long-lived first-party cookie (WKHTTPCookieStorage, persistent)
+ *   - IndexedDB (separate quota from localStorage)
+ *
+ * On boot, if Supabase has no session, we restore from the backup.
+ */
+import { supabase } from "@/integrations/supabase/client";
+
+type Tokens = { access_token: string; refresh_token: string };
+
+const COOKIE_NAME = "eterny_sess";
+const DB_NAME = "eterny_auth";
+const STORE_NAME = "session";
+const DB_KEY = "tokens";
+const MAX_AGE_DAYS = 30;
+
+/* ----------------------------- cookie store ----------------------------- */
+
+function writeCookie(value: string) {
+  try {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${
+      MAX_AGE_DAYS * 24 * 60 * 60
+    }; SameSite=Lax${secure}`;
+  } catch {
+    /* ignore */
+  }
+}
+
+function readCookie(): string | null {
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearCookie() {
+  try {
+    document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ---------------------------- IndexedDB store --------------------------- */
+
+function openDb(): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === "undefined") return resolve(null);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbSet(value: Tokens | null) {
+  const db = await openDb();
+  if (!db) return;
+  try {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    if (value) store.put(value, DB_KEY);
+    else store.delete(DB_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function idbGet(): Promise<Tokens | null> {
+  const db = await openDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(DB_KEY);
+      req.onsuccess = () => resolve((req.result as Tokens) ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+/* ------------------------------- public API ----------------------------- */
+
+/** Mirror the current tokens into the durable stores. */
+export async function saveDurableSession(tokens: Tokens | null): Promise<void> {
+  if (!tokens?.refresh_token || !tokens?.access_token) {
+    clearCookie();
+    await idbSet(null);
+    return;
+  }
+  const payload = JSON.stringify(tokens);
+  // Cookies cap around 4KB; skip the cookie when the tokens are too large.
+  if (payload.length < 3500) writeCookie(payload);
+  await idbSet(tokens);
+}
+
+export async function clearDurableSession(): Promise<void> {
+  clearCookie();
+  await idbSet(null);
+}
+
+async function readBackup(): Promise<Tokens | null> {
+  const raw = readCookie();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Tokens;
+      if (parsed?.access_token && parsed?.refresh_token) return parsed;
+    } catch {
+      /* fall through to IndexedDB */
+    }
+  }
+  return await idbGet();
+}
+
+/**
+ * Restore the session when Supabase's own storage was wiped by the OS.
+ * Safe to call on every app start; a no-op when a session already exists.
+ */
+export async function restoreDurableSession(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user) {
+      await saveDurableSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      return true;
+    }
+
+    const backup = await readBackup();
+    if (!backup) return false;
+
+    const { data: restored, error } = await supabase.auth.setSession(backup);
+    if (error || !restored.session) {
+      // Refresh token no longer valid (revoked, rotated or expired).
+      await clearDurableSession();
+      return false;
+    }
+    await saveDurableSession({
+      access_token: restored.session.access_token,
+      refresh_token: restored.session.refresh_token,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Keep the durable copy in sync with every auth state change. */
+export function watchDurableSession(): () => void {
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+      if (event === "SIGNED_OUT") void clearDurableSession();
+      return;
+    }
+    void saveDurableSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    });
+  });
+  return () => data.subscription.unsubscribe();
+}
