@@ -139,6 +139,12 @@ export async function speakWithTwinVoice(
   audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
   audio.onerror = () => { cleanup(); handlers?.onError?.(); };
 
-  await audio.play();
+  try {
+    await audio.play();
+  } catch (e) {
+    console.error('Riproduzione audio fallita, uso la voce del dispositivo:', e);
+    cleanup();
+    return speakWithDeviceVoice(text, handlers);
+  }
   return { audio, objectUrl, usedClonedVoice };
 }
