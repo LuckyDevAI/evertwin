@@ -90,27 +90,32 @@ export async function speakWithTwinVoice(
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
-    return { audio: null, objectUrl: null, usedClonedVoice: false };
+    return speakWithDeviceVoice(text, handlers);
   }
 
-  const response = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${session.access_token}`,
+  let data: { audioContent?: string; isClonedVoice?: boolean } | null = null;
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ text, userId: session.user.id }),
       },
-      body: JSON.stringify({ text, userId: session.user.id }),
-    },
-  );
+    );
+    if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);
+    data = await response.json();
+  } catch (e) {
+    console.error('Voce cloud non disponibile, uso la voce del dispositivo:', e);
+    return speakWithDeviceVoice(text, handlers);
+  }
 
-  if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);
-
-  const data = await response.json();
   if (!data?.audioContent) {
-    return { audio: null, objectUrl: null, usedClonedVoice: false };
+    return speakWithDeviceVoice(text, handlers);
   }
 
   const mp3 = base64ToArrayBuffer(data.audioContent);
