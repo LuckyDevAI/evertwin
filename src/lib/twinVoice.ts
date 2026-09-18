@@ -54,6 +54,33 @@ export interface TwinSpeakResult {
 }
 
 /**
+ * Ultima rete di sicurezza: se la voce cloud non produce audio, il gemello
+ * parla comunque con la sintesi vocale del dispositivo. Non deve mai restare muto.
+ */
+function speakWithDeviceVoice(
+  text: string,
+  handlers?: { onEnded?: () => void; onError?: () => void },
+): TwinSpeakResult {
+  try {
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+    if (!synth || !text.trim()) {
+      handlers?.onError?.();
+      return { audio: null, objectUrl: null, usedClonedVoice: false };
+    }
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = document.documentElement.lang || 'it-IT';
+    utterance.onend = () => handlers?.onEnded?.();
+    utterance.onerror = () => handlers?.onError?.();
+    synth.speak(utterance);
+  } catch (e) {
+    console.error('Sintesi vocale del dispositivo fallita:', e);
+    handlers?.onError?.();
+  }
+  return { audio: null, objectUrl: null, usedClonedVoice: false };
+}
+
+/**
  * Genera l'audio del testo con la voce del gemello e lo riproduce.
  * Restituisce l'elemento audio così che il chiamante possa gestire stop/eventi.
  */
