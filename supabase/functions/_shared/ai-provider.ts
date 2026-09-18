@@ -11,6 +11,10 @@ const LOVABLE_ENDPOINT = "https://ai.gateway.lovable.dev/v1/chat/completions";
 export const NVIDIA_MODEL = "nvidia/llama-3.1-nemotron-70b-instruct";
 export const FALLBACK_MODEL = "google/gemini-3-flash-preview";
 
+// Se un modello viene dismesso dal fornitore, si passa automaticamente al successivo.
+const NVIDIA_MODELS = [NVIDIA_MODEL, "meta/llama-3.3-70b-instruct"];
+const LOVABLE_MODELS = [FALLBACK_MODEL, "google/gemini-2.5-flash"];
+
 export interface AiChatOptions {
   messages: Array<{ role: string; content: string }>;
   stream?: boolean;
@@ -33,29 +37,31 @@ export async function aiChat(opts: AiChatOptions): Promise<AiChatResult> {
   const lovableKey = Deno.env.get("LOVABLE_API_KEY");
 
   if (nvidiaKey) {
-    try {
-      const res = await fetch(NVIDIA_ENDPOINT, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${nvidiaKey}`,
-          "Content-Type": "application/json",
-          Accept: stream ? "text/event-stream" : "application/json",
-        },
-        body: JSON.stringify({
-          model: NVIDIA_MODEL,
-          messages,
-          stream,
-          temperature,
-          ...(maxTokens ? { max_tokens: maxTokens } : {}),
-        }),
-      });
+    for (const model of NVIDIA_MODELS) {
+      try {
+        const res = await fetch(NVIDIA_ENDPOINT, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${nvidiaKey}`,
+            "Content-Type": "application/json",
+            Accept: stream ? "text/event-stream" : "application/json",
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            stream,
+            temperature,
+            ...(maxTokens ? { max_tokens: maxTokens } : {}),
+          }),
+        });
 
-      if (res.ok) return { response: res, provider: "nvidia" };
+        if (res.ok) return { response: res, provider: "nvidia" };
 
-      const detail = await res.text().catch(() => "");
-      console.error("NVIDIA error:", res.status, detail.slice(0, 300));
-    } catch (e) {
-      console.error("NVIDIA network error:", String(e).slice(0, 200));
+        const detail = await res.text().catch(() => "");
+        console.error("NVIDIA error:", model, res.status, detail.slice(0, 300));
+      } catch (e) {
+        console.error("NVIDIA network error:", model, String(e).slice(0, 200));
+      }
     }
   }
 
@@ -63,18 +69,26 @@ export async function aiChat(opts: AiChatOptions): Promise<AiChatResult> {
     throw new Error("Nessun provider AI configurato");
   }
 
-  const res = await fetch(LOVABLE_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: FALLBACK_MODEL,
-      messages,
-      stream,
-    }),
-  });
+  let lastResponse: Response | null = null;
+  for (const model of LOVABLE_MODELS) {
+    const res = await fetch(LOVABLE_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${lovableKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ model, messages, stream }),
+    });
 
-  return { response: res, provider: "lovable" };
+    if (res.ok) return { response: res, provider: "lovable" };
+
+    // 429/402 sono limiti di utilizzo: inutile provare un altro modello.
+    if (res.status === 429 || res.status === 402) return { response: res, provider: "lovable" };
+
+    const detail = await res.clone().text().catch(() => "");
+    console.error("Lovable AI error:", model, res.status, detail.slice(0, 300));
+    lastResponse = res;
+  }
+
+  return { response: lastResponse!, provider: "lovable" };
 }
