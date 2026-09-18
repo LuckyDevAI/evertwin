@@ -11,6 +11,10 @@ const LOVABLE_ENDPOINT = "https://ai.gateway.lovable.dev/v1/chat/completions";
 export const NVIDIA_MODEL = "nvidia/llama-3.1-nemotron-70b-instruct";
 export const FALLBACK_MODEL = "google/gemini-3-flash-preview";
 
+// Se un modello viene dismesso dal fornitore, si passa automaticamente al successivo.
+const NVIDIA_MODELS = [NVIDIA_MODEL, "meta/llama-3.3-70b-instruct"];
+const LOVABLE_MODELS = [FALLBACK_MODEL, "google/gemini-2.5-flash"];
+
 export interface AiChatOptions {
   messages: Array<{ role: string; content: string }>;
   stream?: boolean;
