@@ -765,13 +765,13 @@ const Home = () => {
         initial={{ opacity: 0, x: 40 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="min-h-screen bg-background relative"
+        className={isNativeIOS ? "ios-native-surface min-h-screen bg-background relative" : "min-h-screen bg-background relative"}
       >
         <StarfieldBackground />
         <div className="relative z-10">
         {/* Fullscreen header bar */}
         <div
-          className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"
+          className={isNativeIOS ? "ios-glass-bar sticky top-0 z-50 flex items-center gap-3" : "sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border flex items-center gap-3"}
           style={{
             paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))',
             paddingBottom: '0.5rem',
@@ -779,9 +779,9 @@ const Home = () => {
             paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
           }}
         >
-          <button onClick={handleBackToGrid} className="p-1.5 rounded-lg hover:bg-secondary transition-colors flex-shrink-0" aria-label="Indietro">
+          <Button onClick={handleBackToGrid} variant="ghost" size="icon" className="h-11 w-11 rounded-full flex-shrink-0" aria-label="Indietro">
             <ChevronLeft className="h-5 w-5 text-primary" />
-          </button>
+          </Button>
           <div className="flex items-center gap-2 flex-1 min-w-0">
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
             <span className="font-display font-semibold text-sm truncate text-primary">{activeTabLabel}</span>
@@ -806,7 +806,7 @@ const Home = () => {
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="min-h-screen bg-background relative"
+      className={isNativeIOS ? "ios-native-surface min-h-screen bg-background relative" : "min-h-screen bg-background relative"}
     >
       <SEOHead
         title="Dashboard"
@@ -817,7 +817,7 @@ const Home = () => {
       <StarfieldBackground />
       <div className="relative z-10">
       {/* Gemini AI Banner */}
-      <div className="w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden bg-transparent">
+      <div className={isNativeIOS ? "hidden" : "w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden bg-transparent"}>
         <img
           src={gemelloDigitaleBanner}
           alt="Gemello AGI – Sei tu la tua AI per sempre"
@@ -856,7 +856,7 @@ const Home = () => {
         />
       </Suspense>
       <div
-        className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6"
+        className={isNativeIOS ? "ios-home-content max-w-3xl mx-auto px-4 space-y-6" : "max-w-3xl mx-auto p-4 sm:p-6 space-y-6"}
         style={{
           paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))',
           paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
@@ -864,9 +864,29 @@ const Home = () => {
           paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
         }}
       >
+        {isNativeIOS && (
+          <header className="ios-home-masthead">
+            <div>
+              <h1 className="ios-home-title">Gemello 3AI</h1>
+              <p className="ios-home-kicker">Your Twin AI Forever</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleTabSelect("profile")}
+              className="ios-avatar-button"
+              aria-label="Apri profilo"
+            >
+              {profileData.avatar_url ? (
+                <img src={profileData.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span>{(profileData.first_name?.charAt(0) || user.email?.charAt(0) || "U").toUpperCase()}</span>
+              )}
+            </button>
+          </header>
+        )}
         {/* User Header */}
 
-        <div className="flex items-center justify-between pt-4">
+        <div className={isNativeIOS ? "ios-account-strip flex items-center justify-between" : "flex items-center justify-between pt-4"}>
           <div className="flex items-center gap-3">
             <div className="w-[60px] h-[60px] rounded-full bg-gradient-primary flex items-center justify-center overflow-hidden ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
               {profileData.avatar_url ? (

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, MessageCircle, HelpCircle, User, Share2 } from "lucide-react";
-import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { haptic } from "@/hooks/useHapticFeedback";
 import { motion } from "framer-motion";
@@ -20,6 +20,7 @@ const shareTitle = "Gemello AGI — Il tuo Gemello AGI";
 
 const NativeBottomNav = () => {
   useIsNativeApp();
+  const isNativeIOS = useIsNativeIOS();
   useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
@@ -68,7 +69,7 @@ const NativeBottomNav = () => {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl"
+      className={cn("fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl", isNativeIOS && "ios-tab-bar")}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex items-center justify-around h-16 px-1">
@@ -79,7 +80,8 @@ const NativeBottomNav = () => {
               key={item.path}
               onClick={() => handleTap(item.path, (item as any).isShare)}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-1 flex-1 h-full min-h-[56px] min-w-[64px] rounded-2xl transition-colors",
+                 "relative flex flex-col items-center justify-center gap-1 flex-1 h-full min-h-[56px] min-w-[64px] rounded-2xl transition-colors",
+                 isNativeIOS && "ios-tab-item",
                 active ? "text-primary" : "text-muted-foreground"
               )}
               aria-label={item.label}
@@ -89,7 +91,7 @@ const NativeBottomNav = () => {
               {active && (
                 <motion.div
                   layoutId="bottomNavPill"
-                  className="absolute inset-1 rounded-2xl bg-primary/15"
+                  className={cn("absolute inset-1 rounded-2xl bg-primary/15", isNativeIOS && "ios-tab-active")}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}

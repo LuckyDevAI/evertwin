@@ -141,6 +141,181 @@
   }
 }
 
+/* iOS native presentation — scoped so web and Android keep their identity. */
+.ios-native-surface {
+  --background: 220 16% 4%;
+  --foreground: 240 14% 97%;
+  --card: 240 4% 11%;
+  --card-foreground: 240 14% 97%;
+  --popover: 240 4% 11%;
+  --popover-foreground: 240 14% 97%;
+  --primary: 211 100% 52%;
+  --primary-foreground: 240 14% 97%;
+  --secondary: 240 4% 11%;
+  --secondary-foreground: 240 14% 97%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 5% 65%;
+  --accent: 135 59% 50%;
+  --accent-foreground: 220 16% 4%;
+  --border: 240 5% 22%;
+  --input: 240 4% 16%;
+  --ring: 211 100% 52%;
+  font-family: "Barlow", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0;
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.ios-native-surface .font-display,
+.ios-native-surface .ios-home-title,
+.ios-native-surface .ios-section-title {
+  font-family: "Bebas Neue", "Roboto Condensed", sans-serif;
+  letter-spacing: 0;
+}
+
+.ios-home-content {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: 1rem;
+}
+
+.ios-home-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem .5rem .25rem;
+}
+
+.ios-home-title {
+  color: hsl(var(--primary));
+  font-size: 3rem;
+  line-height: .9;
+  text-transform: uppercase;
+}
+
+.ios-home-kicker {
+  margin-top: .35rem;
+  color: hsl(var(--muted-foreground));
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.ios-avatar-button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid hsl(var(--foreground) / .12);
+  border-radius: 50%;
+  background: linear-gradient(145deg, hsl(var(--primary)), hsl(var(--accent)));
+  color: hsl(var(--primary-foreground));
+  font-weight: 700;
+}
+
+.ios-account-strip {
+  margin: 0 .5rem;
+  padding: .75rem;
+  border: 1px solid hsl(var(--foreground) / .08);
+  border-radius: 1.25rem;
+  background: hsl(var(--card) / .72);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.ios-functions-showcase {
+  padding-top: 0;
+}
+
+.ios-bento-shell {
+  border: 0;
+  background: transparent;
+}
+
+.ios-bento-header {
+  padding: .5rem;
+}
+
+.ios-section-title {
+  color: hsl(var(--foreground));
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}
+
+.ios-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(9rem, auto);
+  gap: .75rem;
+}
+
+.ios-bento-tile {
+  justify-content: center;
+  min-height: 9rem;
+  padding: .75rem;
+  border: 1px solid hsl(var(--foreground) / .07);
+  border-radius: 1.75rem;
+  background: hsl(var(--card) / .82);
+  box-shadow: 0 18px 36px -28px hsl(var(--primary) / .75), inset 0 1px 0 hsl(var(--foreground) / .06);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.ios-bento-primary {
+  grid-row: span 2;
+  min-height: 18.75rem;
+}
+
+.ios-bento-icon {
+  width: min(6.5rem, 80%);
+}
+
+.ios-bento-primary .ios-bento-icon {
+  width: min(8.5rem, 92%);
+}
+
+.ios-search-field,
+.ios-catalog-button {
+  min-height: 2.75rem;
+  border-radius: 1rem;
+  border-color: hsl(var(--foreground) / .1);
+  background: hsl(var(--card) / .76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ios-glass-bar,
+.ios-tab-bar {
+  border-color: hsl(var(--foreground) / .1);
+  background: hsl(var(--card) / .78);
+  box-shadow: 0 -16px 36px -28px hsl(var(--primary) / .65);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+.ios-tab-item {
+  border-radius: 1.25rem;
+}
+
+.ios-tab-active {
+  border: 1px solid hsl(var(--primary) / .18);
+  background: hsl(var(--primary) / .12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-native-surface *,
+  .ios-native-surface *::before,
+  .ios-native-surface *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 @keyframes float {
   0%, 100% {
     transform: translateY(0px);
