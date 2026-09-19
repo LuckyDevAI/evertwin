@@ -652,35 +652,36 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   ) : null;
 
   return (
-    <section className="py-4 relative">
-      <div className="absolute inset-0 grid-pattern opacity-20" />
+    <section className={cn("py-4 relative", isNativeIOS && "ios-functions-showcase")}>
+      {!isNativeIOS && <div className="absolute inset-0 grid-pattern opacity-20" />}
       <div className="container mx-auto px-2 sm:px-3 relative z-10">
-        <div className="max-w-2xl mx-auto rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background overflow-hidden">
+        <div className={cn("max-w-2xl mx-auto overflow-hidden", isNativeIOS ? "ios-bento-shell" : "rounded-2xl border border-primary/20 bg-gradient-to-b from-secondary/40 to-background")}>
           {/* Header */}
           {!functionOpen && (
-          <div className="p-3 space-y-3 bg-gradient-to-b from-primary/10 to-transparent">
+          <div className={cn("p-3 space-y-3", isNativeIOS ? "ios-bento-header" : "bg-gradient-to-b from-primary/10 to-transparent")}>
             {/* Recenti e Preferite: 4 icone grandi x 2 righe (max 8) */}
             {highlightedItems.length > 0 && (
               <>
-                <div className="text-center">
-                  <h2 className="font-display text-lg md:text-xl font-bold leading-tight">
+                <div className={isNativeIOS ? "text-left" : "text-center"}>
+                  <h2 className={cn("font-display text-lg md:text-xl font-bold leading-tight", isNativeIOS && "ios-section-title")}>
                     Recenti e Preferite
                   </h2>
                 </div>
-              <div className="grid grid-cols-4 gap-x-1 gap-y-4">
-                {highlightedItems.map(fn => {
+              <div className={isNativeIOS ? "ios-bento-grid" : "grid grid-cols-4 gap-x-1 gap-y-4"}>
+                {highlightedItems.map((fn, itemIndex) => {
                   const icon3d = functionIcons3d[fn.label];
                   const color = fnColors[fn.label] || "#60a5fa";
                   const hasTab = !!labelToTab[fn.label];
                   const isFav = favorites.includes(fn.label);
                   return (
-                    <div key={fn.label} className="flex min-w-0 flex-col items-center gap-1.5">
+                    <div key={fn.label} className={cn("flex min-w-0 flex-col items-center gap-1.5", isNativeIOS && "ios-bento-tile", isNativeIOS && itemIndex === 0 && "ios-bento-primary")}>
                       <button
                         type="button"
                         onClick={() => handleItemClick(fn.label)}
                         disabled={!hasTab}
                         className={cn(
                           "group/tile relative aspect-square w-[72px] max-w-full sm:w-[88px] transition-all active:scale-95",
+                          isNativeIOS && "ios-bento-icon",
                           !hasTab && "opacity-50 cursor-default"
                         )}
                         aria-label={fn.label}
@@ -746,7 +747,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cerca funzione..."
-                className="w-full bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-9 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                className={cn("w-full bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-9 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all", isNativeIOS && "ios-search-field")}
               />
               {query && (
                 <button
@@ -764,7 +765,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
             <button
               type="button"
               onClick={toggleCatalog}
-              className="w-full flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-background/40 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+              className={cn("w-full flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-background/40 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors", isNativeIOS && "ios-catalog-button")}
               aria-expanded={catalogOpen}
             >
               {catalogOpen ? "Nascondi il catalogo" : `Esplora tutte le funzioni (${totalFns})`}
