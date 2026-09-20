@@ -80,25 +80,34 @@ export function stopDeviceVoice() {
  */
 function speakWithDeviceVoice(
   text: string,
-  handlers?: { onEnded?: () => void; onError?: () => void },
+  options?: TwinSpeakOptions,
 ): TwinSpeakResult {
+  const silent: TwinSpeakResult = {
+    audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: false,
+  };
+  // Il chiamante gestisce già il proprio ripiego: non sovrapporre due voci.
+  if (options?.allowDeviceVoice === false) {
+    options?.onError?.();
+    return silent;
+  }
   try {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (!synth || !text.trim()) {
-      handlers?.onError?.();
-      return { audio: null, objectUrl: null, usedClonedVoice: false };
+      options?.onError?.();
+      return silent;
     }
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = document.documentElement.lang || 'it-IT';
-    utterance.onend = () => handlers?.onEnded?.();
-    utterance.onerror = () => handlers?.onError?.();
+    utterance.onend = () => options?.onEnded?.();
+    utterance.onerror = () => options?.onError?.();
     synth.speak(utterance);
   } catch (e) {
     console.error('Sintesi vocale del dispositivo fallita:', e);
-    handlers?.onError?.();
+    options?.onError?.();
+    return silent;
   }
-  return { audio: null, objectUrl: null, usedClonedVoice: false };
+  return { audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: true };
 }
 
 /**
