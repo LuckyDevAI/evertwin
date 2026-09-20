@@ -521,14 +521,28 @@ serve(async (req) => {
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-      // Verify the product matches what the client claims
+      // Apple is authoritative: if the store reports a different product than the
+      // client claimed (bridge returning a stale/other transaction), grant the plan
+      // Apple actually verified instead of rejecting the purchase.
       if (appleResult.productId && appleResult.productId !== productId) {
-        console.error(`[AUDIT] Product mismatch: claimed=${productId}, actual=${appleResult.productId}`);
-        return new Response(
-          JSON.stringify({ error: "Product mismatch" }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        const verifiedInfo = PRODUCT_MAP[appleResult.productId];
+        if (!verifiedInfo) {
+          console.error(`[AUDIT] Product mismatch, unknown Apple product: claimed=${productId}, actual=${appleResult.productId}`);
+          return new Response(
+            JSON.stringify({ error: "Product mismatch" }),
+            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        console.warn(`[AUDIT] Product mismatch resolved in favour of Apple: claimed=${productId}, actual=${appleResult.productId}`);
+        productInfo = verifiedInfo;
+        expiresAt.setTime(now.getTime());
+        if (verifiedInfo.isLifetime) {
+          expiresAt.setFullYear(9999, 11, 31);
+        } else {
+          expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+        }
       }
+
 
       if (appleResult.expiresDate) {
         const verifiedExpiry = new Date(Number(appleResult.expiresDate));
