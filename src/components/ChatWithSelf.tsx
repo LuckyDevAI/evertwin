@@ -343,6 +343,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
             speakWithTwinVoice(chunk, {
               onEnded: () => resolve(true),
               onError: () => resolve(false),
+              // La chat ha già il proprio ripiego: evita due voci sovrapposte.
+              allowDeviceVoice: false,
             }).then((result) => {
               if (result.audio) audioRef.current = result.audio;
               else resolve(false); // nessun audio: fallback
