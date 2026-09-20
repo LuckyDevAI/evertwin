@@ -486,13 +486,14 @@ serve(async (req) => {
       );
     }
 
-    const productInfo = PRODUCT_MAP[productId];
+    let productInfo = PRODUCT_MAP[productId];
     if (!productInfo) {
       return new Response(JSON.stringify({ error: "Unknown product" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}, restore=${!!restore}`);
 
