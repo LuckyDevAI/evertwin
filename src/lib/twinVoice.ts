@@ -116,7 +116,7 @@ function speakWithDeviceVoice(
  */
 export async function speakWithTwinVoice(
   text: string,
-  handlers?: { onEnded?: () => void; onError?: () => void },
+  handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
