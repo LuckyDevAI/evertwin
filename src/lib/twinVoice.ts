@@ -51,6 +51,27 @@ export interface TwinSpeakResult {
   audio: HTMLAudioElement | null;
   objectUrl: string | null;
   usedClonedVoice: boolean;
+  /** true quando l'audio è prodotto dalla sintesi vocale del dispositivo. */
+  usedDeviceVoice: boolean;
+}
+
+export interface TwinSpeakOptions {
+  onEnded?: () => void;
+  onError?: () => void;
+  /**
+   * Se false, non si usa la voce del dispositivo come ultima risorsa:
+   * il chiamante ha già una propria catena di ripiego (es. la chat).
+   */
+  allowDeviceVoice?: boolean;
+}
+
+/** Interrompe un'eventuale lettura in corso con la voce del dispositivo. */
+export function stopDeviceVoice() {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* noop */
+  }
 }
 
 /**
