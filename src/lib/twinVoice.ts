@@ -176,5 +176,5 @@ export async function speakWithTwinVoice(
     cleanup();
     return speakWithDeviceVoice(text, handlers);
   }
-  return { audio, objectUrl, usedClonedVoice };
+  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false };
 }
