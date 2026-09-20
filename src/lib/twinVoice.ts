@@ -51,6 +51,27 @@ export interface TwinSpeakResult {
   audio: HTMLAudioElement | null;
   objectUrl: string | null;
   usedClonedVoice: boolean;
+  /** true quando l'audio è prodotto dalla sintesi vocale del dispositivo. */
+  usedDeviceVoice: boolean;
+}
+
+export interface TwinSpeakOptions {
+  onEnded?: () => void;
+  onError?: () => void;
+  /**
+   * Se false, non si usa la voce del dispositivo come ultima risorsa:
+   * il chiamante ha già una propria catena di ripiego (es. la chat).
+   */
+  allowDeviceVoice?: boolean;
+}
+
+/** Interrompe un'eventuale lettura in corso con la voce del dispositivo. */
+export function stopDeviceVoice() {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* noop */
+  }
 }
 
 /**
@@ -59,25 +80,34 @@ export interface TwinSpeakResult {
  */
 function speakWithDeviceVoice(
   text: string,
-  handlers?: { onEnded?: () => void; onError?: () => void },
+  options?: TwinSpeakOptions,
 ): TwinSpeakResult {
+  const silent: TwinSpeakResult = {
+    audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: false,
+  };
+  // Il chiamante gestisce già il proprio ripiego: non sovrapporre due voci.
+  if (options?.allowDeviceVoice === false) {
+    options?.onError?.();
+    return silent;
+  }
   try {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (!synth || !text.trim()) {
-      handlers?.onError?.();
-      return { audio: null, objectUrl: null, usedClonedVoice: false };
+      options?.onError?.();
+      return silent;
     }
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = document.documentElement.lang || 'it-IT';
-    utterance.onend = () => handlers?.onEnded?.();
-    utterance.onerror = () => handlers?.onError?.();
+    utterance.onend = () => options?.onEnded?.();
+    utterance.onerror = () => options?.onError?.();
     synth.speak(utterance);
   } catch (e) {
     console.error('Sintesi vocale del dispositivo fallita:', e);
-    handlers?.onError?.();
+    options?.onError?.();
+    return silent;
   }
-  return { audio: null, objectUrl: null, usedClonedVoice: false };
+  return { audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: true };
 }
 
 /**
@@ -86,7 +116,7 @@ function speakWithDeviceVoice(
  */
 export async function speakWithTwinVoice(
   text: string,
-  handlers?: { onEnded?: () => void; onError?: () => void },
+  handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
@@ -146,5 +176,5 @@ export async function speakWithTwinVoice(
     cleanup();
     return speakWithDeviceVoice(text, handlers);
   }
-  return { audio, objectUrl, usedClonedVoice };
+  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false };
 }
