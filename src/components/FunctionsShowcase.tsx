@@ -10,7 +10,7 @@ import {
   UtensilsCrossed, Copy, NotebookPen, Newspaper, Film, GraduationCap,
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2,
-  Sun, Wrench, Sparkles,
+  Sun, Wrench, Sparkles, IdCard,
   Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp, History
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -65,6 +65,7 @@ const labelToTab: Record<string, string> = {
   "Scacchi": "games",
   "Abbonamento": "profile",
   "Eredi": "heirs",
+  "Documenti": "documenti",
   "Lavora con noi": "careers",
   "Lingua": "language",
   "Profilo": "profile",
@@ -192,6 +193,7 @@ const categories: Category[] = [
     items: [
       
       { icon: <Shield className="h-6 w-6" />, label: "Eredi" },
+      { icon: <IdCard className="h-6 w-6" />, label: "Documenti" },
       { icon: <Briefcase className="h-6 w-6" />, label: "Lavora con noi" },
       { icon: <Globe className="h-6 w-6" />, label: "Lingua" },
       { icon: <User className="h-6 w-6" />, label: "Profilo" },
