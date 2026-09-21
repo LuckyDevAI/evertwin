@@ -306,6 +306,48 @@ export type Database = {
         }
         Relationships: []
       }
+      documenti_gemello: {
+        Row: {
+          created_at: string
+          dati: Json
+          deleted_at: string | null
+          id: string
+          is_deleted: boolean
+          iv: string
+          nome_file: string
+          storage_path: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dati?: Json
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          iv: string
+          nome_file: string
+          storage_path: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dati?: Json
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          iv?: string
+          nome_file?: string
+          storage_path?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       encrypted_exports: {
         Row: {
           created_at: string
