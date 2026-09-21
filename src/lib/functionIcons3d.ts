@@ -85,6 +85,7 @@ export const functionIcons3d: Record<string, string> = {
   "Lavora con noi": lavoraAsset.url,
   "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
+  "Documenti": documenti3dAsset.url,
   "Avi e Prole": aviEProleAsset.url,
   "Tema": temaAsset.url,
 };
