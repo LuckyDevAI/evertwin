@@ -68,6 +68,7 @@ const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"
 const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const TipsManager = lazy(() => import("@/components/TipsManager"));
 const CareersManager = lazy(() => import("@/components/CareersManager"));
+const GestioneDocumentiDigitalTwin = lazy(() => import("@/components/GestioneDocumentiDigitalTwin").then(m => ({ default: m.GestioneDocumentiDigitalTwin })));
 const TranslatorManager = lazy(() => import("@/components/TranslatorManager"));
 const AgendaManager = lazy(() => import("@/components/AgendaManager"));
 const CalendarManager = lazy(() => import("@/components/CalendarManager"));
@@ -116,7 +117,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine";
+type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine";
 
 interface ProfileData {
   first_name: string | null;
@@ -473,7 +474,7 @@ const Home = () => {
     "Parlo con me stesso": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
     "Consigli": "tips", "F.A.Q.": "faq", "VoiceSuite": "voicesuite", "Giochi": "games",
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
-    "Abbonamento": "profile", "Eredi": "heirs", "Lavora con noi": "careers",
+    "Abbonamento": "profile", "Eredi": "heirs", "Documenti": "documenti", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
     "FlightAware": "flights", "Time Machine": "timemachine",
   };
@@ -690,6 +691,7 @@ const Home = () => {
     )
     : tab === "faq" ? <FAQChatbot />
     : tab === "tips" ? <TipsManager />
+    : tab === "documenti" ? <GestioneDocumentiDigitalTwin />
     : tab === "careers" ? <CareersManager />
     : tab === "translator" ? <TranslatorManager />
     : tab === "agenda" ? <AgendaManager />
