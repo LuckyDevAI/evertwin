@@ -31,7 +31,7 @@ async function verificationHash(pin: string, verifySalt: Uint8Array): Promise<st
     ["deriveBits"],
   );
   const bits = await window.crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: verifySalt, iterations: 100000, hash: "SHA-256" },
+    { name: "PBKDF2", salt: new Uint8Array(verifySalt), iterations: 100000, hash: "SHA-256" },
     baseKey,
     256,
   );
