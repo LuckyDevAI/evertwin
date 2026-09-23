@@ -1,8 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
-import { toast } from "sonner";
 import SEOHead from "@/components/SEOHead";
 import ContactForm from "@/components/ContactForm";
 
@@ -53,46 +52,6 @@ const Contact = () => {
         </div>
 
         <div className="grid gap-6">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <h2 className="text-lg font-semibold">E.T. – Eterny Twin</h2>
-            <div className="space-y-3 text-muted-foreground">
-              <div className="flex items-center gap-3">
-                <Mail className="h-5 w-5 text-primary shrink-0" />
-                <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">
-                  info@evertwin.ai
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <Globe className="h-5 w-5 text-primary shrink-0" />
-                <a href="https://gemellodigitale.io" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  gemellodigitale.io
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin className="h-5 w-5 text-primary shrink-0" />
-                <span>Italia</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <h2 className="text-lg font-semibold">Assistenza</h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              Per domande su privacy, dati personali, EULA o supporto tecnico, scrivi a{" "}
-              <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>
-              &nbsp;&nbsp;&nbsp;
-              <button
-                type="button"
-                onClick={() => { navigator.clipboard.writeText("info@evertwin.ai"); toast.success("Email copiata!"); }}
-                className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
-                title="Copia email"
-              >
-                <Copy className="h-4 w-4" />
-              </button>
-              <br />Rispondiamo entro 48 ore lavorative.
-            </p>
-          </div>
-
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div>
               <h2 className="text-lg font-semibold">Scrivici dal modulo</h2>
