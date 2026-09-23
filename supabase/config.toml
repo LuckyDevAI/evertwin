@@ -1,5 +1,8 @@
 project_id = "msvftyilkmzpkkmkkses"
 
+[functions.send-contact-message]
+verify_jwt = false
+
 [functions.push-vapid-key]
 verify_jwt = false
 

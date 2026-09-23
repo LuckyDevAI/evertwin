@@ -4,6 +4,7 @@ import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import { toast } from "sonner";
 import SEOHead from "@/components/SEOHead";
+import ContactForm from "@/components/ContactForm";
 
 const Contact = () => {
   const navigate = useNavigate();
@@ -23,13 +24,13 @@ const Contact = () => {
             "@type": "Organization",
             name: "E.T. – Eterny Twin",
             url: "https://gemellodigitale.io",
-            email: "info@eternytwin.com",
+            email: "info@evertwin.ai",
             areaServed: "IT",
             contactPoint: [
               {
                 "@type": "ContactPoint",
                 contactType: "customer support",
-                email: "info@eternytwin.com",
+                email: "info@evertwin.ai",
                 availableLanguage: ["it", "en"],
               },
             ],
@@ -57,8 +58,8 @@ const Contact = () => {
             <div className="space-y-3 text-muted-foreground">
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary shrink-0" />
-                <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">
-                  info@eternytwin.com
+                <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">
+                  info@evertwin.ai
                 </a>
               </div>
               <div className="flex items-center gap-3">
@@ -78,11 +79,11 @@ const Contact = () => {
             <h2 className="text-lg font-semibold">Assistenza</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Per domande su privacy, dati personali, EULA o supporto tecnico, scrivi a{" "}
-              <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>
+              <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>
               &nbsp;&nbsp;&nbsp;
               <button
                 type="button"
-                onClick={() => { navigator.clipboard.writeText("info@eternytwin.com"); toast.success("Email copiata!"); }}
+                onClick={() => { navigator.clipboard.writeText("info@evertwin.ai"); toast.success("Email copiata!"); }}
                 className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
                 title="Copia email"
               >
@@ -90,6 +91,16 @@ const Contact = () => {
               </button>
               <br />Rispondiamo entro 48 ore lavorative.
             </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold">Scrivici dal modulo</h2>
+              <p className="text-muted-foreground text-sm">
+                Compila i campi: riceviamo il messaggio a info@evertwin.ai e ti rispondiamo via email.
+              </p>
+            </div>
+            <ContactForm target="info" />
           </div>
 
           <div className="rounded-xl border border-border bg-card p-6 space-y-3">
