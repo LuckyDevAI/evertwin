@@ -37,6 +37,7 @@ const FAQChatbot = () => {
   const [loading, setLoading] = useState(false);
   const [faqEntries, setFaqEntries] = useState<FaqEntry[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [showSupport, setShowSupport] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
