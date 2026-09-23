@@ -4,6 +4,7 @@ import { ArrowLeft, Mail, Globe, MapPin, Copy } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import { toast } from "sonner";
 import SEOHead from "@/components/SEOHead";
+import ContactForm from "@/components/ContactForm";
 
 const Contact = () => {
   const navigate = useNavigate();
@@ -90,6 +91,16 @@ const Contact = () => {
               </button>
               <br />Rispondiamo entro 48 ore lavorative.
             </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold">Scrivici dal modulo</h2>
+              <p className="text-muted-foreground text-sm">
+                Compila i campi: riceviamo il messaggio a info@evertwin.ai e ti rispondiamo via email.
+              </p>
+            </div>
+            <ContactForm target="info" />
           </div>
 
           <div className="rounded-xl border border-border bg-card p-6 space-y-3">
