@@ -6,6 +6,14 @@ import { toast } from "sonner";
 import { HelpCircle, Send, Loader2, ThumbsUp, ThumbsDown, Sparkles, MessageCircle, ChevronDown, Check } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import AIConsentGate from "@/components/AIConsentGate";
+import ContactForm from "@/components/ContactForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface FaqMessage {
   id?: string;
@@ -252,6 +260,33 @@ const FAQChatbot = () => {
           <Send className="h-4 w-4" />
         </Button>
       </form>
+
+      {/* Escalation all'assistenza */}
+      {messages.length > 0 && (
+        <div className="text-center">
+          <Button variant="outline" size="sm" onClick={() => setShowSupport(true)}>
+            <MessageCircle className="h-4 w-4 mr-2" />
+            Non ho risolto — scrivi all'assistenza
+          </Button>
+        </div>
+      )}
+
+      <Dialog open={showSupport} onOpenChange={setShowSupport}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Scrivi all'assistenza</DialogTitle>
+            <DialogDescription>
+              Il messaggio arriva a support@evertwin.ai con la conversazione appena fatta, così non devi ripetere tutto.
+            </DialogDescription>
+          </DialogHeader>
+          <ContactForm
+            target="support"
+            defaultSubject={lastQuestion ? `Assistenza: ${lastQuestion.slice(0, 120)}` : "Richiesta di assistenza"}
+            context={conversationContext}
+            onSent={() => setShowSupport(false)}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* Learning indicator */}
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
