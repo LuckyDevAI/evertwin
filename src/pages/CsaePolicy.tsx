@@ -56,7 +56,7 @@ const CsaePolicy = () => {
             <p>We implement the following measures to prevent CSAE on our platform:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>Content Moderation:</strong> Uploaded content is subject to review and automated scanning where technically feasible.</li>
-              <li><strong>User Reporting:</strong> All users can report suspected CSAE content or behavior via <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.</li>
+              <li><strong>User Reporting:</strong> All users can report suspected CSAE content or behavior via <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>.</li>
               <li><strong>AI Safety Guardrails:</strong> Our AI systems include content filters designed to refuse generating harmful or exploitative content involving minors.</li>
               <li><strong>Account Restrictions:</strong> Our service is intended for users aged 18 and older. We do not knowingly allow minors to create accounts.</li>
             </ul>
@@ -94,8 +94,8 @@ const CsaePolicy = () => {
             </p>
             <p className="mt-2">
               <strong>Email:</strong>{" "}
-              <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">
-                info@eternytwin.com
+              <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">
+                info@evertwin.ai
               </a>
             </p>
             <p>

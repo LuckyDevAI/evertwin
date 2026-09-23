@@ -125,7 +125,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Titolare del Trattamento</h3>
             <p className="text-muted-foreground leading-relaxed">
-              E.T. – Eterny Twin — <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>
+              E.T. – Eterny Twin — <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>
             </p>
 
             <h3 className="text-lg font-medium mt-6">Categorie di Dati Personali</h3>
@@ -171,7 +171,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Diritti dell'Interessato (Artt. 15-22)</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a>.
+              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>.
             </p>
 
             <h3 className="text-lg font-medium mt-6">Fornitori e destinatari dei dati</h3>
@@ -293,7 +293,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">11. Contatti e supporto</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Per qualsiasi richiesta privacy, supporto tecnico o esercizio dei diritti GDPR scrivi a <strong>info@eternytwin.com</strong>.
+              Per qualsiasi richiesta privacy, supporto tecnico o esercizio dei diritti GDPR scrivi a <strong>info@evertwin.ai</strong>.
             </p>
 
             <h3 className="text-lg font-medium mt-8 pt-4 border-t border-border">12. Termini Specifici Apple App Store / Apple App Store Specific Terms</h3>
@@ -343,7 +343,7 @@ const PrivacyEula = () => {
 
             <h4 className="text-base font-medium mt-3">12.8 Sviluppatore / Developer</h4>
             <p className="text-muted-foreground leading-relaxed text-sm">
-              E.T. – Eterny Twin — <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
+              E.T. – Eterny Twin — <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
             </p>
 
             <h4 className="text-base font-medium mt-3">12.9 Termini di Terze Parti / Third Party Terms</h4>
@@ -484,7 +484,7 @@ const PrivacyEula = () => {
 
             <h4 className="text-base font-medium mt-3">13.8 Sviluppatore / Developer</h4>
             <p className="text-muted-foreground leading-relaxed text-sm">
-              E.T. – Eterny Twin — <a href="mailto:info@eternytwin.com" className="text-primary hover:underline">info@eternytwin.com</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
+              E.T. – Eterny Twin — <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
             </p>
 
             <h4 className="text-base font-medium mt-3">13.9 Termini di Terze Parti / Third Party Terms</h4>
