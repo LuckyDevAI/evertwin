@@ -142,6 +142,12 @@ const FAQChatbot = () => {
     "Come posso contattarvi?",
   ];
 
+  const lastQuestion = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const conversationContext = messages
+    .slice(-6)
+    .map((m) => `${m.role === "user" ? "Utente" : "Gemello digitale"}: ${m.content}`)
+    .join("\n\n");
+
   const suggestions = faqEntries.length > 0
     ? [...faqEntries.slice(0, 6).map((e) => e.question), "Chi siamo?", "Come posso contattarvi?"]
     : defaultSuggestions;
