@@ -128,15 +128,23 @@ serve(async (req) => {
       ${context ? `<hr /><p><strong>Conversazione con il gemello digitale:</strong></p><pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(context)}</pre>` : ""}
     `;
 
-    await transporter.sendMail({
-      from: smtpFrom,
-      to: RECIPIENTS[target],
-      replyTo: `${name} <${email}>`,
-      subject: `[${target === "support" ? "Assistenza" : "Contatti"}] ${subject}`,
-      html,
-    });
-
-    transporter.close();
+    try {
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: RECIPIENTS[target],
+        replyTo: `${name} <${email}>`,
+        subject: `[${target === "support" ? "Assistenza" : "Contatti"}] ${subject}`,
+        html,
+      });
+      if (saved) {
+        await admin.from("contact_messages").update({ email_sent: true }).eq("id", saved.id);
+      }
+    } catch (mailErr) {
+      console.error("SMTP error:", mailErr instanceof Error ? mailErr.message : mailErr);
+      if (!saved) throw mailErr;
+    } finally {
+      transporter.close();
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
