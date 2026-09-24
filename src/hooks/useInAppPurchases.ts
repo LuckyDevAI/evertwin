@@ -61,17 +61,34 @@ const getAndroidInterface = (): any => {
 };
 const ensureAndroidHook = (iface: any) => {
   if (iface.__gemelloHooked) return;
-  const previous = typeof iface.androidCBHook === "function" ? iface.androidCBHook : null;
-  iface.androidCBHook = (raw: any) => {
+  const previousInterfaceHook = typeof iface.androidCBHook === "function" ? iface.androidCBHook : null;
+  const previousWindowHook = typeof (window as any).androidCBHook === "function"
+    ? (window as any).androidCBHook
+    : null;
+  const dispatch = (raw: any) => {
     let data = raw;
     try { data = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { /* ignore */ }
-    const cb = data?.type ? androidCallbacks[data.type] : undefined;
+    const callbackType = data?.type || data?.action;
+    const cb = callbackType ? androidCallbacks[callbackType] : undefined;
     if (cb) {
-      delete androidCallbacks[data.type];
+      delete androidCallbacks[callbackType];
       try { cb(data); } catch (e) { console.error("[IAP] android callback error", e); }
     }
-    if (previous) { try { previous(raw); } catch { /* ignore */ } }
   };
+  const interfaceHook = (raw: any) => {
+    dispatch(raw);
+    if (previousInterfaceHook) { try { previousInterfaceHook(raw); } catch { /* ignore */ } }
+  };
+  const windowHook = (raw: any) => {
+    dispatch(raw);
+    if (previousWindowHook) { try { previousWindowHook(raw); } catch { /* ignore */ } }
+  };
+
+  // WebToNative Android versions have used both callback locations. Register
+  // both so a late-injected bridge cannot open Google Play and then lose its
+  // result, which previously left the app waiting until the 45s timeout.
+  iface.androidCBHook = interfaceHook;
+  (window as any).androidCBHook = windowHook;
   iface.__gemelloHooked = true;
 };
 const directAndroidBridge = (iface: any): NativePurchaseBridge => ({
@@ -83,13 +100,16 @@ const directAndroidBridge = (iface: any): NativePurchaseBridge => ({
       productId: params.productId,
       productType: params.productType,
       isConsumable: !!params.isConsumable,
+      accountToken: params.accountToken,
     }));
   },
   getAllPurchases: typeof iface.getAllPurchases === "function"
     ? (params) => {
         ensureAndroidHook(iface);
         androidCallbacks["purchaseList"] = params.callback;
-        iface.getAllPurchases(JSON.stringify({ action: "purchaseList" }));
+        // The official Android bridge expects an object here (unlike
+        // inAppPurchase, which expects a JSON string).
+        iface.getAllPurchases({ action: "purchaseList" });
       }
     : undefined,
 });
@@ -366,6 +386,7 @@ export const useInAppPurchases = (userId?: string) => {
           if (platform === "android") {
             purchaseParams.productType = product.isLifetime ? "INAPP" : "SUBS";
             purchaseParams.isConsumable = false;
+            purchaseParams.accountToken = userId;
           }
 
           log("Calling bridge.inAppPurchase", { productId, platform, params: purchaseParams });
