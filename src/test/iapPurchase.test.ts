@@ -42,6 +42,8 @@ beforeEach(() => {
 
 afterEach(() => {
   delete (window as any).WTN;
+  delete (window as any).WebToNativeInterface;
+  delete (window as any).androidCBHook;
   vi.useRealTimers();
 });
 
@@ -100,6 +102,43 @@ describe("Acquisto in-app", () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("timeout");
     expect(result.current.purchasing).toBeNull();
+  });
+
+  it("riceve il risultato Android anche dal callback globale WebToNative", async () => {
+    Object.defineProperty(navigator, "userAgent", {
+      value: "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36",
+      configurable: true,
+    });
+    (window as any).WebToNativeInterface = {
+      getAndroidVersion: () => "15",
+      inAppPurchase: vi.fn(() => {
+        setTimeout(() => {
+          (window as any).androidCBHook(JSON.stringify({
+            type: "inAppPurchase",
+            isSuccess: true,
+            transactionId: "android_tx_1",
+            receiptData: "android_receipt",
+          }));
+        }, 10);
+      }),
+      getAllPurchases: vi.fn(),
+    };
+
+    const { result } = renderHook(() => useInAppPurchases("11112222-3333-4444-5555-666677778888"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    let res: any;
+    await act(async () => {
+      res = await result.current.purchase("eterny_oro");
+    });
+
+    expect(res.ok).toBe(true);
+    expect((window as any).WebToNativeInterface.inAppPurchase).toHaveBeenCalledWith(
+      expect.stringContaining('"productType":"SUBS"'),
+    );
+    expect(invoke).toHaveBeenCalledWith("validate-purchase", expect.objectContaining({
+      body: expect.objectContaining({ platform: "android", productId: "eterny_oro" }),
+    }));
   });
 });
 
