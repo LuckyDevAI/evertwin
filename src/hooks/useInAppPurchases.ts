@@ -119,7 +119,7 @@ const detectPlatform = (): "android" | "ios" | "web" => {
   // bridge, so isNativeApp() can be false on the first render. We must still
   // expose the IAP UI on iOS so reviewers can see and trigger purchases.
   if (isIOSUA) return "ios";
-  if (isAndroidUA && isNativeApp()) return "android";
+  if (isAndroidUA && (isNativeApp() || !!(window as any).WebToNativeInterface)) return "android";
   return "web";
 };
 

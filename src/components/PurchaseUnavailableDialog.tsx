@@ -32,9 +32,9 @@ const REASON_HINT: Record<string, string> = {
   no_bridge:
     "Il modulo di pagamento non si è ancora caricato. Chiudi completamente l'app e riaprila, poi riprova.",
   timeout:
-    "L'App Store ha impiegato troppo tempo a rispondere. Verifica la connessione e riprova fra qualche istante.",
+    "Lo Store (App Store o Google Play) ha impiegato troppo tempo a rispondere. Verifica la connessione e riprova fra qualche istante.",
   store_error:
-    "L'App Store ha rifiutato l'acquisto. Può succedere in sandbox o se l'account non è abilitato agli acquisti. Riprova fra poco.",
+    "Lo Store ha rifiutato l'acquisto. Può succedere in sandbox o se l'account non è abilitato agli acquisti. Riprova fra poco.",
   validation_failed:
     "L'acquisto è stato registrato dallo Store ma il nostro server non è riuscito a confermarlo. Usa \"Ripristina acquisti\" oppure riprova.",
   validation_exception:
