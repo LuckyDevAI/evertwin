@@ -47,7 +47,57 @@ type NativePurchaseBridge = {
   getAllPurchases?: (params: { callback: (data: any) => void }) => void;
 };
 
+/**
+ * Android: la libreria WebToNative decide la piattaforma UNA sola volta al
+ * caricamento. Se l'interfaccia nativa `WebToNativeInterface` viene iniettata
+ * dopo, la libreria resta in modalità "WEBSITE" e `inAppPurchase` non fa
+ * nulla → timeout di 45s. Qui parliamo direttamente con l'interfaccia Android
+ * e installiamo noi l'hook di risposta.
+ */
+const androidCallbacks: Record<string, (data: any) => void> = {};
+const getAndroidInterface = (): any => {
+  const iface = typeof window !== "undefined" ? (window as any).WebToNativeInterface : null;
+  return iface && typeof iface.inAppPurchase === "function" ? iface : null;
+};
+const ensureAndroidHook = (iface: any) => {
+  if (iface.__gemelloHooked) return;
+  const previous = typeof iface.androidCBHook === "function" ? iface.androidCBHook : null;
+  iface.androidCBHook = (raw: any) => {
+    let data = raw;
+    try { data = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { /* ignore */ }
+    const cb = data?.type ? androidCallbacks[data.type] : undefined;
+    if (cb) {
+      delete androidCallbacks[data.type];
+      try { cb(data); } catch (e) { console.error("[IAP] android callback error", e); }
+    }
+    if (previous) { try { previous(raw); } catch { /* ignore */ } }
+  };
+  iface.__gemelloHooked = true;
+};
+const directAndroidBridge = (iface: any): NativePurchaseBridge => ({
+  inAppPurchase: (params: any) => {
+    ensureAndroidHook(iface);
+    androidCallbacks["inAppPurchase"] = params.callback;
+    iface.inAppPurchase(JSON.stringify({
+      action: "inAppPurchase",
+      productId: params.productId,
+      productType: params.productType,
+      isConsumable: !!params.isConsumable,
+    }));
+  },
+  getAllPurchases: typeof iface.getAllPurchases === "function"
+    ? (params) => {
+        ensureAndroidHook(iface);
+        androidCallbacks["purchaseList"] = params.callback;
+        iface.getAllPurchases(JSON.stringify({ action: "purchaseList" }));
+      }
+    : undefined,
+});
+
 const getNativeBridge = (): NativePurchaseBridge | null => {
+  const android = getAndroidInterface();
+  if (android) return directAndroidBridge(android);
+
   const bridge =
     (window as any).WTN ??
     (window as any).w2n ??
