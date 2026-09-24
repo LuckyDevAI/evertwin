@@ -306,6 +306,45 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          context: string | null
+          created_at: string
+          email: string
+          email_sent: boolean
+          id: string
+          ip: string | null
+          message: string
+          name: string
+          subject: string
+          target: string
+        }
+        Insert: {
+          context?: string | null
+          created_at?: string
+          email: string
+          email_sent?: boolean
+          id?: string
+          ip?: string | null
+          message: string
+          name: string
+          subject: string
+          target: string
+        }
+        Update: {
+          context?: string | null
+          created_at?: string
+          email?: string
+          email_sent?: boolean
+          id?: string
+          ip?: string | null
+          message?: string
+          name?: string
+          subject?: string
+          target?: string
+        }
+        Relationships: []
+      }
       documenti_gemello: {
         Row: {
           created_at: string

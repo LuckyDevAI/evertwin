@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import nodemailer from "npm:nodemailer@6.9.10";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -77,9 +78,26 @@ serve(async (req) => {
       );
     }
 
+    // Save every request in the database first (so nothing is lost if email fails)
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: saved, error: saveErr } = await admin
+      .from("contact_messages")
+      .insert({ target, name, email, subject, message, context: context || null, ip })
+      .select("id")
+      .single();
+    if (saveErr) console.error("contact_messages insert error:", saveErr.message);
+
     const smtpHost = Deno.env.get("SMTP_HOST");
     const smtpFrom = Deno.env.get("SMTP_FROM");
     if (!smtpHost || !smtpFrom) {
+      if (saved) {
+        return new Response(JSON.stringify({ success: true, saved: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify({ error: "Servizio email non configurato." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -110,15 +128,23 @@ serve(async (req) => {
       ${context ? `<hr /><p><strong>Conversazione con il gemello digitale:</strong></p><pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(context)}</pre>` : ""}
     `;
 
-    await transporter.sendMail({
-      from: smtpFrom,
-      to: RECIPIENTS[target],
-      replyTo: `${name} <${email}>`,
-      subject: `[${target === "support" ? "Assistenza" : "Contatti"}] ${subject}`,
-      html,
-    });
-
-    transporter.close();
+    try {
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: RECIPIENTS[target],
+        replyTo: `${name} <${email}>`,
+        subject: `[${target === "support" ? "Assistenza" : "Contatti"}] ${subject}`,
+        html,
+      });
+      if (saved) {
+        await admin.from("contact_messages").update({ email_sent: true }).eq("id", saved.id);
+      }
+    } catch (mailErr) {
+      console.error("SMTP error:", mailErr instanceof Error ? mailErr.message : mailErr);
+      if (!saved) throw mailErr;
+    } finally {
+      transporter.close();
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
