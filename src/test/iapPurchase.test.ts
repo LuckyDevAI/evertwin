@@ -140,6 +140,40 @@ describe("Acquisto in-app", () => {
       body: expect.objectContaining({ platform: "android", productId: "eterny_oro" }),
     }));
   });
+
+  it("riceve la risposta Android quando il bridge usa reqType", async () => {
+    Object.defineProperty(navigator, "userAgent", {
+      value: "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36",
+      configurable: true,
+    });
+    (window as any).WebToNativeInterface = {
+      getAndroidVersion: () => "15",
+      inAppPurchase: vi.fn(() => {
+        setTimeout(() => {
+          (window as any).androidCBHook(JSON.stringify({
+            reqType: "inAppPurchase",
+            isSuccess: true,
+            transactionId: "android_tx_req_type",
+            receiptData: "android_receipt",
+          }));
+        }, 10);
+      }),
+      getAllPurchases: vi.fn(),
+    };
+
+    const { result } = renderHook(() => useInAppPurchases("11112222-3333-4444-5555-666677778888"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    let res: any;
+    await act(async () => {
+      res = await result.current.purchase("eterny_oro");
+    });
+
+    expect(res.ok).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("validate-purchase", expect.objectContaining({
+      body: expect.objectContaining({ transactionId: "android_tx_req_type" }),
+    }));
+  });
 });
 
 describe("Ripristino acquisti", () => {
@@ -174,6 +208,48 @@ describe("Ripristino acquisti", () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("timeout");
     expect(result.current.restoring).toBe(false);
+  });
+
+  it("legge purchaseData nel formato restituito da Google Play", async () => {
+    Object.defineProperty(navigator, "userAgent", {
+      value: "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36",
+      configurable: true,
+    });
+    (window as any).WebToNativeInterface = {
+      getAndroidVersion: () => "15",
+      inAppPurchase: vi.fn(),
+      getAllPurchases: vi.fn(() => {
+        setTimeout(() => {
+          (window as any).androidCBHook(JSON.stringify({
+            reqType: "purchaseList",
+            isSuccess: true,
+            purchaseData: [{
+              productId: "eterny_oro",
+              purchaseToken: "play_purchase_token",
+              receiptData: "android_receipt",
+            }],
+          }));
+        }, 10);
+      }),
+    };
+
+    const { result } = renderHook(() => useInAppPurchases("11112222-3333-4444-5555-666677778888"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    let res: any;
+    await act(async () => {
+      res = await result.current.restorePurchases();
+    });
+
+    expect(res.ok).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("validate-purchase", expect.objectContaining({
+      body: expect.objectContaining({
+        platform: "android",
+        productId: "eterny_oro",
+        transactionId: "play_purchase_token",
+        restore: true,
+      }),
+    }));
   });
 
   it("segnala Store non raggiungibile se manca il bridge", async () => {
