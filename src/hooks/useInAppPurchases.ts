@@ -68,11 +68,26 @@ const ensureAndroidHook = (iface: any) => {
   const dispatch = (raw: any) => {
     let data = raw;
     try { data = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { /* ignore */ }
-    const callbackType = data?.type || data?.action;
+    // Android bridge responses are not identical across WebToNative builds:
+    // current builds use `type`, while older ones route callbacks through
+    // `reqType`. Match the vendor dispatcher and accept both.
+    const callbackType = data?.reqType || data?.type || data?.action;
     const cb = callbackType ? androidCallbacks[callbackType] : undefined;
     if (cb) {
       delete androidCallbacks[callbackType];
       try { cb(data); } catch (e) { console.error("[IAP] android callback error", e); }
+      return;
+    }
+
+    // Some Android wrapper versions omit the discriminator entirely. The
+    // official WebToNative dispatcher forwards such a response to every
+    // registered callback; mirror that behavior so the Store result is not
+    // discarded and left waiting until timeout.
+    if (!callbackType) {
+      Object.entries(androidCallbacks).forEach(([key, pendingCallback]) => {
+        delete androidCallbacks[key];
+        try { pendingCallback(data); } catch (e) { console.error("[IAP] android callback error", e); }
+      });
     }
   };
   const interfaceHook = (raw: any) => {
@@ -452,6 +467,8 @@ export const useInAppPurchases = (userId?: string) => {
 
             const rawPurchases = Array.isArray(data)
               ? data
+              : Array.isArray(data?.purchaseData)
+                ? data.purchaseData
               : Array.isArray(data?.purchases)
                 ? data.purchases
                 : data
