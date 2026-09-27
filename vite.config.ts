@@ -100,7 +100,7 @@ export default defineConfig(({ mode }) => ({
     prerenderPlugin(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
+      includeAssets: ["favicon.png", "pwa-icon-192.png", "pwa-icon-512.png"],
       selfDestroying: false,
       manifest: {
         name: "Gemello AGI – Preserva la Tua Identità per Sempre",
