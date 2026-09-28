@@ -15,10 +15,19 @@ export async function loadSTT() {
     const cfg = (await import("../config/voice-config.json")).default;
     const model = cfg.models.speechToText;
 
+    // Su mobile (telefoni/tablet) usiamo whisper-tiny: leggero e veloce.
+    // Su desktop usiamo whisper-base: più preciso, e PC/Mac reggono il peso.
+    const isMobileDevice =
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const modelId = isMobileDevice
+      ? model.modelId
+      : "onnx-community/whisper-base";
+
     const { pipeline } = await import("@huggingface/transformers");
     sttPipeline = await pipeline(
       "automatic-speech-recognition",
-      model.modelId,
+      modelId,
       {
         dtype: "q8",
         device: "wasm",
