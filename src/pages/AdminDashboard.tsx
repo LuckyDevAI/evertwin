@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
+import AdminElevenLabsUsage from "@/components/AdminElevenLabsUsage";
 
 
 interface UserProfile {
@@ -688,6 +689,7 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="stats" className="space-y-6">
+            <AdminElevenLabsUsage />
             {/* Distribuzione Piani */}
             <Card>
               <CardHeader>

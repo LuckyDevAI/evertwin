@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -92,6 +93,8 @@ serve(async (req) => {
       },
       body: formData,
     });
+
+    await logElevenLabsUsage({ userId: user.id, functionName: "clone-voice", kind: "clone", success: cloneResponse.ok });
 
     if (!cloneResponse.ok) {
       const errorText = await cloneResponse.text();
