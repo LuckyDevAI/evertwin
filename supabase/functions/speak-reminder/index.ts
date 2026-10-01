@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
@@ -130,6 +131,8 @@ serve(async (req) => {
         }),
       }
     );
+
+    await logElevenLabsUsage({ userId: targetUserId, functionName: "speak-reminder", characters: String(text).length, success: response.ok });
 
     if (!response.ok) {
       const errorText = await response.text();

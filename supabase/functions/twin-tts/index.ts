@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 
 // Allowlist of valid ElevenLabs voice IDs (20-char alphanumeric)
 const VOICE_ID_REGEX = /^[A-Za-z0-9]{20}$/;
@@ -106,6 +107,8 @@ serve(async (req) => {
         }),
       }
     );
+
+    await logElevenLabsUsage({ userId: userData.user.id, functionName: "twin-tts", characters: text.substring(0, 800).length, success: response.ok });
 
     if (!response.ok) {
       const errText = await response.text();
