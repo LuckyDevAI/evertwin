@@ -387,6 +387,36 @@ export type Database = {
         }
         Relationships: []
       }
+      elevenlabs_usage: {
+        Row: {
+          characters: number
+          created_at: string
+          function_name: string
+          id: string
+          kind: string
+          success: boolean
+          user_id: string | null
+        }
+        Insert: {
+          characters?: number
+          created_at?: string
+          function_name: string
+          id?: string
+          kind?: string
+          success?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          characters?: number
+          created_at?: string
+          function_name?: string
+          id?: string
+          kind?: string
+          success?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       encrypted_exports: {
         Row: {
           created_at: string
