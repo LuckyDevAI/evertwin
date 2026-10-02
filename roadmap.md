@@ -8,3 +8,4 @@
 6. **Paginazione World Alert** — il pulsante pagina successiva resta disponibile quando arrivano tutti i 10 articoli previsti. ✅
 7. **Interfaccia iOS Apple** — applicare alla sola app iOS la direzione Ultra Modern iOS Bento, con vetro scuro, Bebas Neue/Barlow, moduli dinamici e barra inferiore nativa. ✅
 8. **Nuova icona app** — usare l'emblema scelto, completare la circonferenza superiore e preparare la versione iOS su sfondo nero. ✅
+9. **Test tecnico Qwen 3 235B** — prova manuale e protetta tramite Hugging Face, senza cambiare le funzioni AI dell'app. ✅
