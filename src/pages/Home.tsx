@@ -69,6 +69,7 @@ const FAQChatbot = lazy(() => import("@/components/FAQChatbot"));
 const TipsManager = lazy(() => import("@/components/TipsManager"));
 const CareersManager = lazy(() => import("@/components/CareersManager"));
 const GestioneDocumentiDigitalTwin = lazy(() => import("@/components/GestioneDocumentiDigitalTwin").then(m => ({ default: m.GestioneDocumentiDigitalTwin })));
+const Cibus = lazy(() => import("@/components/cibus/Cibus").then(m => ({ default: m.Cibus })));
 const TranslatorManager = lazy(() => import("@/components/TranslatorManager"));
 const AgendaManager = lazy(() => import("@/components/AgendaManager"));
 const CalendarManager = lazy(() => import("@/components/CalendarManager"));
@@ -117,7 +118,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine";
+type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine";
 
 interface ProfileData {
   first_name: string | null;
@@ -467,7 +468,7 @@ const Home = () => {
   // Rows 4-5: 6 most-frequently used
   const FAV_LABEL_TO_TAB: Record<string, string> = {
     "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
-    "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery",
+    "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Cibus": "cibus",
     "Storie": "stories", "Timer": "timer", "World Alert": "news", "Foto": "photo", "Video": "video",
     "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
     "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
@@ -692,6 +693,7 @@ const Home = () => {
     : tab === "faq" ? <FAQChatbot />
     : tab === "tips" ? <TipsManager />
     : tab === "documenti" ? <GestioneDocumentiDigitalTwin />
+    : tab === "cibus" ? <Cibus />
     : tab === "careers" ? <CareersManager />
     : tab === "translator" ? <TranslatorManager />
     : tab === "agenda" ? <AgendaManager />

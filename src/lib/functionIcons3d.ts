@@ -41,6 +41,7 @@ import aviEProleAsset from "@/assets/icons3d/avi-e-prole-3d-v2.png.asset.json";
 import temaAsset from "@/assets/icons3d/tema.png.asset.json";
 import timeMachineAsset from "@/assets/icons3d/time-machine-3d.jpg.asset.json";
 import documenti3dAsset from "@/assets/icons3d/documenti-3d.jpg.asset.json";
+import cibus3dAsset from "@/assets/icons3d/cibus-3d.jpg.asset.json";
 
 export const functionIcons3d: Record<string, string> = {
   // Giochi
@@ -86,6 +87,7 @@ export const functionIcons3d: Record<string, string> = {
   "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Documenti": documenti3dAsset.url,
+  "Cibus": cibus3dAsset.url,
   "Avi e Prole": aviEProleAsset.url,
   "Tema": temaAsset.url,
 };
