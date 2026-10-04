@@ -48,3 +48,21 @@ export function scoreLabel(s: number) {
   if (s >= 25) return { text: "Mediocre", cls: "bg-[rgb(255,130,0)]" };
   return { text: "Da evitare", cls: "bg-[rgb(255,5,3)]" };
 }
+
+export function scoreColor(s: number) {
+  if (s >= 75) return "rgb(5,200,3)";
+  if (s >= 50) return "rgb(230,200,0)";
+  if (s >= 25) return "rgb(255,130,0)";
+  return "rgb(255,5,3)";
+}
+
+export function timeAgo(ts: number, now = Date.now()) {
+  const m = Math.floor((now - ts) / 60000);
+  if (m < 1) return "Adesso";
+  if (m < 60) return `${m} min fa`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return h === 1 ? "1 ora fa" : `${h} ore fa`;
+  const d = Math.floor(h / 24);
+  if (d === 1) return "Ieri";
+  return `${d} giorni fa`;
+}
