@@ -1,68 +1,99 @@
 import { useCallback, useEffect, useState } from "react";
-import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple } from "lucide-react";
+import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple, ShoppingCart, History, Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BarcodeScanner } from "./BarcodeScanner";
-import { fetchProduct, scoreLabel, type CibusProduct } from "@/lib/cibus";
+import { fetchProduct, scoreLabel, scoreColor, timeAgo, type CibusProduct } from "@/lib/cibus";
 
-interface Scan { id: string; ean: string; name: string | null; brand: string | null; image_url: string | null; score: number | null; }
+interface Scan { id: string; ean: string; name: string | null; brand: string | null; image_url: string | null; score: number | null; created_at: string; }
+interface Grocery { id: string; name: string; is_bought: boolean; }
+type Tab = "scan" | "history" | "list";
 
-function ProductCard({ product }: { product: CibusProduct }) {
-  const l = scoreLabel(product.score);
-  const row = (icon: JSX.Element, label: string, value: number, detail: string) => (
-    <div className="flex items-center gap-3 py-2 border-t border-border">
-      {icon}
-      <div className="flex-1">
-        <p className="font-medium">{label}</p>
-        <p className="text-xs text-muted-foreground">{detail}</p>
+function ScoreRing({ score }: { score: number }) {
+  const r = 52, c = 2 * Math.PI * r;
+  return (
+    <div className="relative h-32 w-32 mx-auto">
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="hsl(var(--muted))" strokeWidth="10" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke={scoreColor(score)} strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-4xl font-bold">{score}</span>
+        <span className="text-xs text-muted-foreground">/100</span>
       </div>
-      <span className={`h-3 w-3 rounded-full ${scoreLabel(value).cls}`} />
     </div>
   );
+}
+
+function Bar({ icon, label, weight, value, detail }: { icon: JSX.Element; label: string; weight: string; value: number; detail: string }) {
+  return (
+    <div className="space-y-1 py-2 border-t border-border">
+      <div className="flex items-center gap-2">
+        {icon}
+        <span className="font-medium flex-1">{label} <span className="text-xs text-muted-foreground">({weight})</span></span>
+        <span className="text-sm font-bold">{value}</span>
+      </div>
+      <div className="h-2 rounded-full bg-muted overflow-hidden">
+        <div className="h-full rounded-full" style={{ width: `${value}%`, background: scoreColor(value) }} />
+      </div>
+      <p className="text-xs text-muted-foreground">{detail}</p>
+    </div>
+  );
+}
+
+function ProductCard({ product, onAdd }: { product: CibusProduct; onAdd: () => void }) {
+  const l = scoreLabel(product.score);
   return (
     <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
-      <div className="flex gap-4">
+      <div className="flex gap-3 items-center">
         {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.name} loading="lazy" width={80} height={80} className="h-20 w-20 rounded-xl object-contain bg-background" />
-        ) : <div className="h-20 w-20 rounded-xl bg-muted" />}
-        <div className="flex-1 min-w-0">
+          <img src={product.imageUrl} alt={product.name} loading="lazy" width={64} height={64} className="h-16 w-16 rounded-xl object-contain bg-background" />
+        ) : <div className="h-16 w-16 rounded-xl bg-muted" />}
+        <div className="min-w-0">
           <h3 className="font-bold text-lg leading-tight">{product.name}</h3>
           <p className="text-sm text-muted-foreground">{product.brand}</p>
-          <div className="flex items-center gap-2 mt-2">
-            <span className={`h-4 w-4 rounded-full ${l.cls}`} />
-            <span className="font-bold text-xl">{product.score}/100</span>
-            <span className="text-sm text-muted-foreground">{l.text}</span>
-          </div>
         </div>
       </div>
-      {row(<Apple className="h-5 w-5" />, "Nutrizione", product.nutrition, product.nutriscore ? `Nutri-Score ${product.nutriscore}` : "Nutri-Score non disponibile")}
-      {row(<FlaskConical className="h-5 w-5" />, "Additivi", product.additives, `${product.additivesCount} additivi`)}
-      {row(<Leaf className="h-5 w-5" />, "Biologico", product.organic, product.organic ? "Certificato bio" : "Non bio")}
+      <ScoreRing score={product.score} />
+      <p className="text-center font-bold text-lg" style={{ color: scoreColor(product.score) }}>{l.text}</p>
+      <Bar icon={<Apple className="h-5 w-5" />} label="Nutrizione" weight="60%" value={product.nutrition} detail={product.nutriscore ? `Nutri-Score ${product.nutriscore}` : "Nutri-Score non disponibile"} />
+      <Bar icon={<FlaskConical className="h-5 w-5" />} label="Additivi" weight="30%" value={product.additives} detail={`${product.additivesCount} additivi`} />
+      <Bar icon={<Leaf className="h-5 w-5" />} label="Biologico" weight="10%" value={product.organic} detail={product.organic ? "Certificato bio" : "Non bio"} />
+      <Button className="w-full h-12" variant="secondary" onClick={onAdd}><ShoppingCart className="h-5 w-5 mr-2" /> Aggiungi alla spesa</Button>
       <p className="text-[11px] text-muted-foreground">Dati: Open Food Facts. Solo informazioni sul prodotto, non consigli medici.</p>
     </div>
   );
 }
 
 export function Cibus() {
+  const [tab, setTab] = useState<Tab>("scan");
   const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState("");
   const [loading, setLoading] = useState(false);
   const [product, setProduct] = useState<CibusProduct | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [history, setHistory] = useState<Scan[]>([]);
+  const [list, setList] = useState<Grocery[]>([]);
+  const [newItem, setNewItem] = useState("");
 
   const loadHistory = useCallback(async () => {
-    const { data } = await supabase.from("cibus_scans").select("id,ean,name,brand,image_url,score")
-      .eq("is_deleted", false).order("created_at", { ascending: false }).limit(20);
+    const { data } = await supabase.from("cibus_scans").select("id,ean,name,brand,image_url,score,created_at")
+      .eq("is_deleted", false).order("created_at", { ascending: false }).limit(50);
     setHistory((data as Scan[]) || []);
   }, []);
+  const loadList = useCallback(async () => {
+    const { data } = await supabase.from("grocery_items").select("id,name,is_bought")
+      .eq("is_deleted", false).order("created_at", { ascending: false });
+    setList((data as Grocery[]) || []);
+  }, []);
 
-  useEffect(() => { loadHistory(); }, [loadHistory]);
+  useEffect(() => { loadHistory(); loadList(); }, [loadHistory, loadList]);
 
   const lookup = useCallback(async (ean: string) => {
-    setScanning(false);
+    setScanning(false); setTab("scan");
     setLoading(true); setNotFound(false); setProduct(null);
     try {
       const p = await fetchProduct(ean.trim());
@@ -78,10 +109,34 @@ export function Cibus() {
     } finally { setLoading(false); }
   }, [loadHistory]);
 
-  const remove = async (id: string) => {
-    await supabase.from("cibus_scans").update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq("id", id);
-    setHistory((h) => h.filter((x) => x.id !== id));
+  const addToList = async (name: string) => {
+    const n = name.trim(); if (!n) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { toast.error("Accedi per salvare la spesa."); return; }
+    const { error } = await supabase.from("grocery_items").insert({ user_id: user.id, name: n });
+    if (error) { toast.error("Impossibile aggiungere."); return; }
+    toast.success("Aggiunto alla spesa");
+    loadList();
   };
+
+  const toggle = async (g: Grocery) => {
+    setList((l) => l.map((x) => x.id === g.id ? { ...x, is_bought: !x.is_bought } : x));
+    await supabase.from("grocery_items").update({ is_bought: !g.is_bought }).eq("id", g.id);
+  };
+  const removeItem = async (id: string) => {
+    setList((l) => l.filter((x) => x.id !== id));
+    await supabase.from("grocery_items").update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq("id", id);
+  };
+  const removeScan = async (id: string) => {
+    setHistory((h) => h.filter((x) => x.id !== id));
+    await supabase.from("cibus_scans").update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq("id", id);
+  };
+
+  const tabs: { id: Tab; label: string; icon: JSX.Element }[] = [
+    { id: "scan", label: "Scanner", icon: <ScanBarcode className="h-5 w-5" /> },
+    { id: "history", label: "Cronologia", icon: <History className="h-5 w-5" /> },
+    { id: "list", label: "Spesa", icon: <ShoppingCart className="h-5 w-5" /> },
+  ];
 
   return (
     <div className="space-y-5 max-w-lg mx-auto">
@@ -90,40 +145,70 @@ export function Cibus() {
         <p className="text-sm text-muted-foreground">Scansiona il codice a barre di un alimento e scopri quanto è buono.</p>
       </div>
 
-      {scanning ? (
-        <div className="space-y-2">
-          <BarcodeScanner onScanSuccess={lookup} />
-          <Button variant="outline" className="w-full" onClick={() => setScanning(false)}>Annulla</Button>
-        </div>
-      ) : (
-        <Button size="lg" className="w-full h-14 text-lg" onClick={() => setScanning(true)}>
-          <ScanBarcode className="h-6 w-6 mr-2" /> Scansiona
-        </Button>
+      <div className="grid grid-cols-3 gap-2">
+        {tabs.map((t) => (
+          <Button key={t.id} variant={tab === t.id ? "default" : "outline"} className="h-12 flex-col gap-0 text-xs" onClick={() => setTab(t.id)}>
+            {t.icon}{t.label}
+          </Button>
+        ))}
+      </div>
+
+      {tab === "scan" && (
+        <>
+          {scanning ? (
+            <div className="space-y-2">
+              <BarcodeScanner onScanSuccess={lookup} />
+              <Button variant="outline" className="w-full" onClick={() => setScanning(false)}>Annulla</Button>
+            </div>
+          ) : (
+            <Button size="lg" className="w-full h-14 text-lg" onClick={() => setScanning(true)}>
+              <ScanBarcode className="h-6 w-6 mr-2" /> Scansiona
+            </Button>
+          )}
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
+            <Input inputMode="numeric" placeholder="Oppure scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
+            <Button type="submit" variant="secondary" aria-label="Cerca"><Search className="h-5 w-5" /></Button>
+          </form>
+          {loading && <div className="flex justify-center py-6"><Loader2 className="h-8 w-8 animate-spin" /></div>}
+          {notFound && <p className="text-center text-muted-foreground">Prodotto non trovato. Riprova o controlla il codice.</p>}
+          {product && <ProductCard product={product} onAdd={() => addToList(`${product.name}${product.brand ? ` (${product.brand})` : ""}`)} />}
+        </>
       )}
 
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
-        <Input inputMode="numeric" placeholder="Oppure scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
-        <Button type="submit" variant="secondary" aria-label="Cerca"><Search className="h-5 w-5" /></Button>
-      </form>
-
-      {loading && <div className="flex justify-center py-6"><Loader2 className="h-8 w-8 animate-spin" /></div>}
-      {notFound && <p className="text-center text-muted-foreground">Prodotto non trovato. Riprova o controlla il codice.</p>}
-      {product && <ProductCard product={product} />}
-
-      {history.length > 0 && (
+      {tab === "history" && (
         <div className="space-y-2">
-          <h3 className="font-semibold">Ultimi prodotti</h3>
+          {history.length === 0 && <p className="text-center text-muted-foreground py-6">Nessuna scansione ancora.</p>}
           {history.map((s) => (
             <div key={s.id} className="flex items-center gap-3 rounded-xl bg-card border border-border p-2">
               <button className="flex flex-1 items-center gap-3 min-w-0 text-left" onClick={() => lookup(s.ean)}>
                 {s.image_url ? <img src={s.image_url} alt="" loading="lazy" width={40} height={40} className="h-10 w-10 rounded-lg object-contain bg-background" /> : <div className="h-10 w-10 rounded-lg bg-muted" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{s.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{s.brand}</p>
+                  <p className="truncate text-xs text-muted-foreground">{s.brand} · {timeAgo(new Date(s.created_at).getTime())}</p>
                 </div>
-                {s.score !== null && <span className={`text-xs font-bold rounded-full px-2 py-0.5 text-white ${scoreLabel(s.score).cls}`}>{s.score}</span>}
+                {s.score !== null && <span className="text-xs font-bold rounded-full px-2 py-0.5 text-background" style={{ background: scoreColor(s.score) }}>{s.score}</span>}
               </button>
-              <Button size="icon" variant="ghost" aria-label="Elimina" onClick={() => remove(s.id)}><Trash2 className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Elimina" onClick={() => removeScan(s.id)}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "list" && (
+        <div className="space-y-2">
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addToList(newItem); setNewItem(""); }}>
+            <Input placeholder="Aggiungi un prodotto" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
+            <Button type="submit" variant="secondary" aria-label="Aggiungi"><Plus className="h-5 w-5" /></Button>
+          </form>
+          {list.length === 0 && <p className="text-center text-muted-foreground py-6">La lista della spesa è vuota.</p>}
+          {list.map((g) => (
+            <div key={g.id} className="flex items-center gap-3 rounded-xl bg-card border border-border p-3">
+              <button aria-label="Segna come comprato" onClick={() => toggle(g)}
+                className={`h-7 w-7 rounded-lg border-2 flex items-center justify-center ${g.is_bought ? "bg-primary border-primary text-primary-foreground" : "border-border"}`}>
+                {g.is_bought && <Check className="h-4 w-4" />}
+              </button>
+              <span className={`flex-1 ${g.is_bought ? "line-through text-muted-foreground" : ""}`}>{g.name}</span>
+              <Button size="icon" variant="ghost" aria-label="Elimina" onClick={() => removeItem(g.id)}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
         </div>
