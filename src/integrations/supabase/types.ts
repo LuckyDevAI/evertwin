@@ -306,6 +306,48 @@ export type Database = {
         }
         Relationships: []
       }
+      cibus_scans: {
+        Row: {
+          brand: string | null
+          created_at: string
+          deleted_at: string | null
+          ean: string
+          id: string
+          image_url: string | null
+          is_deleted: boolean
+          name: string | null
+          score: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          ean: string
+          id?: string
+          image_url?: string | null
+          is_deleted?: boolean
+          name?: string | null
+          score?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          ean?: string
+          id?: string
+          image_url?: string | null
+          is_deleted?: boolean
+          name?: string | null
+          score?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           context: string | null
