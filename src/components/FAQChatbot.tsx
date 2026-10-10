@@ -283,7 +283,7 @@ const FAQChatbot = () => {
           <DialogHeader>
             <DialogTitle>Scrivi all'assistenza</DialogTitle>
             <DialogDescription>
-              Il messaggio arriva a support@evertwin.ai con la conversazione appena fatta, così non devi ripetere tutto.
+              Il messaggio arriva a support@mailcripty.com con la conversazione appena fatta, così non devi ripetere tutto.
             </DialogDescription>
           </DialogHeader>
           <ContactForm
