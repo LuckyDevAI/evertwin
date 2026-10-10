@@ -201,13 +201,26 @@ export function Cibus() {
             <Button type="submit" variant="secondary" aria-label="Aggiungi"><Plus className="h-5 w-5" /></Button>
           </form>
           {list.length === 0 && <p className="text-center text-muted-foreground py-6">La lista della spesa è vuota.</p>}
-          {list.map((g) => (
-            <div key={g.id} className="flex items-center gap-3 rounded-xl bg-card border border-border p-3">
-              <button aria-label="Segna come comprato" onClick={() => toggle(g)}
-                className={`h-7 w-7 rounded-lg border-2 flex items-center justify-center ${g.is_bought ? "bg-primary border-primary text-primary-foreground" : "border-border"}`}>
-                {g.is_bought && <Check className="h-4 w-4" />}
-              </button>
-              <span className={`flex-1 ${g.is_bought ? "line-through text-muted-foreground" : ""}`}>{g.name}</span>
+          {list.filter((g) => !g.is_bought).map((g) => (
+            <div key={g.id} className="flex items-center gap-2 rounded-xl bg-card border border-border p-3">
+              <span className="flex-1 min-w-0 truncate">{g.name}</span>
+              <Button size="sm" className="h-9 gap-1" onClick={() => toggle(g)}>
+                <Check className="h-4 w-4" /> Acquistato
+              </Button>
+              <Button size="icon" variant="ghost" aria-label="Elimina" onClick={() => removeItem(g.id)}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+          {list.some((g) => g.is_bought) && (
+            <p className="pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Acquistati ({list.filter((g) => g.is_bought).length})
+            </p>
+          )}
+          {list.filter((g) => g.is_bought).map((g) => (
+            <div key={g.id} className="flex items-center gap-2 rounded-xl bg-muted/30 border border-border p-3">
+              <span className="flex-1 min-w-0 truncate text-muted-foreground">{g.name}</span>
+              <Button size="sm" variant="outline" className="h-9 gap-1" onClick={() => toggle(g)}>
+                <Plus className="h-4 w-4" /> Da comprare
+              </Button>
               <Button size="icon" variant="ghost" aria-label="Elimina" onClick={() => removeItem(g.id)}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
