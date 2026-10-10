@@ -142,7 +142,7 @@ const ContactForm = ({
         <span className="ml-2">{sending ? "Invio in corso..." : "Invia messaggio"}</span>
       </Button>
       <p className="text-xs text-muted-foreground">
-        Il messaggio arriva a {target === "support" ? "support@evertwin.ai" : "info@evertwin.ai"}.
+        Il messaggio arriva a {target === "support" ? "support@evertwin.ai" : "info@mailcripty.com"}.
       </p>
     </form>
   );
