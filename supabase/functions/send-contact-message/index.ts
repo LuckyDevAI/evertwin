@@ -10,7 +10,7 @@ const corsHeaders = {
 
 const RECIPIENTS: Record<string, string> = {
   info: "info@mailcripty.com",
-  support: "support@evertwin.ai",
+  support: "support@mailcripty.com",
 };
 
 // Simple in-memory rate limit: max 3 messages / 10 minutes per key

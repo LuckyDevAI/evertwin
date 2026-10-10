@@ -130,7 +130,7 @@ const DataDeletionPage = () => {
         </div>
 
         <div className="mt-10 text-center text-sm text-muted-foreground">
-          Hai bisogno di aiuto? Scrivi a <a href="mailto:support@evertwin.ai" className="text-primary hover:underline">support@evertwin.ai</a>
+          Hai bisogno di aiuto? Scrivi a <a href="mailto:support@mailcripty.com" className="text-primary hover:underline">support@mailcripty.com</a>
         </div>
       </main>
       <Footer />
