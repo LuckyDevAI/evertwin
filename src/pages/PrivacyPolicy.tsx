@@ -13,7 +13,7 @@ const PrivacyPolicy = () => {
         <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">1. Titolare del Trattamento</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Il Titolare del trattamento dei dati personali è <strong>E.T. – Eterny Twin</strong>, con sede operativa in Italia, contattabile all'indirizzo email: <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>.
+            Il Titolare del trattamento dei dati personali è <strong>E.T. – Eterny Twin</strong>, con sede operativa in Italia, contattabile all'indirizzo email: <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a>.
           </p>
         </section>
 
@@ -144,7 +144,7 @@ const PrivacyPolicy = () => {
             <li><strong>Processo decisionale automatizzato</strong> – non essere soggetto a decisioni basate esclusivamente su trattamento automatizzato (Art. 22)</li>
           </ul>
           <p className="text-muted-foreground leading-relaxed">
-            Per esercitare i propri diritti: <a href="mailto:info@evertwin.ai" className="text-primary hover:underline">info@evertwin.ai</a>. Risposta entro 30 giorni.
+            Per esercitare i propri diritti: <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a>. Risposta entro 30 giorni.
           </p>
         </section>
 

@@ -117,7 +117,7 @@ const it: EulaContent = {
       title: "12. Contatti",
       body: `<p>Per qualsiasi domanda relativa al presente EULA:</p>
       <ul class="list-disc list-inside space-y-1 ml-4">
-        <li>Email: <a href="mailto:info@evertwin.ai" class="text-primary hover:underline">info@evertwin.ai</a></li>
+        <li>Email: <a href="mailto:info@mailcripty.com" class="text-primary hover:underline">info@mailcripty.com</a></li>
         <li>Sito web: <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a></li>
         <li>Indirizzo: E.T. – Eterny Twin, Italia (indirizzo postale completo su richiesta)</li>
       </ul>`,
@@ -140,7 +140,7 @@ const it: EulaContent = {
       <h3 class="text-base font-medium mt-3">13.7 Conformità Legale</h3>
       <p>L'Utente dichiara di non risiedere in paesi soggetti a embargo USA e di non essere incluso in liste governative USA di soggetti proibiti (SDN List).</p>
       <h3 class="text-base font-medium mt-3">13.8 Sviluppatore</h3>
-      <p>E.T. – Eterny Twin — <a href="mailto:info@evertwin.ai" class="text-primary hover:underline">info@evertwin.ai</a> — <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta.</p>
+      <p>E.T. – Eterny Twin — <a href="mailto:info@mailcripty.com" class="text-primary hover:underline">info@mailcripty.com</a> — <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta.</p>
       <h3 class="text-base font-medium mt-3">13.9 Termini di Terze Parti</h3>
       <p>L'Utente si impegna a rispettare i termini di terze parti applicabili (es. operatore mobile, piani dati).</p>
       <h3 class="text-base font-medium mt-3">13.10 Beneficiario Terzo</h3>
@@ -248,7 +248,7 @@ const en: EulaContent = {
       title: "12. Contact",
       body: `<p>For any questions regarding this EULA:</p>
       <ul class="list-disc list-inside space-y-1 ml-4">
-        <li>Email: <a href="mailto:info@evertwin.ai" class="text-primary hover:underline">info@evertwin.ai</a></li>
+        <li>Email: <a href="mailto:info@mailcripty.com" class="text-primary hover:underline">info@mailcripty.com</a></li>
         <li>Website: <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a></li>
         <li>Address: E.T. – Eterny Twin, Italy (full postal address available upon request)</li>
       </ul>`,
@@ -271,7 +271,7 @@ const en: EulaContent = {
       <h3 class="text-base font-medium mt-3">13.7 Legal Compliance</h3>
       <p>The User represents not being located in any U.S. embargoed country and not being listed on any U.S. Government prohibited parties list (SDN List).</p>
       <h3 class="text-base font-medium mt-3">13.8 Developer</h3>
-      <p>E.T. – Eterny Twin — <a href="mailto:info@evertwin.ai" class="text-primary hover:underline">info@evertwin.ai</a> — <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a>. Full postal address upon request.</p>
+      <p>E.T. – Eterny Twin — <a href="mailto:info@mailcripty.com" class="text-primary hover:underline">info@mailcripty.com</a> — <a href="https://gemellodigitale.io" class="text-primary hover:underline">gemellodigitale.io</a>. Full postal address upon request.</p>
       <h3 class="text-base font-medium mt-3">13.9 Third Party Terms</h3>
       <p>The User must comply with applicable third party terms (e.g. wireless carrier, data plans).</p>
       <h3 class="text-base font-medium mt-3">13.10 Third Party Beneficiary</h3>

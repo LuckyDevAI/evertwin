@@ -9,7 +9,7 @@ const corsHeaders = {
 };
 
 const RECIPIENTS: Record<string, string> = {
-  info: "info@evertwin.ai",
+  info: "info@mailcripty.com",
   support: "support@evertwin.ai",
 };
 

@@ -23,13 +23,13 @@ const Contact = () => {
             "@type": "Organization",
             name: "E.T. – Eterny Twin",
             url: "https://gemellodigitale.io",
-            email: "info@evertwin.ai",
+            email: "info@mailcripty.com",
             areaServed: "IT",
             contactPoint: [
               {
                 "@type": "ContactPoint",
                 contactType: "customer support",
-                email: "info@evertwin.ai",
+                email: "info@mailcripty.com",
                 availableLanguage: ["it", "en"],
               },
             ],
@@ -56,7 +56,7 @@ const Contact = () => {
             <div>
               <h2 className="text-lg font-semibold">Scrivici dal modulo</h2>
               <p className="text-muted-foreground text-sm">
-                Compila i campi: riceviamo il messaggio a info@evertwin.ai e ti rispondiamo via email.
+                Compila i campi: riceviamo il messaggio a info@mailcripty.com e ti rispondiamo via email.
               </p>
             </div>
             <ContactForm target="info" />
