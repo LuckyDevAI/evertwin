@@ -88,8 +88,8 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     const nativeReady = isNative ? hasNativePasskeySupport() : false;
     setNativePasskeyReady(nativeReady);
     if (isNativeIOS) {
-      // WebAuthn nella WebView iOS fallisce: solo il bridge nativo è valido.
-      setPasskeyAvailable(nativeReady);
+      // Bridge nativo o WebAuthn della WebView (iOS 16+).
+      setPasskeyAvailable(nativeReady || browserSupportsWebAuthn());
       return;
     }
     // Mostra il pulsante ogni volta che il browser supporta WebAuthn
@@ -225,8 +225,9 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
   // Reset socialLoading when auth state changes (OAuth return)
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN') {
+        if (session?.user?.email) localStorage.setItem("eterny_last_email", session.user.email);
         recordSessionStart();
         setSocialLoading(null);
         onSuccess?.();
@@ -346,7 +347,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     // Try to use saved email if field is empty
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
     if (!biometricEmail) {
-      toast.error("Inserisci la tua email per l'accesso rapido");
+      toast.error("Inserisci la tua email qui sotto, poi tocca di nuovo \"Accedi con passkey\"");
+      const el = document.querySelectorAll<HTMLInputElement>('input[type="email"]')[0] ?? null;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus();
       return;
     }
 

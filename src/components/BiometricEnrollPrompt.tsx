@@ -28,8 +28,7 @@ const BiometricEnrollPrompt = () => {
     const check = async () => {
       // iOS nativo escluso: il wrapper WebToNative non espone il bridge Passkey
       // e WebAuthn nella WebView fallisce sempre.
-      const nativePasskey = hasNativePasskeySupport();
-      if (isNativeApp() && isIOSDevice() && !nativePasskey) return;
+      void hasNativePasskeySupport; void isNativeApp; void isIOSDevice;
 
       // Web desktop (Windows Hello / Touch ID) + mobile browser + Android nativo
       const supported = await isPlatformAuthenticatorAvailable();
