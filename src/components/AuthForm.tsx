@@ -348,7 +348,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
     if (!biometricEmail) {
       toast.error("Inserisci la tua email qui sotto, poi tocca di nuovo \"Accedi con passkey\"");
-      const el = document.getElementById("email") as HTMLInputElement | null;
+      const el = document.querySelectorAll<HTMLInputElement>('input[type="email"]')[0] ?? null;
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus();
       return;
