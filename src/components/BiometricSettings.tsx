@@ -26,9 +26,9 @@ const BiometricSettings = () => {
     // WebToNative iOS currently does not expose a native Passkey bridge,
     // so WebAuthn in iOS WebView fails. Hide this section entirely on
     // iOS native without the bridge to avoid misleading biometric labels.
-    const unsupported = isNativeApp() && isIOSDevice() && !native;
-    setIosNativeWithoutBridge(unsupported);
-    setSupported(!unsupported && (native || browserSupportsWebAuthn()));
+    // iOS WKWebView (iOS 16+) supports WebAuthn: always show the section.
+    setIosNativeWithoutBridge(false);
+    setSupported(native || browserSupportsWebAuthn());
     loadCredentials();
   }, []);
 
