@@ -8,6 +8,13 @@
       "when": 1791639616591,
       "tag": "0000_auto_admin_amministra",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791898280030,
+      "tag": "0001_create_cassaforte",
+      "breakpoints": true
     }
   ]
 }

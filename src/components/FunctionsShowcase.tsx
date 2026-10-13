@@ -67,6 +67,7 @@ const labelToTab: Record<string, string> = {
   "Abbonamento": "profile",
   "Eredi": "heirs",
   "Documenti": "documenti",
+  "Cassaforte": "cassaforte",
   "Lavora con noi": "careers",
   "Lingua": "language",
   "Profilo": "profile",
@@ -196,6 +197,7 @@ const categories: Category[] = [
       
       { icon: <Shield className="h-6 w-6" />, label: "Eredi" },
       { icon: <IdCard className="h-6 w-6" />, label: "Documenti" },
+      { icon: <Shield className="h-6 w-6" />, label: "Cassaforte" },
       { icon: <Briefcase className="h-6 w-6" />, label: "Lavora con noi" },
       { icon: <Globe className="h-6 w-6" />, label: "Lingua" },
       { icon: <User className="h-6 w-6" />, label: "Profilo" },
