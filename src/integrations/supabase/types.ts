@@ -282,6 +282,42 @@ export type Database = {
         }
         Relationships: []
       }
+      cassaforte_items: {
+        Row: {
+          created_at: string
+          id: string
+          iv: string
+          kind: string
+          payload: string
+          size_bytes: number
+          storage_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          iv: string
+          kind?: string
+          payload: string
+          size_bytes?: number
+          storage_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          iv?: string
+          kind?: string
+          payload?: string
+          size_bytes?: number
+          storage_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           color: string
