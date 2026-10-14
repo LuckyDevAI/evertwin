@@ -108,7 +108,7 @@ const BiometricSettings = () => {
 
   if (iosNativeWithoutBridge) return null;
 
-  if (!supported) {
+  if (!supported && !nativeBioSupported) {
     return (
       <div className="p-4 rounded-lg bg-secondary/50 border border-border text-sm text-muted-foreground">
         <Fingerprint className="h-5 w-5 mb-2" />
@@ -134,6 +134,36 @@ const BiometricSettings = () => {
           </div>
         )}
       </div>
+
+      {nativeBioSupported && (
+        <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
+          <div className="flex items-center gap-3">
+            <Fingerprint className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-sm font-medium">Sblocco con Face ID / impronta</p>
+              <p className="text-xs text-muted-foreground">
+                {nativeBioEnabled
+                  ? "Attivo: al prossimo accesso basterà il riconoscimento biometrico"
+                  : "Attivalo per entrare nell'app senza password"}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant={nativeBioEnabled ? "outline" : "default"}
+            size="sm"
+            onClick={handleToggleNativeBio}
+            disabled={nativeBioBusy}
+          >
+            {nativeBioBusy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : nativeBioEnabled ? (
+              "Disattiva"
+            ) : (
+              "Attiva"
+            )}
+          </Button>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center p-4">
