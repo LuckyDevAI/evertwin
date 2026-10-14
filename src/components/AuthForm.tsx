@@ -548,9 +548,38 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       ) : (
         <>
 
+      {/* Face ID / impronta nativa (WTN.Biometric): appare dopo il primo
+          login con password, quando l'utente ha attivato lo sblocco biometrico. */}
+      {isLogin && nativeBioReady && (
+        <div className="mb-6 space-y-2">
+          <Button
+            type="button"
+            variant="glow"
+            className="w-full h-12"
+            onClick={handleNativeBioLogin}
+            disabled={loading || socialLoading !== null || biometricLoading}
+          >
+            {biometricLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <Fingerprint className="h-5 w-5 mr-2" />
+            )}
+            Accedi con Face ID
+          </Button>
+          <div className="relative pt-2">
+            <div className="absolute inset-0 flex items-center pt-2">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">oppure</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Passkey: metodo di accesso predefinito quando disponibile.
           Web desktop/mobile + native (bridge WebToNative, iOS incluso se esposto). */}
-      {isLogin && (passkeyAvailable || nativePasskeyReady) && (
+      {isLogin && !nativeBioReady && (passkeyAvailable || nativePasskeyReady) && (
         <div className="mb-6 space-y-2">
           <Button
             type="button"
