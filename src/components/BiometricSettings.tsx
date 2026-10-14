@@ -10,6 +10,13 @@ import {
   deleteBiometricCredential,
 } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
+import {
+  hasNativeBiometricSupport,
+  isNativeBiometricEnabled,
+  saveNativeBiometricSecret,
+  deleteNativeBiometricSecret,
+} from "@/lib/nativeBiometric";
+import { supabase } from "@/integrations/supabase/client";
 import { isNativeApp, isIOSDevice } from "@/hooks/useIsNativeApp";
 
 const BiometricSettings = () => {
@@ -19,6 +26,9 @@ const BiometricSettings = () => {
   const [credentials, setCredentials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
+  const [nativeBioSupported] = useState(() => hasNativeBiometricSupport());
+  const [nativeBioEnabled, setNativeBioEnabled] = useState(() => isNativeBiometricEnabled());
+  const [nativeBioBusy, setNativeBioBusy] = useState(false);
 
   useEffect(() => {
     const native = hasNativePasskeySupport();
