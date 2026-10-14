@@ -1,3 +1,4 @@
+import { biometricAwareSignOut } from "@/lib/nativeBiometric";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
@@ -132,7 +133,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
   }, [user]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await biometricAwareSignOut(supabase);
     setUser(null);
   };
 
