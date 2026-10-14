@@ -81,6 +81,31 @@ const BiometricSettings = () => {
     }
   };
 
+  const handleToggleNativeBio = async () => {
+    setNativeBioBusy(true);
+    try {
+      if (nativeBioEnabled) {
+        await deleteNativeBiometricSecret();
+        setNativeBioEnabled(false);
+        toast.success("Sblocco con Face ID disattivato");
+      } else {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.refresh_token) throw new Error("Sessione non trovata");
+        const ok = await saveNativeBiometricSecret(
+          session.refresh_token,
+          session.user?.email || ""
+        );
+        if (!ok) throw new Error("Salvataggio non riuscito");
+        setNativeBioEnabled(true);
+        toast.success("Face ID attivato! Al prossimo accesso basterà il volto.");
+      }
+    } catch (e: any) {
+      toast.error(e?.message || "Errore nella configurazione del Face ID");
+    } finally {
+      setNativeBioBusy(false);
+    }
+  };
+
   if (iosNativeWithoutBridge) return null;
 
   if (!supported) {
