@@ -245,6 +245,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         if (session?.user?.email) localStorage.setItem("eterny_last_email", session.user.email);
         recordSessionStart();
         setSocialLoading(null);
+        maybeSaveNativeBioSecret();
         onSuccess?.();
       }
     });
@@ -355,6 +356,50 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
       localStorage.removeItem(OAUTH_PENDING_KEY);
       toast.error("Errore accesso Google");
       setSocialLoading(null);
+    }
+  };
+
+  // Salva il refresh token nel secure enclave nativo (Face ID) dopo ogni
+  // login riuscito, così al prossimo accesso basta il Face ID.
+  const maybeSaveNativeBioSecret = async () => {
+    if (!isNative || !hasNativeBiometricSupport()) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.refresh_token) {
+        await saveNativeBiometricSecret(
+          session.refresh_token,
+          session.user?.email || email.trim()
+        );
+      }
+    } catch {
+      /* silenzioso: la biometria nativa è un optional */
+    }
+  };
+
+  // Accesso con Face ID / impronta nativa (WTN.Biometric)
+  const handleNativeBioLogin = async () => {
+    setBiometricLoading(true);
+    try {
+      const { refreshToken, email: bioEmail } = await unlockWithNativeBiometric();
+      const { data, error } = await supabase.auth.refreshSession({
+        refresh_token: refreshToken,
+      });
+      if (error || !data.session) {
+        throw error || new Error("Sessione scaduta: accedi una volta con la password");
+      }
+      if (bioEmail) localStorage.setItem("eterny_last_email", bioEmail);
+      recordSessionStart(true);
+      toast.success("Accesso con Face ID riuscito!");
+      onSuccess?.();
+    } catch (error: any) {
+      console.error("Native biometric login error:", error);
+      if (error?.name === "NotAllowedError") {
+        toast.error("Autenticazione annullata");
+      } else {
+        toast.error(error?.message || "Errore nell'accesso biometrico");
+      }
+    } finally {
+      setBiometricLoading(false);
     }
   };
 
