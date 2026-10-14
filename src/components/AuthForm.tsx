@@ -9,6 +9,13 @@ import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck, K
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric, isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
+import {
+  hasNativeBiometricSupport,
+  isNativeBiometricEnabled,
+  checkNativeBiometricStatus,
+  saveNativeBiometricSecret,
+  unlockWithNativeBiometric,
+} from "@/lib/nativeBiometric";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
@@ -48,6 +55,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
+  const [nativeBioReady, setNativeBioReady] = useState(false);
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
