@@ -95,6 +95,12 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
     let cancelled = false;
     const nativeReady = isNative ? hasNativePasskeySupport() : false;
     setNativePasskeyReady(nativeReady);
+    // Face ID nativo (WTN.Biometric): disponibile se l'utente lo ha attivato
+    if (isNative && hasNativeBiometricSupport() && isNativeBiometricEnabled()) {
+      checkNativeBiometricStatus().then((ok) => {
+        if (!cancelled && ok) setNativeBioReady(true);
+      });
+    }
     if (isNativeIOS) {
       // Bridge nativo o WebAuthn della WebView (iOS 16+).
       setPasskeyAvailable(nativeReady || browserSupportsWebAuthn());
@@ -165,6 +171,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         recordSessionStart(true);
         localStorage.setItem("eterny_last_email", email.trim());
         toast.success("Accesso effettuato!");
+        maybeSaveNativeBioSecret();
         onSuccess?.();
       } else {
         const { data, error } = await supabase.auth.signUp({
