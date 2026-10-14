@@ -165,7 +165,9 @@ const BiometricSettings = () => {
         </div>
       )}
 
-      {loading ? (
+      {/* Su app nativa senza bridge Passkey, WebAuthn nella WebView fallisce:
+          mostriamo solo lo sblocco nativo Face ID qui sopra. */}
+      {nativeBioSupported && !nativePasskey ? null : loading ? (
         <div className="flex justify-center p-4">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
