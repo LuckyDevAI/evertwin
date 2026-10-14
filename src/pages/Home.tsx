@@ -1,3 +1,4 @@
+import { biometricAwareSignOut } from "@/lib/nativeBiometric";
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatarUrl } from "@/lib/avatarUrl";
@@ -390,7 +391,7 @@ const Home = () => {
 
   const handleLogout = async () => {
     clearSessionStart();
-    await supabase.auth.signOut();
+    await biometricAwareSignOut(supabase);
     navigate("/");
   };
 

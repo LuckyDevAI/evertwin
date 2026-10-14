@@ -173,3 +173,35 @@ export const unlockWithNativeBiometric = (): Promise<NativeBiometricUnlockResult
     }
   });
 };
+
+/**
+ * Keep the keychain secret in sync with the rotating refresh token.
+ * Supabase refresh tokens are single-use, so every TOKEN_REFRESHED must
+ * overwrite the stored secret or Face ID unlock will fail later.
+ */
+export const syncNativeBiometricSecret = async (
+  refreshToken?: string | null,
+  email?: string | null
+) => {
+  if (!refreshToken || !isNativeBiometricEnabled() || !hasNativeBiometricSupport()) return;
+  await saveNativeBiometricSecret(refreshToken, email || "");
+};
+
+/**
+ * Sign out. When Face ID unlock is enabled, only the local session is
+ * dropped (no server revoke) so the token kept in the keychain stays valid.
+ */
+export const biometricAwareSignOut = async (supabase: any) => {
+  if (isNativeBiometricEnabled() && hasNativeBiometricSupport()) {
+    try {
+      const auth = supabase.auth as any;
+      if (typeof auth._removeSession === "function") {
+        await auth._removeSession();
+        return;
+      }
+    } catch (e) {
+      console.warn("[NativeBio] local sign-out failed:", e);
+    }
+  }
+  await supabase.auth.signOut();
+};
