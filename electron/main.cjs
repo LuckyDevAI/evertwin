@@ -80,10 +80,8 @@ app.whenReady().then(() => {
     app.setBadgeCount(count);
     if (process.platform === 'win32') {
       if (!count) { mainWindow.setOverlayIcon(null, ''); return; }
-      // Small numeric taskbar overlay; never load remote artwork in IPC.
-      const text = count > 99 ? '99+' : String(count);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="16" fill="rgb(255,5,3)"/><text x="16" y="22" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="white">${text}</text></svg>`;
-      const image = nativeImage.createFromDataURL(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);
+      // Electron nativeImage accepts PNG, not SVG. Only bundled artwork.
+      const image = nativeImage.createFromPath(path.join(__dirname, 'badges', `${Math.min(count, 100)}.png`));
       mainWindow.setOverlayIcon(image, `${count} notifiche non lette`);
     }
   });
