@@ -315,6 +315,7 @@ serve(async (req) => {
         const payload = JSON.stringify({
           title: notifTitle,
           body: notifBodyText,
+          tab: /promemoria/i.test(notifTitle) ? 'reminders' : /timer/i.test(notifTitle) ? 'timer' : /⏰/.test(notifTitle) ? 'alarms' : 'chat',
           icon: "/pwa-icon-192.png",
           badge: "/pwa-icon-192.png",
         });

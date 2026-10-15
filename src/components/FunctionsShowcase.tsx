@@ -18,6 +18,9 @@ import { functionIcons3d } from "@/lib/functionIcons3d";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { PREF_KEYS, hydrate, persist, readLocal, writeLocal, flushPendingPreferences } from "@/lib/userPreferences";
 import { forceAccountSync } from "@/lib/forceSync";
+import NotificationBadge from '@/components/NotificationBadge';
+import { useNotificationBadges } from '@/hooks/useNotificationBadges';
+import { markNotificationsRead } from '@/lib/notificationBadges';
 
 type DashboardPrefs = {
   recent: string[];
@@ -395,6 +398,10 @@ interface FunctionsShowcaseProps {
 }
 
 const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsShowcaseProps = {}) => {
+  const notificationCounts = useNotificationBadges();
+  useEffect(() => {
+    if (activeTab) markNotificationsRead(activeTab);
+  }, [activeTab]);
   const navigate = useNavigate();
   const isNativeIOS = useIsNativeIOS();
 
@@ -694,6 +701,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                         )}
                         aria-label={fn.label}
                       >
+                        <NotificationBadge count={notificationCounts[labelToTab[fn.label]]} />
                         {icon3d ? (
                           <img
                             src={icon3d}
@@ -851,6 +859,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   )}
                                   aria-label={`${fn.label}${fnDescriptions[fn.label] ? " — " + fnDescriptions[fn.label] : ""}`}
                                 >
+                                  <NotificationBadge count={notificationCounts[labelToTab[fn.label]]} />
                                   {icon3d ? (
                                     <>
                                       <span

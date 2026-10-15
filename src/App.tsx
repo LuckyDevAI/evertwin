@@ -12,6 +12,7 @@ import PublicRoute from "./components/PublicRoute";
 import { useOneSignal } from "./hooks/useOneSignal";
 import { useSessionKeepAlive } from "./hooks/useSessionKeepAlive";
 import { useForceSync } from "./hooks/useForceSync";
+import { NotificationBadgeSync } from "./hooks/useNotificationBadges";
 
 
 import NativeBottomNav from "./components/NativeBottomNav";
@@ -316,6 +317,7 @@ const App = () => {
           <AIConsentDialog />
 
           <BrowserRouter>
+            <NotificationBadgeSync />
             <OnboardingGate>
               <NativeBottomNav />
               <Suspense fallback={<AppRouteFallback />}>

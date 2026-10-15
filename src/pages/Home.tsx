@@ -1,4 +1,7 @@
 import { biometricAwareSignOut } from "@/lib/nativeBiometric";
+import NotificationBadge from '@/components/NotificationBadge';
+import { useNotificationBadges } from '@/hooks/useNotificationBadges';
+import { markNotificationsRead } from '@/lib/notificationBadges';
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, Component, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatarUrl } from "@/lib/avatarUrl";
@@ -130,9 +133,11 @@ interface ProfileData {
 }
 
 const Home = () => {
+  const notificationCounts = useNotificationBadges();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>(null);
+  useEffect(() => { if (activeTab) markNotificationsRead(activeTab); }, [activeTab]);
   
   
   
@@ -1013,13 +1018,14 @@ const Home = () => {
                   key={id}
                   onClick={() => handleTabSelect(id)}
                   data-tab-index={index}
-                  className={`inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-semibold leading-tight transition-all duration-200 select-none whitespace-normal ${
+                  className={`relative inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-semibold leading-tight transition-all duration-200 select-none whitespace-normal ${
                     activeTab === id 
                       ? "bg-primary/15 border-primary/40 text-primary shadow-sm" 
                       : "bg-foreground/5 border-foreground/15 text-primary/70 hover:bg-primary/10"
                   }`}
                 >
                   <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  <NotificationBadge count={id ? notificationCounts[id] : 0} />
                   {label}
                 </button>
               );

@@ -1,5 +1,5 @@
 // Electron main process for Gemello AGI Desktop
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, nativeImage } = require('electron');
 const path = require('path');
 
 const PRODUCTION_URL = 'https://gemellodigitale.io';
@@ -22,6 +22,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.cjs'),
     },
   });
 
@@ -71,6 +72,19 @@ function buildMenu() {
 }
 
 app.whenReady().then(() => {
+  ipcMain.on('gemello:set-badge', (event, count) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+    const url = new URL(event.senderFrame.url);
+    if (url.protocol !== 'file:' && url.origin !== PRODUCTION_URL) return;
+    if (!Number.isSafeInteger(count) || count < 0) return;
+    app.setBadgeCount(count);
+    if (process.platform === 'win32') {
+      if (!count) { mainWindow.setOverlayIcon(null, ''); return; }
+      // Electron nativeImage accepts PNG, not SVG. Only bundled artwork.
+      const image = nativeImage.createFromPath(path.join(__dirname, 'badges', `${Math.min(count, 100)}.png`));
+      mainWindow.setOverlayIcon(image, `${count} notifiche non lette`);
+    }
+  });
   buildMenu();
   createWindow();
 
