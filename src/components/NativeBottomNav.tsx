@@ -6,6 +6,8 @@ import { haptic } from "@/hooks/useHapticFeedback";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import NotificationBadge from '@/components/NotificationBadge';
+import { useNotificationBadges } from '@/hooks/useNotificationBadges';
 
 const navItems = [
   { path: "/home", icon: Home, label: "Home" },
@@ -19,6 +21,8 @@ const shareUrl = typeof window !== "undefined" ? window.location.origin : "https
 const shareTitle = "Gemello AGI — Il tuo Gemello AGI";
 
 const NativeBottomNav = () => {
+  const notificationCounts = useNotificationBadges();
+  const totalNotifications = Object.values(notificationCounts).reduce((a, b) => a + b, 0);
   useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   useIsMobile();
@@ -101,6 +105,10 @@ const NativeBottomNav = () => {
                 className="relative z-10"
               >
                 <item.icon className={cn("h-6 w-6", active && "drop-shadow-[0_0_6px_hsl(var(--primary)/0.6)]")} />
+                <NotificationBadge
+                  count={item.path === '/home' ? totalNotifications : item.path.includes('tab=') ? notificationCounts[item.path.split('tab=')[1]] : 0}
+                  className="-right-3 -top-2"
+                />
               </motion.div>
               <span className="relative z-10 text-[11px] font-medium leading-tight">{item.label}</span>
             </button>

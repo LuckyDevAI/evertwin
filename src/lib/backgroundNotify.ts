@@ -1,5 +1,6 @@
 // Helper condivisi per notifiche di sistema + suono fallback,
 // usati da sveglie, promemoria, timer e Cucù quando l'app è in background.
+import { recordNotification } from '@/lib/notificationBadges';
 
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
@@ -18,6 +19,8 @@ export function showSystemNotification(
   body: string,
   opts: { tag?: string; icon?: string; requireInteraction?: boolean } = {}
 ): boolean {
+  const tab = /timer/i.test(title) ? 'timer' : /promemoria/i.test(title) ? 'reminders' : /cucù/i.test(title) ? 'cuckoo' : 'alarms';
+  recordNotification(`${opts.tag || title}:${new Date().toISOString().slice(0, 16)}`, tab);
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
   try {

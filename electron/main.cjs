@@ -1,5 +1,5 @@
 // Electron main process for Gemello AGI Desktop
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, nativeImage } = require('electron');
 const path = require('path');
 
 const PRODUCTION_URL = 'https://gemellodigitale.io';
@@ -22,6 +22,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.cjs'),
     },
   });
 
@@ -71,6 +72,21 @@ function buildMenu() {
 }
 
 app.whenReady().then(() => {
+  ipcMain.on('gemello:set-badge', (event, count) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+    const url = new URL(event.senderFrame.url);
+    if (url.protocol !== 'file:' && url.origin !== PRODUCTION_URL) return;
+    if (!Number.isSafeInteger(count) || count < 0) return;
+    app.setBadgeCount(count);
+    if (process.platform === 'win32') {
+      if (!count) { mainWindow.setOverlayIcon(null, ''); return; }
+      // Small numeric taskbar overlay; never load remote artwork in IPC.
+      const text = count > 99 ? '99+' : String(count);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="16" fill="rgb(255,5,3)"/><text x="16" y="22" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="white">${text}</text></svg>`;
+      const image = nativeImage.createFromDataURL(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);
+      mainWindow.setOverlayIcon(image, `${count} notifiche non lette`);
+    }
+  });
   buildMenu();
   createWindow();
 

@@ -55,6 +55,8 @@ serve(async (req) => {
         app_id: ONESIGNAL_APP_ID,
         headings: { en: title, it: title },
         contents: { en: message || "", it: message || "" },
+        ios_badgeType: 'Increase',
+        ios_badgeCount: 1,
       };
 
       if (url) payload.url = url;

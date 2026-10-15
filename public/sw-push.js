@@ -1,5 +1,6 @@
 // Push notification service worker
 // This file handles incoming push events and shows notifications
+importScripts('/notification-badges.js');
 
 self.addEventListener("push", (event) => {
   let data = { title: "EternyTwin", body: "", icon: "/pwa-icon-192.png" };
@@ -27,7 +28,12 @@ self.addEventListener("push", (event) => {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(data.title, options));
+  options.data.url = data.url || '/home';
+  options.data.tab = data.tab || 'chat';
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(data.title, options),
+    self.GemelloBadges.add(data.notificationId || `push:${Date.now()}`, options.data.tab).catch(() => {}),
+  ]));
 });
 
 // Handle notification click - open the app
@@ -35,6 +41,7 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   const urlToOpen = event.notification.data?.url || "/home";
+  event.waitUntil(self.GemelloBadges.markRead(event.notification.data?.tab || 'chat').catch(() => {}));
 
   event.waitUntil(
     self.clients

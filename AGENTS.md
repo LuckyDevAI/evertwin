@@ -1,3 +1,6 @@
 # Project architecture rules
 
 - Keep experimental third-party AI model checks in isolated authenticated edge functions so production AI behavior cannot change accidentally.
+- Notification badges use an account-scoped IndexedDB event ledger shared with messaging workers; count delivered events, not active tasks, and mark a function read when opened to avoid misleading counts.
+- Desktop badges cross a narrow validated Electron preload IPC bridge; keep renderer isolation and sandbox enabled.
+- Native app icon badges are managed by OneSignal push payloads, not undocumented WebToNative bridge methods.
