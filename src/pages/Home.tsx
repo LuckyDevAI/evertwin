@@ -285,7 +285,7 @@ const Home = () => {
     let mounted = true;
     const loadingWatchdog = window.setTimeout(() => {
       if (mounted) setLoading(false);
-    }, 3500);
+    }, 6500);
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
