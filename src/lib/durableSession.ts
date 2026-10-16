@@ -98,37 +98,101 @@ async function idbGet(): Promise<Tokens | null> {
   });
 }
 
+/* ------------------- native app store (WTN.NativeDatastore) ------------- */
+// iOS WKWebView can wipe cookies, localStorage and IndexedDB. The native
+// datastore lives in the app container (UserDefaults / SharedPreferences)
+// and survives app kills, restarts and WebView storage purges.
+const NATIVE_KEY = "eterny_session_v1";
+
+function nativeStore(): any | null {
+  try {
+    const ds = (window as any).WTN?.NativeDatastore;
+    const isApp = (window as any).WTN?.isIosApp || (window as any).WTN?.isAndroidApp;
+    return ds && isApp && typeof ds.getAppData === "function" ? ds : null;
+  } catch {
+    return null;
+  }
+}
+
+function nativeSet(value: Tokens | null): Promise<void> {
+  const ds = nativeStore();
+  if (!ds) return Promise.resolve();
+  return new Promise((resolve) => {
+    const t = setTimeout(resolve, 1500);
+    try {
+      const cb = () => { clearTimeout(t); resolve(); };
+      if (value) ds.setAppData({ keyName: NATIVE_KEY, value: JSON.stringify(value), callback: cb });
+      else if (typeof ds.deleteAppData === "function") ds.deleteAppData({ keyName: NATIVE_KEY, callback: cb });
+      else ds.setAppData({ keyName: NATIVE_KEY, value: "", callback: cb });
+    } catch {
+      clearTimeout(t);
+      resolve();
+    }
+  });
+}
+
+function nativeGet(): Promise<Tokens | null> {
+  const ds = nativeStore();
+  if (!ds) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(null), 2500);
+    try {
+      ds.getAppData({
+        keyName: NATIVE_KEY,
+        callback: (res: any) => {
+          clearTimeout(t);
+          try {
+            const raw = res?.value ?? res?.data ?? res?.result ?? res;
+            const parsed = typeof raw === "string" ? (raw ? JSON.parse(raw) : null) : raw;
+            resolve(parsed?.access_token && parsed?.refresh_token ? parsed : null);
+          } catch {
+            resolve(null);
+          }
+        },
+      });
+    } catch {
+      clearTimeout(t);
+      resolve(null);
+    }
+  });
+}
+
 /* ------------------------------- public API ----------------------------- */
 
 /** Mirror the current tokens into the durable stores. */
 export async function saveDurableSession(tokens: Tokens | null): Promise<void> {
   if (!tokens?.refresh_token || !tokens?.access_token) {
     clearCookie();
-    await idbSet(null);
+    await Promise.all([idbSet(null), nativeSet(null)]);
     return;
   }
   const payload = JSON.stringify(tokens);
   // Cookies cap around 4KB; skip the cookie when the tokens are too large.
   if (payload.length < 3500) writeCookie(payload);
-  await idbSet(tokens);
+  await Promise.all([idbSet(tokens), nativeSet(tokens)]);
 }
 
 export async function clearDurableSession(): Promise<void> {
   clearCookie();
-  await idbSet(null);
+  await Promise.all([idbSet(null), nativeSet(null)]);
 }
 
-async function readBackup(): Promise<Tokens | null> {
+async function readBackups(): Promise<Tokens[]> {
+  const out: Tokens[] = [];
   const raw = readCookie();
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as Tokens;
-      if (parsed?.access_token && parsed?.refresh_token) return parsed;
+      if (parsed?.access_token && parsed?.refresh_token) out.push(parsed);
     } catch {
-      /* fall through to IndexedDB */
+      /* ignore */
     }
   }
-  return await idbGet();
+  const [idb, native] = await Promise.all([idbGet(), nativeGet()]);
+  for (const b of [native, idb]) {
+    if (b && !out.some((o) => o.refresh_token === b.refresh_token)) out.push(b);
+  }
+  return out;
 }
 
 /**
@@ -146,20 +210,30 @@ export async function restoreDurableSession(): Promise<boolean> {
       return true;
     }
 
-    const backup = await readBackup();
-    if (!backup) return false;
+    const backups = await readBackups();
+    if (!backups.length) return false;
 
-    const { data: restored, error } = await supabase.auth.setSession(backup);
-    if (error || !restored.session) {
-      // Refresh token no longer valid (revoked, rotated or expired).
-      await clearDurableSession();
-      return false;
+    // Try each backup (native store first): one may hold a newer token.
+    let networkIssue = false;
+    for (const backup of backups) {
+      try {
+        const { data: restored, error } = await supabase.auth.setSession(backup);
+        if (!error && restored.session) {
+          await saveDurableSession({
+            access_token: restored.session.access_token,
+            refresh_token: restored.session.refresh_token,
+          });
+          return true;
+        }
+        if (error && /fetch|network|retryable/i.test(`${error.name} ${error.message}`)) networkIssue = true;
+      } catch {
+        networkIssue = true;
+      }
     }
-    await saveDurableSession({
-      access_token: restored.session.access_token,
-      refresh_token: restored.session.refresh_token,
-    });
-    return true;
+    // Clear only when every backup was rejected (revoked/expired tokens).
+    // Network errors throw before this point and keep the backups intact.
+    if (!networkIssue && navigator.onLine !== false) await clearDurableSession();
+    return false;
   } catch {
     return false;
   }

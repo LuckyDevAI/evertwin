@@ -285,7 +285,7 @@ const Home = () => {
     let mounted = true;
     const loadingWatchdog = window.setTimeout(() => {
       if (mounted) setLoading(false);
-    }, 3500);
+    }, 6500);
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
@@ -312,7 +312,13 @@ const Home = () => {
         setLoading(false);
       }
     );
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session?.user) {
+        try {
+          const { restoreDurableSession } = await import("@/lib/durableSession");
+          if (await restoreDurableSession()) ({ data: { session } } = await supabase.auth.getSession());
+        } catch { /* ignore */ }
+      }
       if (!mounted) return;
       if (session?.user) {
         if (isSessionExpired()) {
