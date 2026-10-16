@@ -210,20 +210,28 @@ export async function restoreDurableSession(): Promise<boolean> {
       return true;
     }
 
-    const backup = await readBackup();
-    if (!backup) return false;
+    const backups = await readBackups();
+    if (!backups.length) return false;
 
-    const { data: restored, error } = await supabase.auth.setSession(backup);
-    if (error || !restored.session) {
-      // Refresh token no longer valid (revoked, rotated or expired).
-      await clearDurableSession();
-      return false;
+    // Try each backup (native store first): one may hold a newer token.
+    for (const backup of backups) {
+      try {
+        const { data: restored, error } = await supabase.auth.setSession(backup);
+        if (!error && restored.session) {
+          await saveDurableSession({
+            access_token: restored.session.access_token,
+            refresh_token: restored.session.refresh_token,
+          });
+          return true;
+        }
+      } catch {
+        /* try next */
+      }
     }
-    await saveDurableSession({
-      access_token: restored.session.access_token,
-      refresh_token: restored.session.refresh_token,
-    });
-    return true;
+    // Clear only when every backup was rejected (revoked/expired tokens).
+    // Network errors throw before this point and keep the backups intact.
+    if (navigator.onLine !== false) await clearDurableSession();
+    return false;
   } catch {
     return false;
   }
