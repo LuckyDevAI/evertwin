@@ -214,6 +214,7 @@ export async function restoreDurableSession(): Promise<boolean> {
     if (!backups.length) return false;
 
     // Try each backup (native store first): one may hold a newer token.
+    let networkIssue = false;
     for (const backup of backups) {
       try {
         const { data: restored, error } = await supabase.auth.setSession(backup);
@@ -224,13 +225,14 @@ export async function restoreDurableSession(): Promise<boolean> {
           });
           return true;
         }
+        if (error && /fetch|network|retryable/i.test(`${error.name} ${error.message}`)) networkIssue = true;
       } catch {
-        /* try next */
+        networkIssue = true;
       }
     }
     // Clear only when every backup was rejected (revoked/expired tokens).
     // Network errors throw before this point and keep the backups intact.
-    if (navigator.onLine !== false) await clearDurableSession();
+    if (!networkIssue && navigator.onLine !== false) await clearDurableSession();
     return false;
   } catch {
     return false;
