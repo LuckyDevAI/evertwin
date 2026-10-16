@@ -150,9 +150,10 @@ const renderApp = () =>
 void (async () => {
   try {
     const { restoreDurableSession } = await import("./lib/durableSession");
+    const inApp = !!((window as any).WTN?.isIosApp || (window as any).WTN?.isAndroidApp);
     await Promise.race([
       restoreDurableSession(),
-      new Promise((resolve) => setTimeout(resolve, 2000)),
+      new Promise((resolve) => setTimeout(resolve, inApp ? 4000 : 2000)),
     ]);
   } catch (e) {
     console.warn("[Session restore] skipped:", e);

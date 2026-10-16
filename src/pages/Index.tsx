@@ -45,9 +45,29 @@ const Index = () => {
       handleSession(session);
     });
 
-    supabase.auth.getSession()
-      .then(({ data: { session } }) => handleSession(session))
-      .catch(() => setChecked(true));
+    (async () => {
+      // Apply tokens returned by Apple/Google sign-in that landed on "/".
+      try {
+        const raw = sessionStorage.getItem("eterny_oauth_payload");
+        if (raw) {
+          sessionStorage.removeItem("eterny_oauth_payload");
+          const p = JSON.parse(raw);
+          if (p.access_token && p.refresh_token) {
+            await supabase.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
+          }
+        }
+      } catch { /* ignore */ }
+      try {
+        let { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) {
+          const { restoreDurableSession } = await import("@/lib/durableSession");
+          if (await restoreDurableSession()) ({ data: { session } } = await supabase.auth.getSession());
+        }
+        handleSession(session);
+      } catch {
+        setChecked(true);
+      }
+    })();
 
     // If returning from OAuth on native, poll for session aggressively
     if (oauthPending) {
