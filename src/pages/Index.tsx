@@ -1,6 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import Navbar from "@/components/Navbar";
-import gemelloDigitaleBanner from "@/assets/gemini-hero-v11.png.asset.json";
+import GoldBrandTitle from "@/components/GoldBrandTitle";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
@@ -117,7 +117,7 @@ const Index = () => {
       </div>
       <div className="relative z-10">
         <div className="w-full bg-transparent">
-          <img src={gemelloDigitaleBanner.url} alt="Gemello AGI – Sei tu la tua AI per sempre" className="w-[70%] h-auto object-contain bg-transparent mx-auto block" width={1920} height={1080} fetchPriority="high" decoding="sync" />
+          <GoldBrandTitle />
         </div>
         {/* Navbar removed from landing */}
         <HeroSection />
