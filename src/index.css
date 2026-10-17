@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -412,3 +413,13 @@ body::-webkit-scrollbar,
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
+/* Gold 3D brand title (translatable hero text) */
+.brand-container { background-color: #000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; text-align:center; }
+.gold-title-3d, .gold-subtitle-3d { font-family:'Montserrat',sans-serif; text-transform:uppercase; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; margin:0; line-height:1.15; }
+.gold-title-3d { font-size:clamp(2.2rem,8vw,3.5rem); font-weight:900; letter-spacing:4px;
+  background-image:linear-gradient(180deg,#FFF4D0 0%,#E5BA6C 35%,#B37D28 65%,#7B5012 100%);
+  text-shadow:0 1px 0 #F9E7B3,0 2px 0 #C69842,0 3px 0 #8F6218,0 4px 1px rgba(0,0,0,.6),0 6px 8px rgba(0,0,0,.8),0 0 20px rgba(230,185,100,.35); }
+.gold-subtitle-3d { font-size:clamp(1.1rem,4.5vw,1.8rem); font-weight:800; letter-spacing:3px; margin-top:15px;
+  background-image:linear-gradient(180deg,#FFF1C6 0%,#DDB05E 45%,#9C6B1B 85%,#69440D 100%);
+  text-shadow:0 1px 0 #EAC274,0 2px 0 #7D5114,0 3px 4px rgba(0,0,0,.7); }

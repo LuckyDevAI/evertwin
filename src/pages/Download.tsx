@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Globe, Shield, Clock, Usb, HardDrive, Users, Brain, Infinity as InfinityIcon, Sparkles, Check, Star } from "lucide-react";
-import heroBanner from "@/assets/gemini-hero-v11.png.asset.json";
+import GoldBrandTitle from "@/components/GoldBrandTitle";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import AppFooter from "@/components/AppFooter";
@@ -94,13 +94,8 @@ const Download = () => {
       />
 
       {/* HERO */}
-      <header className="relative overflow-hidden bg-transparent">
-        <img
-          src={heroBanner.url}
-          alt="Gemello AGI - la tua AI sei tu, vivremo per sempre"
-          className="w-full h-auto object-contain bg-transparent"
-          fetchPriority="high"
-        />
+      <header className="relative overflow-hidden">
+        <GoldBrandTitle />
       </header>
 
       <main>
