@@ -1,4 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
+import brandLogo from "@/assets/gemello-logo.png";
 
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
@@ -44,12 +45,15 @@ const GoldBrandTitle = () => {
 
   return (
     <div className="brand-container">
-      <p id="app-title" aria-label={copy.title}>
-        <span className="text-3d style-luxury-gold title-size" data-text={title}>{title}</span>
-        <GeminiSymbol />
-      </p>
-      <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
-      <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
+      <div className="brand-copy">
+        <p id="app-title" aria-label={copy.title}>
+          <span className="text-3d style-luxury-gold title-size" data-text={title}>{title}</span>
+          <GeminiSymbol />
+        </p>
+        <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
+        <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
+      </div>
+      <img src={brandLogo} alt="Gemello" className="brand-logo" />
     </div>
   );
 };
