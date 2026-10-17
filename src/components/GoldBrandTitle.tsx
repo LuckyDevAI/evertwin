@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import brandLogoAsset from "@/assets/gemello-logo.webp.asset.json";
+import brandLogoAsset from "@/assets/gemello-logo.webp";
 
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
@@ -21,7 +21,7 @@ const BRAND_COPY: Record<string, BrandCopy> = {
 const GeminiSymbol = () => (
   <svg id="gemini-3d-symbol" className="gemini-3d-symbol" viewBox="0 0 64 64" aria-hidden="true">
     <defs>
-      <linearGradient id="gemGold" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="gemGold" gradientUnits="userSpaceOnUse" x1="32" y1="4" x2="32" y2="60">
         <stop offset="0%" stopColor="#FFF4D0" />
         <stop offset="40%" stopColor="#E5BA6C" />
         <stop offset="75%" stopColor="#B37D28" />
@@ -52,7 +52,7 @@ const GoldBrandTitle = () => {
         </p>
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
-        <img src={brandLogoAsset.url} alt="Gemello" className="brand-logo" />
+        <img src={brandLogoAsset} alt="Gemello" className="brand-logo" />
       </div>
     </div>
   );
