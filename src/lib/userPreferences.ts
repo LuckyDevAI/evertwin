@@ -7,6 +7,7 @@ export const PREF_KEYS = {
   cuckoo: "cuckoo_settings",
   weather: "weather_settings",
   workouts: "saved_workouts",
+  workoutAge: "workout_age",
   wordHuntRecords: "wordhunt_records",
   chessState: "chess_state",
   sudokuState: "sudoku_state",

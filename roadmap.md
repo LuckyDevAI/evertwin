@@ -1,5 +1,7 @@
 # Roadmap attiva
 
+12. **Età Sport** — consentire due cifre 10–99 senza freccette e ricordare il valore nell’account.
+
 11. **Attivazione Face ID** — corretto il callback iOS e serializzati i salvataggi; 4 test salvataggio/sblocco superati, build OK. Verifica hardware bloccata dalla mancanza di un iPhone collegato.
 
 10. **Numerini notifiche** — icone interne, favicon, Badging API e desktop Electron; conteggi persistenti e azzeramento verificati con account reale. ✅ Badge nativi tramite OneSignal configurati; verifica su dispositivi iOS/Android e nuova build desktop ancora necessarie.
