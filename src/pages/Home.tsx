@@ -182,8 +182,17 @@ const Home = () => {
   }, [isNative]);
 
   const handleBackToGrid = useCallback(() => {
+    // Chiude subito la funzione: niente pannello con «Chiudi» che resta aperto.
     setNativeFullscreen(false);
-  }, []);
+    setActiveTab(null);
+    setSelectedUpcoming(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete("tab");
+    next.delete("game");
+    next.delete("voice");
+    setSearchParams(next, { replace: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [searchParams, setSearchParams]);
 
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
@@ -797,8 +806,9 @@ const Home = () => {
             paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
           }}
         >
-          <Button onClick={handleBackToGrid} variant="ghost" size="icon" className="h-11 w-11 rounded-full flex-shrink-0" aria-label="Indietro">
-            <ChevronLeft className="h-5 w-5 text-primary" />
+          <Button onClick={handleBackToGrid} variant="ghost" className="h-14 px-3 rounded-full flex-shrink-0 gap-1" aria-label="Home">
+            <ChevronLeft className="h-8 w-8 text-primary" strokeWidth={2.5} />
+            <span className="font-display font-semibold text-base text-primary">Home</span>
           </Button>
           <div className="flex items-center gap-2 flex-1 min-w-0">
             {ActiveIcon && <ActiveIcon className="h-4 w-4 text-primary flex-shrink-0" />}
