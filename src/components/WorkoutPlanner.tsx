@@ -7,7 +7,7 @@ import {
   MUSCLE_COLORS, TYPE_LABELS,
   type ExerciseEntry
 } from "./workout/exerciseData";
-import { PREF_KEYS, hydrate, persist } from "@/lib/userPreferences";
+import { PREF_KEYS, hydrate, persist, loadPreference, savePreference } from "@/lib/userPreferences";
 
 interface WorkoutExercise extends ExerciseEntry {
   completed: boolean;
@@ -38,7 +38,9 @@ const ExerciseFigure = ({ exerciseId, className = "" }: { exerciseId: number; cl
 };
 
 const WorkoutPlanner = () => {
-  const [age, setAge] = useState(30);
+  const [age, setAge] = useState("30");
+  const lastValidAgeRef = useRef("30");
+  const ageEditedRef = useRef(false);
   const [sex, setSex] = useState("maschio");
   const [duration, setDuration] = useState(60);
   const [workoutType, setWorkoutType] = useState("fullBody");
@@ -54,6 +56,27 @@ const WorkoutPlanner = () => {
   const [view, setView] = useState<"setup" | "workout" | "summary">("setup");
   const [showDetail, setShowDetail] = useState(false);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadPreference<number>(PREF_KEYS.workoutAge).then(value => {
+      if (alive && !ageEditedRef.current && Number.isInteger(value) && value !== null && value >= 10 && value <= 99) {
+        lastValidAgeRef.current = String(value);
+        setAge(String(value));
+      }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const handleAgeChange = (value: string) => {
+    if (!/^\d{0,2}$/.test(value)) return;
+    ageEditedRef.current = true;
+    setAge(value);
+    if (/^[1-9]\d$/.test(value)) {
+      lastValidAgeRef.current = value;
+      void savePreference(PREF_KEYS.workoutAge, Number(value)).catch(() => {});
+    }
+  };
 
   // Load saved workouts (local first, then account-wide cloud copy)
   useEffect(() => {
@@ -200,8 +223,10 @@ const WorkoutPlanner = () => {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm text-muted-foreground block mb-1">👤 Età</label>
-            <Input type="number" value={age} onChange={e => setAge(Math.min(80, Math.max(14, parseInt(e.target.value) || 14)))} />
+            <label htmlFor="workout-age" className="text-sm text-muted-foreground block mb-1">👤 Età</label>
+            <Input id="workout-age" type="text" inputMode="numeric" maxLength={2} pattern="[1-9][0-9]" value={age} onChange={e => handleAgeChange(e.target.value)} onBlur={() => {
+              if (!/^[1-9]\d$/.test(age)) setAge(lastValidAgeRef.current);
+            }} />
           </div>
           <div>
             <label className="text-sm text-muted-foreground block mb-1">💪 Sesso</label>

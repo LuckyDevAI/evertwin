@@ -5,3 +5,4 @@
 - Desktop badges cross a narrow validated Electron preload IPC bridge; keep renderer isolation and sandbox enabled.
 - Native app icon badges are managed by OneSignal push payloads, not undocumented WebToNative bridge methods.
 - Route iOS biometric actions through a type-filtered native callback adapter and serialize secret writes; unrelated SDK events otherwise consume pending callbacks.
+- Workout age uses a string editing draft and an account preference for complete valid values; this prevents per-keystroke clamping and cross-account local-cache leakage.
