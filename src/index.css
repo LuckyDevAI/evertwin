@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Playfair+Display+SC:wght@900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Cinzel+Decorative:wght@700;900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -414,16 +414,16 @@ body::-webkit-scrollbar,
   -ms-overflow-style: none;
 }
 
-/* Gold 3D brand title — Opzione 4 "Oro Fuso Monumentale" (Playfair Display SC)
-   Single layer: clipped gradient face + 8-layer text-shadow extrusion behind the glyphs */
+/* Gold 3D brand title — Opzione 2 "Oro Imperiale 24K Scintillante" (Cinzel Decorative)
+   Single layer: clipped gradient face + sweeping highlight + em-based extrusion */
 .brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
-.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Playfair Display SC','Playfair Display',serif; font-weight:900; text-transform:uppercase; line-height:1.18;
+.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Cinzel Decorative','Cinzel',serif; font-weight:900; text-transform:uppercase; line-height:1.22;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)); }
-.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#fffdf5 0%,#fff0b8 14%,#ffd75e 26%,#d9a520 38%,#fffdf2 50%,#ffd75e 62%,#cf9c22 76%,#ffeaa7 88%,#fffdf5 100%);
-  background-size:220% 100%,100% 220%; background-repeat:no-repeat,no-repeat;
+.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(135deg,#bf953f 0%,#fcf6ba 22%,#b38728 45%,#fbf5b7 65%,#fdde6c 80%,#aa771c 100%);
+  background-size:220% 100%,200% 200%; background-repeat:no-repeat,no-repeat;
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   text-shadow:0 .014em 0 #e6bc55,0 .028em 0 #c69a30,0 .042em 0 #9c7620,0 .056em 0 #6f4c12,0 .07em 0 #4a320a,0 .084em 0 #261904,0 .09em .05em rgba(0,0,0,.85),0 .12em .12em rgba(0,0,0,.7);
-  animation:goldShimmer 5s linear infinite; }
+  animation:goldShimmer 4s linear infinite; }
 .title-size { font-size:clamp(2.4rem,9vw,4.2rem); letter-spacing:5px; }
 .sub-size { font-size:clamp(1.2rem,5vw,2.3rem); letter-spacing:3.5px; }
 .claim-size { font-size:clamp(.95rem,4vw,1.75rem); letter-spacing:4px; margin-top:10px; }
