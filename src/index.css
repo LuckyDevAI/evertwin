@@ -419,9 +419,9 @@ body::-webkit-scrollbar,
 .brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
 .text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Playfair Display SC','Playfair Display',serif; font-weight:900; text-transform:uppercase; line-height:1.18;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)); }
-.style-luxury-gold { background-image:linear-gradient(180deg,#fff9e8 0%,#ffefb8 14%,#f7d878 26%,#c8901c 38%,#fffdf2 50%,#f3c96b 62%,#a5761c 76%,#ffe9a8 88%,#fff9e8 100%);
-  background-size:100% 260%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  text-shadow:0 .014em 0 #d8a63a,0 .028em 0 #b8862a,0 .042em 0 #94671c,0 .056em 0 #6f4c12,0 .07em 0 #4a320a,0 .084em 0 #261904,0 .09em .05em rgba(0,0,0,.85),0 .12em .12em rgba(0,0,0,.7);
+.style-luxury-gold { background-image:linear-gradient(180deg,#fffdf5 0%,#fff0b8 14%,#ffd75e 26%,#d9a520 38%,#fffdf2 50%,#ffd75e 62%,#cf9c22 76%,#ffeaa7 88%,#fffdf5 100%);
+  background-size:100% 220%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:0 .014em 0 #e6bc55,0 .028em 0 #c69a30,0 .042em 0 #9c7620,0 .056em 0 #6f4c12,0 .07em 0 #4a320a,0 .084em 0 #261904,0 .09em .05em rgba(0,0,0,.85),0 .12em .12em rgba(0,0,0,.7);
   animation:goldShimmer 5s linear infinite; }
 .title-size { font-size:clamp(2.4rem,9vw,4.2rem); letter-spacing:5px; }
 .sub-size { font-size:clamp(1.2rem,5vw,2.3rem); letter-spacing:3.5px; }
