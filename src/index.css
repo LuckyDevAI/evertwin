@@ -421,10 +421,10 @@ body::-webkit-scrollbar,
   filter:drop-shadow(0 8px 12px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(255,195,70,.22)); }
 .text-3d::before { content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%; z-index:-1;
   -webkit-text-fill-color:#6b4314; color:#6b4314;
-  text-shadow:0 1px 0 #b87b28,0 2px 0 #9c631c,0 3px 0 #824f12,0 4px 0 #693d0b,0 5px 0 #522e06,0 6px 0 #3b1f02,0 7px 0 #241200,2px 8px 6px rgba(0,0,0,.9); }
-.style-luxury-gold { background-image:linear-gradient(160deg,#ffe999 0%,#ffc837 25%,#8f5b14 50%,#ffdf73 75%,#ffffff 90%,#b8860b 100%);
+  text-shadow:0 1px 0 #b87b28,0 2px 0 #9c631c,0 3px 0 #824f12,0 4px 0 #693d0b,0 5px 0 #522e06,0 6px 0 #3b1f02,0 7px 0 #241200,1px 7px 0 #241200,0 9px 10px rgba(0,0,0,.85); }
+.style-luxury-gold { background-image:linear-gradient(160deg,#fff8e1 0%,#ffe999 18%,#f6c445 34%,#c8901c 48%,#ffdf73 62%,#fff6d5 78%,#e0b34a 100%);
   background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  -webkit-text-stroke:.8px rgba(255,240,180,.45); animation:goldShimmer 4.5s linear infinite; }
+  -webkit-text-stroke:.4px rgba(255,245,200,.3); animation:goldShimmer 5.5s linear infinite; }
 .title-size { font-size:clamp(2.4rem,9vw,4.2rem); letter-spacing:5px; }
 .sub-size { font-size:clamp(1.2rem,5vw,2.3rem); letter-spacing:3.5px; }
 .claim-size { font-size:clamp(.95rem,4vw,1.75rem); letter-spacing:4px; margin-top:10px; }
