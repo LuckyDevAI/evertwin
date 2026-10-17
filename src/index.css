@@ -419,8 +419,9 @@ body::-webkit-scrollbar,
 .brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
 .text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Playfair Display SC','Playfair Display',serif; font-weight:900; text-transform:uppercase; line-height:1.18;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)); }
-.style-luxury-gold { background-image:linear-gradient(180deg,#fffdf5 0%,#fff0b8 14%,#ffd75e 26%,#d9a520 38%,#fffdf2 50%,#ffd75e 62%,#cf9c22 76%,#ffeaa7 88%,#fffdf5 100%);
-  background-size:100% 220%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#fffdf5 0%,#fff0b8 14%,#ffd75e 26%,#d9a520 38%,#fffdf2 50%,#ffd75e 62%,#cf9c22 76%,#ffeaa7 88%,#fffdf5 100%);
+  background-size:220% 100%,100% 220%; background-repeat:no-repeat,no-repeat;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   text-shadow:0 .014em 0 #e6bc55,0 .028em 0 #c69a30,0 .042em 0 #9c7620,0 .056em 0 #6f4c12,0 .07em 0 #4a320a,0 .084em 0 #261904,0 .09em .05em rgba(0,0,0,.85),0 .12em .12em rgba(0,0,0,.7);
   animation:goldShimmer 5s linear infinite; }
 .title-size { font-size:clamp(2.4rem,9vw,4.2rem); letter-spacing:5px; }
@@ -428,5 +429,5 @@ body::-webkit-scrollbar,
 .claim-size { font-size:clamp(.95rem,4vw,1.75rem); letter-spacing:4px; margin-top:10px; }
 .gemini-3d-symbol { display:inline-block; width:.85em; height:.85em; margin-left:.25em; vertical-align:-.05em;
   filter:drop-shadow(0 5px 0 #522e06) drop-shadow(0 8px 12px rgba(0,0,0,.9)) drop-shadow(0 0 15px rgba(255,200,80,.4)); }
-@keyframes goldShimmer { 0% { background-position:0% 0%; } 100% { background-position:0% 100%; } }
+@keyframes goldShimmer { 0% { background-position:-120% 0%,0% 0%; } 100% { background-position:220% 0%,0% 100%; } }
 @media (prefers-reduced-motion: reduce) { .style-luxury-gold { animation:none; } }
