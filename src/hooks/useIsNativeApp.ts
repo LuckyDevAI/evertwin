@@ -21,6 +21,7 @@ function detectNativeApp(): boolean {
   // most reliable signal that we're inside a WebToNative wrapper.
   const webkitHandlers = (window as any).webkit?.messageHandlers;
   const hasWebToNative =
+    webkitHandlers?.webToNativeInterface !== undefined ||
     webkitHandlers?.webtonative !== undefined ||
     webkitHandlers?.WebToNative !== undefined ||
     webkitHandlers?.nativeApp !== undefined ||

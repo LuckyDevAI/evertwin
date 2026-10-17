@@ -1,5 +1,7 @@
 # Roadmap attiva
 
+11. **Attivazione Face ID** — corretto il callback iOS e serializzati i salvataggi; 4 test salvataggio/sblocco superati, build OK. Verifica hardware bloccata dalla mancanza di un iPhone collegato.
+
 10. **Numerini notifiche** — icone interne, favicon, Badging API e desktop Electron; conteggi persistenti e azzeramento verificati con account reale. ✅ Badge nativi tramite OneSignal configurati; verifica su dispositivi iOS/Android e nuova build desktop ancora necessarie.
 
 1. **Griglia "Recenti e Preferiti"** — 4 colonne × 2 righe (max 8 funzioni), titolo aggiornato e icone grandi in stile iPhone. ✅

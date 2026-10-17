@@ -95,7 +95,7 @@ const BiometricSettings = () => {
           session.refresh_token,
           session.user?.email || ""
         );
-        if (!ok) throw new Error("Salvataggio non riuscito");
+        if (!ok) throw new Error("Il telefono non ha salvato lo sblocco. Verifica che Face ID / impronta sia configurato nelle impostazioni del telefono e riprova.");
         setNativeBioEnabled(true);
         toast.success("Face ID attivato! Al prossimo accesso basterà il volto.");
       }
