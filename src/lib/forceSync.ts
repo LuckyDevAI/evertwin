@@ -5,8 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { PREF_KEYS, writeLocal, type PrefKey } from "@/lib/userPreferences";
 import { pullVoiceProfiles } from "@/lib/voiceProfileSync";
 
-/** Maps each cloud preference key to the localStorage key components read. */
-export const PREF_LOCAL_KEYS: Record<PrefKey, string> = {
+/** Only preferences consumed from localStorage need a mirror; others load directly from the account. */
+export const PREF_LOCAL_KEYS: Partial<Record<PrefKey, string>> = {
   [PREF_KEYS.cuckoo]: "cuckoo_settings",
   [PREF_KEYS.weather]: "weather_settings",
   [PREF_KEYS.workouts]: "gemello_ai_saved_workouts",
