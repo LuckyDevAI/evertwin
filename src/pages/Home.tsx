@@ -31,8 +31,7 @@ import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { motion } from "framer-motion";
 import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/authSession";
 
-import gemelloDigitaleLogoAsset from "@/assets/gemini-hero-v11.png.asset.json";
-const gemelloDigitaleBanner = gemelloDigitaleLogoAsset.url;
+import GoldBrandTitle from "@/components/GoldBrandTitle";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import StarfieldBackground from "@/components/StarfieldBackground";
 import VoiceCloneBanner from "@/components/VoiceCloneBanner";
@@ -845,12 +844,8 @@ const Home = () => {
       <StarfieldBackground />
       <div className="relative z-10">
       {/* Gemini AI Banner */}
-      <div className={isNativeIOS ? "hidden" : "w-full max-h-[40vh] sm:max-h-[35vh] overflow-hidden bg-transparent"}>
-        <img
-          src={gemelloDigitaleBanner}
-          alt="Gemello AGI – Sei tu la tua AI per sempre"
-          className="w-full h-auto object-contain bg-transparent max-h-[40vh] sm:max-h-[35vh]"
-        />
+      <div className={isNativeIOS ? "hidden" : "w-full"}>
+        <GoldBrandTitle />
       </div>
       {/* Pull-to-refresh indicator */}
       {(pulling || refreshing) && (
