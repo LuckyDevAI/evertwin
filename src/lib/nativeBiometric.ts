@@ -15,6 +15,7 @@
  */
 
 import { isNativeApp } from "@/hooks/useIsNativeApp";
+import { requestIOSBiometric, biometricResponseFailed } from "@/lib/nativeBiometricBridge";
 
 type BiometricBridge = {
   checkStatus?: (opts: { callback?: (data: any) => void }) => void;
@@ -75,16 +76,28 @@ export const isNativeBiometricEnabled = (): boolean =>
 export const saveNativeBiometricSecret = (
   refreshToken: string,
   email: string
-): Promise<boolean> => {
+): Promise<boolean> => enqueueSave(async () => {
+  const secret = JSON.stringify({ refresh_token: refreshToken, email });
+  const nativeRequest = requestIOSBiometric("saveBiometricSecret", { secret }, 30000);
+  if (nativeRequest) {
+    const response = await nativeRequest;
+    if (biometricResponseFailed(response)) return false;
+    localStorage.setItem(SECRET_FLAG, "1");
+    return true;
+  }
   return new Promise((resolve) => {
     const bio = getBiometricBridge();
     if (!bio?.saveSecret) return resolve(false);
-    const timer = setTimeout(() => resolve(false), 5000);
+    const timer = setTimeout(() => resolve(false), 30000);
+    let settled = false;
     try {
       bio.saveSecret({
-        secret: JSON.stringify({ refresh_token: refreshToken, email }),
-        callback: () => {
+        secret,
+        callback: (data: any) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
+          if (biometricResponseFailed(data)) return resolve(false);
           localStorage.setItem(SECRET_FLAG, "1");
           resolve(true);
         },
@@ -94,10 +107,23 @@ export const saveNativeBiometricSecret = (
       resolve(false);
     }
   });
-};
+});
+
+// Token renewal and manual activation must not overwrite each other's callbacks.
+let saveQueue: Promise<unknown> = Promise.resolve();
+function enqueueSave<T>(operation: () => Promise<T>): Promise<T> {
+  const result = saveQueue.then(operation, operation);
+  saveQueue = result.catch(() => undefined);
+  return result;
+}
 
 /** Remove the stored secret (user disabled biometric unlock). */
 export const deleteNativeBiometricSecret = (): Promise<void> => {
+  const nativeRequest = requestIOSBiometric("deleteBiometricSecret", {}, 10000);
+  if (nativeRequest) return nativeRequest.then((response) => {
+    if (biometricResponseFailed(response)) throw new Error("Disattivazione Face ID non riuscita. Riprova.");
+    localStorage.removeItem(SECRET_FLAG);
+  });
   return new Promise((resolve) => {
     localStorage.removeItem(SECRET_FLAG);
     const bio = getBiometricBridge();
@@ -128,19 +154,11 @@ export const unlockWithNativeBiometric = (): Promise<NativeBiometricUnlockResult
       return;
     }
     const timer = setTimeout(() => reject(new Error("Timeout biometria")), 60000);
-    try {
-      bio.show({
-        prompt: "Accedi al tuo Gemello",
-        callback: (data: any) => {
+    const callback = (data: any) => {
           clearTimeout(timer);
           // Failure signals from the native side
           if (
-            data == null ||
-            data.error ||
-            data.success === false ||
-            data.status === "failed" ||
-            data.status === "cancelled" ||
-            data.status === "canceled"
+            biometricResponseFailed(data)
           ) {
             const err: any = new Error(data?.error || "Autenticazione annullata");
             err.name = "NotAllowedError";
@@ -165,8 +183,11 @@ export const unlockWithNativeBiometric = (): Promise<NativeBiometricUnlockResult
             }
           }
           reject(new Error("Segreto biometrico non trovato"));
-        },
-      });
+        };
+    try {
+      const nativeRequest = requestIOSBiometric("showBiometric", { prompt: "Accedi al tuo Gemello" }, 60000);
+      if (nativeRequest) void nativeRequest.then(callback, (error) => { clearTimeout(timer); reject(error); });
+      else bio.show({ prompt: "Accedi al tuo Gemello", callback });
     } catch (e: any) {
       clearTimeout(timer);
       reject(new Error(e?.message || "Errore biometria nativa"));
@@ -184,7 +205,11 @@ export const syncNativeBiometricSecret = async (
   email?: string | null
 ) => {
   if (!refreshToken || !isNativeBiometricEnabled() || !hasNativeBiometricSupport()) return;
-  await saveNativeBiometricSecret(refreshToken, email || "");
+  try {
+    await saveNativeBiometricSecret(refreshToken, email || "");
+  } catch {
+    console.warn("[NativeBio] aggiornamento biometria non confermato");
+  }
 };
 
 /**
