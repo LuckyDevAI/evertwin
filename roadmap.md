@@ -1,6 +1,6 @@
 # Roadmap attiva
 
-12. **Età Sport** — consentire due cifre 10–99 senza freccette e ricordare il valore nell’account.
+12. **Età Sport** — due cifre 10–99 senza freccette; 4 test superati e salvataggio/recupero verificati nell’account dopo riapertura. ✅
 
 11. **Attivazione Face ID** — corretto il callback iOS e serializzati i salvataggi; 4 test salvataggio/sblocco superati, build OK. Verifica hardware bloccata dalla mancanza di un iPhone collegato.
 
