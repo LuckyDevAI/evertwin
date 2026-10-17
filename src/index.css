@@ -416,7 +416,7 @@ body::-webkit-scrollbar,
 
 /* Gold 3D brand title (translatable, two-layer: ::before extrusion + gradient face) */
 .brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
-.text-3d { position:relative; display:inline-block; font-family:'Cinzel',serif; font-weight:900; text-transform:uppercase; line-height:1.15; margin:0;
+.text-3d { position:relative; isolation:isolate; display:inline-block; font-family:'Cinzel',serif; font-weight:900; text-transform:uppercase; line-height:1.15; margin:0;
   background-image:linear-gradient(180deg,#FFF4D0 0%,#F3D58E 18%,#E5BA6C 35%,#C9923A 50%,#B37D28 65%,#9A6719 82%,#7B5012 100%);
   background-size:100% 200%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   animation:goldShimmer 6s ease-in-out infinite; }
