@@ -56,8 +56,8 @@ serve(async (req) => {
     if (action === "generate-challenge") {
       if (!email) throw new Error("Email is required");
 
-      const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
-      if (userError || !targetUser) throw new Error("User not found");
+      const targetUser = await findUserByEmail(supabase, email);
+      if (!targetUser) throw new Error("User not found");
 
       const { data: credentials } = await supabase
         .from("webauthn_credentials")
