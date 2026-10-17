@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import brandLogo from "@/assets/gemello-logo.png";
+import brandLogoAsset from "@/assets/gemello-logo.webp.asset.json";
 
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
@@ -52,7 +52,7 @@ const GoldBrandTitle = () => {
         </p>
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
-        <img src={brandLogo} alt="Gemello" className="brand-logo" />
+        <img src={brandLogoAsset.url} alt="Gemello" className="brand-logo" />
       </div>
     </div>
   );
