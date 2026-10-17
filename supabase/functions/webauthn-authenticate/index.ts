@@ -92,8 +92,8 @@ serve(async (req) => {
     if (action === "verify-authentication") {
       if (!email || !credentialId || !assertion) throw new Error("Missing fields");
 
-      const { data: { user: targetUser }, error: userError } = await supabase.auth.admin.getUserByEmail(email);
-      if (userError || !targetUser) throw new Error("User not found");
+      const targetUser = await findUserByEmail(supabase, email);
+      if (!targetUser) throw new Error("User not found");
 
       const { data: challenges } = await supabase
         .from("webauthn_challenges")
