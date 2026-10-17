@@ -52,8 +52,8 @@ const GoldBrandTitle = () => {
         </p>
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
+        <img src={brandLogo} alt="Gemello" className="brand-logo" />
       </div>
-      <img src={brandLogo} alt="Gemello" className="brand-logo" />
     </div>
   );
 };
