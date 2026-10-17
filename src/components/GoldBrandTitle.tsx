@@ -17,16 +17,39 @@ const BRAND_COPY: Record<string, BrandCopy> = {
   fi: { title: "GEMELLO ♊", subtitle: "TEKOÄLYSI OLET SINÄ", claim: "ELÄMME IKUISESTI" },
 };
 
+const GeminiSymbol = () => (
+  <svg id="gemini-3d-symbol" className="gemini-3d-symbol" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id="gemGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FFF4D0" />
+        <stop offset="40%" stopColor="#E5BA6C" />
+        <stop offset="75%" stopColor="#B37D28" />
+        <stop offset="100%" stopColor="#7B5012" />
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#gemGold)" strokeWidth="7" strokeLinecap="round">
+      <path d="M8 10 Q32 20 56 10" />
+      <path d="M8 54 Q32 44 56 54" />
+      <path d="M22 17 V47" />
+      <path d="M42 17 V47" />
+    </g>
+  </svg>
+);
+
 const GoldBrandTitle = () => {
   const { currentLanguage } = useLanguage();
   const lang = String(currentLanguage).split("-")[0];
   const copy = BRAND_COPY[lang] ?? BRAND_COPY.en;
+  const title = copy.title.replace("♊", "").trim();
 
   return (
     <div className="brand-container">
-      <p className="gold-title-3d" id="app-title">{copy.title}</p>
-      <p className="gold-subtitle-3d" id="app-subtitle">{copy.subtitle}</p>
-      <p className="gold-subtitle-3d" id="app-claim">{copy.claim}</p>
+      <p id="app-title" aria-label={copy.title}>
+        <span className="text-3d title-size" data-text={title}>{title}</span>
+        <GeminiSymbol />
+      </p>
+      <p className="text-3d sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
+      <p className="text-3d sub-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
     </div>
   );
 };

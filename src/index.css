@@ -414,12 +414,16 @@ body::-webkit-scrollbar,
   -ms-overflow-style: none;
 }
 
-/* Gold 3D brand title (translatable hero text) */
-.brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; text-align:center; }
-.gold-title-3d, .gold-subtitle-3d { font-family:'Montserrat',sans-serif; text-transform:uppercase; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; margin:0; line-height:1.15; }
-.gold-title-3d { font-size:clamp(2.2rem,8vw,3.5rem); font-weight:900; letter-spacing:4px;
-  background-image:linear-gradient(180deg,#FFF4D0 0%,#E5BA6C 35%,#B37D28 65%,#7B5012 100%);
-  text-shadow:0 1px 0 #F9E7B3,0 2px 0 #C69842,0 3px 0 #8F6218,0 4px 1px rgba(0,0,0,.6),0 6px 8px rgba(0,0,0,.8),0 0 20px rgba(230,185,100,.35); }
-.gold-subtitle-3d { font-size:clamp(1.1rem,4.5vw,1.8rem); font-weight:800; letter-spacing:3px; margin-top:15px;
-  background-image:linear-gradient(180deg,#FFF1C6 0%,#DDB05E 45%,#9C6B1B 85%,#69440D 100%);
-  text-shadow:0 1px 0 #EAC274,0 2px 0 #7D5114,0 3px 4px rgba(0,0,0,.7); }
+/* Gold 3D brand title (translatable, two-layer: ::before extrusion + gradient face) */
+.brand-container { background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
+.text-3d { position:relative; display:inline-block; font-family:'Cinzel',serif; font-weight:900; text-transform:uppercase; line-height:1.15; margin:0;
+  background-image:linear-gradient(180deg,#FFF4D0 0%,#F3D58E 18%,#E5BA6C 35%,#C9923A 50%,#B37D28 65%,#9A6719 82%,#7B5012 100%);
+  background-size:100% 200%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  animation:goldShimmer 6s ease-in-out infinite; }
+.text-3d::before { content:attr(data-text); position:absolute; left:0; top:0; z-index:-1; -webkit-text-fill-color:#5A3A0C; color:#5A3A0C;
+  text-shadow:0 1px 0 #C69842,0 2px 0 #B0832F,0 3px 0 #9A6F22,0 4px 0 #855C17,0 5px 0 #6F4B10,0 6px 0 #5A3A0C,0 7px 6px rgba(0,0,0,.7),0 10px 14px rgba(0,0,0,.6); }
+.title-size { font-size:clamp(2.2rem,8vw,3.5rem); letter-spacing:4px; }
+.sub-size { font-size:clamp(1.1rem,4.5vw,1.8rem); letter-spacing:3px; margin-top:15px; font-weight:700; }
+.gemini-3d-symbol { display:inline-block; width:.85em; height:.85em; margin-left:.25em; vertical-align:-.05em; filter:drop-shadow(0 3px 0 #6F4B10) drop-shadow(0 6px 6px rgba(0,0,0,.7)); }
+@keyframes goldShimmer { 0%,100% { background-position:0 0; } 50% { background-position:0 100%; } }
+@media (prefers-reduced-motion: reduce) { .text-3d { animation:none; } }
