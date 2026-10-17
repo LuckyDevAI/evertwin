@@ -7,6 +7,30 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+type SupabaseClient = ReturnType<typeof createClient>;
+
+// supabase-js has no getUserByEmail: look up the user id via profiles, with
+// a paged listUsers fallback for accounts missing a profile row.
+async function findUserByEmail(supabase: SupabaseClient, email: string) {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("user_id")
+    .ilike("email", email)
+    .maybeSingle();
+  if (profile?.user_id) {
+    const { data: { user }, error } = await supabase.auth.admin.getUserById(profile.user_id);
+    if (!error && user) return user;
+  }
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
+    if (error || !data?.users) break;
+    const match = data.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
+    if (match) return match;
+    if (data.users.length < 200) break;
+  }
+  return null;
+}
+
 // Derive RP ID and origin from request
 function getRpInfo(req: Request) {
   const origin = req.headers.get("origin") || "";
