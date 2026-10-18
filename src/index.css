@@ -440,3 +440,11 @@ body::-webkit-scrollbar,
 .title-size { font-size:clamp(1.4rem,6.2vw,3.9rem); letter-spacing:.06em; }
 .sub-size { font-size:clamp(.85rem,3.9vw,2.1rem); letter-spacing:.06em; }
 .claim-size { font-size:clamp(.7rem,3.2vw,1.6rem); letter-spacing:.06em; margin-top:10px; }
+/* Su schermi stretti il testo resta centrato sul display e non tocca il medaglione a destra */
+@media (max-width:620px) {
+  .brand-container { padding:34px 12px; }
+  .title-size { font-size:clamp(1.05rem,5.1vw,2rem); }
+  .sub-size { font-size:clamp(.68rem,3.2vw,1.3rem); }
+  .claim-size { font-size:clamp(.58rem,2.6vw,1.05rem); }
+  .brand-logo { right:12px; height:calc(100% - 74px); max-width:26vw; }
+}
