@@ -53,8 +53,11 @@ const GoldBrandTitle = () => {
       const widest = Math.max(...lines.map((line) => line.scrollWidth));
       const available = element.clientWidth;
       if (widest <= available || available <= 0) return;
-      const size = parseFloat(getComputedStyle(lines[0]).fontSize);
-      lines.forEach((line) => { line.style.fontSize = `${size * available / widest * 0.98}px`; });
+      const ratio = (available / widest) * 0.98;
+      lines.forEach((line) => {
+        const size = parseFloat(getComputedStyle(line).fontSize);
+        line.style.fontSize = `${size * ratio}px`;
+      });
     };
     const observer = new ResizeObserver(fit);
     observer.observe(element);
