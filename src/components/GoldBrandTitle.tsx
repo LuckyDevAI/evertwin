@@ -4,21 +4,21 @@ import brandLogoAsset from "@/assets/gemello-logo.webp";
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
 const BRAND_COPY: Record<string, BrandCopy> = {
-  it: { title: "GEMELLO ♊", subtitle: "LA TUA AI SEI TU", claim: "VIVREMO PER SEMPRE" },
-  en: { title: "GEMELLO ♊", subtitle: "YOUR AI IS YOU", claim: "WE WILL LIVE FOREVER" },
-  es: { title: "GEMELLO ♊", subtitle: "TU IA ERES TÚ", claim: "VIVIREMOS PARA SIEMPRE" },
-  fr: { title: "GEMELLO ♊", subtitle: "TON IA, C'EST TOI", claim: "NOUS VIVRONS POUR TOUJOURS" },
-  de: { title: "GEMELLO ♊", subtitle: "DEINE KI BIST DU", claim: "WIR WERDEN EWIG LEBEN" },
-  pt: { title: "GEMELLO ♊", subtitle: "A TUA IA ÉS TU", claim: "VIVEREMOS PARA SEMPRE" },
-  nl: { title: "GEMELLO ♊", subtitle: "JOUW AI BEN JIJ", claim: "WE ZULLEN VOOR ALTIJD LEVEN" },
-  pl: { title: "GEMELLO ♊", subtitle: "TWOJA SI TO TY", claim: "BĘDZIEMY ŻYĆ WIECZNIE" },
-  sv: { title: "GEMELLO ♊", subtitle: "DIN AI ÄR DU", claim: "VI SKA LEVA FÖR ALLTID" },
-  da: { title: "GEMELLO ♊", subtitle: "DIN AI ER DIG", claim: "VI VIL LEVE FOR EVIGT" },
-  no: { title: "GEMELLO ♊", subtitle: "DIN KI ER DEG", claim: "VI SKAL LEVE FOR ALLTID" },
-  fi: { title: "GEMELLO ♊", subtitle: "TEKOÄLYSI OLET SINÄ", claim: "ELÄMME IKUISESTI" },
+  it: { title: "GEMELLO AI", subtitle: "LA TUA AI SEI TU", claim: "VIVREMO PER SEMPRE" },
+  en: { title: "GEMELLO AI", subtitle: "YOUR AI IS YOU", claim: "WE WILL LIVE FOREVER" },
+  es: { title: "GEMELLO AI", subtitle: "TU IA ERES TÚ", claim: "VIVIREMOS PARA SIEMPRE" },
+  fr: { title: "GEMELLO AI", subtitle: "TON IA, C'EST TOI", claim: "NOUS VIVRONS POUR TOUJOURS" },
+  de: { title: "GEMELLO AI", subtitle: "DEINE KI BIST DU", claim: "WIR WERDEN EWIG LEBEN" },
+  pt: { title: "GEMELLO AI", subtitle: "A TUA IA ÉS TU", claim: "VIVEREMOS PARA SEMPRE" },
+  nl: { title: "GEMELLO AI", subtitle: "JOUW AI BEN JIJ", claim: "WE ZULLEN VOOR ALTIJD LEVEN" },
+  pl: { title: "GEMELLO AI", subtitle: "TWOJA SI TO TY", claim: "BĘDZIEMY ŻYĆ WIECZNIE" },
+  sv: { title: "GEMELLO AI", subtitle: "DIN AI ÄR DU", claim: "VI SKA LEVA FÖR ALLTID" },
+  da: { title: "GEMELLO AI", subtitle: "DIN AI ER DIG", claim: "VI VIL LEVE FOR EVIGT" },
+  no: { title: "GEMELLO AI", subtitle: "DIN KI ER DEG", claim: "VI SKAL LEVE FOR ALLTID" },
+  fi: { title: "GEMELLO AI", subtitle: "TEKOÄLYSI OLET SINÄ", claim: "ELÄMME IKUISESTI" },
 };
 
-const GeminiSymbol = () => (
+export const GeminiSymbol = () => (
   <svg id="gemini-3d-symbol" className="gemini-3d-symbol" viewBox="0 0 64 64" aria-hidden="true">
     <defs>
       <linearGradient id="gemGold" gradientUnits="userSpaceOnUse" x1="32" y1="4" x2="32" y2="60">
@@ -48,7 +48,7 @@ const GoldBrandTitle = () => {
       <div className="brand-copy">
         <p id="app-title" aria-label={copy.title}>
           <span className="text-3d style-luxury-gold title-size" data-text={title}>{title}</span>
-          <GeminiSymbol />
+          
         </p>
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
