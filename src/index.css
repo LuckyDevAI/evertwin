@@ -442,3 +442,6 @@ body::-webkit-scrollbar,
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   filter:drop-shadow(1px 2px 2px hsl(var(--brand-shadow) / .4));
 }
+.title-size { font-size:clamp(1rem, 7.4cqi, 72px); }
+.sub-size { font-size:clamp(.5rem, 3.7cqi, 36px); }
+.claim-size { font-size:clamp(.5rem, 3.7cqi, 36px); }
