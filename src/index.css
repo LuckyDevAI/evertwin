@@ -448,3 +448,7 @@ body::-webkit-scrollbar,
   .claim-size { font-size:clamp(.58rem,2.6vw,1.05rem); }
   .brand-logo { right:12px; height:calc(100% - 74px); max-width:26vw; }
 }
+/* Telefoni molto stretti: medaglione più piccolo così le scritte centrato restano ben separate */
+@media (max-width:360px) {
+  .brand-logo { height:calc(100% - 92px); }
+}
