@@ -423,15 +423,17 @@ body::-webkit-scrollbar,
 .text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.85)); }
 /* Montserrat Black: outer bevel rim + inner offset line (double border) + step-bevel extrusion, metallic gold #D4AF37/#F3E5AB */
-.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#FFFBEA 0%,#F3E5AB 18%,#D4AF37 46%,#9A7414 54%,#D4AF37 70%,#F3E5AB 88%,#B8901F 100%);
+.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 56%),linear-gradient(160deg,#F3E5AB 0%,#D4AF37 35%,#B8901F 55%,#D4AF37 75%,#F3E5AB 100%);
   background-size:220% 100%,100% 100%; background-repeat:no-repeat,no-repeat;
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  -webkit-text-stroke:.07em #6E4E0A; paint-order:stroke fill;
-  text-shadow:0 .02em 0 #C9A030,0 .04em 0 #A8841F,0 .06em 0 #8A6A14,0 .08em 0 #6E520C,0 .1em 0 #533C06,0 .12em 0 #3A2903,0 .14em .1em rgba(0,0,0,.9),0 0 .25em rgba(243,229,171,.25);
+  /* outer raised rim (offset path) */
+  -webkit-text-stroke:.11em #E6C766; paint-order:stroke fill;
+  text-shadow:0 -.02em 0 #FFF4C8,0 .03em 0 #B8901F,0 .05em 0 #9A7414,0 .07em 0 #7D5D0E,0 .09em 0 #614708,0 .11em 0 #463204,0 .13em .12em rgba(0,0,0,.9);
   animation:goldShimmer 5s linear infinite; }
+/* inner groove = second border between rim and face */
 .style-luxury-gold::after { content:attr(data-text); position:absolute; inset:0; pointer-events:none;
-  -webkit-text-fill-color:transparent; -webkit-text-stroke:.018em #FFF6D2; text-shadow:none;
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 55%,#000 100%); mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 55%,#000 100%); }
+  -webkit-text-fill-color:transparent; -webkit-text-stroke:.025em #7A5A12; text-shadow:none; background:none;
+  filter:drop-shadow(0 -.015em 0 rgba(255,246,210,.85)); }
 .title-size { font-size:clamp(2.2rem,8.4vw,3.9rem); letter-spacing:2px; }
 .sub-size { font-size:clamp(1.1rem,4.5vw,2.1rem); letter-spacing:2px; }
 .claim-size { font-size:clamp(.9rem,3.6vw,1.6rem); letter-spacing:2px; margin-top:10px; }
