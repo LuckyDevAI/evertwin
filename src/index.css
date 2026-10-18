@@ -440,8 +440,8 @@ body::-webkit-scrollbar,
   filter:drop-shadow(0 1px 0 #6B4E14) drop-shadow(0 3px 1px #3A2A06) drop-shadow(0 7px 5px rgba(20,12,0,.65)) drop-shadow(0 14px 10px rgba(0,0,0,.45));
 }
 .title-size { font-size:clamp(2.5rem, 6vw, 5.5rem); letter-spacing:2px; margin-bottom:.15em; }
-.sub-size { font-size:clamp(1.46rem, 3.24vw, 2.92rem); letter-spacing:2px; margin-bottom:.2em; }
-.claim-size { font-size:clamp(1.13rem, 2.43vw, 2.19rem); letter-spacing:2px; }
+.sub-size { font-size:clamp(1.46rem, 2.89vw, 37px); letter-spacing:2px; margin-bottom:.2em; }
+.claim-size { font-size:clamp(1.13rem, 2.89vw, 37px); letter-spacing:2px; }
 .brand-logo {
   position:absolute;
   right:16px;
