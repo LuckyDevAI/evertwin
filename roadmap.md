@@ -1,6 +1,6 @@
 # Roadmap attiva
 
-13. **Scritta oro** — sottotitolo e claim a metà della dimensione del titolo, corona cancellata, blocco spostato 50 px a sinistra; sempre centrati e traducibili, misure verificate su telefono e schermo grande. ✅
+13. **Scritta oro** — sottotitolo e claim a metà della dimensione del titolo, corona cancellata, blocco spostato 50 px a sinistra, dimensioni raddoppiate; sempre centrati e traducibili, misure verificate su telefono e schermo grande. ✅
 
 
 
