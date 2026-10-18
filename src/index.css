@@ -416,8 +416,8 @@ body::-webkit-scrollbar,
 
 /* Gold 3D brand title — "Oro Scolpito" (Montserrat Black = Arial Black gratuito)
    Ricetta: font bold sans-serif + bevel 3D + gradiente oro (chiaro → scuro) + ombra esterna */
-.brand-container { position:relative; background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
-.brand-copy { position:relative; display:flex; flex-direction:column; align-items:flex-start; }
+.brand-container { position:relative; background-color: transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; text-align:center; }
+.brand-copy { position:relative; display:flex; flex-direction:column; align-items:center; }
 .brand-logo { position:absolute; right:20px; top:50%; transform:translateY(-50%); height:calc(100% - 80px); width:auto; object-fit:contain;
   max-width:42vw; filter:drop-shadow(0 8px 18px rgba(0,0,0,.75)); }
 .text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18; white-space:nowrap;
