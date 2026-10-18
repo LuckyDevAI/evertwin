@@ -91,7 +91,6 @@ const TimeMachine = lazy(() => import("@/components/TimeMachine"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
-const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
 
 const LazyFallback = () => (
