@@ -444,3 +444,13 @@ body::-webkit-scrollbar,
 .title-size { font-size:clamp(2rem, 14.8cqi, 144px); }
 .sub-size { font-size:clamp(1rem, 7.4cqi, 72px); }
 .claim-size { font-size:clamp(1rem, 7.4cqi, 72px); }
+.brand-logo {
+  position:absolute;
+  right:16px;
+  top:50%;
+  transform:translateY(-50%);
+  height:auto;
+  object-fit:contain;
+  pointer-events:none;
+  filter:drop-shadow(0 10px 22px hsl(var(--brand-shadow) / .75));
+}

@@ -1,5 +1,6 @@
 import { useLanguage } from "@/hooks/useLanguage";
 import { useLayoutEffect, useRef } from "react";
+import medallionAsset from "@/assets/medallion.webp";
 
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
@@ -42,39 +43,64 @@ const GoldBrandTitle = () => {
   const lang = String(currentLanguage).split("-")[0];
   const copy = BRAND_COPY[lang] ?? BRAND_COPY.en;
   const title = copy.title.replace("♊", "").trim();
+  const containerRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLImageElement>(null);
 
   useLayoutEffect(() => {
     const element = copyRef.current;
-    if (!element) return;
+    const container = containerRef.current;
+    const logo = logoRef.current;
+    if (!element || !container || !logo) return;
+
     const fit = () => {
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
       const widest = Math.max(...lines.map((line) => line.scrollWidth));
       const available = element.clientWidth - 100;
-      if (widest <= available || available <= 0) return;
-      const ratio = (available / widest) * 0.98;
-      lines.forEach((line) => {
-        const size = parseFloat(getComputedStyle(line).fontSize);
-        line.style.fontSize = `${size * ratio}px`;
-      });
+      if (widest > available && available > 0) {
+        const ratio = (available / widest) * 0.98;
+        lines.forEach((line) => {
+          const size = parseFloat(getComputedStyle(line).fontSize);
+          line.style.fontSize = `${size * ratio}px`;
+        });
+      }
+
+      const box = container.getBoundingClientRect();
+      const copyBox = element.getBoundingClientRect();
+      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right));
+      const free = box.right - 16 - rightMost - 16;
+      const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
+      const width = Math.min(copyBox.height * aspect, free);
+      if (!isFinite(width) || width < 48) {
+        logo.style.display = "none";
+        return;
+      }
+      logo.style.display = "block";
+      logo.style.width = `${width}px`;
     };
+
     const observer = new ResizeObserver(fit);
     observer.observe(element);
+    observer.observe(container);
+    logo.addEventListener("load", fit);
     fit();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      logo.removeEventListener("load", fit);
+    };
   }, [title, copy.subtitle, copy.claim]);
 
   return (
-    <div className="brand-container">
+    <div className="brand-container" ref={containerRef}>
       <div className="brand-copy" ref={copyRef}>
         <p id="app-title" aria-label={copy.title}>
           <span className="text-3d style-luxury-gold title-size" data-text={title}>{title}</span>
-          
         </p>
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
       </div>
+      <img ref={logoRef} className="brand-logo" src={medallionAsset} alt="" aria-hidden="true" />
     </div>
   );
 };
