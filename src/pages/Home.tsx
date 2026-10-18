@@ -63,7 +63,6 @@ const TimerManager = lazy(() => import("@/components/TimerManager"));
 const LocalAIManager = lazy(() => import("@/components/LocalAIManager"));
 const GroceryManager = lazy(() => import("@/components/GroceryManager"));
 const WeatherManager = lazy(() => import("@/components/WeatherManager"));
-const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
 const VoiceSuiteDashboard = lazy(() => import("@/components/VoiceSuiteDashboard"));
@@ -92,7 +91,7 @@ const TimeMachine = lazy(() => import("@/components/TimeMachine"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
-const _BiometricEnrollPromptRemoved = null;
+const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
 
 
 const LazyFallback = () => (
