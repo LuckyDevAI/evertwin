@@ -18,7 +18,7 @@ const BRAND_COPY: Record<string, BrandCopy> = {
   fi: { title: "GEMELLO AI", subtitle: "TEKOÄLYSI OLET SINÄ", claim: "ELÄMME IKUISESTI" },
 };
 
-const GeminiSymbol = () => (
+export const GeminiSymbol = () => (
   <svg id="gemini-3d-symbol" className="gemini-3d-symbol" viewBox="0 0 64 64" aria-hidden="true">
     <defs>
       <linearGradient id="gemGold" gradientUnits="userSpaceOnUse" x1="32" y1="4" x2="32" y2="60">
