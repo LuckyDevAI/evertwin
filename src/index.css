@@ -417,7 +417,7 @@ body::-webkit-scrollbar,
 /* Gold 3D brand title — Opzione 1 "Oro Rame Imperiale" (Cinzel)
    Single layer: clipped copper-gold gradient + sweeping highlight + em-based extrusion */
 .brand-container { position:relative; background-color: transparent; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px 20px; text-align:left; }
-.brand-copy { position:relative; display:flex; flex-direction:column; align-items:flex-start; }
+.brand-copy { position:relative; max-width:calc(100% - min(42vw,260px)); display:flex; flex-direction:column; align-items:flex-start; }
 .brand-logo { position:absolute; right:20px; top:50%; transform:translateY(-50%); height:calc(100% - 80px); width:auto; object-fit:contain;
   max-width:42vw; filter:drop-shadow(0 8px 18px rgba(0,0,0,.75)); }
 .text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18;
@@ -427,14 +427,14 @@ body::-webkit-scrollbar,
   background-size:220% 100%,100% 100%; background-repeat:no-repeat,no-repeat;
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   /* outer raised rim (offset path) */
-  -webkit-text-stroke:.11em #E6C766; paint-order:stroke fill;
+  -webkit-text-stroke:.1em #C9A030; paint-order:stroke fill;
   text-shadow:0 -.02em 0 #FFF4C8,0 .03em 0 #B8901F,0 .05em 0 #9A7414,0 .07em 0 #7D5D0E,0 .09em 0 #614708,0 .11em 0 #463204,0 .13em .12em rgba(0,0,0,.9);
   animation:goldShimmer 5s linear infinite; }
 /* inner groove = second border between rim and face */
 .style-luxury-gold::after { content:attr(data-text); position:absolute; inset:0; pointer-events:none;
   -webkit-text-fill-color:transparent; -webkit-text-stroke:.025em #7A5A12; text-shadow:none; background:none;
   filter:drop-shadow(0 -.015em 0 rgba(255,246,210,.85)); }
-.title-size { font-size:clamp(2.2rem,8.4vw,3.9rem); letter-spacing:.06em; }
+.title-size { font-size:clamp(1.7rem,7vw,3.9rem); letter-spacing:.06em; }
 .sub-size { font-size:clamp(1.1rem,4.5vw,2.1rem); letter-spacing:.06em; }
 .claim-size { font-size:clamp(.9rem,3.6vw,1.6rem); letter-spacing:.06em; margin-top:10px; }
 .gemini-3d-symbol { display:inline-block; width:.85em; height:.85em; margin-left:.25em; vertical-align:-.05em;
