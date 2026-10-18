@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Saira:wdth,wght@125,900&family=Montserrat:wght@700;800;900&family=Cinzel:wght@900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -414,32 +413,32 @@ body::-webkit-scrollbar,
   -ms-overflow-style: none;
 }
 
-/* Gold 3D brand title — "Oro Scolpito" (Montserrat Black = Arial Black gratuito)
-   Ricetta: font bold sans-serif + bevel 3D + gradiente oro (chiaro → scuro) + ombra esterna */
-.brand-container { position:relative; background-color: transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; text-align:center; }
-.brand-copy { position:relative; display:flex; flex-direction:column; align-items:center; }
-.brand-logo { position:absolute; right:20px; top:50%; transform:translateY(-50%); height:calc(100% - 80px); width:auto; object-fit:contain;
-  max-width:42vw; filter:drop-shadow(0 8px 18px rgba(0,0,0,.75)); }
-.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Arial Black','Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18; white-space:nowrap;
-  filter:drop-shadow(3px 3px 2px rgba(0,0,0,.4)); }
-/* Oro: gradiente #F5D76E → #C9A84C → #8B6914 + ombra morbida */
+/* Live, centered lettering matching the crowned gold reference. */
+.brand-container {
+  --brand-gold: 47 68% 51%;
+  --brand-gold-light: 49 80% 70%;
+  --brand-shadow: 0 0% 0%;
+  position: relative;
+  padding: 32px 16px;
+  text-align: center;
+  container-type: inline-size;
+}
+.brand-copy { display:flex; flex-direction:column; align-items:center; width:100%; }
+.brand-copy > p { margin:0; max-width:100%; }
+.brand-crown { width:14%; max-width:128px; height:auto; color:hsl(var(--brand-gold)); margin-bottom:-4px; flex-shrink:0; }
+.text-3d {
+  display:inline-block;
+  font-family:'Times New Roman', 'Liberation Serif', Georgia, serif;
+  font-weight:900;
+  font-size:clamp(1rem, 7.4cqi, 72px);
+  letter-spacing:0;
+  line-height:1.06;
+  white-space:nowrap;
+  text-transform:uppercase;
+  -webkit-text-stroke: .012em hsl(var(--brand-gold));
+}
 .style-luxury-gold {
-  background-image:linear-gradient(180deg,#F5D76E 0%,#C9A84C 50%,#8B6914 100%);
+  background-image:linear-gradient(110deg,hsl(var(--brand-gold)) 10%,hsl(var(--brand-gold-light)) 48%,hsl(var(--brand-gold)) 78%);
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  text-shadow:2px 2px 4px rgba(0,0,0,.5);
-}
-.title-size { font-size:clamp(1.4rem,6.2vw,72px); letter-spacing:.06em; }
-.sub-size { font-size:clamp(.85rem,3.1vw,2.5rem); letter-spacing:.06em; }
-.claim-size { font-size:clamp(.7rem,2.35vw,1.875rem); letter-spacing:.06em; margin-top:10px; }
-/* Su schermi stretti il testo resta centrato sul display e non tocca il medaglione a destra */
-@media (max-width:620px) {
-  .brand-container { padding:34px 12px; }
-  .title-size { font-size:clamp(1.05rem,5.1vw,2rem); }
-  .sub-size { font-size:clamp(.68rem,3.2vw,1.3rem); }
-  .claim-size { font-size:clamp(.58rem,2.6vw,1.05rem); }
-  .brand-logo { right:12px; height:calc(100% - 74px); max-width:26vw; }
-}
-/* Telefoni molto stretti: medaglione più piccolo così le scritte centrato restano ben separate */
-@media (max-width:360px) {
-  .brand-logo { height:calc(100% - 92px); }
+  filter:drop-shadow(1px 2px 2px hsl(var(--brand-shadow) / .4));
 }
