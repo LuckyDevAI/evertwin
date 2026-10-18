@@ -420,26 +420,17 @@ body::-webkit-scrollbar,
 .brand-copy { position:relative; display:flex; flex-direction:column; align-items:center; }
 .brand-logo { position:absolute; right:20px; top:50%; transform:translateY(-50%); height:calc(100% - 80px); width:auto; object-fit:contain;
   max-width:42vw; filter:drop-shadow(0 8px 18px rgba(0,0,0,.75)); }
-.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18; white-space:nowrap;
-  filter:drop-shadow(0 8px 14px rgba(0,0,0,.9)); }
-/* Bevel & Emboss: gradiente verticale oro chiaro → oro scuro, spigolo illuminato in alto, ombra in basso, extrusione a gradini */
+.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Arial Black','Montserrat',sans-serif; font-weight:900; letter-spacing:.5px; text-transform:uppercase; line-height:1.18; white-space:nowrap;
+  filter:drop-shadow(3px 3px 2px rgba(0,0,0,.4)); }
+/* Oro: gradiente #F5D76E → #C9A84C → #8B6914 + ombra morbida */
 .style-luxury-gold {
-  background-image:linear-gradient(180deg,#FFF6C9 0%,#F3E5AB 22%,#E8C75A 45%,#D4AF37 62%,#A87D1D 82%,#7E5C0C 100%);
+  background-image:linear-gradient(180deg,#F5D76E 0%,#C9A84C 50%,#8B6914 100%);
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  /* bordo esterno in rilievo (offset path) */
-  -webkit-text-stroke:.05em #B8901F; paint-order:stroke fill;
-  /* bevel (luce sopra, buio sotto) + estrusione a gradini + drop shadow esterna */
-  text-shadow:
-    0 -.025em 0 #FFF6C9,
-    0 .03em 0 #C9A030,
-    0 .06em 0 #A87D1D,
-    0 .09em 0 #8A6510,
-    0 .12em 0 #614708,
-    0 .16em .14em rgba(0,0,0,.92);
+  text-shadow:2px 2px 4px rgba(0,0,0,.5);
 }
-.title-size { font-size:clamp(1.4rem,6.2vw,3.9rem); letter-spacing:.06em; }
-.sub-size { font-size:clamp(.85rem,3.9vw,2.1rem); letter-spacing:.06em; }
-.claim-size { font-size:clamp(.7rem,3.2vw,1.6rem); letter-spacing:.06em; margin-top:10px; }
+.title-size { font-size:clamp(1.4rem,6.2vw,72px); letter-spacing:.06em; }
+.sub-size { font-size:clamp(.85rem,3.1vw,2.5rem); letter-spacing:.06em; }
+.claim-size { font-size:clamp(.7rem,2.35vw,1.875rem); letter-spacing:.06em; margin-top:10px; }
 /* Su schermi stretti il testo resta centrato sul display e non tocca il medaglione a destra */
 @media (max-width:620px) {
   .brand-container { padding:34px 12px; }
