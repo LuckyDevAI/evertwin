@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { syncNativeBiometricSecret } from "@/lib/nativeBiometric";
 import { isSessionExpired, recordSessionStart, clearSessionStart } from "@/lib/authSession";
 
 /**
@@ -47,11 +46,7 @@ export function useSessionKeepAlive() {
       }
     };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if ((event === "TOKEN_REFRESHED" || event === "SIGNED_IN") && session) {
-        void syncNativeBiometricSecret(session.refresh_token, session.user?.email);
-      }
-    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {});
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") void tick();
