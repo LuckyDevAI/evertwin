@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Saira:wdth,wght@125,900&family=Montserrat:wght@800;900&family=Cinzel:wght@900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Saira:wdth,wght@125,900&family=Montserrat:wght@700;800;900&family=Cinzel:wght@900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -420,9 +420,9 @@ body::-webkit-scrollbar,
 .brand-copy { position:relative; display:flex; flex-direction:column; align-items:flex-start; }
 .brand-logo { position:absolute; right:20px; top:50%; transform:translateY(-50%); height:calc(100% - 80px); width:auto; object-fit:contain;
   max-width:42vw; filter:drop-shadow(0 8px 18px rgba(0,0,0,.75)); }
-.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Eurostile','Microgramma','Saira','Montserrat',sans-serif; font-weight:900; font-stretch:125%; text-transform:uppercase; line-height:1.18;
+.text-3d { position:relative; display:inline-block; margin:6px 0; font-family:'Montserrat',sans-serif; font-weight:800; letter-spacing:.5px; text-transform:uppercase; line-height:1.18;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)); }
-.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(175deg,#ffffff 0%,#ffe6b3 18%,#e6a963 38%,#995522 52%,#f7c588 70%,#fff0d4 85%,#b56c2b 100%);
+.style-luxury-gold { background-image:linear-gradient(100deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 56%),linear-gradient(175deg,#fff3c4 0%,#f2cf6b 22%,#d9a63a 42%,#a8741c 55%,#e8bf55 72%,#fbe7a0 86%,#b88424 100%);
   background-size:220% 100%,200% 200%; background-repeat:no-repeat,no-repeat;
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; -webkit-text-stroke:0.8px rgba(255,235,190,.45);
   text-shadow:0 .015em 0 #b87b28,0 .03em 0 #9c631c,0 .045em 0 #824f12,0 .06em 0 #693d0b,0 .075em 0 #522e06,0 .09em 0 #3b1f02,0 .105em 0 #241200,0 .12em .09em rgba(0,0,0,.9);
