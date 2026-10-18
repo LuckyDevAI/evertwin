@@ -425,7 +425,6 @@ body::-webkit-scrollbar,
 }
 .brand-copy { display:flex; flex-direction:column; align-items:center; width:100%; }
 .brand-copy > p { margin:0; max-width:100%; }
-.brand-crown { width:14%; max-width:128px; height:auto; color:hsl(var(--brand-gold)); margin-bottom:-4px; flex-shrink:0; }
 .text-3d {
   display:inline-block;
   font-family:'Times New Roman', 'Liberation Serif', Georgia, serif;

@@ -68,9 +68,6 @@ const GoldBrandTitle = () => {
   return (
     <div className="brand-container">
       <div className="brand-copy" ref={copyRef}>
-        <svg className="brand-crown" viewBox="0 0 140 88" aria-hidden="true">
-          <path fill="currentColor" fillRule="evenodd" d="M70 2 62 20C51 18 48 33 61 36L61 42C52 49 43 48 38 40L43 32 33 26 28 39 15 35 8 28 0 32 12 43 24 80Q70 65 116 80L128 43 140 32 132 28 125 35 112 39 107 26 97 32 102 40C97 48 88 49 79 42L79 36C92 33 89 18 78 20ZM70 51 66 57 70 64 74 57ZM45 56 43 61 46 63ZM95 56 94 63 97 61Z" />
-        </svg>
         <p id="app-title" aria-label={copy.title}>
           <span className="text-3d style-luxury-gold title-size" data-text={title}>{title}</span>
           
