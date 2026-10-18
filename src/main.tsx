@@ -11,6 +11,7 @@ import "@fontsource/barlow/600.css";
 import "@fontsource/bebas-neue/400.css";
 import "@fontsource/cinzel/700.css";
 import "@fontsource/cinzel/900.css";
+import "@fontsource/rye/400.css";
 import App from "./App.tsx";
 import "./index.css";
 
