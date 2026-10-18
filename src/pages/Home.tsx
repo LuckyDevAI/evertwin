@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import NotificationBadge from '@/components/NotificationBadge';
 import { useNotificationBadges } from '@/hooks/useNotificationBadges';
 import { markNotificationsRead } from '@/lib/notificationBadges';
@@ -63,7 +62,7 @@ const WhatsAppManager = lazy(() => import("@/components/WhatsAppManager"));
 const TimerManager = lazy(() => import("@/components/TimerManager"));
 const LocalAIManager = lazy(() => import("@/components/LocalAIManager"));
 const GroceryManager = lazy(() => import("@/components/GroceryManager"));
-const _BiometricSettingsRemoved = null;
+const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
@@ -93,7 +92,7 @@ const TimeMachine = lazy(() => import("@/components/TimeMachine"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
-const BiometricEnrollPrompt = lazy(() => import("@/components/BiometricEnrollPrompt"));
+const _BiometricEnrollPromptRemoved = null;
 
 
 const LazyFallback = () => (
@@ -410,7 +409,7 @@ const Home = () => {
 
   const handleLogout = async () => {
     clearSessionStart();
-    await biometricAwareSignOut(supabase);
+    await supabase.auth.signOut();
     navigate("/");
   };
 
@@ -694,7 +693,6 @@ const Home = () => {
             </Select>
           </div>
           <ProfilePhotoUploader />
-          <BiometricSettings />
           <StorageQuotaDisplay />
           {userId && (
             <div className="pt-4 border-t border-border">
@@ -996,10 +994,8 @@ const Home = () => {
           <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
         </Suspense>
 
-        {/* Prompt "abilita accesso biometrico" — se supportato e non ancora configurato */}
-        <Suspense fallback={null}>
-          <BiometricEnrollPrompt />
-        </Suspense>
+        {/* Prompt accesso biometrico rimosso: su iOS la biometria è dentro
+            "Accedi con Apple" e nelle passkey. */}
 
 
         {/* Promo line */}

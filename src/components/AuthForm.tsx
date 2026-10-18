@@ -48,7 +48,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
-  const [nativeBioReady, setNativeBioReady] = useState(false);
+  // Accesso con Face ID separato rimosso: biometria via Apple Sign-In / passkey.
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
   const [captchaChecked, setCaptchaChecked] = useState(false);
