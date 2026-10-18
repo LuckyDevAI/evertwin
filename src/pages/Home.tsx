@@ -1,4 +1,4 @@
-import { biometricAwareSignOut } from "@/lib/nativeBiometric";
+import { supabase } from "@/integrations/supabase/client";
 import NotificationBadge from '@/components/NotificationBadge';
 import { useNotificationBadges } from '@/hooks/useNotificationBadges';
 import { markNotificationsRead } from '@/lib/notificationBadges';
@@ -63,7 +63,7 @@ const WhatsAppManager = lazy(() => import("@/components/WhatsAppManager"));
 const TimerManager = lazy(() => import("@/components/TimerManager"));
 const LocalAIManager = lazy(() => import("@/components/LocalAIManager"));
 const GroceryManager = lazy(() => import("@/components/GroceryManager"));
-const BiometricSettings = lazy(() => import("@/components/BiometricSettings"));
+const BiometricSettings = null;
 const WeatherManager = lazy(() => import("@/components/WeatherManager"));
 const SubscriptionManager = lazy(() => import("@/components/SubscriptionManager"));
 const VoiceCommandListener = lazy(() => import("@/components/VoiceCommandListener"));
