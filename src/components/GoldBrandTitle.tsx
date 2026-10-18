@@ -51,7 +51,7 @@ const GoldBrandTitle = () => {
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
       const widest = Math.max(...lines.map((line) => line.scrollWidth));
-      const available = element.clientWidth;
+      const available = element.clientWidth - 100;
       if (widest <= available || available <= 0) return;
       const ratio = (available / widest) * 0.98;
       lines.forEach((line) => {
