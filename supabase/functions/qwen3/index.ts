@@ -77,7 +77,14 @@ serve(async (req: Request) => {
       const { settings } = body as { settings: Record<string, unknown> };
       const { data, error } = await supabase
         .from("qwen3_settings")
-        .upsert({ ...settings, user_id: userId }, { onConflict: "user_id" })
+        .upsert({
+          ...Object.fromEntries(
+            Object.entries(settings ?? {}).filter(([k]) =>
+              ["ollama_url", "default_model", "thinking_enabled", "temperature", "top_p", "top_k", "max_tokens", "system_prompt"].includes(k)
+            ),
+          ),
+          user_id: userId,
+        }, { onConflict: "user_id" })
         .select()
         .single();
       if (error) return json({ error: error.message }, 500);
