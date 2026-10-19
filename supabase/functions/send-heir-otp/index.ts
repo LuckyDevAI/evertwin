@@ -75,7 +75,8 @@ serve(async (req) => {
     }
 
     const heirEmail = heir.heir_email;
-    const heirName = heir.heir_name;
+    const escHtml = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+    const heirName = escHtml(heir.heir_name);
 
     // Rate limiting: max 3 tokens per heir per day
     const { data: recentTokens } = await supabase
