@@ -153,31 +153,92 @@ async function waitForNativeStore(ms = 2000): Promise<any | null> {
   return ds;
 }
 
+/**
+ * The WTN SDK fires and deletes EVERY pending callback on any native event
+ * without a reqType (push, safe-area, splash…). At app start such events
+ * usually arrive before the getAppData answer, so the SDK's own callback was
+ * consumed and the saved session was never read. We therefore listen to the
+ * native hooks directly and only accept events of type "getAppData".
+ */
+type Waiter = (ev: any) => void;
+const appDataWaiters: Waiter[] = [];
+
+function parseEvent(raw: any): any {
+  if (typeof raw !== "string") return raw;
+  try { return JSON.parse(raw); } catch { return raw; }
+}
+
+function dispatchAppData(raw: any) {
+  const ev = parseEvent(raw);
+  if (ev && typeof ev === "object" && ev.type === "getAppData") {
+    const w = appDataWaiters.shift();
+    if (w) w(ev);
+  }
+}
+
+function installNativeHooks() {
+  const w = window as any;
+  const wrap = (holder: any, name: string) => {
+    if (!holder) return;
+    const current = holder[name];
+    if (current?.__eternyAppData) return;
+    const wrapped = function (this: any, e: any) {
+      try { dispatchAppData(e); } catch { /* ignore */ }
+      return typeof current === "function" ? current.call(this, e) : undefined;
+    };
+    (wrapped as any).__eternyAppData = true;
+    holder[name] = wrapped;
+  };
+  wrap(w, "iosCBHook");
+  wrap(w, "androidCBHook");
+  wrap(w.WebToNativeInterface, "androidCBHook");
+}
+
+let nativeGetChain: Promise<unknown> = Promise.resolve();
+
+function extractTokens(ev: any): Tokens | null {
+  try {
+    const raw = ev?.value ?? ev?.data ?? ev?.result ?? ev?.response ?? null;
+    const v = typeof raw === "string" ? (raw ? JSON.parse(raw) : null) : raw;
+    const t = v?.value && typeof v.value === "string" ? JSON.parse(v.value) : v;
+    return t?.access_token && t?.refresh_token ? t : null;
+  } catch {
+    return null;
+  }
+}
+
 async function nativeGet(): Promise<Tokens | null> {
   const ds = await waitForNativeStore();
   if (!ds) return null;
-  return new Promise((resolve) => {
-    const t = setTimeout(() => resolve(null), 2500);
-    try {
-      ds.getAppData({
-        keyName: NATIVE_KEY,
-        callback: (res: any) => {
-          clearTimeout(t);
-          try {
-            const raw = res?.value ?? res?.data ?? res?.result ?? res;
-            const parsed = typeof raw === "string" ? (raw ? JSON.parse(raw) : null) : raw;
-            resolve(parsed?.access_token && parsed?.refresh_token ? parsed : null);
-          } catch {
-            resolve(null);
-          }
-        },
-      });
-    } catch {
-      clearTimeout(t);
+  const run = () => new Promise<Tokens | null>((resolve) => {
+    const w = window as any;
+    installNativeHooks();
+    let done = false;
+    const waiter: Waiter = (ev) => { if (!done) { done = true; clearTimeout(t); resolve(extractTokens(ev)); } };
+    const t = setTimeout(() => {
+      done = true;
+      const i = appDataWaiters.indexOf(waiter);
+      if (i >= 0) appDataWaiters.splice(i, 1);
       resolve(null);
+    }, 3000);
+    appDataWaiters.push(waiter);
+    try {
+      const ios = w.webkit?.messageHandlers?.webToNativeInterface;
+      if (w.WTN?.isIosApp && ios) ios.postMessage({ action: "getAppData", keyName: NATIVE_KEY });
+      else if (w.WebToNativeInterface?.getAppData) w.WebToNativeInterface.getAppData(NATIVE_KEY);
+      else ds.getAppData({ keyName: NATIVE_KEY, callback: (ev: any) => dispatchAppData({ ...ev, type: "getAppData" }) });
+    } catch {
+      waiter(null);
     }
   });
+  // Serialize reads: answers carry no request id.
+  const p = nativeGetChain.then(run, run);
+  nativeGetChain = p.catch(() => null);
+  return p;
 }
+
+/** Test hook. */
+export const __test = { dispatchAppData, extractTokens, appDataWaiters };
 
 /* ------------------------------- public API ----------------------------- */
 
