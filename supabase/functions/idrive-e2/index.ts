@@ -186,7 +186,18 @@ serve(async (req) => {
           });
         }
 
-        const objectKey = `${user.id}/${key}`;
+        const ALLOWED_TYPES = /^(image\/(jpeg|png|webp|gif|heic)|video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|wav|webm|ogg)|application\/(pdf|json|octet-stream)|text\/plain)$/;
+        const MAX_BYTES = 100 * 1024 * 1024;
+        if (typeof key !== "string" || key.includes("..") || key.length > 512 || typeof b64Data !== "string") {
+          return new Response(JSON.stringify({ error: "Invalid key" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        if (contentType && !ALLOWED_TYPES.test(String(contentType))) {
+          return new Response(JSON.stringify({ error: "File type not allowed" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        if (b64Data.length * 0.75 > MAX_BYTES) {
+          return new Response(JSON.stringify({ error: "File too large" }), { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const objectKey = `${user.id}/${key.replace(/^\/+/, "")}`;
         const path = `/${bucket}/${objectKey}`;
         const binaryData = Uint8Array.from(atob(b64Data), (c) => c.charCodeAt(0));
 
