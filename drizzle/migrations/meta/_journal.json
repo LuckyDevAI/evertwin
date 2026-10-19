@@ -29,6 +29,20 @@
       "when": 1791899340797,
       "tag": "0003_add_dev_admin_role",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792414934126,
+      "tag": "0004_health_tokens_server_only_insert",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792414943629,
+      "tag": "0005_health_tokens_limit_update_columns",
+      "breakpoints": true
     }
   ]
 }

@@ -171,7 +171,7 @@ serve(async (req) => {
           html,
         });
         sent++;
-        console.log(`Expiry notification sent to ${profile.email}`);
+        console.log("Expiry notification sent");
       } catch (e: any) {
         failed++;
         console.error(`Failed to notify ${profile.email}:`, e.message);

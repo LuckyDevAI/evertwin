@@ -46,6 +46,13 @@ serve(async (req) => {
       });
     }
 
+    const LANG_RE = /^[A-Za-z][A-Za-z\- ()]{1,39}$/;
+    if (typeof targetLang !== "string" || !LANG_RE.test(targetLang) || (sourceLang && (typeof sourceLang !== "string" || !LANG_RE.test(sourceLang)))) {
+      return new Response(JSON.stringify({ error: "invalid language" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const sourceHint = sourceLang ? `from ${sourceLang} ` : "";
     const systemPrompt = `You are a strict machine-translation engine. Your ONLY task is to translate text ${sourceHint}into ${targetLang}.
 ABSOLUTE RULES:

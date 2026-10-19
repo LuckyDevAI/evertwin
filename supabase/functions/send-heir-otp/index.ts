@@ -75,7 +75,8 @@ serve(async (req) => {
     }
 
     const heirEmail = heir.heir_email;
-    const heirName = heir.heir_name;
+    const escHtml = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+    const heirName = escHtml(heir.heir_name);
 
     // Rate limiting: max 3 tokens per heir per day
     const { data: recentTokens } = await supabase
@@ -116,9 +117,9 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .single();
 
-    const ownerName = ownerProfile?.display_name
+    const ownerName = escHtml(ownerProfile?.display_name
       || [ownerProfile?.first_name, ownerProfile?.last_name].filter(Boolean).join(" ")
-      || user.email;
+      || user.email);
 
     // Send OTP via email
     const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "587");

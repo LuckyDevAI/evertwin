@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Users can insert their access tokens" ON public.health_access_tokens;

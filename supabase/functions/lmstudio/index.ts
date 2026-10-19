@@ -193,7 +193,11 @@ serve(async (req: Request) => {
     const systemMsg = body.system_prompt
       ? [{ role: "system", content: body.system_prompt }]
       : [];
-    const allMessages = [...systemMsg, ...body.messages];
+    const safeMessages = body.messages
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-50)
+      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 16000) }));
+    const allMessages = [...systemMsg.map((m) => ({ ...m, content: String(m.content).slice(0, 4000) })), ...safeMessages];
 
     const lastUserMsg = [...body.messages].reverse().find(m => m.role === "user");
     if (conversation_id && lastUserMsg) {

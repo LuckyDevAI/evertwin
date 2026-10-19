@@ -472,6 +472,12 @@ serve(async (req) => {
     }
 
 
+    if (platform !== "ios" && platform !== "android") {
+      return new Response(JSON.stringify({ error: "Unsupported platform" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!platform || !productId) {
       return new Response(JSON.stringify({ error: "Missing platform or productId" }), {
         status: 400,

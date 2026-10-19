@@ -110,7 +110,7 @@ serve(async (req) => {
     // Send all emails using a single connection attempt per recipient
     for (const recipient of recipients) {
       try {
-        console.log(`Sending to ${recipient} via ${smtpHost}:${smtpPort}...`);
+        console.log(`Sending email via ${smtpHost}:${smtpPort}...`);
         await transporter.sendMail({
           from: smtpFrom,
           to: recipient,
@@ -118,7 +118,7 @@ serve(async (req) => {
           html: sanitizedBody,
         });
         sent++;
-        console.log(`Sent successfully to ${recipient}`);
+        console.log("Email sent successfully");
       } catch (e: any) {
         failed++;
         errors.push(`${recipient}: ${e.message}`);
