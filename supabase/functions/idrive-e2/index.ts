@@ -164,7 +164,7 @@ serve(async (req) => {
 
     switch (action) {
       case "list": {
-        const prefix = body.prefix || `${user.id}/`;
+        const prefix = typeof body.prefix === "string" && body.prefix.startsWith(`${user.id}/`) && !body.prefix.includes("..") ? body.prefix : `${user.id}/`;
         const path = `/${bucket}`;
         const qs = `list-type=2&prefix=${encodeURIComponent(prefix)}&max-keys=100`;
         const headers = await signS3Request("GET", path, qs, {}, "", accessKey, secretKey, endpoint);
@@ -221,7 +221,10 @@ serve(async (req) => {
           });
         }
 
-        const objectKey = key.startsWith(user.id) ? key : `${user.id}/${key}`;
+        if (typeof key !== "string" || key.includes("..") || key.length > 512) {
+          return new Response(JSON.stringify({ error: "Invalid key" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const objectKey = key.startsWith(`${user.id}/`) ? key : `${user.id}/${key.replace(/^\/+/, "")}`;
         const path = `/${bucket}/${objectKey}`;
 
         const signedHeaders = await signS3Request("GET", path, "", {}, "", accessKey, secretKey, endpoint);
@@ -258,7 +261,10 @@ serve(async (req) => {
           });
         }
 
-        const objectKey = key.startsWith(user.id) ? key : `${user.id}/${key}`;
+        if (typeof key !== "string" || key.includes("..") || key.length > 512) {
+          return new Response(JSON.stringify({ error: "Invalid key" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const objectKey = key.startsWith(`${user.id}/`) ? key : `${user.id}/${key.replace(/^\/+/, "")}`;
         const path = `/${bucket}/${objectKey}`;
 
         const signedHeaders = await signS3Request("DELETE", path, "", {}, "", accessKey, secretKey, endpoint);

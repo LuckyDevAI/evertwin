@@ -117,9 +117,9 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .single();
 
-    const ownerName = ownerProfile?.display_name
+    const ownerName = escHtml(ownerProfile?.display_name
       || [ownerProfile?.first_name, ownerProfile?.last_name].filter(Boolean).join(" ")
-      || user.email;
+      || user.email);
 
     // Send OTP via email
     const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "587");
