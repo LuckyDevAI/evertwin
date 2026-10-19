@@ -153,10 +153,12 @@ const renderApp = () =>
 void (async () => {
   try {
     const { restoreDurableSession } = await import("./lib/durableSession");
-    const inApp = !!((window as any).WTN?.isIosApp || (window as any).WTN?.isAndroidApp);
+    const inApp = !!((window as any).WTN?.isIosApp || (window as any).WTN?.isAndroidApp) ||
+      /webtonative/i.test(navigator.userAgent || "") ||
+      !!(window as any).webkit?.messageHandlers?.webToNativeInterface;
     await Promise.race([
       restoreDurableSession(),
-      new Promise((resolve) => setTimeout(resolve, inApp ? 4000 : 2000)),
+      new Promise((resolve) => setTimeout(resolve, inApp ? 6000 : 2000)),
     ]);
   } catch (e) {
     console.warn("[Session restore] skipped:", e);
