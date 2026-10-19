@@ -54,6 +54,20 @@ serve(async (req) => {
     }
 
     // Allowlist piani validi (case-insensitive)
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: sentToday } = await supabase
+      .from("gift_email_log")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", since);
+    if ((sentToday ?? 0) >= 5) {
+      return new Response(JSON.stringify({ error: "Limite giornaliero di regali raggiunto (5). Riprova domani." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    await supabase.from("gift_email_log").insert({ user_id: user.id });
+
     const ALLOWED_PLANS = ["argento", "oro", "platino", "palladio", "uranio", "plutonio", "einstenio"];
     const planNormalized = String(planLabel).trim().toLowerCase();
     if (!ALLOWED_PLANS.includes(planNormalized)) {

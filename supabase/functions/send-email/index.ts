@@ -64,7 +64,16 @@ serve(async (req) => {
         .not("email", "is", null);
       recipients = (profiles || []).map((p: any) => p.email).filter(Boolean);
     } else if (Array.isArray(to) && to.length > 0) {
-      recipients = to.filter((e: string) => e && e.includes("@"));
+      const requested = to.filter((e: unknown) => typeof e === "string" && e.includes("@")).map((e: string) => e.trim().toLowerCase()).slice(0, 500);
+      const { data: known } = await supabase.from("profiles").select("email").in("email", requested);
+      const allowed = new Set((known || []).map((p: any) => String(p.email).toLowerCase()));
+      recipients = requested.filter((e: string) => allowed.has(e));
+      if (recipients.length === 0) {
+        return new Response(JSON.stringify({ error: "Recipients must be registered users" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     } else {
       return new Response(JSON.stringify({ error: "No recipients specified" }), {
         status: 400,
