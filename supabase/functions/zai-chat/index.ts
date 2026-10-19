@@ -65,7 +65,10 @@ serve(async (req) => {
             content:
               "Sei un assistente A.I. intelligente e utile. Rispondi in italiano in modo conciso e naturale.",
           },
-          ...messages,
+          ...messages
+            .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+            .slice(-50)
+            .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 8000) })),
         ],
         stream: true,
       }),

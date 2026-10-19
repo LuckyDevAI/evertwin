@@ -13,7 +13,7 @@ function validateMessages(messages: unknown): messages is Array<{ role: string; 
   return messages.every(msg =>
     typeof msg === 'object' && msg !== null &&
     typeof msg.role === 'string' &&
-    ['user', 'assistant', 'system'].includes(msg.role) &&
+    ['user', 'assistant'].includes(msg.role) &&
     typeof msg.content === 'string' &&
     msg.content.length > 0 && msg.content.length <= 4000
   );
