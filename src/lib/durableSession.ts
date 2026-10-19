@@ -275,7 +275,18 @@ async function readBackups(): Promise<Tokens[]> {
   for (const b of [native, idb]) {
     if (b && !out.some((o) => o.refresh_token === b.refresh_token)) out.push(b);
   }
-  return out;
+  // Newest token first: replaying an older, already-rotated refresh token
+  // can make the server revoke the whole session.
+  return out.sort((a, b) => issuedAt(b) - issuedAt(a));
+}
+
+function issuedAt(t: Tokens): number {
+  try {
+    const p = JSON.parse(atob(t.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return Number(p.iat) || 0;
+  } catch {
+    return 0;
+  }
 }
 
 /**
