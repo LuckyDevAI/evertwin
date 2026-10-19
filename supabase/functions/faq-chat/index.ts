@@ -201,7 +201,8 @@ ${faqContext}${learnedContext}\n\nREGOLA DI BREVITÀ: rispondi in modo utile e c
           .from("faq_conversations")
           .select("question, answer")
           .eq("id", conversationId)
-          .single();
+          .eq("user_id", userId)
+          .maybeSingle();
 
         if (convo) {
           const { count } = await supabase

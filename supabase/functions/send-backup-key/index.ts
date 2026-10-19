@@ -120,7 +120,7 @@ serve(async (req) => {
 
     transporter.close();
 
-    console.log(`[AUDIT] Backup key sent to ${userEmail} for user ${user.id}`);
+    console.log(`[AUDIT] Backup key sent for user ${user.id}`);
 
     return new Response(
       JSON.stringify({ success: true, email: userEmail }),

@@ -109,7 +109,7 @@ serve(async (req) => {
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-      console.info(`[AUDIT] Heir access granted: heir=${authenticatedUserId} (${heirUserEmail}) accessing owner=${ownerId}`);
+      console.info(`[AUDIT] Heir access granted: heir=${authenticatedUserId} accessing owner=${ownerId}`);
     }
 
     // === CHECK UNREAD action: detect new data since last learning ===

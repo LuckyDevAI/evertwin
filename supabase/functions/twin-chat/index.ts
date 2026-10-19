@@ -122,6 +122,17 @@ serve(async (req) => {
 
     // Get or create conversation
     let activeConvId = conversationId;
+    if (activeConvId) {
+      const { data: ownConv } = await supabase
+        .from("twin_conversations")
+        .select("user_id")
+        .eq("id", activeConvId)
+        .maybeSingle();
+      if (!ownConv || ownConv.user_id !== user.id) {
+        return new Response(JSON.stringify({ error: "Conversazione non trovata" }),
+          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
     if (!activeConvId) {
       const title = message.slice(0, 80) + (message.length > 80 ? "..." : "");
       const { data: conv, error } = await supabase
