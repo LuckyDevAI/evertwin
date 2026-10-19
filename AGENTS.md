@@ -6,4 +6,4 @@
 - Native app icon badges are managed by OneSignal push payloads, not undocumented WebToNative bridge methods.
 - Route iOS biometric actions through a type-filtered native callback adapter and serialize secret writes; unrelated SDK events otherwise consume pending callbacks.
 - Workout age uses a string editing draft and an account preference for complete valid values; this prevents per-keystroke clamping and cross-account local-cache leakage.
-- Keep brand lettering in the shared GoldBrandTitle with live translated text and container-based fitting so the same design stays readable across pages and languages.
+- Keep brand lettering in the shared GoldBrandTitle with live translated text and container-based fitting so the same design stays readable across pages and languages.- Read the native saved session through a type-filtered hook on WTN native callbacks (getAppData only) and try backups newest-first; the SDK otherwise drops pending callbacks and stale refresh tokens can revoke the session.
