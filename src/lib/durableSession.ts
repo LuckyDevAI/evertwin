@@ -131,9 +131,31 @@ function nativeSet(value: Tokens | null): Promise<void> {
   });
 }
 
-function nativeGet(): Promise<Tokens | null> {
-  const ds = nativeStore();
-  if (!ds) return Promise.resolve(null);
+function looksLikeNativeShell(): boolean {
+  try {
+    const h = (window as any).webkit?.messageHandlers;
+    return /webtonative/i.test(navigator.userAgent || "") ||
+      !!(h?.webToNativeInterface || h?.webtonative || h?.WebToNative);
+  } catch {
+    return false;
+  }
+}
+
+/** The WTN bridge is often injected after our bundle starts; wait briefly. */
+async function waitForNativeStore(ms = 2000): Promise<any | null> {
+  let ds = nativeStore();
+  if (ds || !looksLikeNativeShell()) return ds;
+  const end = Date.now() + ms;
+  while (!ds && Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 100));
+    ds = nativeStore();
+  }
+  return ds;
+}
+
+async function nativeGet(): Promise<Tokens | null> {
+  const ds = await waitForNativeStore();
+  if (!ds) return null;
   return new Promise((resolve) => {
     const t = setTimeout(() => resolve(null), 2500);
     try {
