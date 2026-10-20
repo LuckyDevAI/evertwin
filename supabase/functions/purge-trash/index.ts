@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser } from "../_shared/is-admin.ts";
+import { safeEqual } from "../_shared/safe-equal.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
     }
 
     const bearer = authHeader.replace("Bearer ", "").trim();
-    const isCron = bearer === serviceRoleKey;
+    const isCron = !!serviceRoleKey && safeEqual(bearer, serviceRoleKey);
 
     if (!isCron) {
       const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
