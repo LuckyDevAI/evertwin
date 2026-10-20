@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { safeEqual } from "../_shared/safe-equal.ts";
 
 const ONESIGNAL_APP_ID = "82a5d4c9-72ef-4927-8fcd-9da3918b61d0";
 const ONESIGNAL_API_URL = "https://onesignal.com/api/v1";
@@ -8,7 +9,7 @@ serve(async (req) => {
     // Require a shared cron secret to prevent unauthenticated abuse
     const cronSecret = Deno.env.get("CRON_SECRET");
     const provided = req.headers.get("x-cron-secret") || req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-    if (!cronSecret || !provided || provided !== cronSecret) {
+    if (!cronSecret || !provided || !safeEqual(provided, cronSecret)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
     }
 
