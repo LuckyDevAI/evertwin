@@ -1,5 +1,7 @@
 # Roadmap attiva
 
+- [ ] **Accesso nella prima pagina** — passkey, Apple, Google dove già consentito ed email/password subito sotto il titolo; riuso dell’accesso esistente e verifica su telefono e desktop.
+
 13. **Scritta oro** — «GEMELLO AI» a 46 px e le due righe sotto a 37 px sugli schermi grandi, corona cancellata, blocco spostato 50 px a sinistra, medaglione dorato a destra con sfondo trasparente; sempre traducibili, misure e sovrapposizioni verificate su telefono e schermo grande. ✅
 
 

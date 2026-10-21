@@ -9,3 +9,4 @@
 - Keep brand lettering in the shared GoldBrandTitle with live translated text and container-based fitting so the same design stays readable across pages and languages.
 - Read the native saved session through a type-filtered hook on WTN native callbacks (getAppData only) and try backups newest-first; the SDK otherwise drops pending callbacks and stale refresh tokens can revoke the session.
 - Restore the durable session single-flight and ignore null INITIAL_SESSION on startup pages; parallel setSession calls replay the same refresh token and the server revokes the session.
+- Reuse AuthForm for both the landing page and /login with presentation-only variants; shared handlers preserve native sign-in, platform filtering and session recovery.
