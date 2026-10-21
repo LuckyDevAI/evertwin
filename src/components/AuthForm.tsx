@@ -613,7 +613,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className={`${isLanding ? "bg-background" : "bg-card"} px-2 text-muted-foreground`}>
+          <span className="bg-transparent px-2 font-bold text-foreground">
             oppure con email
           </span>
         </div>
