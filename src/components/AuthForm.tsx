@@ -608,15 +608,12 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
 
 
       {/* Divider */}
-      <div className={isLanding ? "relative mb-3" : "relative mb-6"}>
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-transparent px-2 font-bold text-foreground">
-            oppure con email
-          </span>
-        </div>
+      <div className={`flex items-center gap-2 ${isLanding ? "mb-3" : "mb-6"}`}>
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs font-bold uppercase text-foreground">
+          oppure con email
+        </span>
+        <span className="h-px flex-1 bg-border" />
       </div>
 
       <form onSubmit={handleAuth} className={isLanding ? "space-y-3" : "space-y-4"}>
