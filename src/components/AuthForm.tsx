@@ -526,7 +526,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
             )}
             Accedi con Apple
           </Button>
-          {!isLanding && <p className="text-center text-xs text-muted-foreground">Accesso veloce con Face ID, in un tocco</p>}
+          <p className="text-center text-[11px] text-foreground/80">Entri con l'ID Apple: l'account è quello, Face ID conferma solo che sei tu</p>
         </div>
       )}
 
@@ -548,9 +548,9 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
             )}
             Accedi con passkey
           </Button>
-          {!isLanding && <p className="text-center text-xs text-muted-foreground">
-            Consigliato: Face ID, Touch ID o impronta, senza password
-          </p>}
+          <p className="text-center text-[11px] text-foreground/80">
+            La chiave del tuo account: usi Face ID, Touch ID o impronta invece della password
+          </p>
           {!isLanding && <div className="relative pt-2">
             <div className="absolute inset-0 flex items-center pt-2">
               <span className="w-full border-t border-border" />
