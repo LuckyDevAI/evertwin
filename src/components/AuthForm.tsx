@@ -32,9 +32,11 @@ function getPostAuthRedirectUri(): string {
 
 interface AuthFormProps {
   onSuccess?: () => void;
+  variant?: "card" | "landing";
 }
 
-const AuthForm = ({ onSuccess }: AuthFormProps) => {
+const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
+  const isLanding = variant === "landing";
   const [isLogin, setIsLogin] = useState(true);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -444,22 +446,22 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
   return (
     <>
-    <div className="w-full max-w-md mx-auto p-6 rounded-2xl bg-card border border-border">
-      <div className="text-center mb-6">
-        <h2 className="font-display text-2xl font-bold mb-2">
+    <div className={isLanding ? "w-full max-w-md mx-auto" : "w-full max-w-md mx-auto p-6 rounded-2xl bg-card border border-border"}>
+      <div className={isLanding ? "text-center mb-3" : "text-center mb-6"}>
+        <h2 className={isLanding ? "font-display text-xl font-bold" : "font-display text-2xl font-bold mb-2"}>
           {isForgotPassword 
             ? "Recupera Password" 
             : isLogin 
               ? "Accedi al tuo Gemello" 
               : "Crea il tuo Gemello AGI"}
         </h2>
-        <p className="text-sm text-muted-foreground">
+        {!isLanding && <p className="text-sm text-muted-foreground">
           {isForgotPassword
             ? "Inserisci la tua email per ricevere il link di recupero"
             : isLogin
               ? "Accedi per gestire il tuo gemello digitale"
               : "Abbonati per creare la tua eredità digitale"}
-        </p>
+        </p>}
       </div>
 
       {isForgotPassword ? (
@@ -508,10 +510,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
       {/* Accesso veloce Apple in primo piano su iPhone/iPad */}
       {(isNativeIOS || isIOS) && (
-        <div className="mb-6 space-y-2">
+        <div className={isLanding ? "mb-3" : "mb-6 space-y-2"}>
           <Button
             type="button"
-            className="w-full h-14 text-base font-semibold bg-foreground text-background hover:bg-foreground/90"
+            className={`w-full ${isLanding ? "h-12" : "h-14"} text-base font-semibold bg-foreground text-background hover:bg-foreground/90`}
             onClick={() => handleSocialLogin("apple")}
             disabled={loading || socialLoading !== null}
           >
@@ -524,14 +526,14 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             )}
             Accedi con Apple
           </Button>
-          <p className="text-center text-xs text-muted-foreground">Accesso veloce con Face ID, in un tocco</p>
+          {!isLanding && <p className="text-center text-xs text-muted-foreground">Accesso veloce con Face ID, in un tocco</p>}
         </div>
       )}
 
       {/* Passkey: metodo di accesso predefinito quando disponibile.
           Web desktop/mobile + native (bridge WebToNative, iOS incluso se esposto). */}
       {isLogin && (passkeyAvailable || nativePasskeyReady) && (
-        <div className="mb-6 space-y-2">
+        <div className={isLanding ? "mb-3" : "mb-6 space-y-2"}>
           <Button
             type="button"
             variant="glow"
@@ -546,22 +548,22 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             )}
             Accedi con passkey
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
+          {!isLanding && <p className="text-center text-xs text-muted-foreground">
             Consigliato: Face ID, Touch ID o impronta, senza password
-          </p>
-          <div className="relative pt-2">
+          </p>}
+          {!isLanding && <div className="relative pt-2">
             <div className="absolute inset-0 flex items-center pt-2">
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-card px-2 text-muted-foreground">oppure</span>
             </div>
-          </div>
+          </div>}
         </div>
       )}
 
       {/* Social Login Buttons */}
-      <div className="space-y-3 mb-6">
+      <div className={isLanding ? "space-y-3 mb-3" : "space-y-3 mb-6"}>
         {/* Google Login — hidden on any iOS device (Google blocks OAuth in iOS WebViews) */}
         {!hideGoogleSignIn && (
         <Button
@@ -588,7 +590,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         {!(isNativeIOS || isIOS) && <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className={isLanding ? "w-full h-12" : "w-full"}
           onClick={() => handleSocialLogin("apple")}
           disabled={loading || socialLoading !== null}
         >
@@ -606,18 +608,18 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
 
 
       {/* Divider */}
-      <div className="relative mb-6">
+      <div className={isLanding ? "relative mb-3" : "relative mb-6"}>
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">
+          <span className={`${isLanding ? "bg-background" : "bg-card"} px-2 text-muted-foreground`}>
             oppure con email
           </span>
         </div>
       </div>
 
-      <form onSubmit={handleAuth} className="space-y-4">
+      <form onSubmit={handleAuth} className={isLanding ? "space-y-3" : "space-y-4"}>
         {!isLogin && (
           <>
             <div className="relative">
@@ -655,9 +657,11 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           <Input
             type="email"
             placeholder="Email"
+            aria-label="Email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="pl-10 bg-secondary border-border"
+            className={`pl-10 bg-secondary border-border ${isLanding ? "h-11" : ""}`}
             required
           />
         </div>
@@ -667,9 +671,11 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           <Input
             type="password"
             placeholder="Password"
+            aria-label="Password"
+            autoComplete={isLogin ? "current-password" : "new-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="pl-10 bg-secondary border-border"
+            className={`pl-10 bg-secondary border-border ${isLanding ? "h-11" : ""}`}
             minLength={6}
             required
           />
@@ -703,7 +709,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         <Button
           type="submit"
           variant="glow"
-          className="w-full"
+          className={isLanding ? "w-full h-12" : "w-full"}
           disabled={loading || socialLoading !== null}
         >
           {loading ? (
@@ -733,7 +739,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
           </div>
         )}
 
-        {isLogin && (
+        {isLogin && !isLanding && (
           <div className="pt-3 border-t border-border/50">
             <Button
               type="button"
@@ -776,7 +782,7 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
         )}
       </form>
 
-      <div className="mt-6 text-center space-y-3">
+      <div className={isLanding ? "mt-3 text-center space-y-3" : "mt-6 text-center space-y-3"}>
         <button
           type="button"
           onClick={() => setIsLogin(!isLogin)}
@@ -787,10 +793,10 @@ const AuthForm = ({ onSuccess }: AuthFormProps) => {
             : "Hai già un account? Accedi"}
         </button>
         {/* Apple 5.1.1(v): la registrazione è opzionale per gli acquisti IAP */}
-        <p className="text-[11px] text-muted-foreground leading-relaxed max-w-sm mx-auto">
+        {!isLanding && <p className="text-[11px] text-muted-foreground leading-relaxed max-w-sm mx-auto">
           La registrazione è facoltativa. Puoi acquistare un piano dalla schermata Piani senza creare un account.
           Registrati solo se desideri accedere ai tuoi acquisti e contenuti da più dispositivi.
-        </p>
+        </p>}
       </div>
 
       </>

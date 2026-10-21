@@ -1,5 +1,5 @@
 import SEOHead from "@/components/SEOHead";
-import Navbar from "@/components/Navbar";
+import AuthForm from "@/components/AuthForm";
 import GoldBrandTitle from "@/components/GoldBrandTitle";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
@@ -79,12 +79,12 @@ const Index = () => {
         if (session?.user) {
           recordSessionStart();
           localStorage.removeItem(OAUTH_PENDING_KEY);
-          clearInterval(oauthPollTimer!);
+          if (oauthPollTimer) clearInterval(oauthPollTimer);
           navigate("/home", { replace: true });
         } else if (attempts > 15) {
           // After ~15 seconds, give up and show landing page
           localStorage.removeItem(OAUTH_PENDING_KEY);
-          clearInterval(oauthPollTimer!);
+          if (oauthPollTimer) clearInterval(oauthPollTimer);
           setChecked(true);
         }
       }, 1000);
@@ -96,8 +96,6 @@ const Index = () => {
       if (oauthPollTimer) clearInterval(oauthPollTimer);
     };
   }, [navigate]);
-
-  const handleAccedi = () => navigate("/home");
 
   if (!checked) {
     return (
@@ -120,6 +118,9 @@ const Index = () => {
         <div className="w-full bg-transparent">
           <GoldBrandTitle />
         </div>
+        <section aria-label="Accesso" className="px-4 pb-6 sm:px-6">
+          <AuthForm variant="landing" />
+        </section>
         {/* Navbar removed from landing */}
         <HeroSection />
         <FeaturesSection />
