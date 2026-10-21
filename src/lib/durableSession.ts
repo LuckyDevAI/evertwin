@@ -293,7 +293,23 @@ function issuedAt(t: Tokens): number {
  * Restore the session when Supabase's own storage was wiped by the OS.
  * Safe to call on every app start; a no-op when a session already exists.
  */
-export async function restoreDurableSession(): Promise<boolean> {
+let restoreInFlight: Promise<boolean> | null = null;
+
+/**
+ * Single-flight: main.tsx, Index and Home all call this at startup. Running
+ * setSession twice with the same refresh token makes the server see a reused
+ * token, revoke the session and sign the user out on every app restart.
+ */
+export function restoreDurableSession(): Promise<boolean> {
+  if (!restoreInFlight) {
+    restoreInFlight = doRestore().finally(() => {
+      setTimeout(() => { restoreInFlight = null; }, 10_000);
+    });
+  }
+  return restoreInFlight;
+}
+
+async function doRestore(): Promise<boolean> {
   try {
     const { data } = await supabase.auth.getSession();
     if (data.session?.user) {

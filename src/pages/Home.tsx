@@ -301,6 +301,9 @@ const Home = () => {
           setLoading(false);
           return;
         }
+        // Startup without a stored session: the durable restore below decides,
+        // otherwise the login screen flashes while the session is being restored.
+        if (event === "INITIAL_SESSION" && !session?.user) return;
         if (session?.user) {
           // Rolling 30-day: aggiorna il timestamp su ogni evento con sessione attiva
           // (SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED, INITIAL_SESSION).
