@@ -1,6 +1,6 @@
 # Roadmap attiva
 
-- [ ] **Accesso nella prima pagina** — passkey, Apple, Google dove già consentito ed email/password subito sotto il titolo; riuso dell’accesso esistente e verifica su telefono e desktop.
+- [x] **Accesso nella prima pagina** — passkey, Apple, Google dove già consentito ed email/password sotto il titolo; impaginazione verificata a 393 px e desktop, recupero password e abbonamento disponibili senza lasciare `/`, ritorno alla Home e riapertura verificati con account reale; 3 test sessione superati. Il foglio Apple nativo richiede ancora una prova su iPhone reale.
 
 13. **Scritta oro** — «GEMELLO AI» a 46 px e le due righe sotto a 37 px sugli schermi grandi, corona cancellata, blocco spostato 50 px a sinistra, medaglione dorato a destra con sfondo trasparente; sempre traducibili, misure e sovrapposizioni verificate su telefono e schermo grande. ✅
 
