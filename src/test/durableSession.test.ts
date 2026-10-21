@@ -20,3 +20,13 @@ describe("native saved session reader", () => {
     expect(__test.extractTokens({ type: "getAppData", value: "" })).toBeNull();
   });
 });
+
+describe("restoreDurableSession single-flight", () => {
+  it("returns the same promise for concurrent startup calls", async () => {
+    const mod = await import("@/lib/durableSession");
+    const a = mod.restoreDurableSession();
+    const b = mod.restoreDurableSession();
+    expect(a).toBe(b);
+    await a;
+  });
+});
