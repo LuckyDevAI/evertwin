@@ -2203,6 +2203,21 @@ export type Database = {
           },
         ]
       }
+      telfy_dispatch_config: {
+        Row: {
+          id: number
+          token: string
+        }
+        Insert: {
+          id?: number
+          token?: string
+        }
+        Update: {
+          id?: number
+          token?: string
+        }
+        Relationships: []
+      }
       telfy_jokes: {
         Row: {
           active: boolean
@@ -2929,6 +2944,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      telfy_enqueue_due: { Args: never; Returns: undefined }
       telfy_transition: {
         Args: { _action: string; _id: string; _user_id: string }
         Returns: {
