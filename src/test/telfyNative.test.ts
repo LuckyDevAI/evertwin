@@ -1,5 +1,6 @@
 import {afterEach,describe,it,expect,vi} from 'vitest';
 import {setNativePushAccount,vibrateTelfy,requestNativeTelfyPush} from '@/lib/telfyNative';
+vi.mock('@/hooks/useIsNativeApp',()=>({isNativeApp:()=>true}));
 const nativeWindow=window as unknown as {WTN?:unknown};
 afterEach(()=>{delete nativeWindow.WTN;});
 describe('Identità delle notifiche Telfy',()=>{

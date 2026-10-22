@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().min(3).max(900).optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().min(3).max(900).optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -38,6 +38,10 @@ Deno.serve(async req => {
     // Every lookup and transition is scoped to the authenticated account.
     const {data:call,error:callError}=await admin.from('telfy_calls').select('*').eq('id',body.id).eq('user_id',user.id).single();
     if(callError || !call) return json({error:'Chiamata non disponibile'},404);
+    if(body.action==='cancel'){
+      const {data,error}=await admin.from('telfy_calls').update({status:'cancelled'}).eq('id',call.id).eq('user_id',user.id).in('status',['pending','ringing','snoozed','missed']).select().maybeSingle();
+      if(error||!data)return json({error:'Chiamata non disponibile'},409);return json({call:data});
+    }
     if(body.action==='answer' && (!['pending','ringing','snoozed','missed'].includes(call.status) || new Date(call.due_at).getTime()>Date.now())) return json({error:'Chiamata non disponibile'},409);
     if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
       const {data:settings}=await admin.from('telfy_settings').select('timezone').eq('user_id',user.id).maybeSingle();

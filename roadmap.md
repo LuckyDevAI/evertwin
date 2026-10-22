@@ -1,6 +1,8 @@
 # Roadmap attiva
 
-- [ ] **Telfy** — archivio numerato e utilizzo quotidiano per account; giorni/orario e rinvio di 20 minuti; chiamata simulata con voce e testo; avvisi dell’agenda e OneSignal; icona 3D, verifiche e test. Raccolta esterna in attesa di fonti autorizzate.
+- [x] **Telfy MVP** — archivio numerato iniziale di 21 battute dimostrative, una per giorno/account; giorni/orario, fuso e rinvio di 20 minuti; chiamata simulata con voce/testo, promemoria e OneSignal; icona 3D. Risposta, audio, rinvio e salvataggio dopo riapertura verificati con account reale a 393/412 px e desktop; 163 test superati. Programmazione ogni minuto verificata con risposte HTTP 200; non pubblicata.
+- [ ] **Telfy, raccolta esterna** — attende fonti autorizzate e relative licenze; nessuno scraping avviato.
+- [ ] **Telfy, prova su telefoni reali** — attende iPhone/Android collegati per verificare push ad app chiusa, vibrazione, suoneria e voce clonata; i controlli nel browser non verificano l’hardware.
 
 - [x] **Accesso nella prima pagina** — passkey, Apple, Google dove già consentito ed email/password sotto il titolo; impaginazione verificata a 393 px e desktop, recupero password e abbonamento disponibili senza lasciare `/`, ritorno alla Home e riapertura verificati con account reale; 3 test sessione superati. Il foglio Apple nativo richiede ancora una prova su iPhone reale. Etichetta «oppure con email» in bianco grassetto su sfondo trasparente, con linea interrotta attorno al testo.
 

@@ -1,3 +1,4 @@
+import { isNativeApp } from '@/hooks/useIsNativeApp';
 interface NativeOneSignal {
   setExternalUserId?: (id:string)=>void;
   removeExternalUserId?: ()=>void;
@@ -20,9 +21,10 @@ export function setNativePushAccount(userId:string|null):boolean {
   return false;
 }
 export function requestNativeTelfyPush():boolean {
+  if(!isNativeApp())return false;
   try {const sdk=nativeSDK()?.OneSignal;if(!sdk?.optInUser)return false;sdk.optInUser();return true;}catch{return false;}
 }
 export function vibrateTelfy(){
-  try {const sdk=nativeSDK()?.haptics;if(sdk?.trigger){sdk.trigger({effect:'notificationWarning'});return;}}catch{}
+  try {const sdk=isNativeApp()?nativeSDK()?.haptics:undefined;if(sdk?.trigger){sdk.trigger({effect:'notificationWarning'});return;}}catch{}
   navigator.vibrate?.([300,150,300]);
 }
