@@ -31,7 +31,8 @@ const cases: [string, string, string?][] = [
   ["Avvocato AI", "avvocato"],
   ["Traduttore", "translator"],
   ["Chiama", "call"],
-  ["Abbonamento", "subscription"],
+  ["Telfy", "telfy"],
+  ["Profilo", "profile"],
   ["Avi e Prole", "settings"],
   ["Tema", "theme"],
 ];
@@ -50,6 +51,8 @@ describe("Click su icona → apertura funzione corretta", () => {
         <FunctionsShowcase onSelectTab={onSelectTab} renderContent={() => null} />
       </MemoryRouter>
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Esplora tutte le funzioni/i }));
 
     const tile = screen.getAllByRole("button", { name: new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") })[0];
     fireEvent.click(tile);
