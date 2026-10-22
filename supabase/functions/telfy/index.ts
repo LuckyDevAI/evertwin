@@ -1,0 +1,59 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
+
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().min(3).max(900).optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
+Deno.serve(async req => {
+  if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
+  if (req.method!=='POST') return json({error:'Metodo non consentito'},405);
+  const url=Deno.env.get('SUPABASE_URL'); const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !key) return json({error:'Servizio non disponibile'},503);
+  const admin=createClient(url,key);
+  const token=req.headers.get('Authorization')?.replace(/^Bearer /,'');
+  if (!token) return json({error:'Accesso richiesto'},401);
+  const {data:{user},error:authError}=await admin.auth.getUser(token);
+  if (authError || !user) return json({error:'Accesso richiesto'},401);
+  try {
+    const parsed=schema.safeParse(await req.json());
+    if (!parsed.success) return json({error:'Richiesta non valida'},400);
+    const body=parsed.data;
+    if (body.action==='add_joke') {
+      const {data:roles,error}=await admin.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin');
+      if(error || !roles?.length) return json({error:'Solo amministratori'},403);
+      if(!body.text) return json({error:'Testo richiesto'},400);
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.text.toLowerCase().replace(/\s+/g,' '))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+      const {error:insertError}=await admin.from('telfy_jokes').upsert({text:body.text,kind:body.kind??'battuta',source:body.source||'Contenuto originale',language:body.language??'it',source_hash:hash},{onConflict:'source_hash',ignoreDuplicates:true});
+      if(insertError) throw insertError;
+      return json({success:true});
+    }
+    if(body.action==='test') {
+      const {count}=await admin.from('telfy_calls').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','test').gte('created_at',new Date(Date.now()-3600_000).toISOString());
+      if((count??0)>=20) return json({error:'Troppe prove: riprova tra un’ora'},429);
+      const {data,error}=await admin.from('telfy_calls').insert({user_id:user.id,kind:'test',occurrence_key:`test:${crypto.randomUUID()}`,due_at:new Date().toISOString(),status:'ringing'}).select().single();
+      if(error) throw error;
+      return json({call:data});
+    }
+    if(!body.id) return json({error:'Chiamata richiesta'},400);
+    // Every lookup and transition is scoped to the authenticated account.
+    const {data:call,error:callError}=await admin.from('telfy_calls').select('*').eq('id',body.id).eq('user_id',user.id).single();
+    if(callError || !call) return json({error:'Chiamata non disponibile'},404);
+    if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
+      const {data:settings}=await admin.from('telfy_settings').select('timezone').eq('user_id',user.id).maybeSingle();
+      const {data:profile}=await admin.from('profiles').select('language').eq('user_id',user.id).maybeSingle();
+      const timezone=settings?.timezone??'Europe/Rome';
+      const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(call.created_at));
+      const part=(type:string)=>parts.find(p=>p.type===type)?.value??'';
+      const date=`${part('year')}-${part('month')}-${part('day')}`;
+      const {data:joke,error:jokeError}=await admin.rpc('telfy_daily_joke',{_user_id:user.id,_date:date,_language:profile?.language??'it'});
+      if(jokeError) throw jokeError;
+      if(!joke?.id) return json({error:'Archivio momentaneamente vuoto'},409);
+      const greeting=(profile?.language??'it').startsWith('en')?'Hi! It’s your digital twin. Here’s today’s joke. ':'Ciao! Sono il tuo gemello. Ecco la battuta del giorno. ';
+      const {error}=await admin.from('telfy_calls').update({joke_id:joke.id,message:greeting+joke.text}).eq('id',call.id).eq('user_id',user.id);
+      if(error) throw error;
+    }
+    const {data,error}=await admin.rpc('telfy_transition',{_user_id:user.id,_id:body.id,_action:body.action});
+    if(error) return json({error:'La chiamata è già stata gestita o non è ancora disponibile'},409);
+    return json({call:data});
+  } catch { return json({error:'Telfy non disponibile. Riprova.'},500); }
+});
