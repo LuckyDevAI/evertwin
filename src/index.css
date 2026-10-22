@@ -52,6 +52,9 @@
     --notification-badge-foreground: 0 0% 100%;
     --vivid-green: 119 100% 51%;
     --vivid-blue: 240 100% 51%;
+    --telfy-answer: var(--vivid-green);
+    --telfy-decline: var(--vivid-red);
+    --telfy-control-foreground: 0 0% 0%;
     --golden-yellow: 51 100% 50%;
     
     --sidebar-background: 220 20% 6%;
@@ -76,6 +79,26 @@
 }
 
 @layer utilities {
+  .telfy-call-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    letter-spacing: 0;
+  }
+  .telfy-answer, .telfy-answer:hover {
+    background: hsl(var(--telfy-answer));
+    color: hsl(var(--telfy-control-foreground));
+  }
+  .telfy-decline, .telfy-decline:hover {
+    background: hsl(var(--telfy-decline));
+    color: hsl(var(--notification-badge-foreground));
+  }
   .notification-badge {
     background: hsl(var(--notification-badge));
     color: hsl(var(--notification-badge-foreground));

@@ -43,6 +43,7 @@ import timeMachineAsset from "@/assets/icons3d/time-machine-3d.jpg.asset.json";
 import documenti3dAsset from "@/assets/icons3d/documenti-3d.jpg.asset.json";
 import cassaforte from "@/assets/icons3d/cassaforte.png";
 import cibus3dAsset from "@/assets/icons3d/cibus-3d.jpg.asset.json";
+import telfy from "@/assets/icons3d/telfy.png";
 
 export const functionIcons3d: Record<string, string> = {
   // Giochi
@@ -66,6 +67,7 @@ export const functionIcons3d: Record<string, string> = {
   "Video": video,
   "Carte Fedeltà": fedeltaAsset.url,
   "Time Machine": timeMachineAsset.url,
+  "Telfy": telfy,
   // Funzioni A.I.
   "Parlo con me stesso": parla,
   "AI in locale": localaiAsset.url,

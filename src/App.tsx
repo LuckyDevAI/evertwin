@@ -13,6 +13,7 @@ import { useOneSignal } from "./hooks/useOneSignal";
 import { useSessionKeepAlive } from "./hooks/useSessionKeepAlive";
 import { useForceSync } from "./hooks/useForceSync";
 import { NotificationBadgeSync } from "./hooks/useNotificationBadges";
+import TelfyRuntime from "./components/telfy/TelfyRuntime";
 
 
 import NativeBottomNav from "./components/NativeBottomNav";
@@ -318,6 +319,7 @@ const App = () => {
 
           <BrowserRouter>
             <NotificationBadgeSync />
+            <TelfyRuntime />
             <OnboardingGate>
               <NativeBottomNav />
               <Suspense fallback={<AppRouteFallback />}>
