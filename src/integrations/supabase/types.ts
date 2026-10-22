@@ -2138,6 +2138,172 @@ export type Database = {
         }
         Relationships: []
       }
+      telfy_calls: {
+        Row: {
+          answered_at: string | null
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          due_at: string
+          id: string
+          joke_id: number | null
+          kind: string
+          message: string | null
+          occurrence_key: string
+          push_attempts: number
+          push_error: string | null
+          push_id: string | null
+          push_sent_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          answered_at?: string | null
+          attempt?: number
+          completed_at?: string | null
+          created_at?: string
+          due_at: string
+          id?: string
+          joke_id?: number | null
+          kind: string
+          message?: string | null
+          occurrence_key: string
+          push_attempts?: number
+          push_error?: string | null
+          push_id?: string | null
+          push_sent_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          answered_at?: string | null
+          attempt?: number
+          completed_at?: string | null
+          created_at?: string
+          due_at?: string
+          id?: string
+          joke_id?: number | null
+          kind?: string
+          message?: string | null
+          occurrence_key?: string
+          push_attempts?: number
+          push_error?: string | null
+          push_id?: string | null
+          push_sent_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telfy_calls_joke_id_fkey"
+            columns: ["joke_id"]
+            isOneToOne: false
+            referencedRelation: "telfy_jokes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      telfy_jokes: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: number
+          kind: string
+          language: string
+          source: string
+          source_hash: string
+          text: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: never
+          kind?: string
+          language?: string
+          source?: string
+          source_hash: string
+          text: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: never
+          kind?: string
+          language?: string
+          source?: string
+          source_hash?: string
+          text?: string
+        }
+        Relationships: []
+      }
+      telfy_settings: {
+        Row: {
+          days: number[]
+          enabled: boolean
+          hour: number
+          minute: number
+          reminders_enabled: boolean
+          sound_enabled: boolean
+          timezone: string
+          updated_at: string
+          user_id: string
+          vibration_enabled: boolean
+        }
+        Insert: {
+          days?: number[]
+          enabled?: boolean
+          hour?: number
+          minute?: number
+          reminders_enabled?: boolean
+          sound_enabled?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id: string
+          vibration_enabled?: boolean
+        }
+        Update: {
+          days?: number[]
+          enabled?: boolean
+          hour?: number
+          minute?: number
+          reminders_enabled?: boolean
+          sound_enabled?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          vibration_enabled?: boolean
+        }
+        Relationships: []
+      }
+      telfy_usage: {
+        Row: {
+          joke_id: number
+          used_at: string
+          used_date: string
+          user_id: string
+        }
+        Insert: {
+          joke_id: number
+          used_at?: string
+          used_date: string
+          user_id: string
+        }
+        Update: {
+          joke_id?: number
+          used_at?: string
+          used_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telfy_usage_joke_id_fkey"
+            columns: ["joke_id"]
+            isOneToOne: false
+            referencedRelation: "telfy_jokes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tips: {
         Row: {
           category: string
@@ -2744,6 +2910,52 @@ export type Database = {
         Returns: undefined
       }
       is_granted_heir: { Args: { _owner_id: string }; Returns: boolean }
+      telfy_daily_joke: {
+        Args: { _date: string; _language?: string; _user_id: string }
+        Returns: {
+          active: boolean
+          created_at: string
+          id: number
+          kind: string
+          language: string
+          source: string
+          source_hash: string
+          text: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "telfy_jokes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      telfy_transition: {
+        Args: { _action: string; _id: string; _user_id: string }
+        Returns: {
+          answered_at: string | null
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          due_at: string
+          id: string
+          joke_id: number | null
+          kind: string
+          message: string | null
+          occurrence_key: string
+          push_attempts: number
+          push_error: string | null
+          push_id: string | null
+          push_sent_at: string | null
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "telfy_calls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       verify_health_otp: {
         Args: { _otp_hash: string }
         Returns: {
