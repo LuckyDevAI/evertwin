@@ -14,3 +14,5 @@
 - Store Telfy wall-clock schedules with IANA timezones and deduplicate by local calendar date; skip nonexistent DST times and deliver repeated-hour occurrences only once.
 - Protect Telfy scheduled dispatch with a server-only database token and target OneSignal external account IDs; never put private credentials or spoken reminder text in push payloads.
 - When Telfy owns reminders, suppress the older automatic reminder speech and push path so messages are spoken only after answering.
+- Keep critical startup visibility styles in the HTML head and a valid local splash asset; deferred styles must never expose raw SEO fallback content.
+- Prepare Telfy prealerts and calls ahead of time in an account-scoped push queue with provider scheduling and stable idempotency keys; invalidate and cancel queued messages on lifecycle or schedule changes so reduced polling does not shift event times.
