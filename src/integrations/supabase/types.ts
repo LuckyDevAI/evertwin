@@ -2205,14 +2205,17 @@ export type Database = {
       }
       telfy_dispatch_config: {
         Row: {
+          dispatch_url: string | null
           id: number
           token: string
         }
         Insert: {
+          dispatch_url?: string | null
           id?: number
           token?: string
         }
         Update: {
+          dispatch_url?: string | null
           id?: number
           token?: string
         }
@@ -2250,6 +2253,53 @@ export type Database = {
           text?: string
         }
         Relationships: []
+      }
+      telfy_push_queue: {
+        Row: {
+          attempt: number
+          attempts: number
+          call_id: string
+          id: string
+          message_id: string | null
+          phase: string
+          scheduled_for: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attempt: number
+          attempts?: number
+          call_id: string
+          id?: string
+          message_id?: string | null
+          phase: string
+          scheduled_for: string
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempt?: number
+          attempts?: number
+          call_id?: string
+          id?: string
+          message_id?: string | null
+          phase?: string
+          scheduled_for?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telfy_push_queue_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "telfy_calls"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       telfy_settings: {
         Row: {
@@ -2944,6 +2994,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      telfy_enqueue_at: { Args: { _clock: string }; Returns: undefined }
       telfy_enqueue_due: { Args: never; Returns: undefined }
       telfy_transition: {
         Args: { _action: string; _id: string; _user_id: string }

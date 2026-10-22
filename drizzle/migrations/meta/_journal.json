@@ -71,6 +71,41 @@
       "when": 1792701681384,
       "tag": "0009_telfy_reliable_occurrences",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792702809247,
+      "tag": "0010_telfy_ten_minute_prealerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792703083646,
+      "tag": "0011_telfy_snoozed_calls_can_be_missed",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792703137147,
+      "tag": "0012_telfy_schedule_change_cancellation",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792703162847,
+      "tag": "0013_telfy_wake_on_schedule_changes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792703266394,
+      "tag": "0014_telfy_private_push_queue_grants",
+      "breakpoints": true
     }
   ]
 }

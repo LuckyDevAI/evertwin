@@ -32,6 +32,10 @@ describe.skipIf(!session)('Telfy — regole verificate nel Cloud',()=>{
     expect((await action('snooze',test.call.id)).status).toBe(409);
     expect((await action('cancel',test.call.id)).status).toBe(200);
   },60000);
+  it('protegge anche la coda dei preavvisi dall’accesso diretto dell’account',async()=>{
+    const response=await fetch(`${url}/rest/v1/telfy_push_queue?select=id&limit=1`,{headers});
+    expect(response.status).toBe(403);
+  },30000);
   it('nega l’accesso senza autenticazione e non espone una chiamata estranea',async()=>{
     const response=await fetch(`${url}/functions/v1/telfy`,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:'test'})});
     expect(response.status).toBe(401);
