@@ -3,6 +3,7 @@ import OneSignal from 'react-onesignal';
 import { supabase } from '@/integrations/supabase/client';
 import { recordNotification, markNotificationsRead } from '@/lib/notificationBadges';
 import { isNativeApp } from '@/hooks/useIsNativeApp';
+import { setNativePushAccount } from '@/lib/telfyNative';
 
 const ONESIGNAL_APP_ID = '82a5d4c9-72ef-4927-8fcd-9da3918b61d0';
 
@@ -20,6 +21,22 @@ const shouldInitOneSignal = () => {
 
 export function useOneSignal() {
   const initialized = useRef(false);
+
+  useEffect(() => {
+    let alive=true;let pendingUser:string|null=null;let lastUser:string|null|undefined;let sessionLoaded=false;
+    const sync=()=>{
+      if(!alive || !sessionLoaded || !isNativeApp() || pendingUser===lastUser)return;
+      if(setNativePushAccount(pendingUser))lastUser=pendingUser;
+    };
+    void supabase.auth.getSession().then(({data:{session}})=>{if(alive && session){pendingUser=session.user.id;sessionLoaded=true;sync();}});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+      if(event==='INITIAL_SESSION' && !session)return;
+      pendingUser=session?.user.id??null;sessionLoaded=true;sync();
+    });
+    const timers=[500,1500,3000,7000].map(delay=>window.setTimeout(sync,delay));
+    window.addEventListener('pageshow',sync);
+    return ()=>{alive=false;subscription.unsubscribe();timers.forEach(window.clearTimeout);window.removeEventListener('pageshow',sync);};
+  },[]);
 
   useEffect(() => {
     if (!shouldInitOneSignal()) return;

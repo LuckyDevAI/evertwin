@@ -50,6 +50,27 @@
       "when": 1792415122397,
       "tag": "0006_gift_email_log",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792701221145,
+      "tag": "0007_create_telfy",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792701296062,
+      "tag": "0008_telfy_dispatch_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792701681384,
+      "tag": "0009_telfy_reliable_occurrences",
+      "breakpoints": true
     }
   ]
 }

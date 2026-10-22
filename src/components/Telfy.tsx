@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneCall, Save, Clock, Volume2, Vibrate, Bell, Plus, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/hooks/useLanguage';
+import { useUserRole } from '@/hooks/useUserRole';
+import { TELFY_MINUTES, validateTelfySchedule } from '@/lib/telfyRules';
+import { telfyAction, openTelfyCall, type TelfySettings, type TelfyCall } from '@/lib/telfy';
+import telfyIcon from '@/assets/icons3d/telfy.png';
+import { toast } from 'sonner';
+import { requestNativeTelfyPush } from '@/lib/telfyNative';
+import { ensureNotificationPermission } from '@/lib/backgroundNotify';
+
+export default function Telfy(){
+  const {currentLanguage}=useLanguage();const en=currentLanguage!=='it';const {isAdmin}=useUserRole();const queryClient=useQueryClient();
+  const [userId,setUserId]=useState<string|null>(null);const [draft,setDraft]=useState<TelfySettings|null>(null);
+  const [busy,setBusy]=useState(false);const [testBusy,setTestBusy]=useState(false);const [text,setText]=useState('');const [source,setSource]=useState('');const [kind,setKind]=useState('battuta');const [archiveOpen,setArchiveOpen]=useState(false);
+  useEffect(()=>{let alive=true;void supabase.auth.getUser().then(({data:{user}})=>{if(alive)setUserId(user?.id??null);});return ()=>{alive=false;};},[]);
+  const {data:settings,isLoading,error}=useQuery({queryKey:['telfy-settings',userId],enabled:!!userId,queryFn:async()=>{
+    if(!userId)throw new Error('Accesso richiesto');
+    const {data,error}=await supabase.from('telfy_settings').select('*').eq('user_id',userId).maybeSingle();if(error)throw error;
+    return data??{user_id:userId,enabled:false,days:[1,2,3,4,5,6,7],hour:20,minute:0,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome',reminders_enabled:false,sound_enabled:true,vibration_enabled:true,updated_at:new Date().toISOString()};
+  }});
+  useEffect(()=>{if(settings)setDraft(settings);},[settings]);
+  const {data:history=[]}=useQuery({queryKey:['telfy-history',userId],enabled:!!userId,queryFn:async()=>{
+    if(!userId)return[];
+    const {data,error}=await supabase.from('telfy_calls').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(12);if(error)throw error;return data;
+  }});
+  const {data:usage=[]}=useQuery({queryKey:['telfy-usage',userId],enabled:!!userId,queryFn:async()=>{
+    if(!userId)return[];const {data,error}=await supabase.from('telfy_usage').select('*').eq('user_id',userId).order('used_date',{ascending:false}).limit(7);if(error)throw error;return data;
+  }});
+  async function save(){
+    if(!draft||!userId)return;
+    if(!validateTelfySchedule(draft.days,draft.hour,draft.minute)){toast.error(en?'Select at least one day and a valid time':'Scegli almeno un giorno e un orario valido');return;}
+    try{new Intl.DateTimeFormat('it',{timeZone:draft.timezone});}catch{toast.error(en?'Invalid time zone':'Fuso orario non valido');return;}
+    setBusy(true);const {error}=await supabase.from('telfy_settings').upsert({...draft,user_id:userId});
+    if(error)toast.error(en?'Settings not saved':'Impostazioni non salvate');else{toast.success(en?'Telfy saved':'Telfy salvato');window.dispatchEvent(new Event('telfy:settings'));void queryClient.invalidateQueries({queryKey:['telfy-settings',userId]});}setBusy(false);
+  }
+  async function test(){setTestBusy(true);try{openTelfyCall(await telfyAction('test'));void queryClient.invalidateQueries({queryKey:['telfy-history',userId]});}catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{setTestBusy(false);}}
+  async function addJoke(){
+    if(!text.trim())return;setBusy(true);
+    const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token){setBusy(false);return;}
+    const {data,error}=await supabase.functions.invoke('telfy',{body:{action:'add_joke',text,source,kind,language:en?'en':'it'},headers:{Authorization:`Bearer ${session.access_token}`}});
+    if(error||!data?.success)toast.error(en?'Joke not saved':'Battuta non salvata');else{setText('');setSource('');toast.success(en?'Archive updated':'Archivio aggiornato');}setBusy(false);
+  }
+  const status=(call:TelfyCall)=>({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back in 20 min':'Rinvio di 20 min',missed:en?'Missed':'Persa',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
+  if(error)return <div className="py-8 text-center"><p>{en?'Telfy could not load':'Telfy non si è caricato'}</p><Button variant="outline" className="mt-4" onClick={()=>void queryClient.invalidateQueries({queryKey:['telfy-settings',userId]})}>{en?'Retry':'Riprova'}</Button></div>;
+  if(isLoading||!draft)return <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary"/></div>;
+  const days=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+  return <div className="mx-auto w-full max-w-2xl space-y-8 pb-8">
+    <header className="flex items-center gap-4"><img src={telfyIcon} width={88} height={88} alt="" className="h-20 w-20 shrink-0 object-contain"/><div><h2 className="font-display text-3xl font-bold">TELFY</h2><p className="text-muted-foreground">{en?'The call from your twin':'La chiamata del tuo gemello'}</p></div></header>
+    <section className="space-y-5 border-t border-border pt-5">
+      <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-enabled" className="text-base font-semibold">{en?'Daily joke':'Battuta del giorno'}</Label><Switch id="telfy-enabled" checked={draft.enabled} onCheckedChange={enabled=>setDraft({...draft,enabled})}/></div>
+      <fieldset className="space-y-3"><legend className="text-sm font-medium">{en?'Days':'Giorni'}</legend><div className="grid grid-cols-4 gap-2 sm:grid-cols-7">{days.map((day,index)=><Button key={day} variant={draft.days.includes(index+1)?'default':'outline'} aria-pressed={draft.days.includes(index+1)} className="h-12 min-w-0 px-2" onClick={()=>setDraft({...draft,days:draft.days.includes(index+1)?draft.days.filter(n=>n!==index+1):[...draft.days,index+1].sort((a,b)=>a-b)})}>{day}</Button>)}</div></fieldset>
+      <div className="space-y-2"><Label className="flex items-center gap-2"><Clock className="h-4 w-4"/>{en?'Time · 24 hours':'Orario · 24 ore'}</Label><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3"><Select value={String(draft.hour)} onValueChange={value=>setDraft({...draft,hour:Number(value)})}><SelectTrigger className="h-12" aria-label={en?'Hour':'Ora'}><SelectValue/></SelectTrigger><SelectContent>{Array.from({length:24},(_,n)=><SelectItem key={n} value={String(n)}>{String(n).padStart(2,'0')}</SelectItem>)}</SelectContent></Select><span className="text-2xl">:</span><Select value={String(draft.minute)} onValueChange={value=>setDraft({...draft,minute:Number(value)})}><SelectTrigger className="h-12" aria-label={en?'Minutes':'Minuti'}><SelectValue/></SelectTrigger><SelectContent>{TELFY_MINUTES.map(n=><SelectItem key={n} value={String(n)}>{String(n).padStart(2,'0')}</SelectItem>)}</SelectContent></Select></div><p className="text-xs text-muted-foreground">{draft.timezone.replace(/_/g,' ')}</p></div>
+      <div className="space-y-2"><Label htmlFor="telfy-timezone">{en?'Time zone':'Fuso orario'}</Label><Input id="telfy-timezone" value={draft.timezone} onChange={event=>setDraft({...draft,timezone:event.target.value})} list="telfy-timezones"/><datalist id="telfy-timezones">{['Europe/Rome','Europe/London','Europe/Paris','America/New_York','America/Los_Angeles','Asia/Tokyo','Australia/Sydney'].map(zone=><option key={zone} value={zone}/>)}</datalist></div>
+    </section>
+    <section className="space-y-5 border-t border-border pt-5">
+      <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-reminders" className="flex items-center gap-2"><Bell className="h-4 w-4"/>{en?'Calls for my reminders':'Chiamate per i miei promemoria'}</Label><Switch id="telfy-reminders" checked={draft.reminders_enabled} onCheckedChange={reminders_enabled=>setDraft({...draft,reminders_enabled})}/></div>
+      <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-sound" className="flex items-center gap-2"><Volume2 className="h-4 w-4"/>{en?'Ringtone':'Suoneria'}</Label><Switch id="telfy-sound" checked={draft.sound_enabled} onCheckedChange={sound_enabled=>setDraft({...draft,sound_enabled})}/></div>
+      <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-vibration" className="flex items-center gap-2"><Vibrate className="h-4 w-4"/>{en?'Vibration':'Vibrazione'}</Label><Switch id="telfy-vibration" checked={draft.vibration_enabled} onCheckedChange={vibration_enabled=>setDraft({...draft,vibration_enabled})}/></div>
+    </section>
+    <Button variant="outline" className="h-12 w-full" onClick={()=>{if(!requestNativeTelfyPush())void ensureNotificationPermission().then(allowed=>{if(!allowed)toast.error(en?'Allow notifications in your device settings':'Consenti le notifiche nelle impostazioni del dispositivo');});}}><Bell className="mr-2 h-4 w-4"/>{en?'Allow Telfy notifications':'Consenti notifiche Telfy'}</Button>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Button className="h-12" disabled={busy} onClick={()=>void save()}>{busy?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<Save className="mr-2 h-4 w-4"/>}{en?'Save':'Salva'}</Button><Button variant="outline" className="h-12" disabled={testBusy} onClick={()=>void test()}><PhoneCall className="mr-2 h-4 w-4"/>{en?'Try a call':'Prova una chiamata'}</Button></div>
+    <section className="space-y-4 border-t border-border pt-5"><h3 className="font-display text-xl font-bold">{en?'Recent calls':'Ultime chiamate'}</h3>{history.length===0?<p className="text-sm text-muted-foreground">{en?'No calls yet':'Nessuna chiamata ancora'}</p>:history.map(call=><div key={call.id} className="flex items-center justify-between gap-3 border-b border-border py-3"><div className="min-w-0"><p className="font-medium">{call.kind==='reminder'?(en?'Reminder':'Promemoria'):(en?'Daily joke':'Battuta del giorno')}{call.joke_id?` · #${call.joke_id}`:''}</p><p className="text-xs text-muted-foreground">{new Date(call.due_at).toLocaleString(currentLanguage,{timeZone:settings?.timezone??'Europe/Rome',dateStyle:'short',timeStyle:'short'})} · {status(call)}</p></div>{['missed','ringing','pending'].includes(call.status)&&new Date(call.due_at).getTime()<=Date.now()?<Button variant="outline" size="icon" aria-label={en?'Answer call':'Rispondi alla chiamata'} onClick={()=>openTelfyCall(call)}><PhoneCall className="h-4 w-4"/></Button>:null}</div>)}</section>
+    {usage.length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="font-display text-xl font-bold">{en?'Jokes heard':'Battute ascoltate'}</h3>{usage.map(item=><p className="flex justify-between gap-4 text-sm" key={item.used_date}><span>#{item.joke_id}</span><span className="text-muted-foreground">{item.used_date}</span></p>)}</section>}
+    {isAdmin&&<section className="space-y-4 border-t border-border pt-5"><Button variant="outline" onClick={()=>setArchiveOpen(!archiveOpen)}><Plus className="mr-2 h-4 w-4"/>{en?'Add to archive':'Aggiungi all’archivio'}</Button>{archiveOpen&&<div className="space-y-3"><Label htmlFor="telfy-joke">{en?'Original or authorised text':'Testo originale o autorizzato'}</Label><Textarea id="telfy-joke" maxLength={900} value={text} onChange={event=>setText(event.target.value)} rows={4}/><Select value={kind} onValueChange={setKind}><SelectTrigger aria-label={en?'Type':'Tipo'}><SelectValue/></SelectTrigger><SelectContent><SelectItem value="barzelletta">{en?'Joke':'Barzelletta'}</SelectItem><SelectItem value="battuta">{en?'One-liner':'Battuta'}</SelectItem><SelectItem value="freddura">{en?'Pun':'Freddura'}</SelectItem></SelectContent></Select><Label htmlFor="telfy-source">{en?'Source / permission':'Fonte / autorizzazione'}</Label><Input id="telfy-source" value={source} onChange={event=>setSource(event.target.value)} maxLength={300}/><Button disabled={busy||text.trim().length<3} onClick={()=>void addJoke()}>{en?'Add joke':'Aggiungi battuta'}</Button></div>}</section>}
+  </div>;
+}

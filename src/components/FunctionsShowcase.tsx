@@ -52,6 +52,7 @@ const labelToTab: Record<string, string> = {
   "Traduttore": "translator",
   "FlightAware": "flights",
   "Time Machine": "timemachine",
+  "Telfy": "telfy",
   "Socials": "social",
   "Sport": "sport",
   "Spazio e Backup": "storage",
@@ -141,6 +142,7 @@ const categories: Category[] = [
       { icon: <Video className="h-6 w-6" />, label: "Video" },
       { icon: <CreditCard className="h-6 w-6" />, label: "Carte Fedeltà" },
       { icon: <History className="h-6 w-6" />, label: "Time Machine" },
+      { icon: <PhoneCall className="h-6 w-6" />, label: "Telfy" },
     ],
   },
   {

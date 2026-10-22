@@ -88,6 +88,7 @@ const DietPlanner = lazy(() => import("@/components/DietPlanner"));
 const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"));
 const FlightAwareManager = lazy(() => import("@/components/FlightAwareManager"));
 const TimeMachine = lazy(() => import("@/components/TimeMachine"));
+const Telfy = lazy(() => import("@/components/Telfy"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
@@ -119,7 +120,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine";
+type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine" | "telfy";
 
 interface ProfileData {
   first_name: string | null;
@@ -186,6 +187,7 @@ const Home = () => {
     next.delete("tab");
     next.delete("game");
     next.delete("voice");
+    next.delete("telfyCall");
     setSearchParams(next, { replace: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [searchParams, setSearchParams]);
@@ -193,14 +195,14 @@ const Home = () => {
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
     "chat", "localai", "heirs", "profile",
-    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights", "timemachine",
+    "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights", "timemachine", "telfy",
   ]);
   
 
   // Deep link: /home?tab=xxx, /home?voice=true
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice", "native", "tab", "game"]);
+    const allowedParams = new Set(["voice", "native", "tab", "game", "telfyCall"]);
     const sanitizedParams = new URLSearchParams();
 
     for (const [key, value] of searchParams.entries()) {
@@ -250,6 +252,7 @@ const Home = () => {
       next.delete("tab");
       next.delete("game");
       next.delete("voice");
+      next.delete("telfyCall");
       setSearchParams(next, { replace: true });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -475,6 +478,7 @@ const Home = () => {
       { id: "supermemory" as TabId, icon: BrainCircuit, label: "TeraMemory" },
       { id: "flights" as TabId, icon: Plane, label: "FlightAware" },
       { id: "timemachine" as TabId, icon: History, label: "Time Machine" },
+      { id: "telfy" as TabId, icon: Phone, label: "Telfy" },
     ].sort((a, b) => a.label.localeCompare(b.label, currentLanguage));
     const allTabs = [
       { id: "chat" as TabId, icon: MessageCircle, label: t('tab.chat') },
@@ -499,6 +503,7 @@ const Home = () => {
     "Abbonamento": "profile", "Eredi": "heirs", "Documenti": "documenti", "Cassaforte": "cassaforte", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
     "FlightAware": "flights", "Time Machine": "timemachine",
+    "Telfy": "telfy",
   };
 
   const [favTabIds, setFavTabIds] = useState<string[]>([]);
@@ -729,6 +734,7 @@ const Home = () => {
     : tab === "supermemory" ? <SupermemoryManager />
     : tab === "flights" ? <FlightAwareManager />
     : tab === "timemachine" ? <TimeMachine />
+    : tab === "telfy" ? <Telfy />
     : null;
 
     return <LazyErrorBoundary>{content}</LazyErrorBoundary>;
