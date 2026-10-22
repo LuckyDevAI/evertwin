@@ -20,14 +20,15 @@ export default function TelfyRuntime(){
     const load=()=>{void supabase.from('telfy_settings').select('*').eq('user_id',userId).maybeSingle().then(({data})=>{if(alive)setSettings(data);});};load();
     window.addEventListener('telfy:settings',load);return ()=>{alive=false;window.removeEventListener('telfy:settings',load);};
   },[userId]);
-  const show=useCallback((incoming:TelfyCall)=>{
+  const show=useCallback((incoming:TelfyCall,force=false)=>{
     if(incoming.user_id!==userId || current.current)return;
     const key=`${incoming.id}:${incoming.attempt}`;
-    if(seen.current.has(key))return;seen.current.add(key);
+    if(!force && seen.current.has(key))return;seen.current.add(key);
+    current.current=incoming;
     recordNotification(`telfy:${key}`,'telfy');markNotificationsRead('telfy');setCall(incoming);
   },[userId]);
   useEffect(()=>{
-    const incoming=(event:Event)=>{const detail=(event as CustomEvent<TelfyCall>).detail;if(detail?.id)show(detail);};
+    const incoming=(event:Event)=>{const detail=(event as CustomEvent<TelfyCall>).detail;if(detail?.id)show(detail,true);};
     window.addEventListener('telfy:incoming',incoming);return ()=>window.removeEventListener('telfy:incoming',incoming);
   },[show]);
   useEffect(()=>{
@@ -46,6 +47,6 @@ export default function TelfyRuntime(){
     void check();const timer=window.setInterval(()=>void check(),20000);const visible=()=>void check();document.addEventListener('visibilitychange',visible);
     return ()=>{alive=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
   },[userId,location.search,show]);
-  const close=()=>{setCall(null);void queries.invalidateQueries({queryKey:['telfy-history',userId]});const params=new URLSearchParams(location.search);if(params.has('telfyCall')){params.delete('telfyCall');navigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
+  const close=()=>{current.current=null;setCall(null);void queries.invalidateQueries({queryKey:['telfy-history',userId]});void queries.invalidateQueries({queryKey:['telfy-usage',userId]});const params=new URLSearchParams(location.search);if(params.has('telfyCall')){params.delete('telfyCall');navigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
   return call?<Suspense fallback={null}><TelfyCallScreen key={`${call.id}:${call.attempt}`} call={call} settings={settings} onClose={close}/></Suspense>:null;
 }

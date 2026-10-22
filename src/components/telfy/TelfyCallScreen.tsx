@@ -7,6 +7,7 @@ import { telfyAction, type TelfyCall, type TelfySettings } from '@/lib/telfy';
 import { useLanguage } from '@/hooks/useLanguage';
 import telfyIcon from '@/assets/icons3d/telfy.png';
 import { toast } from 'sonner';
+import { vibrateTelfy } from '@/lib/telfyNative';
 
 export default function TelfyCallScreen({ call, settings, onClose }: {call:TelfyCall; settings:TelfySettings|null; onClose:()=>void}) {
   const {currentLanguage}=useLanguage(); const en=currentLanguage.startsWith('en');
@@ -24,7 +25,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   useEffect(()=>{
     if(active) return;
     const ring=()=>{
-      if(settings?.vibration_enabled!==false) navigator.vibrate?.([300,150,300]);
+      if(settings?.vibration_enabled!==false) vibrateTelfy();
       if(settings?.sound_enabled===false) return;
       try {
         const ctx=ringContext.current??new AudioContext(); ringContext.current=ctx;

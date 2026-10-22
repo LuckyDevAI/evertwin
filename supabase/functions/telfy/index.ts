@@ -38,6 +38,7 @@ Deno.serve(async req => {
     // Every lookup and transition is scoped to the authenticated account.
     const {data:call,error:callError}=await admin.from('telfy_calls').select('*').eq('id',body.id).eq('user_id',user.id).single();
     if(callError || !call) return json({error:'Chiamata non disponibile'},404);
+    if(body.action==='answer' && (!['pending','ringing','snoozed','missed'].includes(call.status) || new Date(call.due_at).getTime()>Date.now())) return json({error:'Chiamata non disponibile'},409);
     if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
       const {data:settings}=await admin.from('telfy_settings').select('timezone').eq('user_id',user.id).maybeSingle();
       const {data:profile}=await admin.from('profiles').select('language').eq('user_id',user.id).maybeSingle();
