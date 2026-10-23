@@ -5,7 +5,7 @@ import medallionAsset from "@/assets/medallion.webp";
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
 const BRAND_COPY: Record<string, BrandCopy> = {
-  it: { title: "GEMELLO AI", subtitle: "LA TUA AI SEI TU", claim: "VIVREMO PER SEMPRE" },
+  it: { title: "GEMELLO AI", subtitle: "LA TUA A.I. SEI TU", claim: "VIVREMO PER SEMPRE" },
   en: { title: "GEMELLO AI", subtitle: "YOUR AI IS YOU", claim: "WE WILL LIVE FOREVER" },
   es: { title: "GEMELLO AI", subtitle: "TU IA ERES TÚ", claim: "VIVIREMOS PARA SIEMPRE" },
   fr: { title: "GEMELLO AI", subtitle: "TON IA, C'EST TOI", claim: "NOUS VIVRONS POUR TOUJOURS" },

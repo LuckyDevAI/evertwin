@@ -187,7 +187,7 @@ const Download = () => {
           </div>
         </section>
 
-        {/* LA TUA AI SEI TU */}
+        {/* LA TUA A.I. SEI TU */}
         <section className="px-4 py-10 max-w-5xl mx-auto grid gap-5 sm:grid-cols-2">
           <article className="rounded-3xl border border-border bg-card/60 p-7 text-center">
             <Brain className="mx-auto h-9 w-9 text-primary" />
