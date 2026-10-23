@@ -1,5 +1,6 @@
 # Roadmap attiva
 
+- [ ] **Telfy, catalogo e aggiornamento mensile** — limite massimo 190 parole senza lunghezza obiettivo; catalogo iniziale bilanciato di 120–150 contenuti, fonti e deduplica, aggiornamento ogni primo del mese; verificare permessi di riuso delle quattro fonti, regole e lettura nell’account.
 - [x] **Telfy, rinvii ripetuti** — secondo e successivi rinvii consentiti solo quando la chiamata torna dovuta, sempre di 20 minuti; timeout valido anche per chiamate programmate e rinviate. 30 prove automatiche superate; secondo rinvio HTTP 200 nell’account, schermata chiusa e nuovo orario salvato. Nessuna modifica alle versioni degli store; prova push su telefoni reali ancora separata.
 - [x] **Apertura senza schermata bianca** — link statici nascosti prima del caricamento e icona iniziale corretta; verificati iPhone/Android e desktop con caricamento ritardato, accesso e chiamata dopo riapertura nell’account senza errori.
 - [x] **Telfy, nuova puntualità** — controlli ogni 10 minuti (144 al giorno), preavviso programmato 10 minuti prima e chiamata all’ora dell’evento; coda privata con cancellazione e rinvii. Orari, cambio giorno e assenza di preavvisi tardivi verificati; job attivo e verifica dispatcher HTTP 200. Consegna push hardware ancora non verificabile.
