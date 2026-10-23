@@ -44,7 +44,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   useEffect(()=>{if(!active) return; const timer=window.setInterval(()=>setSeconds(n=>n+1),1000);return ()=>window.clearInterval(timer);},[active]);
   async function read(text:string) {
     stopSpeech(); const ownGeneration=generation.current; setReading(true);
-    const result=await speakWithTwinVoice(text,{onEnded:()=>{if(mounted.current)setReading(false);},onError:()=>{if(mounted.current){setReading(false);setVoice(en?'Audio unavailable':'Audio non disponibile');}}});
+    const result=await speakWithTwinVoice(text,{context:'telfy',onEnded:()=>{if(mounted.current)setReading(false);},onError:()=>{if(mounted.current){setReading(false);setVoice(en?'Audio unavailable':'Audio non disponibile');}}});
     if(!mounted.current || generation.current!==ownGeneration){result.audio?.pause();if(result.objectUrl)URL.revokeObjectURL(result.objectUrl);stopDeviceVoice();return;}
     speech.current=result; setVoice(result.usedClonedVoice?(en?'Your cloned voice':'La tua voce clonata'):result.usedDeviceVoice?(en?'Device voice':'Voce del dispositivo'):(en?'Digital twin voice':'Voce del gemello'));
   }

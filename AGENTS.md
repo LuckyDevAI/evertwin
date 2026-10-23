@@ -18,5 +18,6 @@
 - Prepare Telfy prealerts and calls ahead of time in an account-scoped push queue with provider scheduling and stable idempotency keys; invalidate and cancel queued messages on lifecycle or schedule changes so reduced polling does not shift event times.
 - Test Telfy lifecycle transitions by executing the applied migration SQL in isolated PGlite fixtures; this covers repeated due snoozes and timeout states without waiting for real schedules or mutating account data.
 - Validate Telfy catalog length with the shared normalized word counter and PostgreSQL constraint, not character caps; both short and long-word texts must follow the same rule.
-- Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically and pause on provider denials instead of retrying or switching models.
+- Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically, do not complete empty batches, and pause on provider denials instead of retrying or switching models.
+- Pass Telfy speech context through the shared voice path and validate its word limit server-side; preserve other callers' character limits so valid jokes are not silently rejected.
 - Keep external Telfy sources disabled until documented authorization is recorded; original generation must not fetch or copy those websites.

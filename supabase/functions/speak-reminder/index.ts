@@ -2,17 +2,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
+import { validReminderSpeech } from '../_shared/telfy-speech-text.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
 };
-
-// Input validation
-function validateText(text: unknown): text is string {
-  return typeof text === 'string' && text.length > 0 && text.length <= 1000;
-}
 
 function validateUUID(id: unknown): id is string {
   if (typeof id !== 'string') return false;
@@ -36,12 +32,12 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const { text, userId, useClonedVoice } = body;
+    const { text, userId, useClonedVoice, context } = body;
 
     // Validate text input
-    if (!validateText(text)) {
+    if (!validReminderSpeech(text, context)) {
       return new Response(
-        JSON.stringify({ error: "Testo non valido: deve essere una stringa di 1-1000 caratteri" }),
+        JSON.stringify({ error: context === 'telfy' ? 'Testo non valido: massimo 190 parole' : 'Testo non valido: deve essere una stringa di 1-1000 caratteri' }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -59,8 +55,9 @@ serve(async (req) => {
       throw new Error("ELEVENLABS_API_KEY non configurata");
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseServiceKey) throw new Error('Servizio vocale non configurato');
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Verify the authenticated user
