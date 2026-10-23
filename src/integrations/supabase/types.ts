@@ -2145,9 +2145,11 @@ export type Database = {
           completed_at: string | null
           created_at: string
           due_at: string
+          event_due_at: string | null
           id: string
           joke_id: number | null
           kind: string
+          lead_minutes: number
           message: string | null
           occurrence_key: string
           push_attempts: number
@@ -2163,9 +2165,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           due_at: string
+          event_due_at?: string | null
           id?: string
           joke_id?: number | null
           kind: string
+          lead_minutes?: number
           message?: string | null
           occurrence_key: string
           push_attempts?: number
@@ -2181,9 +2185,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           due_at?: string
+          event_due_at?: string | null
           id?: string
           joke_id?: number | null
           kind?: string
+          lead_minutes?: number
           message?: string | null
           occurrence_key?: string
           push_attempts?: number
@@ -3135,9 +3141,11 @@ export type Database = {
           completed_at: string | null
           created_at: string
           due_at: string
+          event_due_at: string | null
           id: string
           joke_id: number | null
           kind: string
+          lead_minutes: number
           message: string | null
           occurrence_key: string
           push_attempts: number
