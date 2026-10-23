@@ -2,8 +2,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { cancelTelfyPush } from '../_shared/telfy-push.ts';
+import { normalizeTelfyText, validTelfyText, telfySourceHash } from '../_shared/telfy-catalog.ts';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().min(3).max(900).optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -28,8 +29,8 @@ Deno.serve(async req => {
       const {data:roles,error}=await admin.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin');
       if(error || !roles?.length) return json({error:'Solo amministratori'},403);
       if(!body.text) return json({error:'Testo richiesto'},400);
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.text.toLowerCase().replace(/\s+/g,' '))))).map(n=>n.toString(16).padStart(2,'0')).join('');
-      const {error:insertError}=await admin.from('telfy_jokes').upsert({text:body.text,kind:body.kind??'battuta',source:body.source||'Contenuto originale',language:body.language??'it',source_hash:hash},{onConflict:'source_hash',ignoreDuplicates:true});
+       const text=normalizeTelfyText(body.text); const hash=await telfySourceHash(text);
+       const {error:insertError}=await admin.from('telfy_jokes').upsert({text,kind:body.kind??'battuta',source:body.source||'Contenuto originale',language:body.language??'it',source_hash:hash,origin:body.source?'authorized':'original',permission_note:body.source||null},{onConflict:'source_hash',ignoreDuplicates:true});
       if(insertError) throw insertError;
       return json({success:true});
     }
