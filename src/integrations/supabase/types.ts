@@ -2203,6 +2203,99 @@ export type Database = {
           },
         ]
       }
+      telfy_catalog_config: {
+        Row: {
+          enabled: boolean
+          id: number
+          lease_id: string | null
+          lease_until: string | null
+          pause_reason: string | null
+          paused: boolean
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          lease_id?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          lease_id?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      telfy_catalog_runs: {
+        Row: {
+          added: number
+          completed_at: string | null
+          error: string | null
+          period: string
+          rejected: number
+          started_at: string
+          status: string
+        }
+        Insert: {
+          added?: number
+          completed_at?: string | null
+          error?: string | null
+          period: string
+          rejected?: number
+          started_at?: string
+          status: string
+        }
+        Update: {
+          added?: number
+          completed_at?: string | null
+          error?: string | null
+          period?: string
+          rejected?: number
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      telfy_catalog_sources: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          id: string
+          name: string
+          permission_note: string | null
+          status: string
+          url: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          id: string
+          name: string
+          permission_note?: string | null
+          status?: string
+          url?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          id?: string
+          name?: string
+          permission_note?: string | null
+          status?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       telfy_dispatch_config: {
         Row: {
           dispatch_url: string | null
@@ -2224,32 +2317,44 @@ export type Database = {
       telfy_jokes: {
         Row: {
           active: boolean
+          catalog_period: string | null
           created_at: string
           id: number
           kind: string
           language: string
+          origin: string
+          permission_note: string | null
           source: string
           source_hash: string
+          source_url: string | null
           text: string
         }
         Insert: {
           active?: boolean
+          catalog_period?: string | null
           created_at?: string
           id?: never
           kind?: string
           language?: string
+          origin?: string
+          permission_note?: string | null
           source?: string
           source_hash: string
+          source_url?: string | null
           text: string
         }
         Update: {
           active?: boolean
+          catalog_period?: string | null
           created_at?: string
           id?: never
           kind?: string
           language?: string
+          origin?: string
+          permission_note?: string | null
           source?: string
           source_hash?: string
+          source_url?: string | null
           text?: string
         }
         Relationships: []
@@ -2975,16 +3080,42 @@ export type Database = {
         Returns: undefined
       }
       is_granted_heir: { Args: { _owner_id: string }; Returns: boolean }
+      telfy_catalog_claim: {
+        Args: { _period: string; _resume?: boolean }
+        Returns: string
+      }
+      telfy_catalog_fail: {
+        Args: {
+          _lease: string
+          _pause: boolean
+          _period: string
+          _reason: string
+        }
+        Returns: undefined
+      }
+      telfy_catalog_finish: {
+        Args: {
+          _items: Json
+          _lease: string
+          _period: string
+          _rejected?: number
+        }
+        Returns: number
+      }
       telfy_daily_joke: {
         Args: { _date: string; _language?: string; _user_id: string }
         Returns: {
           active: boolean
+          catalog_period: string | null
           created_at: string
           id: number
           kind: string
           language: string
+          origin: string
+          permission_note: string | null
           source: string
           source_hash: string
+          source_url: string | null
           text: string
         }
         SetofOptions: {
@@ -3023,6 +3154,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      telfy_word_count: { Args: { _text: string }; Returns: number }
       verify_health_otp: {
         Args: { _otp_hash: string }
         Returns: {

@@ -15,6 +15,11 @@ export function validTelfyText(text: string): boolean {
   return normalizeTelfyText(text).length >= 3 && telfyWordCount(text) <= TELFY_MAX_WORDS;
 }
 
+// A conservative lexical guard supplements, not replaces, the generation safety instructions.
+export function safeTelfyOriginal(text: string): boolean {
+  return !/\b(cazzo|minchia|stronz[oa]|fanculo|vaffanculo|merd[ae]|troi[ae]|puttan[ae]|bastard[oa]|coglion[ei]|sesso|porn\w*|stupr\w*|suicid\w*|uccid\w*|medic[oa]|dottor\w*|malatti\w*|terapia|diagnosi)\b/iu.test(text);
+}
+
 export async function telfySourceHash(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(normalizeTelfyText(text).toLocaleLowerCase('it'));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
