@@ -134,6 +134,13 @@
       "when": 1792773241982,
       "tag": "0018_telfy_three_event_prealert_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792773419335,
+      "tag": "0019_telfy_prealert_settings_alias",
+      "breakpoints": true
     }
   ]
 }

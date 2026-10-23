@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { recordNotification, markNotificationsRead } from '@/lib/notificationBadges';
 import type { TelfyCall, TelfySettings } from '@/lib/telfy';
+import { TELFY_PREALERT_TIMEOUT_MS } from '@/lib/telfyRinging';
 const TelfyCallScreen=lazy(()=>import('./TelfyCallScreen'));
 export default function TelfyRuntime(){
   const [userId,setUserId]=useState<string|null>(null); const [call,setCall]=useState<TelfyCall|null>(null); const [settings,setSettings]=useState<TelfySettings|null>(null);
@@ -33,19 +34,27 @@ export default function TelfyRuntime(){
   },[show]);
   useEffect(()=>{
     if(!userId)return;let alive=true;
+    const scheduled=new Map<string,number>();
     const check=async()=>{
       if(busy.current || current.current || document.visibilityState==='hidden')return;busy.current=true;
       try {
         const id=new URLSearchParams(location.search).get('telfyCall');
-        let query=supabase.from('telfy_calls').select('*').eq('user_id',userId).in('status',['pending','ringing','snoozed','missed']).lte('due_at',new Date().toISOString());
+        let query=supabase.from('telfy_calls').select('*').eq('user_id',userId).in('status',['pending','ringing','snoozed','missed']).lte('due_at',new Date(Date.now()+20000).toISOString());
         if(id && /^[0-9a-f-]{36}$/i.test(id))query=query.eq('id',id);
         else query=query.gte('due_at',new Date(Date.now()-120000).toISOString()).neq('status','missed');
         const {data}=await query.order('due_at').limit(3);
-        if(alive){for(const incoming of data??[]){if(!id && incoming.lead_minutes>0 && Date.now()-new Date(incoming.due_at).getTime()>=9000)continue;if(!seen.current.has(`${incoming.id}:${incoming.attempt}`)){show(incoming);break;}}}
+        if(alive){for(const incoming of data??[]){
+          const key=`${incoming.id}:${incoming.attempt}`;
+          const delay=new Date(incoming.due_at).getTime()-Date.now();
+          if(!id && incoming.lead_minutes>0 && -delay>=TELFY_PREALERT_TIMEOUT_MS)continue;
+          if(seen.current.has(key)||scheduled.has(key))continue;
+          if(delay>0){scheduled.set(key,window.setTimeout(()=>{scheduled.delete(key);if(alive&&document.visibilityState!=='hidden')void check();},delay));continue;}
+          show(incoming);break;
+        }}
       }finally{busy.current=false;}
     };
     void check();const timer=window.setInterval(()=>void check(),20000);const visible=()=>void check();document.addEventListener('visibilitychange',visible);
-    return ()=>{alive=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
+    return ()=>{alive=false;window.clearInterval(timer);for(const timeout of scheduled.values())window.clearTimeout(timeout);document.removeEventListener('visibilitychange',visible);};
   },[userId,location.search,show]);
   const close=()=>{current.current=null;setCall(null);void queries.invalidateQueries({queryKey:['telfy-history',userId]});void queries.invalidateQueries({queryKey:['telfy-usage',userId]});const params=new URLSearchParams(location.search);if(params.has('telfyCall')){params.delete('telfyCall');navigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
   return call?<Suspense fallback={null}><TelfyCallScreen key={`${call.id}:${call.attempt}`} call={call} settings={settings} onClose={close}/></Suspense>:null;
