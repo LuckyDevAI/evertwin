@@ -26,6 +26,11 @@ export default function TelfyCatalogStatus({ userId, en }: { userId: string | nu
         body: JSON.stringify({ action: 'resume' }),
       });
       if (!response.ok) { const result = await response.json(); throw new Error(result.error ?? 'Aggiornamento non riuscito'); }
+      if (response.headers.get('Content-Type')?.includes('application/json')) {
+        const result = await response.json();
+        if (result.skipped) { toast.info(en ? 'No update pending' : 'Nessun aggiornamento da eseguire'); return; }
+        throw new Error(en ? 'Unexpected update response' : 'Risposta aggiornamento non valida');
+      }
       if (!response.body) throw new Error('Risposta non disponibile');
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
