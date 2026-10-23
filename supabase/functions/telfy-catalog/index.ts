@@ -5,6 +5,7 @@ import { APICallError, NoObjectGeneratedError } from 'npm:ai@6';
 import { safeEqual } from '../_shared/safe-equal.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash, safeTelfyOriginal } from '../_shared/telfy-catalog.ts';
 import { createTelfyOriginals } from '../_shared/telfy-gateway/responses.ts';
+import { pauseTelfyCatalog } from '../_shared/telfy-catalog-errors.ts';
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 const input = z.object({ action: z.enum(['run', 'resume']).default('run') }).strict();
@@ -28,7 +29,7 @@ Deno.serve(async req => {
     if (!role) return json({ error: 'Solo amministratori' }, 403);
     owner = true;
   }
-  const parsed = input.safeParse(await req.json().catch(() => ({})));
+  const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: 'Richiesta non valida' }, 400);
   const resume = owner && parsed.data.action === 'resume';
   if (!config.enabled || (config.paused && !resume)) return json({ paused: true, error: config.pause_reason ?? 'Aggiornamento sospeso' }, 409);
@@ -78,7 +79,7 @@ Deno.serve(async req => {
         }
         message = message.slice(0, 500);
         // No retries, model switches or probes on refusals/denials; an owner must explicitly resume.
-        const pause = [401, 402, 403, 404, 429].includes(status) || refused;
+        const pause = pauseTelfyCatalog(status, refused);
         await db.rpc('telfy_catalog_fail', { _period: period, _lease: lease, _reason: message, _pause: pause });
         encode('error', { status, error: message, paused: pause });
       } finally { controller.close(); }
