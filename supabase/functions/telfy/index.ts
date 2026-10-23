@@ -4,7 +4,7 @@ import { z } from 'npm:zod@3';
 import { cancelTelfyPush } from '../_shared/telfy-push.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash } from '../_shared/telfy-catalog.ts';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -37,7 +37,8 @@ Deno.serve(async req => {
     if(body.action==='test') {
       const {count}=await admin.from('telfy_calls').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','test').gte('created_at',new Date(Date.now()-3600_000).toISOString());
       if((count??0)>=20) return json({error:'Troppe prove: riprova tra un’ora'},429);
-      const {data,error}=await admin.from('telfy_calls').insert({user_id:user.id,kind:'test',occurrence_key:`test:${crypto.randomUUID()}`,due_at:new Date().toISOString(),status:'ringing'}).select().single();
+      const lead=body.leadMinutes??0;
+      const {data,error}=await admin.from('telfy_calls').insert({user_id:user.id,kind:'test',occurrence_key:`test:${crypto.randomUUID()}`,due_at:new Date().toISOString(),event_due_at:new Date(Date.now()+lead*60_000).toISOString(),lead_minutes:lead,message:lead?`Preavviso di prova: evento tra ${lead===1440?'24 ore':lead===120?'2 ore':'10 minuti'}.`:null,status:'ringing'}).select().single();
       if(error) throw error;
       return json({call:data});
     }
