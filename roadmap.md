@@ -1,5 +1,6 @@
 # Roadmap attiva
 
+- [ ] **Telfy, rinvii ripetuti** — correggere il secondo rinvio della stessa chiamata e la chiusura automatica delle chiamate in arrivo; verificare protezioni, prove automatiche e risultato nell’account.
 - [x] **Apertura senza schermata bianca** — link statici nascosti prima del caricamento e icona iniziale corretta; verificati iPhone/Android e desktop con caricamento ritardato, accesso e chiamata dopo riapertura nell’account senza errori.
 - [x] **Telfy, nuova puntualità** — controlli ogni 10 minuti (144 al giorno), preavviso programmato 10 minuti prima e chiamata all’ora dell’evento; coda privata con cancellazione e rinvii. Orari, cambio giorno e assenza di preavvisi tardivi verificati; job attivo e verifica dispatcher HTTP 200. Consegna push hardware ancora non verificabile.
 - [x] **Telfy MVP** — archivio numerato iniziale di 21 battute dimostrative, una per giorno/account; giorni/orario, fuso e rinvio di 20 minuti; chiamata simulata con voce/testo, promemoria e OneSignal; icona 3D. Risposta, audio, rinvio e salvataggio dopo riapertura verificati con account reale a 393/412 px e desktop; 163 test iniziali e 5 nuove prove orari superati. Ultima ripetizione delle prove Cloud bloccata dal limite di 20 chiamate di prova/ora, non rimosso. Non pubblicata.
