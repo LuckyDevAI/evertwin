@@ -41,7 +41,7 @@ export default function TelfyRuntime(){
         if(id && /^[0-9a-f-]{36}$/i.test(id))query=query.eq('id',id);
         else query=query.gte('due_at',new Date(Date.now()-120000).toISOString()).neq('status','missed');
         const {data}=await query.order('due_at').limit(3);
-        if(alive){for(const incoming of data??[]){if(!seen.current.has(`${incoming.id}:${incoming.attempt}`)){show(incoming);break;}}}
+        if(alive){for(const incoming of data??[]){if(!id && incoming.lead_minutes>0 && Date.now()-new Date(incoming.due_at).getTime()>=9000)continue;if(!seen.current.has(`${incoming.id}:${incoming.attempt}`)){show(incoming);break;}}}
       }finally{busy.current=false;}
     };
     void check();const timer=window.setInterval(()=>void check(),20000);const visible=()=>void check();document.addEventListener('visibilitychange',visible);

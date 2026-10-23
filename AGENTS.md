@@ -16,6 +16,7 @@
 - When Telfy owns reminders, suppress the older automatic reminder speech and push path so messages are spoken only after answering.
 - Keep critical startup visibility styles in the HTML head and a valid local splash asset; deferred styles must never expose raw SEO fallback content.
 - Prepare Telfy prealerts and calls ahead of time in an account-scoped push queue with provider scheduling and stable idempotency keys; invalidate and cancel queued messages on lifecycle or schedule changes so reduced polling does not shift event times.
+- Store each Telfy event prealert as a separate call with immutable event-time metadata and a lead duration; independent rows preserve missed-call history and prevent answering one alert from consuming another.
 - Test Telfy lifecycle transitions by executing the applied migration SQL in isolated PGlite fixtures; this covers repeated due snoozes and timeout states without waiting for real schedules or mutating account data.
 - Validate Telfy catalog length with the shared normalized word counter and PostgreSQL constraint, not character caps; both short and long-word texts must follow the same rule.
 - Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically, do not complete empty batches, and pause on provider denials instead of retrying or switching models.
