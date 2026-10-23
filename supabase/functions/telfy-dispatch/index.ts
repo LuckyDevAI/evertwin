@@ -55,7 +55,10 @@ Deno.serve(async req=>{
         const {data:settings}=await db.from('telfy_settings').select('sound_enabled,vibration_enabled').eq('user_id',call.user_id).maybeSingle();
         const res=await fetch('https://onesignal.com/api/v1/notifications',{method:'POST',headers:{Authorization:`Basic ${pushKey}`,'Content-Type':'application/json'},body:JSON.stringify({app_id:TELFY_ONESIGNAL_APP_ID,include_aliases:{external_id:[call.user_id]},target_channel:'push',headings:{it:'Mio Gemello · Telfy',en:'My Twin · Telfy'},contents:prealert?{it:`Preavviso ${leadIt}. Chiamata virtuale: tocca per rispondere.`,en:`${leadEn} prealert. Virtual call: tap to answer.`}:{it:'Chiamata virtuale in arrivo. Tocca per rispondere.',en:'Incoming virtual call. Tap to answer.'},url:`https://gemellodigitale.io/home?tab=telfy&telfyCall=${call.id}`,data:{tab:'telfy',telfyCall:call.id,phase:item.phase,lead_minutes:call.lead_minutes,event_id:`${call.id}:${call.attempt}:${item.phase}`},send_after:sendAfter,priority:10,ttl:prealert?600:300,ios_sound:settings?.sound_enabled===false?'nil':'default',android_sound:settings?.sound_enabled===false?'nil':'default',android_vibration:settings?.vibration_enabled!==false,ios_badgeType:'Increase',ios_badgeCount:1,idempotency_key:item.id})});
         const result=await res.json();
-        if(!res.ok || !result.id) throw new Error(`Push ${res.status}`);
+        if(!res.ok || !result.id) {
+          console.warn('Telfy push rejected',{status:res.status,reason:!result.id&&res.ok?'no_recipients':'provider_rejected',errors:res.ok?undefined:result.errors});
+          throw new Error(`Push ${res.status}`);
+        }
         const {data:saved}=await db.from('telfy_push_queue').update({state:'scheduled',message_id:result.id,updated_at:new Date().toISOString()}).eq('id',item.id).eq('state','sending').select('id').maybeSingle();
         if(!saved){const cancelled=await cancelTelfyPush(result.id,pushKey);await db.from('telfy_push_queue').update({message_id:result.id,state:cancelled?'cancelled':'cancel_pending'}).eq('id',item.id);continue;}
         await db.from('telfy_calls').update({push_id:item.id,push_sent_at:new Date().toISOString(),push_error:null}).eq('id',call.id).eq('attempt',item.attempt).in('status',['pending','snoozed','ringing']);
