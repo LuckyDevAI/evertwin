@@ -50,7 +50,8 @@ describe('Telfy — catalogo PostgreSQL',()=>{
   });
 });
 describe('Telfy — interruzione su rifiuti del servizio',()=>{
-  it.each([400,401,402,403,404,429])('sospende su %i senza retry o fallback',status=>expect(pauseTelfyCatalog(status)).toBe(true));
+  it.each([400,401,402,403,404,405,422])('sospende su %i senza retry o fallback',status=>expect(pauseTelfyCatalog(status)).toBe(true));
+  it('un limite temporaneo attende la successiva esecuzione programmata',()=>expect(pauseTelfyCatalog(429)).toBe(false));
   it('sospende un output rifiutato o non valido',()=>expect(pauseTelfyCatalog(500,true)).toBe(true));
   it('non classifica un guasto temporaneo come rifiuto',()=>expect(pauseTelfyCatalog(503)).toBe(false));
 });

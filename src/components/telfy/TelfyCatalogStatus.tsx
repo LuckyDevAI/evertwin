@@ -30,6 +30,7 @@ export default function TelfyCatalogStatus({ userId, en }: { userId: string | nu
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let completed = false;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -39,9 +40,11 @@ export default function TelfyCatalogStatus({ userId, en }: { userId: string | nu
           const block = buffer.slice(0, end); buffer = buffer.slice(end + 2);
           const line = block.split('\n').find(line => line.startsWith('data: '));
           if (line && block.startsWith('event: error')) { const error = JSON.parse(line.slice(6)); throw new Error(error.error); }
+          if (line && block.startsWith('event: complete')) completed = true;
           end = buffer.indexOf('\n\n');
         }
       }
+      if (!completed) throw new Error(en ? 'Update interrupted' : 'Aggiornamento interrotto');
       toast.success(en ? 'Catalog updated' : 'Catalogo aggiornato');
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Aggiornamento non riuscito'); }
     finally {

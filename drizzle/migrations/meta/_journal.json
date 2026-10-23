@@ -120,6 +120,13 @@
       "when": 1792755608612,
       "tag": "0016_telfy_catalog_word_limit_and_monthly_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792760681444,
+      "tag": "0017_telfy_catalog_empty_batch_pause",
+      "breakpoints": true
     }
   ]
 }
