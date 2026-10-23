@@ -62,12 +62,18 @@ Deno.serve(async req => {
         const { data: existing, error } = await db.from('telfy_jokes').select('text').eq('language', 'it').order('id', { ascending: false }).limit(150);
         if (error) throw new Error('Catalogo non leggibile');
         const { result, tracking } = createTelfyOriginals(req, apiKey, (existing ?? []).map(j => j.text));
+        let lastProgress = 0;
         for await (const part of result.fullStream) {
           if (part.type === 'error') throw part.error;
-          if (part.type === 'text-delta' || part.type === 'reasoning-delta') encode('progress', { status: 'writing' });
+          if ((part.type === 'text-delta' || part.type === 'reasoning-delta') && Date.now() - lastProgress >= 3000) {
+            encode('progress', { status: 'writing' }); lastProgress = Date.now();
+          }
         }
         const output = await result.output;
-        if (!output?.jokes.length) throw new Error('Lovable AI non ha restituito contenuti');
+        if (!output?.jokes.length) {
+          await db.rpc('telfy_catalog_fail', { _period: period, _lease: lease, _reason: 'Lovable AI non ha restituito contenuti', _pause: true });
+          encode('error', { status: 422, error: 'Lovable AI non ha restituito contenuti', paused: true }); return;
+        }
         const items: Array<{ text: string; kind: string; source_hash: string }> = [];
         const hashes = new Set<string>();
         let rejected = 0;
@@ -77,7 +83,10 @@ Deno.serve(async req => {
           if (!validTelfyText(text) || !safeTelfyOriginal(text) || hashes.has(hash)) { rejected++; continue; }
           hashes.add(hash); items.push({ text, kind: joke.kind, source_hash: hash });
         }
-        if (!items.length) throw new Error('Nessuna battuta ha superato i controlli');
+        if (!items.length) {
+          await db.rpc('telfy_catalog_fail', { _period: period, _lease: lease, _reason: 'Nessuna battuta ha superato i controlli', _pause: true });
+          encode('error', { status: 422, error: 'Nessuna battuta ha superato i controlli', paused: true }); return;
+        }
         const { data: added, error: saveError } = await db.rpc('telfy_catalog_finish', { _period: period, _lease: lease, _items: items, _rejected: rejected });
         if (saveError) throw new Error('Nuove battute non salvate');
         encode('complete', { success: true, period, added, rejected, runId: tracking.getRunId() });
