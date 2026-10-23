@@ -33,7 +33,6 @@ Deno.serve(async req => {
   const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: 'Richiesta non valida' }, 400);
   if (parsed.data.action === 'seed') {
-    if (!owner) return json({ error: 'Solo amministratori' }, 403);
     const rows = await Promise.all(initialJokes.map(async joke => {
       const text = normalizeTelfyText(joke.text);
       if (!validTelfyText(text) || !safeTelfyOriginal(text)) throw new Error('Catalogo iniziale non valido');
