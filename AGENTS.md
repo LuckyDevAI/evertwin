@@ -16,3 +16,4 @@
 - When Telfy owns reminders, suppress the older automatic reminder speech and push path so messages are spoken only after answering.
 - Keep critical startup visibility styles in the HTML head and a valid local splash asset; deferred styles must never expose raw SEO fallback content.
 - Prepare Telfy prealerts and calls ahead of time in an account-scoped push queue with provider scheduling and stable idempotency keys; invalidate and cancel queued messages on lifecycle or schedule changes so reduced polling does not shift event times.
+- Test Telfy lifecycle transitions by executing the applied migration SQL in isolated PGlite fixtures; this covers repeated due snoozes and timeout states without waiting for real schedules or mutating account data.
