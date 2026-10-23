@@ -6,9 +6,10 @@ import { safeEqual } from '../_shared/safe-equal.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash, safeTelfyOriginal } from '../_shared/telfy-catalog.ts';
 import { createTelfyOriginals } from '../_shared/telfy-gateway/responses.ts';
 import { pauseTelfyCatalog } from '../_shared/telfy-catalog-errors.ts';
+import initialJokes from '../_shared/telfy-initial-originals.json' with { type: 'json' };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-const input = z.object({ action: z.enum(['run', 'resume']).default('run') }).strict();
+const input = z.object({ action: z.enum(['run', 'resume', 'seed']).default('run') }).strict();
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -31,6 +32,17 @@ Deno.serve(async req => {
   }
   const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: 'Richiesta non valida' }, 400);
+  if (parsed.data.action === 'seed') {
+    if (!owner) return json({ error: 'Solo amministratori' }, 403);
+    const rows = await Promise.all(initialJokes.map(async joke => {
+      const text = normalizeTelfyText(joke.text);
+      if (!validTelfyText(text) || !safeTelfyOriginal(text)) throw new Error('Catalogo iniziale non valido');
+      return { text, kind: joke.kind, language: 'it', source: 'Contenuto originale Telfy', origin: 'original', source_hash: await telfySourceHash(text), catalog_period: 'initial' };
+    }));
+    const { data: saved, error } = await db.from('telfy_jokes').upsert(rows, { onConflict: 'source_hash', ignoreDuplicates: true }).select('id');
+    if (error) return json({ error: 'Catalogo iniziale non salvato' }, 500);
+    return json({ success: true, added: saved?.length ?? 0 });
+  }
   const resume = owner && parsed.data.action === 'resume';
   if (!config.enabled || (config.paused && !resume)) return json({ paused: true, error: config.pause_reason ?? 'Aggiornamento sospeso' }, 409);
   const now = new Date();
