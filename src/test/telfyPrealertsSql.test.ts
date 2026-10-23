@@ -20,6 +20,7 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
       CREATE TABLE public.reminders(id uuid PRIMARY KEY,user_id uuid,title text,description text,remind_at timestamptz,recurrence_type text DEFAULT 'once',recurrence_days integer[],is_active boolean DEFAULT true,is_deleted boolean DEFAULT false,last_triggered_at timestamptz);
       ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'),push.indexOf('CREATE FUNCTION public.telfy_enqueue_at('))}
       ${sql('0018_telfy_three_event_prealert_calls.sql')}
+      ${sql('0019_telfy_prealert_settings_alias.sql')}
       ${sql('0015_telfy_repeat_due_snoozes.sql').split('CREATE OR REPLACE FUNCTION public.telfy_enqueue_due')[0]}`);
   },30000);
   beforeEach(async()=>{

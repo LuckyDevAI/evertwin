@@ -24,7 +24,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
     return ()=>{mounted.current=false; stopSpeech(); stopRing(); document.body.style.overflow=previous;};
   },[]);
   useEffect(()=>{
-    if(active) return;
+    if(active||busy) return;
     const ring=()=>{
       if(settings?.vibration_enabled!==false) vibrateTelfy();
       if(settings?.sound_enabled===false) return;
@@ -43,7 +43,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
       void telfyAction('miss',call.id).catch(()=>{}).finally(()=>{if(mounted.current)closeRef.current();});
     },call.lead_minutes>0);
     return ()=>{stop();stopRing();};
-  },[active,call.id,call.lead_minutes,settings?.sound_enabled,settings?.vibration_enabled]);
+  },[active,busy,call.id,call.lead_minutes,settings?.sound_enabled,settings?.vibration_enabled]);
   useEffect(()=>{if(!active) return; const timer=window.setInterval(()=>setSeconds(n=>n+1),1000);return ()=>window.clearInterval(timer);},[active]);
   async function read(text:string) {
     stopSpeech(); const ownGeneration=generation.current; setReading(true);
