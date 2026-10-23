@@ -56,6 +56,7 @@ export interface TwinSpeakResult {
 }
 
 export interface TwinSpeakOptions {
+  context?: 'telfy';
   onEnded?: () => void;
   onError?: () => void;
   /**
@@ -134,7 +135,7 @@ export async function speakWithTwinVoice(
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ text, userId: session.user.id }),
+        body: JSON.stringify({ text, userId: session.user.id, context: handlers?.context }),
       },
     );
     if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);

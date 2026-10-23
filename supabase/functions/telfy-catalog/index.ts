@@ -89,6 +89,9 @@ Deno.serve(async req => {
         }
         const { data: added, error: saveError } = await db.rpc('telfy_catalog_finish', { _period: period, _lease: lease, _items: items, _rejected: rejected });
         if (saveError) throw new Error('Nuove battute non salvate');
+        if (!added) {
+          encode('error', { status: 422, error: 'Nessuna nuova battuta: contenuti già presenti', paused: true }); return;
+        }
         encode('complete', { success: true, period, added, rejected, runId: tracking.getRunId() });
       } catch (error) {
         const status = APICallError.isInstance(error) ? error.statusCode ?? 500 : 500;

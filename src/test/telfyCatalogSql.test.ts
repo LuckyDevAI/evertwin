@@ -6,13 +6,15 @@ import { pauseTelfyCatalog } from '../../supabase/functions/_shared/telfy-catalo
 
 const db=new PGlite();
 const sql=readFileSync(new URL('../../drizzle/migrations/0016_telfy_catalog_word_limit_and_monthly_jobs.sql',import.meta.url),'utf8');
+const emptyBatchSql=readFileSync(new URL('../../drizzle/migrations/0017_telfy_catalog_empty_batch_pause.sql',import.meta.url),'utf8');
 describe('Telfy — catalogo PostgreSQL',()=>{
   beforeAll(async()=>{
     await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
       CREATE SCHEMA auth; CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
       CREATE FUNCTION public.has_role(uuid,text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
       CREATE TABLE public.telfy_jokes(id bigserial PRIMARY KEY,text text NOT NULL CONSTRAINT telfy_jokes_text_check CHECK(length(text) BETWEEN 3 AND 900),kind text DEFAULT 'battuta',language text DEFAULT 'it',source text,source_hash text UNIQUE,active boolean DEFAULT true);
-      ${sql}`);
+      ${sql}
+      ${emptyBatchSql}`);
   },30000);
   beforeEach(async()=>{await db.exec('DELETE FROM public.telfy_catalog_runs; DELETE FROM public.telfy_jokes; DELETE FROM public.telfy_catalog_config; INSERT INTO public.telfy_catalog_config(id) VALUES(1);');});
   afterAll(async()=>{await db.close();});
@@ -35,6 +37,15 @@ describe('Telfy — catalogo PostgreSQL',()=>{
     expect((await db.query<{n:number}>('SELECT public.telfy_catalog_finish($1,$2,$3::jsonb,0) n',['2026-11',first,batch])).rows[0]?.n).toBe(1);
     expect((await db.query<{id:string|null}>('SELECT public.telfy_catalog_claim($1) id',['2026-11'])).rows[0]?.id).toBeNull();
   });
+  it('un lotto di soli duplicati non consuma il mese e richiede ripresa esplicita',async()=>{
+    const item={text:'Il calendario ha sempre appuntamenti.',kind:'freddura',source_hash:'existing'};
+    await db.query('INSERT INTO public.telfy_jokes(text,source_hash) VALUES($1,$2)',[item.text,item.source_hash]);
+    const lease=(await db.query<{id:string}>('SELECT public.telfy_catalog_claim($1) id',['2026-11'])).rows[0]?.id;
+    expect((await db.query<{n:number}>('SELECT public.telfy_catalog_finish($1,$2,$3::jsonb,0) n',['2026-11',lease,JSON.stringify([item])])).rows[0]?.n).toBe(0);
+    expect((await db.query<{status:string}>('SELECT status FROM public.telfy_catalog_runs')).rows[0]?.status).toBe('paused');
+    expect((await db.query<{id:string|null}>('SELECT public.telfy_catalog_claim($1) id',['2026-11'])).rows[0]?.id).toBeNull();
+    expect((await db.query<{id:string}>('SELECT public.telfy_catalog_claim($1,true) id',['2026-11'])).rows[0]?.id).toBeTruthy();
+  });
   it('una negazione sospende aggiornamenti fino alla ripresa esplicita',async()=>{
     const lease=(await db.query<{id:string}>('SELECT public.telfy_catalog_claim($1) id',['2026-11'])).rows[0]?.id;
     await db.query('SELECT public.telfy_catalog_fail($1,$2,$3,true)',['2026-11',lease,'Permission denied']);
@@ -50,7 +61,8 @@ describe('Telfy — catalogo PostgreSQL',()=>{
   });
 });
 describe('Telfy — interruzione su rifiuti del servizio',()=>{
-  it.each([400,401,402,403,404,429])('sospende su %i senza retry o fallback',status=>expect(pauseTelfyCatalog(status)).toBe(true));
+  it.each([400,401,402,403,404,405,422])('sospende su %i senza retry o fallback',status=>expect(pauseTelfyCatalog(status)).toBe(true));
+  it('un limite temporaneo attende la successiva esecuzione programmata',()=>expect(pauseTelfyCatalog(429)).toBe(false));
   it('sospende un output rifiutato o non valido',()=>expect(pauseTelfyCatalog(500,true)).toBe(true));
   it('non classifica un guasto temporaneo come rifiuto',()=>expect(pauseTelfyCatalog(503)).toBe(false));
 });
