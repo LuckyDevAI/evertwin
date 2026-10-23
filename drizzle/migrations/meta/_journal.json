@@ -113,6 +113,13 @@
       "when": 1792754640205,
       "tag": "0015_telfy_repeat_due_snoozes",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1792755608612,
+      "tag": "0016_telfy_catalog_word_limit_and_monthly_jobs",
+      "breakpoints": true
     }
   ]
 }
