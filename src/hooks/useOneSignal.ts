@@ -24,8 +24,8 @@ export function useOneSignal() {
 
   useEffect(() => {
     let alive=true;let pendingUser:string|null=null;let lastUser:string|null|undefined;let sessionLoaded=false;
-    const sync=()=>{
-      if(!alive || !sessionLoaded || !isNativeApp() || pendingUser===lastUser)return;
+    const sync=(force=false)=>{
+      if(!alive || !sessionLoaded || !isNativeApp() || (!force&&pendingUser===lastUser))return;
       if(setNativePushAccount(pendingUser))lastUser=pendingUser;
     };
     void supabase.auth.getSession().then(({data:{session}})=>{if(alive && session){pendingUser=session.user.id;sessionLoaded=true;sync();}});
@@ -33,9 +33,10 @@ export function useOneSignal() {
       if(event==='INITIAL_SESSION' && !session)return;
       pendingUser=session?.user.id??null;sessionLoaded=true;sync();
     });
-    const timers=[500,1500,3000,7000].map(delay=>window.setTimeout(sync,delay));
-    window.addEventListener('pageshow',sync);
-    return ()=>{alive=false;subscription.unsubscribe();timers.forEach(window.clearTimeout);window.removeEventListener('pageshow',sync);};
+    const timers=[500,1500,3000,7000].map(delay=>window.setTimeout(()=>sync(true),delay));
+    const resume=()=>sync(true);
+    window.addEventListener('pageshow',resume);
+    return ()=>{alive=false;subscription.unsubscribe();timers.forEach(window.clearTimeout);window.removeEventListener('pageshow',resume);};
   },[]);
 
   useEffect(() => {
