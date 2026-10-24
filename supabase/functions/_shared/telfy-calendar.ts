@@ -32,14 +32,6 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
     ICAL.TimezoneService.register(new ICAL.Timezone(zone));
   }
   const components = root.getAllSubcomponents('vevent');
-  // ical.js otherwise silently treats TZIDs absent from VTIMEZONE as floating.
-  for (const component of components) for (const property of component.getAllProperties()) {
-    const tzid = property.getParameter('tzid');
-    if (typeof tzid === 'string' && !ICAL.TimezoneService.has(tzid)) {
-      new Intl.DateTimeFormat('en',{timeZone:tzid});
-      ICAL.TimezoneService.register(new ICAL.Timezone({tzid}));
-    }
-  }
   const start = now.getTime() - 30 * 86400000;
   const end = now.getTime() + 32 * 86400000;
   const rows = new Map<string, TelfyCalendarEvent>();
@@ -56,11 +48,13 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
       if (!occurrence) break;
       const details = event.getOccurrenceDetails(occurrence);
       const actual = details.item;
-      const date = calendarInstant(details.startDate, timezone);
+      const propertyZone = actual.component.getFirstProperty('dtstart')?.getParameter('tzid');
+      const effectiveZone = typeof propertyZone === 'string' ? propertyZone : timezone;
+      const date = calendarInstant(details.startDate, effectiveZone);
       if (date && new Date(date).getTime() > end) break;
       if (date && new Date(date).getTime() >= start && String(actual.component.getFirstPropertyValue('status')).toUpperCase() !== 'CANCELLED') {
         const source_id = `${event.uid}:${occurrence.toString()}`;
-        rows.set(source_id, { source_id, uid: event.uid, summary: actual.summary || 'Senza titolo', description: actual.description || '', location: actual.location || null, dtstart: date, dtend: calendarInstant(details.endDate, timezone), allDay: details.startDate.isDate });
+        rows.set(source_id, { source_id, uid: event.uid, summary: actual.summary || 'Senza titolo', description: actual.description || '', location: actual.location || null, dtstart: date, dtend: calendarInstant(details.endDate, effectiveZone), allDay: details.startDate.isDate });
       }
       if (!iterator) break;
       if (iterations === 50000) throw new Error('Calendario con troppe ricorrenze: sincronizzazione non completata');

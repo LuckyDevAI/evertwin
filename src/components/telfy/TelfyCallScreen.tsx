@@ -9,6 +9,7 @@ import telfyIcon from '@/assets/icons3d/telfy.png';
 import { toast } from 'sonner';
 import { vibrateTelfy } from '@/lib/telfyNative';
 import { startTelfyRinging } from '@/lib/telfyRinging';
+import { telfySpeechChunks } from '@/lib/telfySpeech';
 
 export default function TelfyCallScreen({ call, settings, onClose }: {call:TelfyCall; settings:TelfySettings|null; onClose:()=>void}) {
   const {currentLanguage}=useLanguage(); const en=currentLanguage.startsWith('en');
@@ -47,9 +48,15 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   useEffect(()=>{if(!active) return; const timer=window.setInterval(()=>setSeconds(n=>n+1),1000);return ()=>window.clearInterval(timer);},[active]);
   async function read(text:string) {
     stopSpeech(); const ownGeneration=generation.current; setReading(true);
-    const result=await speakWithTwinVoice(text,{context:'telfy',onEnded:()=>{if(mounted.current)setReading(false);},onError:()=>{if(mounted.current){setReading(false);setVoice(en?'Audio unavailable':'Audio non disponibile');}}});
-    if(!mounted.current || generation.current!==ownGeneration){result.audio?.pause();if(result.objectUrl)URL.revokeObjectURL(result.objectUrl);stopDeviceVoice();return;}
-    speech.current=result; setVoice(result.usedClonedVoice?(en?'Your cloned voice':'La tua voce clonata'):result.usedDeviceVoice?(en?'Device voice':'Voce del dispositivo'):(en?'Digital twin voice':'Voce del gemello'));
+    const chunks=telfySpeechChunks(text);
+    const play=async(index:number):Promise<void>=>{
+      const chunk=chunks[index];
+      if(!chunk || !mounted.current || generation.current!==ownGeneration){if(mounted.current&&generation.current===ownGeneration)setReading(false);return;}
+      const result=await speakWithTwinVoice(chunk,{context:'telfy',onEnded:()=>{if(mounted.current&&generation.current===ownGeneration)void play(index+1);},onError:()=>{if(mounted.current&&generation.current===ownGeneration){setReading(false);setVoice(en?'Audio unavailable':'Audio non disponibile');}}});
+      if(!mounted.current || generation.current!==ownGeneration){result.audio?.pause();if(result.objectUrl)URL.revokeObjectURL(result.objectUrl);stopDeviceVoice();return;}
+      speech.current=result; setVoice(result.usedClonedVoice?(en?'Your cloned voice':'La tua voce clonata'):result.usedDeviceVoice?(en?'Device voice':'Voce del dispositivo'):(en?'Digital twin voice':'Voce del gemello'));
+    };
+    await play(0);
   }
   async function answer() {
     setBusy(true); stopRing();
