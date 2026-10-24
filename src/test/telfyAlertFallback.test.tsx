@@ -54,7 +54,7 @@ beforeEach(() => {
   // Alarm/reminder checks use the Date constructor; preserve real timers for query updates.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-24T08:00:00Z'));
-  mock.userId = 'account-a'; mock.ticks = []; mock.fire = null;
+  mock.userId = 'account-a'; mock.ticks = []; mock.fire = null; mock.authChanged = null;
   mock.settings = { reminders_enabled: true, alert_preferences: { ...TELFY_DEFAULT_ALERTS } };
   mock.schedule.mockResolvedValue(undefined); mock.cancel.mockResolvedValue(undefined);
 });
@@ -78,8 +78,14 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
   it.each([{offsets:[]}, {offsets:[10]}, {offsets:[60,20]}])('Timer suona alla scadenza con avvisi $offsets', async ({offsets}) => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.timer = offsets;
-    render(<TimerManager />, { wrapper: wrapper() });
-    await waitFor(() => expect(mock.authChanged).toEqual(expect.any(Function)));
+    let loaded = false;
+    function TimerCase() {
+      const mode = useTelfyAlertMode();
+      loaded = mode.userId === 'account-a' && mode.ready;
+      return <TimerManager />;
+    }
+    render(<TimerCase />, { wrapper: wrapper() });
+    await waitFor(() => expect(loaded).toBe(true));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
     await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
@@ -89,8 +95,14 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     expect(mock.vibrate).toHaveBeenCalledWith([400, 200, 400]);
   });
   it('Timer non duplica il suono della chiamata Telfy con offset zero', async () => {
-    render(<TimerManager />, { wrapper: wrapper() });
-    await waitFor(() => expect(mock.authChanged).toEqual(expect.any(Function)));
+    let loaded = false;
+    function TimerCase() {
+      const mode = useTelfyAlertMode();
+      loaded = mode.userId === 'account-a' && mode.ready;
+      return <TimerManager />;
+    }
+    render(<TimerCase />, { wrapper: wrapper() });
+    await waitFor(() => expect(loaded).toBe(true));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
     await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
