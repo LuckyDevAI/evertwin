@@ -1,0 +1,10 @@
+import {beforeEach,describe,it,expect,vi} from 'vitest';
+const mock=vi.hoisted(()=>({upsert:vi.fn(),update:vi.fn(),eq:vi.fn()}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{from:()=>({upsert:mock.upsert,update:mock.update})}}));
+import {createTelfyTimerLink} from '@/lib/telfyTimer';
+beforeEach(()=>{vi.clearAllMocks();mock.upsert.mockResolvedValue({error:null});mock.update.mockReturnValue({eq:mock.eq});mock.eq.mockReturnValue({eq:mock.eq,then:(resolve:(value:unknown)=>unknown)=>Promise.resolve({error:null}).then(resolve)});});
+describe('Telfy — ciclo del Timer',()=>{
+  it('salva la scadenza esatta per il solo account che ha avviato il timer',async()=>{const link=createTelfyTimerLink();await link.schedule('account-a',1792839900000);expect(mock.upsert.mock.calls[0]?.[0]).toMatchObject({user_id:'account-a',source:'timer',active:true,due_at:'2026-10-24T11:05:00.000Z'});});
+  it('una pausa attende il salvataggio lento e poi disattiva il timer',async()=>{let finish:((value:{error:null})=>void)|undefined;mock.upsert.mockReturnValue(new Promise(resolve=>{finish=resolve;}));const link=createTelfyTimerLink();const start=link.schedule('account-a',1792839900000);const pause=link.cancel('account-a');await Promise.resolve();await Promise.resolve();expect(mock.update).not.toHaveBeenCalled();if(!finish)throw new Error('Write not started');finish({error:null});await start;await pause;expect(mock.update).toHaveBeenCalledWith({active:false});expect(mock.eq).toHaveBeenCalledWith('user_id','account-a');});
+  it('il timer è ricomincibile dopo un errore di rete',async()=>{mock.upsert.mockResolvedValueOnce({error:new Error('offline')});const link=createTelfyTimerLink();await expect(link.schedule('account-a',1792839900000)).rejects.toThrow('offline');await link.schedule('account-a',1792839960000);expect(mock.upsert).toHaveBeenCalledTimes(2);expect(mock.upsert.mock.calls[1]?.[0].source_id).toBe(mock.upsert.mock.calls[0]?.[0].source_id);});
+});

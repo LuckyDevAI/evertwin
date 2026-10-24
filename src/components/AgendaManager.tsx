@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { CalendarCheck2, Plus, Trash2, Check, Pencil, Tag, X, Sparkles, Send, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 // ---- Types ----
 interface Category {
@@ -21,6 +22,7 @@ interface Todo {
   id: string;
   title: string;
   done: boolean;
+  remind_at: string | null;
   created_at: string;
   categories: Category[];
 }
@@ -86,6 +88,7 @@ function TagSelector({ categories, selected, onChange }: {
 const AgendaManager = () => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
+  const [remindAt, setRemindAt] = useState('');
   const [selCats, setSelCats] = useState<string[]>([]);
   const [filter, setFilter] = useState<string | null>(null);
 
@@ -100,6 +103,7 @@ const AgendaManager = () => {
   // Todo editing
   const [editingTodo, setEditingTodo] = useState<string | null>(null);
   const [editTodoTitle, setEditTodoTitle] = useState('');
+  const [editRemindAt, setEditRemindAt] = useState('');
   const [editTodoCats, setEditTodoCats] = useState<string[]>([]);
 
   // AI state
@@ -161,7 +165,8 @@ const AgendaManager = () => {
         return;
       }
 
-      const reader = resp.body!.getReader();
+      if (!resp.body) throw new Error('Risposta non disponibile');
+      const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
       let full = '';
@@ -257,11 +262,11 @@ const AgendaManager = () => {
 
   // ---- Create todo ----
   const addTodoMutation = useMutation({
-    mutationFn: async ({ title, catIds }: { title: string; catIds: string[] }) => {
+    mutationFn: async ({ title, catIds, remind_at }: { title: string; catIds: string[]; remind_at?: string }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Non autenticato');
 
-      const { data, error } = await supabase.from('todos').insert({ user_id: user.id, title }).select().single();
+      const { data, error } = await supabase.from('todos').insert({ user_id: user.id, title, remind_at: remind_at ? new Date(remind_at).toISOString() : null }).select().single();
       if (error) throw error;
 
       if (catIds.length > 0) {
@@ -273,6 +278,7 @@ const AgendaManager = () => {
       queryClient.invalidateQueries({ queryKey: ['agenda-todos'] });
       queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
       setTitle('');
+      setRemindAt('');
       setSelCats([]);
     },
     onError: (e) => toast.error(e.message),
@@ -302,8 +308,8 @@ const AgendaManager = () => {
 
   // ---- Update todo ----
   const updateTodoMutation = useMutation({
-    mutationFn: async ({ id, title, catIds }: { id: string; title: string; catIds: string[] }) => {
-      const { error } = await supabase.from('todos').update({ title }).eq('id', id);
+    mutationFn: async ({ id, title, catIds, remind_at }: { id: string; title: string; catIds: string[]; remind_at: string }) => {
+      const { error } = await supabase.from('todos').update({ title, remind_at: remind_at ? new Date(remind_at).toISOString() : null }).eq('id', id);
       if (error) throw error;
 
       // Replace tags
@@ -318,6 +324,7 @@ const AgendaManager = () => {
       queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
       setEditingTodo(null);
     },
+    onError: (e) => toast.error(e.message),
   });
 
   // ---- Create category ----
@@ -367,12 +374,14 @@ const AgendaManager = () => {
   const handleAddTodo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    addTodoMutation.mutate({ title: title.trim(), catIds: selCats });
+    addTodoMutation.mutate({ title: title.trim(), catIds: selCats, remind_at: remindAt });
   };
 
   const startEditTodo = (todo: Todo) => {
     setEditingTodo(todo.id);
     setEditTodoTitle(todo.title);
+    const date = todo.remind_at ? new Date(todo.remind_at) : null;
+    setEditRemindAt(date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16) : '');
     setEditTodoCats(todo.categories.map(c => c.id));
   };
 
@@ -556,6 +565,7 @@ const AgendaManager = () => {
             </div>
 
             {/* Tag selector + inline category management */}
+            <div className="space-y-1"><Label htmlFor="agenda-remind-at">Data e ora avviso (opzionale)</Label><Input id="agenda-remind-at" type="datetime-local" value={remindAt} onChange={e=>setRemindAt(e.target.value)} /></div>
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 {categories.map(cat => {
@@ -650,8 +660,9 @@ const AgendaManager = () => {
             editingTodo === todo.id ? (
               <Card key={todo.id} className="border-primary/20">
                 <CardContent className="py-3 px-4">
-                  <form onSubmit={e => { e.preventDefault(); updateTodoMutation.mutate({ id: todo.id, title: editTodoTitle, catIds: editTodoCats }); }} className="space-y-2">
+                  <form onSubmit={e => { e.preventDefault(); updateTodoMutation.mutate({ id: todo.id, title: editTodoTitle, catIds: editTodoCats, remind_at: editRemindAt }); }} className="space-y-2">
                     <Input value={editTodoTitle} onChange={e => setEditTodoTitle(e.target.value)} autoFocus />
+                    <Label htmlFor={`agenda-edit-${todo.id}`}>Data e ora avviso (opzionale)</Label><Input id={`agenda-edit-${todo.id}`} type="datetime-local" value={editRemindAt} onChange={e=>setEditRemindAt(e.target.value)} />
                     <TagSelector categories={categories} selected={editTodoCats} onChange={setEditTodoCats} />
                     <div className="flex gap-2">
                       <Button type="submit" size="sm">Salva</Button>
@@ -684,14 +695,15 @@ const AgendaManager = () => {
                           {todo.categories.map(cat => <CategoryBadge key={cat.id} cat={cat} />)}
                         </div>
                       )}
+                      {todo.remind_at && <p className="mt-1 text-xs text-muted-foreground">{new Date(todo.remind_at).toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'})}</p>}
                     </div>
 
                     {/* Actions */}
-                    <div className="hidden group-hover:flex gap-1 flex-shrink-0">
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => startEditTodo(todo)}>
+                    <div className="flex gap-1 flex-shrink-0">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Modifica attività" onClick={() => startEditTodo(todo)}>
                         <Pencil className="h-3 w-3 text-muted-foreground" />
                       </Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => deleteTodoMutation.mutate(todo.id)}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Elimina attività" onClick={() => deleteTodoMutation.mutate(todo.id)}>
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
                     </div>

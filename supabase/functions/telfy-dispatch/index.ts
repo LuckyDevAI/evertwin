@@ -3,6 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { safeEqual } from '../_shared/safe-equal.ts';
 import { TELFY_LOOKAHEAD_MINUTES, telfyPushPlan } from '../_shared/telfy-push-plan.ts';
 import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID } from '../_shared/telfy-push.ts';
+import { loadTelfyCalendar } from '../_shared/telfy-calendar-feed.ts';
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 Deno.serve(async req=>{
   if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -15,6 +16,16 @@ Deno.serve(async req=>{
   const {data:config,error:configError}=await db.from('telfy_dispatch_config').select('token').eq('id',1).single();
   if(configError || !config || !safeEqual(token,config.token)) return json({error:'Unauthorized'},401);
   try {
+    const {data:owners}=await db.from('telfy_settings').select('user_id,timezone').eq('reminders_enabled',true);
+    if(owners?.length){
+      const zones=new Map(owners.map(owner=>[owner.user_id,owner.timezone]));
+      const {data:connections}=await db.from('calendar_connections').select('*').eq('is_active',true).in('user_id',owners.map(owner=>owner.user_id)).or(`last_synced_at.is.null,last_synced_at.lt.${new Date(Date.now()-600000).toISOString()}`).limit(10);
+      for(const connection of connections??[])try{
+        const events=await loadTelfyCalendar(connection,Deno.env.get('CALENDAR_CRYPTO_KEY')??'',zones.get(connection.user_id)??'Europe/Rome');
+        const {error}=await db.rpc('telfy_reconcile_calendar',{_user_id:connection.user_id,_connection_id:connection.id,_events:events.filter(e=>!e.allDay).map(e=>({source_id:`${connection.id}:${e.source_id}`,due_at:e.dtstart,message:`Mio Calendario: ${e.summary}${e.description?`. ${e.description}`:''}${e.location?`. ${e.location}`:''}`}))});
+        if(error)throw error;
+      }catch{console.warn('Telfy calendar sync unavailable');}
+    }
     const {error:enqueueError}=await db.rpc('telfy_enqueue_due');
     if(enqueueError) throw enqueueError;
     const now=new Date();

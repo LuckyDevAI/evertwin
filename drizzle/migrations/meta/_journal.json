@@ -141,6 +141,27 @@
       "when": 1792773419335,
       "tag": "0019_telfy_prealert_settings_alias",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792838586009,
+      "tag": "0020_telfy_function_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792839166479,
+      "tag": "0021_telfy_full_content_and_account_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792839265559,
+      "tag": "0022_telfy_preserve_absolute_reminder_instants",
+      "breakpoints": true
     }
   ]
 }

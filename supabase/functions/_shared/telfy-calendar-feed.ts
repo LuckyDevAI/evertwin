@@ -1,0 +1,43 @@
+import { parseTelfyCalendar } from './telfy-calendar.ts';
+export function safeCalendarUrl(raw: string) {
+  const url = new URL(raw.replace(/^webcal:/i, 'https:'));
+  const h = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) throw new Error('URL calendario non consentito');
+  if (h.includes(':') && (h === '::1' || h === '::' || /^(f[cd]|fe[89ab]|::ffff:)/i.test(h))) throw new Error('URL calendario non consentito');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
+    const [a,b] = h.split('.').map(Number);
+    if (a === 0 || a === 10 || a === 127 || a >= 224 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168 || a === 100 && b >= 64 && b <= 127) throw new Error('URL calendario non consentito');
+  }
+  return url;
+}
+async function decrypt(encoded: string | null | undefined, keyHex: string) {
+  if (!encoded) return '';
+  if (!keyHex) throw new Error('Credenziali calendario non disponibili');
+  const combined = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const padded = keyHex.padEnd(64, '0').substring(0,64);
+  const bytes = Uint8Array.from(padded.match(/../g) ?? [], x => parseInt(x, 16));
+  const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0,12) }, key, combined.slice(12)));
+}
+export async function loadTelfyCalendar(connection: { calendar_url: string; username?: string | null; password?: string | null }, key: string, timezone: string, now = new Date(), encrypted = true) {
+  let url = safeCalendarUrl(connection.calendar_url);
+  const username = encrypted ? await decrypt(connection.username, key) : connection.username;
+  const password = encrypted ? await decrypt(connection.password, key) : connection.password;
+  const original = url.origin;
+  for (let hop = 0; hop < 6; hop++) {
+    const headers: Record<string,string> = { Accept: 'text/calendar', 'User-Agent': 'Gemello-Calendar/1.0' };
+    if (username && password && url.origin === original) headers.Authorization = `Basic ${btoa(`${username}:${password}`)}`;
+    const response = await fetch(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location) throw new Error('Redirect calendario non valido');
+      url = safeCalendarUrl(new URL(location, url).toString()); continue;
+    }
+    if (!response.ok) throw new Error('Calendario non raggiungibile o accesso negato');
+    if (Number(response.headers.get('content-length')) > 5000000) throw new Error('Calendario troppo grande');
+    const text = await response.text();
+    if (text.length > 5000000) throw new Error('Calendario troppo grande');
+    return parseTelfyCalendar(text, timezone, now);
+  }
+  throw new Error('Troppi redirect del calendario');
+}

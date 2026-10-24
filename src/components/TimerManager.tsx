@@ -4,6 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Play, Pause, RotateCcw, Flag, Timer, Clock } from "lucide-react";
 import { scheduleBackgroundFire } from "@/hooks/useBackgroundTicker";
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from "@/lib/backgroundNotify";
+import { useTelfyAlertMode } from '@/hooks/useTelfyAlertMode';
+import { createTelfyTimerLink } from '@/lib/telfyTimer';
+import { toast } from 'sonner';
 
 
 type Mode = "countdown" | "stopwatch";
@@ -25,6 +28,15 @@ interface TimerManagerProps {
 
 const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
   const [mode, setMode] = useState<Mode>("countdown");
+  const telfy = useTelfyAlertMode();
+  const timerLink = useRef<ReturnType<typeof createTelfyTimerLink> | null>(null);
+  const linkedUser = useRef<string | null>(null);
+  const latestMode = useRef(telfy); latestMode.current = telfy;
+  const cancelLinked = useCallback(() => {
+    const owner = linkedUser.current;
+    linkedUser.current = null;
+    if (owner) void timerLink.current?.cancel(owner).catch(()=>toast.error('Avviso Telfy non annullato: riprova'));
+  }, []);
 
   // Countdown state
   const [cdMinutes, setCdMinutes] = useState("5");
@@ -48,6 +60,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
 
   // Notifica di sistema + suono quando il countdown termina (funziona anche in background)
   const fireCountdownEnd = useCallback(() => {
+    if (linkedUser.current && latestMode.current.userId === linkedUser.current && latestMode.current.enabled) return;
     playBeep(880, 800);
     vibrate([400, 200, 400]);
     showSystemNotification('⏰ Timer terminato', 'Il conto alla rovescia è finito.', {
@@ -58,15 +71,34 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
 
   const scheduleBg = useCallback((endMs: number) => {
     if (cdCancelBg.current) cdCancelBg.current();
+    const mode = latestMode.current;
+    if (mode.enabled && mode.userId) {
+      timerLink.current ??= createTelfyTimerLink();
+      const owner = mode.userId;
+      linkedUser.current = owner;
+      void timerLink.current.schedule(owner,endMs).catch(()=>{
+        if(linkedUser.current===owner)linkedUser.current=null;
+        toast.error('Telfy non raggiungibile: resta attivo l’avviso del Timer');
+      });
+    } else cancelLinked();
     cdCancelBg.current = scheduleBackgroundFire(endMs, fireCountdownEnd);
-  }, [fireCountdownEnd]);
+  }, [fireCountdownEnd,cancelLinked]);
 
   const cancelBg = useCallback(() => {
+    cancelLinked();
     if (cdCancelBg.current) {
       cdCancelBg.current();
       cdCancelBg.current = null;
     }
-  }, []);
+  }, [cancelLinked]);
+
+  useEffect(() => {
+    if (linkedUser.current && linkedUser.current !== telfy.userId) {
+      cancelBg();
+      if (cdInterval.current) clearInterval(cdInterval.current);
+      setCdRunning(false);
+    } else if (linkedUser.current && telfy.ready && !telfy.enabled) cancelLinked();
+  }, [telfy.userId, telfy.ready, telfy.enabled, cancelBg, cancelLinked]);
 
   // Handle voice preset
   useEffect(() => {
@@ -110,6 +142,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
       if (cdInterval.current) clearInterval(cdInterval.current);
       if (swInterval.current) clearInterval(swInterval.current);
       if (cdCancelBg.current) cdCancelBg.current();
+      // Linked countdown stays scheduled in Cloud while its page is closed.
     };
   }, []);
 
@@ -261,7 +294,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
           {/* Controls */}
           <div className="flex gap-2 justify-center">
             {!cdRunning && cdRemaining === 0 && !cdFinished && (
-              <Button onClick={startCountdown} className="gap-2">
+              <Button onClick={startCountdown} disabled={!telfy.ready} className="gap-2">
                 <Play className="h-4 w-4" /> Avvia
               </Button>
             )}

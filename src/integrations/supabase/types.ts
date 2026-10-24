@@ -2320,6 +2320,57 @@ export type Database = {
         }
         Relationships: []
       }
+      telfy_function_events: {
+        Row: {
+          active: boolean
+          connection_id: string | null
+          due_at: string
+          id: string
+          message: string
+          source: string
+          source_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          connection_id?: string | null
+          due_at: string
+          id?: string
+          message: string
+          source: string
+          source_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          connection_id?: string | null
+          due_at?: string
+          id?: string
+          message?: string
+          source?: string
+          source_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telfy_function_events_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "calendar_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telfy_function_events_user_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       telfy_jokes: {
         Row: {
           active: boolean
@@ -2556,6 +2607,7 @@ export type Database = {
           done: boolean
           id: string
           is_deleted: boolean
+          remind_at: string | null
           title: string
           updated_at: string
           user_id: string
@@ -2566,6 +2618,7 @@ export type Database = {
           done?: boolean
           id?: string
           is_deleted?: boolean
+          remind_at?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -2576,6 +2629,7 @@ export type Database = {
           done?: boolean
           id?: string
           is_deleted?: boolean
+          remind_at?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -3133,6 +3187,14 @@ export type Database = {
       }
       telfy_enqueue_at: { Args: { _clock: string }; Returns: undefined }
       telfy_enqueue_due: { Args: never; Returns: undefined }
+      telfy_enqueue_functions_at: {
+        Args: { _clock: string }
+        Returns: undefined
+      }
+      telfy_reconcile_calendar: {
+        Args: { _connection_id: string; _events: Json; _user_id: string }
+        Returns: undefined
+      }
       telfy_transition: {
         Args: { _action: string; _id: string; _user_id: string }
         Returns: {
