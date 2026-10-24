@@ -47,13 +47,15 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
     while (iterations++ < 50000) {
       const occurrence = iterator ? iterator.next() : event.startDate;
       if (!occurrence) break;
+      const recurrenceZone = component.getFirstProperty('dtstart')?.getParameter('tzid');
+      const nominal = calendarInstant(occurrence, typeof recurrenceZone === 'string' ? recurrenceZone : timezone);
+      if (nominal && new Date(nominal).getTime() > end) break;
       const details = event.getOccurrenceDetails(occurrence);
       const actual = details.item;
       const propertyZone = actual.component.getFirstProperty('dtstart')?.getParameter('tzid');
       const effectiveZone = typeof propertyZone === 'string' ? propertyZone : timezone;
       const date = calendarInstant(details.startDate, effectiveZone);
-      if (date && new Date(date).getTime() > end) break;
-      if (date && new Date(date).getTime() >= start && String(actual.component.getFirstPropertyValue('status')).toUpperCase() !== 'CANCELLED') {
+      if (date && new Date(date).getTime() >= start && new Date(date).getTime() <= end && String(actual.component.getFirstPropertyValue('status')).toUpperCase() !== 'CANCELLED') {
         const source_id = `${event.uid}:${occurrence.toString()}`;
         rows.set(source_id, { source_id, uid: event.uid, summary: actual.summary || 'Senza titolo', description: actual.description || '', location: actual.location || null, dtstart: date, dtend: calendarInstant(details.endDate, effectiveZone), allDay: details.startDate.isDate });
       }
