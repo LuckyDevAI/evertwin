@@ -59,6 +59,20 @@ export default function Telfy(){
   }
   async function test(){setTestBusy(true);try{openTelfyCall(await telfyAction('test'));void queryClient.invalidateQueries({queryKey:['telfy-history',userId]});}catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{setTestBusy(false);}}
   async function testPrealert(){setTestBusy(true);try{openTelfyCall(await telfyAction('test',undefined,10));}catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{setTestBusy(false);}}
+  async function enablePush(){
+    if(!requestNativeTelfyPush()){const allowed=await ensureNotificationPermission();if(!allowed)toast.error(en?'Allow notifications in your device settings':'Consenti le notifiche nelle impostazioni del dispositivo');return;}
+    // The system dialog needs a moment before the phone subscription is available.
+    for(const wait of [2500,4000,6000]){
+      await new Promise(r=>setTimeout(r,wait));
+      const status=await registerTelfyPushDevice();
+      if(status.registered){
+        if(status.enabled===false||status.tokenPresent===false)toast.error(en?'Phone linked, but notifications are off: enable them in Settings → Gemello 3AI → Notifications':'Telefono collegato, ma le notifiche sono spente: attivale in Impostazioni → Gemello 3AI → Notifiche');
+        else toast.success(en?'This phone will receive Telfy calls':'Questo telefono riceverà le chiamate Telfy');
+        return;
+      }
+    }
+    toast.error(en?'This phone is not registered for notifications yet: reopen the app and try again':'Questo telefono non risulta ancora iscritto alle notifiche: riapri l’app e riprova');
+  }
   async function addJoke(){
     if(!validTelfyText(text)){toast.error(en?'Maximum 190 words':'Massimo 190 parole');return;}setBusy(true);
     const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token){setBusy(false);return;}
