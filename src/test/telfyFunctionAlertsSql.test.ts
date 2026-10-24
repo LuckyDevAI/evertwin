@@ -9,7 +9,7 @@ const source='00000000-0000-4000-8000-000000000003';
 const sql=(name:string)=>readFileSync(new URL(`../../drizzle/migrations/${name}`,import.meta.url),'utf8');
 function table(source:string,name:string){const match=source.match(new RegExp(`CREATE TABLE public\\.${name} \\([\\s\\S]*?\\n\\);`))?.[0];if(!match)throw new Error(name);return match;}
 const base=sql('0007_create_telfy.sql'), push=sql('0010_telfy_ten_minute_prealerts.sql');
-async function enqueue(clock='2026-10-24T00:00:00Z'){await db.query('SELECT telfy_enqueue_functions_at($1); SELECT telfy_enqueue_at($1)',[clock]);}
+async function enqueue(clock='2026-10-24T00:00:00Z'){await db.query('SELECT telfy_enqueue_functions_at($1)',[clock]);await db.query('SELECT telfy_enqueue_at($1)',[clock]);}
 type Call={id:string;message:string;status:string;lead_minutes:number;due_at:string;event_due_at:string;user_id:string};
 async function calls(){return(await db.query<Call>('SELECT * FROM telfy_calls ORDER BY lead_minutes DESC')).rows;}
 describe('Telfy — avvisi dalle funzioni',()=>{

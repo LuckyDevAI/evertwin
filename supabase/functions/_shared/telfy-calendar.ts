@@ -32,6 +32,14 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
     ICAL.TimezoneService.register(new ICAL.Timezone(zone));
   }
   const components = root.getAllSubcomponents('vevent');
+  // ical.js otherwise silently treats TZIDs absent from VTIMEZONE as floating.
+  for (const component of components) for (const property of component.getAllProperties()) {
+    const tzid = property.getParameter('tzid');
+    if (typeof tzid === 'string' && !ICAL.TimezoneService.has(tzid)) {
+      new Intl.DateTimeFormat('en',{timeZone:tzid});
+      ICAL.TimezoneService.register(new ICAL.Timezone({tzid}));
+    }
+  }
   const start = now.getTime() - 30 * 86400000;
   const end = now.getTime() + 32 * 86400000;
   const rows = new Map<string, TelfyCalendarEvent>();
