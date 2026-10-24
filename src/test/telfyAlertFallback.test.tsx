@@ -109,6 +109,42 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     act(() => mock.fire?.());
     expect(mock.beep).not.toHaveBeenCalled(); expect(mock.notify).not.toHaveBeenCalled();
   });
+  it('Timer mantiene il suono ordinario se il collegamento Telfy fallisce', async () => {
+    mock.schedule.mockRejectedValue(new Error('Unavailable'));
+    let loaded = false;
+    function TimerCase() {
+      const mode = useTelfyAlertMode();
+      loaded = mode.userId === 'account-a' && mode.ready;
+      return <TimerManager />;
+    }
+    render(<TimerCase />, { wrapper: wrapper() });
+    await waitFor(() => expect(loaded).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
+    await act(async () => { await Promise.resolve(); });
+    act(() => mock.fire?.());
+    expect(mock.beep).toHaveBeenCalledWith(880, 800);
+    expect(mock.notify).toHaveBeenCalledTimes(1);
+  });
+  it('Timer rilegge Nessuno se cambia durante il conto alla rovescia', async () => {
+    let loaded = false;
+    let exact = false;
+    function TimerCase() {
+      const mode = useTelfyAlertMode();
+      loaded = mode.userId === 'account-a' && mode.ready;
+      exact = mode.atEvent.timer;
+      return <TimerManager />;
+    }
+    render(<TimerCase />, { wrapper: wrapper() });
+    await waitFor(() => expect(loaded).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
+    if (!mock.settings) throw new Error('Missing settings');
+    mock.settings.alert_preferences.timer = [];
+    act(() => window.dispatchEvent(new Event('telfy:settings')));
+    await waitFor(() => expect(exact).toBe(false));
+    act(() => mock.fire?.());
+    expect(mock.beep).toHaveBeenCalledWith(880, 800);
+    expect(mock.notify).toHaveBeenCalledTimes(1);
+  });
   it.each([{offsets:[]}, {offsets:[10]}])('Promemoria avvisa senza lettura automatica con avvisi $offsets', async ({offsets}) => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.reminder = offsets;
