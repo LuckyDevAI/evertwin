@@ -1,10 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { cancelTelfyPush } from '../_shared/telfy-push.ts';
+import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID } from '../_shared/telfy-push.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash } from '../_shared/telfy-catalog.ts';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke']), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke','register_device']), subscriptionId:z.string().regex(/^[A-Za-z0-9-]{8,100}$/).optional(), platform:z.enum(['ios','android']).optional(), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -33,6 +33,20 @@ Deno.serve(async req => {
        const {error:insertError}=await admin.from('telfy_jokes').upsert({text,kind:body.kind??'battuta',source:body.source||'Contenuto originale',language:body.language??'it',source_hash:hash,origin:body.source?'authorized':'original',permission_note:body.source||null},{onConflict:'source_hash',ignoreDuplicates:true});
       if(insertError) throw insertError;
       return json({success:true});
+    }
+    if(body.action==='register_device') {
+      if(!body.subscriptionId || !body.platform) return json({error:'Dispositivo non valido'},400);
+      const pushKey=Deno.env.get('ONESIGNAL_REST_API_KEY');
+      if(!pushKey) return json({error:'Servizio push non disponibile'},503);
+      const res=await fetch(`https://onesignal.com/api/v1/players/${body.subscriptionId}?app_id=${TELFY_ONESIGNAL_APP_ID}`,{headers:{Authorization:`Basic ${pushKey}`}});
+      if(!res.ok) return json({registered:false,reason:'unknown_device'});
+      const player=await res.json();
+      const enabled=typeof player.notification_types!=='number' || player.notification_types>0;
+      const tokenPresent=typeof player.identifier==='string' && player.identifier.length>0;
+      // A subscription belongs to exactly one account: the latest signed-in user on that phone.
+      const {error}=await admin.from('telfy_push_devices').upsert({subscription_id:body.subscriptionId,user_id:user.id,platform:body.platform,updated_at:new Date().toISOString()},{onConflict:'subscription_id'});
+      if(error) throw error;
+      return json({registered:true,enabled,tokenPresent});
     }
     if(body.action==='test') {
       const {count}=await admin.from('telfy_calls').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','test').gte('created_at',new Date(Date.now()-3600_000).toISOString());
