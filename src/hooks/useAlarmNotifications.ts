@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
+import { useTelfyAlertMode } from './useTelfyAlertMode';
 
 
 interface ActiveAlarm {
@@ -15,6 +16,7 @@ interface ActiveAlarm {
 }
 
 export function useAlarmNotifications() {
+  const telfy = useTelfyAlertMode();
   const { sendPush, isSubscribed } = usePushNotifications();
   const triggeredRef = useRef<Set<string>>(new Set());
 
@@ -37,6 +39,7 @@ export function useAlarmNotifications() {
   });
 
   const checkAlarms = useCallback(() => {
+    if (!telfy.ready || telfy.enabled) return;
     if (!alarms?.length) return;
 
     const now = new Date();
@@ -65,7 +68,7 @@ export function useAlarmNotifications() {
       playBeep(880, 800);
       vibrate([400, 200, 400, 200, 400]);
     }
-  }, [alarms, isSubscribed, sendPush]);
+  }, [alarms, isSubscribed, sendPush, telfy.ready, telfy.enabled]);
 
   useEffect(() => {
     ensureNotificationPermission();

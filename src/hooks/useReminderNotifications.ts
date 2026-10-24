@@ -6,6 +6,7 @@ import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 import { speakWithTwinVoice } from '@/lib/twinVoice';
+import { useTelfyAlertMode } from './useTelfyAlertMode';
 
 
 interface Reminder {
@@ -24,19 +25,7 @@ export function useReminderNotifications() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const checkedRemindersRef = useRef<Set<string>>(new Set());
   const { sendPush, isSubscribed: isPushSubscribed } = usePushNotifications();
-  const {data:telfyOwnsReminders=false}=useQuery({
-    queryKey:['telfy-reminder-mode'],
-    queryFn:async()=>{
-      const {data:{user}}=await supabase.auth.getUser();if(!user)return false;
-      const {data}=await supabase.from('telfy_settings').select('reminders_enabled').eq('user_id',user.id).maybeSingle();
-      return data?.reminders_enabled??false;
-    },
-  });
-  useEffect(()=>{
-    const refresh=()=>void queryClient.invalidateQueries({queryKey:['telfy-reminder-mode']});
-    window.addEventListener('telfy:settings',refresh);
-    return ()=>window.removeEventListener('telfy:settings',refresh);
-  },[queryClient]);
+  const telfy = useTelfyAlertMode();
 
   // Fetch active reminders
   const { data: reminders } = useQuery({
@@ -123,7 +112,7 @@ export function useReminderNotifications() {
 
   // Check for due reminders
   const checkReminders = useCallback(() => {
-    if(telfyOwnsReminders)return; // Telfy waits for an explicit answer before speaking.
+    if(!telfy.ready || telfy.enabled)return; // Telfy waits for an explicit answer before speaking.
     if (!reminders?.length) return;
     const now = new Date();
 
@@ -162,7 +151,7 @@ export function useReminderNotifications() {
         vibrate([200, 100, 200]);
       }
     }
-  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfyOwnsReminders]);
+  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.ready,telfy.enabled]);
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
 
