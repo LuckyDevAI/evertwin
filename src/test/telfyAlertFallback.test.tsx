@@ -27,7 +27,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
       : [{ id: 'reminder-a', title: 'Promemoria', description: 'Prova', remind_at: '2026-10-24T08:00:00Z', recurrence_type: 'once', last_triggered_at: null, is_active: true }];
     const query = {
       select: () => query, eq: () => query,
-      maybeSingle: async () => ({ data: mock.settings, error: null }),
+      maybeSingle: async () => ({ data: structuredClone(mock.settings), error: null }),
       update: (data: unknown) => { mock.mark(data); return query; },
       then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(resolve),
     };
@@ -61,7 +61,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
-  it.each([[], [10], [120, 10]])('Sveglia suona alle 08:00 con avvisi %j', async offsets => {
+  it.each([{offsets:[]}, {offsets:[10]}, {offsets:[120,10]}])('Sveglia suona alle 08:00 con avvisi $offsets', async ({offsets}) => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.alarm = offsets;
     renderHook(useAlarmNotifications, { wrapper: wrapper() });
@@ -75,7 +75,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     act(() => mock.ticks.at(-1)?.());
     expect(mock.beep).not.toHaveBeenCalled(); expect(mock.notify).not.toHaveBeenCalled();
   });
-  it.each([[], [10], [60, 20]])('Timer suona alla scadenza con avvisi %j', async offsets => {
+  it.each([{offsets:[]}, {offsets:[10]}, {offsets:[60,20]}])('Timer suona alla scadenza con avvisi $offsets', async ({offsets}) => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.timer = offsets;
     render(<TimerManager />, { wrapper: wrapper() });
@@ -93,7 +93,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     act(() => mock.fire?.());
     expect(mock.beep).not.toHaveBeenCalled(); expect(mock.notify).not.toHaveBeenCalled();
   });
-  it.each([[], [10]])('Promemoria avvisa senza lettura automatica con avvisi %j', async offsets => {
+  it.each([{offsets:[]}, {offsets:[10]}])('Promemoria avvisa senza lettura automatica con avvisi $offsets', async ({offsets}) => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.reminder = offsets;
     renderHook(useReminderNotifications, { wrapper: wrapper() });
