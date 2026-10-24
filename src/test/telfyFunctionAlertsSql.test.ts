@@ -26,7 +26,7 @@ describe('Telfy — avvisi dalle funzioni',()=>{
     CREATE FUNCTION telfy_wake_dispatch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;END $$;
     ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'),push.indexOf('CREATE FUNCTION public.telfy_enqueue_at('))}
     ${sql('0018_telfy_three_event_prealert_calls.sql')} ${sql('0019_telfy_prealert_settings_alias.sql')}
-    ${sql('0020_telfy_function_alerts.sql')} ${sql('0021_telfy_full_content_and_account_cleanup.sql')}`);
+    ${sql('0020_telfy_function_alerts.sql')} ${sql('0021_telfy_full_content_and_account_cleanup.sql')} ${sql('0022_telfy_preserve_absolute_reminder_instants.sql')}`);
   },30000);
   beforeEach(async()=>{await db.exec('DELETE FROM telfy_push_queue;DELETE FROM telfy_calls;DELETE FROM telfy_function_events;DELETE FROM calendar_connections;DELETE FROM reminders;DELETE FROM todos;DELETE FROM alarms;DELETE FROM routines;DELETE FROM telfy_settings;');await db.query('INSERT INTO profiles(user_id) VALUES($1),($2) ON CONFLICT DO NOTHING',[owner,other]);await db.query("INSERT INTO telfy_settings(user_id,reminders_enabled,timezone) VALUES($1,true,'Europe/Rome')",[owner]);});
   afterAll(()=>db.close());

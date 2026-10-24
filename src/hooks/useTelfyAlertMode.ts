@@ -22,5 +22,5 @@ export function useTelfyAlertMode() {
     window.addEventListener('telfy:settings', refresh);
     return () => window.removeEventListener('telfy:settings', refresh);
   }, [queries, userId]);
-  return { userId, enabled: !!userId && query.data === true, ready: !userId || query.isSuccess };
+  return { userId, enabled: !!userId && query.data === true, ready: !userId || query.isSuccess || query.isError };
 }

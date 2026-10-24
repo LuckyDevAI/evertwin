@@ -28,6 +28,7 @@ export function calendarInstant(time: CalTime, timezone: string): string | null 
 
 export function parseTelfyCalendar(text: string, timezone: string, now = new Date()): TelfyCalendarEvent[] {
   const root = new ICAL.Component(ICAL.parse(text));
+  ICAL.TimezoneService.reset(); // Never reuse another account's custom VTIMEZONE definition.
   for (const zone of root.getAllSubcomponents('vtimezone')) {
     ICAL.TimezoneService.register(new ICAL.Timezone(zone));
   }

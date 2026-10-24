@@ -152,7 +152,7 @@ export function useReminderNotifications() {
         vibrate([200, 100, 200]);
       }
     }
-  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.ready,telfy.enabled]);
+  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.userId,telfy.ready,telfy.enabled]);
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
 
