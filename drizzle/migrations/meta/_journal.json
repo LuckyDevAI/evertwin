@@ -169,6 +169,13 @@
       "when": 1792851775176,
       "tag": "0023_telfy_user_alert_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792852936959,
+      "tag": "0024_telfy_push_devices",
+      "breakpoints": true
     }
   ]
 }
