@@ -81,6 +81,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     render(<TimerManager />, { wrapper: wrapper() });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
+    await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
     act(() => mock.fire?.());
     expect(mock.beep).toHaveBeenCalledWith(880, 800);
     expect(mock.notify).toHaveBeenCalledTimes(1);
@@ -90,6 +91,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     render(<TimerManager />, { wrapper: wrapper() });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
+    await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
     act(() => mock.fire?.());
     expect(mock.beep).not.toHaveBeenCalled(); expect(mock.notify).not.toHaveBeenCalled();
   });
