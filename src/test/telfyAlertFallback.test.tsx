@@ -79,6 +79,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
     if (!mock.settings) throw new Error('Missing settings');
     mock.settings.alert_preferences.timer = offsets;
     render(<TimerManager />, { wrapper: wrapper() });
+    await waitFor(() => expect(mock.authChanged).toEqual(expect.any(Function)));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
     await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
@@ -89,6 +90,7 @@ describe('Avviso ordinario quando Telfy non chiama all’ora esatta', () => {
   });
   it('Timer non duplica il suono della chiamata Telfy con offset zero', async () => {
     render(<TimerManager />, { wrapper: wrapper() });
+    await waitFor(() => expect(mock.authChanged).toEqual(expect.any(Function)));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Avvia' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
     await waitFor(() => expect(mock.fire).toEqual(expect.any(Function)));
