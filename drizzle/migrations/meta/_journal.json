@@ -162,6 +162,13 @@
       "when": 1792839265559,
       "tag": "0022_telfy_preserve_absolute_reminder_instants",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792851775176,
+      "tag": "0023_telfy_user_alert_preferences",
+      "breakpoints": true
     }
   ]
 }
