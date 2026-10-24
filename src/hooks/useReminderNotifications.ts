@@ -29,7 +29,8 @@ export function useReminderNotifications() {
 
   // Fetch active reminders
   const { data: reminders } = useQuery({
-    queryKey: ['active-reminders'],
+    queryKey: ['active-reminders', telfy.userId],
+    enabled: !!telfy.userId,
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return [];
@@ -112,7 +113,7 @@ export function useReminderNotifications() {
 
   // Check for due reminders
   const checkReminders = useCallback(() => {
-    if(!telfy.ready || telfy.enabled)return; // Telfy waits for an explicit answer before speaking.
+    if(!telfy.userId || !telfy.ready || telfy.enabled)return; // Telfy waits for an explicit answer before speaking.
     if (!reminders?.length) return;
     const now = new Date();
 

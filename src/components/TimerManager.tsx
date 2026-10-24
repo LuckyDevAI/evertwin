@@ -92,6 +92,14 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
     }
   }, [cancelLinked]);
 
+  useEffect(() => {
+    if (linkedUser.current && linkedUser.current !== telfy.userId) {
+      cancelBg();
+      if (cdInterval.current) clearInterval(cdInterval.current);
+      setCdRunning(false);
+    } else if (linkedUser.current && telfy.ready && !telfy.enabled) cancelLinked();
+  }, [telfy.userId, telfy.ready, telfy.enabled, cancelBg, cancelLinked]);
+
   // Handle voice preset
   useEffect(() => {
     ensureNotificationPermission();

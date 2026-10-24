@@ -21,7 +21,8 @@ export function useAlarmNotifications() {
   const triggeredRef = useRef<Set<string>>(new Set());
 
   const { data: alarms } = useQuery({
-    queryKey: ['active-alarms-push'],
+    queryKey: ['active-alarms-push', telfy.userId],
+    enabled: !!telfy.userId,
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return [];
@@ -39,7 +40,7 @@ export function useAlarmNotifications() {
   });
 
   const checkAlarms = useCallback(() => {
-    if (!telfy.ready || telfy.enabled) return;
+    if (!telfy.userId || !telfy.ready || telfy.enabled) return;
     if (!alarms?.length) return;
 
     const now = new Date();
@@ -68,7 +69,7 @@ export function useAlarmNotifications() {
       playBeep(880, 800);
       vibrate([400, 200, 400, 200, 400]);
     }
-  }, [alarms, isSubscribed, sendPush, telfy.ready, telfy.enabled]);
+  }, [alarms, isSubscribed, sendPush, telfy.userId, telfy.ready, telfy.enabled]);
 
   useEffect(() => {
     ensureNotificationPermission();
