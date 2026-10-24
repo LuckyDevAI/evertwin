@@ -13,7 +13,7 @@
 - Keep Telfy in a globally mounted account-scoped runtime with authenticated server transitions and an idempotent call ledger; tab navigation must not interrupt calls or snoozes.
 - Store Telfy wall-clock schedules with IANA timezones and deduplicate by local calendar date; skip nonexistent DST times and deliver repeated-hour occurrences only once.
 - Protect Telfy scheduled dispatch with a server-only database token and target OneSignal external account IDs; never put private credentials or spoken reminder text in push payloads.
-- Keep one OneSignal targeting method and the same queue idempotency key across retries; provider acceptance is not proof of device delivery, and changing target formats must never produce blind duplicate fallback sends.
+- Target Telfy pushes at server-verified native subscription IDs registered by the signed-in app, using external IDs only when an account has none, with the same queue idempotency key across retries; external-ID linking on WTN iPhones is unreliable, and one send must never use both targets.
 - When Telfy owns reminders, suppress the older automatic reminder speech and push path so messages are spoken only after answering.
 - Telfy function alerts use explicit agenda dates, device-timezone alarm/routine occurrences, reconciled server-parsed calendar occurrences and serialized timer writes; share the existing call/prealert ledger and suppress legacy alerts only when account ownership is enabled.
 - Keep critical startup visibility styles in the HTML head and a valid local splash asset; deferred styles must never expose raw SEO fallback content.
