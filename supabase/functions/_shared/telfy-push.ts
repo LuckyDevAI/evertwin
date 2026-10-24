@@ -1,5 +1,8 @@
 export const TELFY_ONESIGNAL_APP_ID = '82a5d4c9-72ef-4927-8fcd-9da3918b61d0';
-export function telfyPushTarget(userId:string) {
+// Confirmed native subscriptions are targeted directly; accounts without one use their external id.
+export function telfyPushTarget(userId:string,subscriptionIds:string[]=[]) {
+  const ids=[...new Set(subscriptionIds)].slice(0,20);
+  if(ids.length) return {include_player_ids:ids};
   return {include_external_user_ids:[userId],channel_for_external_user_ids:'push'};
 }
 export function telfyPushFailure(status:number,hasId:boolean):string|null {

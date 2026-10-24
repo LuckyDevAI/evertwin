@@ -27,4 +27,14 @@ export function requestNativeTelfyPush():boolean {
 export function vibrateTelfy(){
   try {const sdk=isNativeApp()?nativeSDK()?.haptics:undefined;if(sdk?.trigger){sdk.trigger({effect:'notificationWarning'});return;}}catch{}
   navigator.vibrate?.([300,150,300]);
+}// WTN keys this callback as "getPlayerId"; the timeout covers builds without native push.
+export function getNativePushSubscriptionId(timeoutMs=6000):Promise<string|null> {
+  const sdk=(nativeSDK()?.OneSignal as {getPlayerId?:()=>Promise<unknown>}|undefined);
+  if(!isNativeApp()||!sdk?.getPlayerId)return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const timer=window.setTimeout(()=>resolve(null),timeoutMs);
+    try {
+      sdk.getPlayerId!().then(id=>{window.clearTimeout(timer);resolve(typeof id==='string'&&/^[A-Za-z0-9-]{8,100}$/.test(id)?id:null);},()=>{window.clearTimeout(timer);resolve(null);});
+    } catch {window.clearTimeout(timer);resolve(null);}
+  });
 }

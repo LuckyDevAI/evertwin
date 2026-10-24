@@ -15,6 +15,7 @@ import { telfyAction, openTelfyCall, type TelfySettings, type TelfyCall } from '
 import telfyIcon from '@/assets/icons3d/telfy.png';
 import { toast } from 'sonner';
 import { requestNativeTelfyPush } from '@/lib/telfyNative';
+import { registerTelfyPushDevice } from '@/lib/telfyPushDevice';
 import { ensureNotificationPermission } from '@/lib/backgroundNotify';
 import { telfyWordCount, validTelfyText } from '../../supabase/functions/_shared/telfy-catalog';
 import TelfyCatalogStatus from '@/components/telfy/TelfyCatalogStatus';
@@ -58,6 +59,20 @@ export default function Telfy(){
   }
   async function test(){setTestBusy(true);try{openTelfyCall(await telfyAction('test'));void queryClient.invalidateQueries({queryKey:['telfy-history',userId]});}catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{setTestBusy(false);}}
   async function testPrealert(){setTestBusy(true);try{openTelfyCall(await telfyAction('test',undefined,10));}catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{setTestBusy(false);}}
+  async function enablePush(){
+    if(!requestNativeTelfyPush()){const allowed=await ensureNotificationPermission();if(!allowed)toast.error(en?'Allow notifications in your device settings':'Consenti le notifiche nelle impostazioni del dispositivo');return;}
+    // The system dialog needs a moment before the phone subscription is available.
+    for(const wait of [2500,4000,6000]){
+      await new Promise(r=>setTimeout(r,wait));
+      const status=await registerTelfyPushDevice();
+      if(status.registered){
+        if(status.enabled===false||status.tokenPresent===false)toast.error(en?'Phone linked, but notifications are off: enable them in Settings → Gemello 3AI → Notifications':'Telefono collegato, ma le notifiche sono spente: attivale in Impostazioni → Gemello 3AI → Notifiche');
+        else toast.success(en?'This phone will receive Telfy calls':'Questo telefono riceverà le chiamate Telfy');
+        return;
+      }
+    }
+    toast.error(en?'This phone is not registered for notifications yet: reopen the app and try again':'Questo telefono non risulta ancora iscritto alle notifiche: riapri l’app e riprova');
+  }
   async function addJoke(){
     if(!validTelfyText(text)){toast.error(en?'Maximum 190 words':'Massimo 190 parole');return;}setBusy(true);
     const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token){setBusy(false);return;}
@@ -85,7 +100,7 @@ export default function Telfy(){
       <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-vibration" className="flex items-center gap-2"><Vibrate className="h-4 w-4"/>{en?'Vibration':'Vibrazione'}</Label><Switch id="telfy-vibration" checked={draft.vibration_enabled} onCheckedChange={vibration_enabled=>setDraft({...draft,vibration_enabled})}/></div>
     </section>
     <TelfyAlertSettings value={readTelfyAlertPreferences(draft.alert_preferences)} onChange={alert_preferences=>setDraft({...draft,alert_preferences})} en={en}/>
-    <Button variant="outline" className="h-12 w-full" onClick={()=>{if(!requestNativeTelfyPush())void ensureNotificationPermission().then(allowed=>{if(!allowed)toast.error(en?'Allow notifications in your device settings':'Consenti le notifiche nelle impostazioni del dispositivo');});}}><Bell className="mr-2 h-4 w-4"/>{en?'Allow Telfy notifications':'Consenti notifiche Telfy'}</Button>
+    <Button variant="outline" className="h-12 w-full" onClick={()=>void enablePush()}><Bell className="mr-2 h-4 w-4"/>{en?'Allow Telfy notifications':'Consenti notifiche Telfy'}</Button>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Button className="h-12" disabled={busy} onClick={()=>void save()}>{busy?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<Save className="mr-2 h-4 w-4"/>}{en?'Save':'Salva'}</Button><Button variant="outline" className="h-12" disabled={testBusy} onClick={()=>void test()}><PhoneCall className="mr-2 h-4 w-4"/>{en?'Try a call':'Prova una chiamata'}</Button></div>
     <Button variant="outline" className="h-12 w-full" disabled={testBusy} onClick={()=>void testPrealert()}><PhoneMissed className="mr-2 h-4 w-4"/>{en?'Try a prealert':'Prova un preavviso'}</Button>
     <section className="space-y-4 border-t border-border pt-5"><h3 className="font-display text-xl font-bold">{en?'Recent calls':'Ultime chiamate'}</h3><div className="grid grid-cols-2 gap-2" role="group" aria-label={en?'Call history':'Storico chiamate'}><Button variant={historyView==='all'?'default':'outline'} aria-pressed={historyView==='all'} onClick={()=>setHistoryView('all')}>{en?'All':'Tutte'}</Button><Button variant={historyView==='missed'?'default':'outline'} aria-pressed={historyView==='missed'} onClick={()=>setHistoryView('missed')}><PhoneMissed className="mr-2 h-4 w-4"/>{en?'Missed':'Perse'}</Button></div>{visibleHistory.length===0?<p className="text-sm text-muted-foreground">{historyView==='missed'?(en?'No missed calls':'Nessuna chiamata persa'):(en?'No calls yet':'Nessuna chiamata ancora')}</p>:visibleHistory.map(call=><div key={call.id} className="flex items-center justify-between gap-3 border-b border-border py-3"><div className="min-w-0"><p className="font-medium">{historyTitle(call)}{call.joke_id?` · #${call.joke_id}`:''}</p><p className={`text-xs ${missed(call)?'text-destructive':'text-muted-foreground'}`}>{new Date(call.due_at).toLocaleString(currentLanguage,{dateStyle:'short',timeStyle:'short'})} · {status(call)}</p>{call.lead_minutes>0&&call.event_due_at&&<p className="mt-1 text-xs text-muted-foreground">{en?'Event':'Evento'} · {new Date(call.event_due_at).toLocaleString(currentLanguage,{dateStyle:'short',timeStyle:'short'})}</p>}</div>{['missed','ringing','pending'].includes(call.status)&&new Date(call.due_at).getTime()<=Date.now()?<Button variant="outline" size="icon" aria-label={en?'Answer call':'Rispondi alla chiamata'} onClick={()=>openTelfyCall(call)}><PhoneCall className="h-4 w-4"/></Button>:null}</div>)}</section>

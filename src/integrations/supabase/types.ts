@@ -2416,6 +2416,27 @@ export type Database = {
         }
         Relationships: []
       }
+      telfy_push_devices: {
+        Row: {
+          platform: string
+          subscription_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          platform: string
+          subscription_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string
+          subscription_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       telfy_push_queue: {
         Row: {
           attempt: number
