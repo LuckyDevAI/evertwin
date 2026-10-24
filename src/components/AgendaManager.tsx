@@ -324,6 +324,7 @@ const AgendaManager = () => {
       queryClient.invalidateQueries({ queryKey: ['agenda-categories'] });
       setEditingTodo(null);
     },
+    onError: (e) => toast.error(e.message),
   });
 
   // ---- Create category ----
