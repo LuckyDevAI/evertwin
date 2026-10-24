@@ -20,44 +20,44 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
       CREATE TABLE public.reminders(id uuid PRIMARY KEY,user_id uuid,title text,description text,remind_at timestamptz,recurrence_type text DEFAULT 'once',recurrence_days integer[],is_active boolean DEFAULT true,is_deleted boolean DEFAULT false,last_triggered_at timestamptz);
       ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'),push.indexOf('CREATE FUNCTION public.telfy_enqueue_at('))}
       ${sql('0018_telfy_three_event_prealert_calls.sql')}
-      ${sql('0019_telfy_prealert_settings_alias.sql')}
+      ${sql('0019_telfy_prealert_settings_alias.sql')} ${sql('0023_telfy_user_alert_preferences.sql')}
       ${sql('0015_telfy_repeat_due_snoozes.sql').split('CREATE OR REPLACE FUNCTION public.telfy_enqueue_due')[0]}`);
   },30000);
   beforeEach(async()=>{
     await db.exec('DELETE FROM public.telfy_push_queue; DELETE FROM public.telfy_calls; DELETE FROM public.reminders; DELETE FROM public.telfy_settings;');
-    await db.query("INSERT INTO public.telfy_settings(user_id,timezone,reminders_enabled) VALUES($1,'Europe/Rome',true)",[owner]);
+    await db.query("INSERT INTO public.telfy_settings(user_id,timezone,reminders_enabled,alert_preferences) VALUES($1,'Europe/Rome',true,jsonb_set('{\"calendar\":[120,10],\"reminder\":[10,0],\"agenda\":[10,0],\"routine\":[10],\"alarm\":[0],\"timer\":[0],\"joke\":[0]}'::jsonb,'{reminder}','[60,20,10]'::jsonb))",[owner]);
     await db.query("INSERT INTO public.reminders(id,user_id,title,remind_at) VALUES($1,$2,'Evento prova','2026-10-24T00:10:00Z')",[reminder,owner]);
   });
   afterAll(()=>db.close());
-  it.each([1440,120,10])('crea un preavviso distinto esattamente %i minuti prima',async lead=>{
+  it.each([60,20,10])('crea un preavviso distinto esattamente %i minuti prima',async lead=>{
     await enqueue();const rows=await calls();const alert=rows.find(c=>c.lead_minutes===lead);
     expect(alert).toBeDefined();
     expect(new Date(alert?.event_due_at??'').getTime()-new Date(alert?.due_at??'').getTime()).toBe(lead*60000);
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(3);
   });
   it('ripetere il controllo non duplica i preavvisi',async()=>{
-    await enqueue();await enqueue();expect(await calls()).toHaveLength(4);
+    await enqueue();await enqueue();expect(await calls()).toHaveLength(3);
   });
   it('non recupera preavvisi già trascorsi',async()=>{
-    await enqueue('2026-10-23T23:00:00Z');expect((await calls()).map(c=>c.lead_minutes)).toEqual([10,0]);
+    await enqueue('2026-10-23T23:00:00Z');expect((await calls()).map(c=>c.lead_minutes)).toEqual([60,20,10]);
   });
   it('registra la chiamata persa ad app chiusa senza consumare il prossimo avviso',async()=>{
-    await enqueue();await enqueue('2026-10-23T00:10:10Z');
-    const rows=await calls();expect(rows.find(c=>c.lead_minutes===1440)?.status).toBe('missed');
-    expect(rows.find(c=>c.lead_minutes===120)?.status).toBe('pending');
+    await enqueue();await enqueue('2026-10-23T23:10:10Z');
+    const rows=await calls();expect(rows.find(c=>c.lead_minutes===60)?.status).toBe('missed');
+    expect(rows.find(c=>c.lead_minutes===20)?.status).toBe('pending');
   });
   it('rispondere a un avviso non chiude gli altri due',async()=>{
     await enqueue('2100-01-01T00:00:00Z');
-    await db.query("UPDATE public.reminders SET remind_at='2020-01-02T00:10:00Z' WHERE id=$1",[reminder]);
-    await enqueue('2020-01-01T00:00:00Z');const alert=(await calls()).find(c=>c.lead_minutes===1440);
+    await db.query("UPDATE public.reminders SET remind_at='2020-01-01T02:00:00Z' WHERE id=$1",[reminder]);
+    await enqueue('2020-01-01T00:00:00Z');const alert=(await calls()).find(c=>c.lead_minutes===60);
     if(!alert)throw new Error('Prealert missing');
     await db.query('SELECT public.telfy_transition($1,$2,$3)',[owner,alert.id,'answer']);
-    expect((await calls()).find(c=>c.lead_minutes===120)?.status).toBe('pending');
+    expect((await calls()).find(c=>c.lead_minutes===20)?.status).toBe('pending');
   });
   it.each(['edit','delete','disable'])('cancella gli avvisi futuri su %s dell’evento',async action=>{
     await db.query("UPDATE public.reminders SET remind_at=now()+interval '24 hours 10 minutes' WHERE id=$1",[reminder]);
     await enqueue(new Date().toISOString());
-    const before=await calls();expect(before).toHaveLength(4);
+    const before=await calls();expect(before).toHaveLength(3);
     if(action==='delete')await db.query('DELETE FROM public.reminders WHERE id=$1',[reminder]);
     else if(action==='edit')await db.query("UPDATE public.reminders SET title='Nuovo titolo' WHERE id=$1",[reminder]);
     else await db.query('UPDATE public.reminders SET is_active=false WHERE id=$1',[reminder]);
@@ -65,7 +65,7 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
   });
   it('le chiamate sono tutte dell’account titolare',async()=>{
     await db.query("INSERT INTO public.reminders(id,user_id,title,remind_at) VALUES(gen_random_uuid(),$1,'Altrui','2026-10-24T00:10:00Z')",[other]);
-    await enqueue();expect((await calls()).every(c=>c.user_id===owner)).toBe(true);expect(await calls()).toHaveLength(4);
+    await enqueue();expect((await calls()).every(c=>c.user_id===owner)).toBe(true);expect(await calls()).toHaveLength(3);
   });
   it('il cambio ora legale salta la ricorrenza inesistente',async()=>{
     await db.query("UPDATE public.reminders SET recurrence_type='daily',remind_at='2026-03-27T01:30:00Z' WHERE id=$1",[reminder]);
@@ -74,7 +74,7 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
   it('il cambio ora solare crea una sola ricorrenza e tre avvisi',async()=>{
     await db.query("UPDATE public.reminders SET recurrence_type='daily',remind_at='2026-10-22T00:30:00Z' WHERE id=$1",[reminder]);
     await enqueue('2026-10-24T01:20:00Z');await enqueue('2026-10-24T01:20:00Z');
-    expect(await calls()).toHaveLength(4);
+    expect(await calls()).toHaveLength(3);
   });
   it('il generatore resta riservato al server',async()=>{
     expect((await db.query<{allowed:boolean}>("SELECT has_function_privilege('authenticated','public.telfy_enqueue_at(timestamptz)','EXECUTE') allowed")).rows[0]?.allowed).toBe(false);
