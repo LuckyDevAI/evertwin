@@ -2465,6 +2465,7 @@ export type Database = {
       }
       telfy_settings: {
         Row: {
+          alert_preferences: Json
           days: number[]
           enabled: boolean
           hour: number
@@ -2477,6 +2478,7 @@ export type Database = {
           vibration_enabled: boolean
         }
         Insert: {
+          alert_preferences?: Json
           days?: number[]
           enabled?: boolean
           hour?: number
@@ -2489,6 +2491,7 @@ export type Database = {
           vibration_enabled?: boolean
         }
         Update: {
+          alert_preferences?: Json
           days?: number[]
           enabled?: boolean
           hour?: number
@@ -3140,6 +3143,10 @@ export type Database = {
         Returns: undefined
       }
       is_granted_heir: { Args: { _owner_id: string }; Returns: boolean }
+      telfy_alert_offsets: {
+        Args: { _category: string; _prefs: Json }
+        Returns: number[]
+      }
       telfy_catalog_claim: {
         Args: { _period: string; _resume?: boolean }
         Returns: string
@@ -3191,6 +3198,19 @@ export type Database = {
         Args: { _clock: string }
         Returns: undefined
       }
+      telfy_insert_alerts: {
+        Args: {
+          _clock: string
+          _instant: string
+          _key: string
+          _kind: string
+          _message: string
+          _offsets: number[]
+          _timezone: string
+          _user: string
+        }
+        Returns: undefined
+      }
       telfy_reconcile_calendar: {
         Args: { _connection_id: string; _events: Json; _user_id: string }
         Returns: undefined
@@ -3223,6 +3243,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      telfy_valid_alert_preferences: {
+        Args: { _prefs: Json }
+        Returns: boolean
       }
       telfy_word_count: { Args: { _text: string }; Returns: number }
       verify_health_otp: {

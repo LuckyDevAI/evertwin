@@ -19,6 +19,8 @@ import { ensureNotificationPermission } from '@/lib/backgroundNotify';
 import { telfyWordCount, validTelfyText } from '../../supabase/functions/_shared/telfy-catalog';
 import TelfyCatalogStatus from '@/components/telfy/TelfyCatalogStatus';
 import { TELFY_PREALERT_TIMEOUT_MS } from '@/lib/telfyRinging';
+import TelfyAlertSettings from '@/components/telfy/TelfyAlertSettings';
+import { readTelfyAlertPreferences, validTelfyAlertPreferences, telfyLeadLabel } from '../../supabase/functions/_shared/telfy-alerts';
 
 export default function Telfy(){
   const {currentLanguage}=useLanguage();const en=currentLanguage!=='it';const {isAdmin}=useUserRole();const queryClient=useQueryClient();
@@ -29,7 +31,7 @@ export default function Telfy(){
   const {data:settings,isLoading,error}=useQuery({queryKey:['telfy-settings',userId],enabled:!!userId,queryFn:async()=>{
     if(!userId)throw new Error('Accesso richiesto');
     const {data,error}=await supabase.from('telfy_settings').select('*').eq('user_id',userId).maybeSingle();if(error)throw error;
-    return data??{user_id:userId,enabled:false,days:[1,2,3,4,5,6,7],hour:20,minute:0,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome',reminders_enabled:false,sound_enabled:true,vibration_enabled:true,updated_at:new Date().toISOString()};
+    return data??{user_id:userId,enabled:false,days:[1,2,3,4,5,6,7],hour:20,minute:0,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome',reminders_enabled:false,sound_enabled:true,vibration_enabled:true,alert_preferences:readTelfyAlertPreferences(null),updated_at:new Date().toISOString()};
   }});
   useEffect(()=>{if(settings)setDraft(settings);},[settings]);
   const {data:history=[]}=useQuery({queryKey:['telfy-history',userId,historyView],enabled:!!userId,refetchInterval:20000,queryFn:async()=>{
@@ -47,6 +49,7 @@ export default function Telfy(){
   }});
   async function save(){
     if(!draft||!userId)return;
+    if(!validTelfyAlertPreferences(draft.alert_preferences)){toast.error(en?'Choose up to three different alerts per function':'Scegli fino a tre avvisi diversi per funzione');return;}
     const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome';
     if(!validateTelfySchedule(draft.days,draft.hour,draft.minute)){toast.error(en?'Select at least one day and a valid time':'Scegli almeno un giorno e un orario valido');return;}
     try{new Intl.DateTimeFormat('it',{timeZone:timezone});}catch{toast.error(en?'Invalid time zone':'Fuso orario non valido');return;}
@@ -63,7 +66,7 @@ export default function Telfy(){
   }
   const missed=(call:TelfyCall)=>call.status==='missed'||(call.lead_minutes>0&&['pending','ringing','snoozed'].includes(call.status)&&Date.now()-new Date(call.due_at).getTime()>=TELFY_PREALERT_TIMEOUT_MS);
   const status=(call:TelfyCall)=>missed(call)?(en?'Missed':'Persa'):({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back in 20 min':'Rinvio di 20 min',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
-  const historyTitle=(call:TelfyCall)=>call.lead_minutes>0?`${en?'Prealert':'Preavviso'} · ${call.lead_minutes===1440?'24':call.lead_minutes===120?'2':'10'} ${call.lead_minutes===10?(en?'minutes':'minuti'):(en?'hours':'ore')}`:call.kind==='reminder'?(en?'Reminder':'Promemoria'):call.kind==='test'?(en?'Test call':'Chiamata di prova'):(en?'Daily joke':'Battuta del giorno');
+  const historyTitle=(call:TelfyCall)=>call.lead_minutes>0?`${en?'Prealert':'Preavviso'} · ${telfyLeadLabel(call.lead_minutes,en)}`:call.kind==='reminder'?(en?'Reminder':'Promemoria'):call.kind==='test'?(en?'Test call':'Chiamata di prova'):(en?'Daily joke':'Battuta del giorno');
   const visibleHistory=historyView==='missed'?history.filter(missed):history;
   if(error)return <div className="py-8 text-center"><p>{en?'Telfy could not load':'Telfy non si è caricato'}</p><Button variant="outline" className="mt-4" onClick={()=>void queryClient.invalidateQueries({queryKey:['telfy-settings',userId]})}>{en?'Retry':'Riprova'}</Button></div>;
   if(isLoading||!draft)return <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary"/></div>;
@@ -81,6 +84,7 @@ export default function Telfy(){
       <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-sound" className="flex items-center gap-2"><Volume2 className="h-4 w-4"/>{en?'Ringtone':'Suoneria'}</Label><Switch id="telfy-sound" checked={draft.sound_enabled} onCheckedChange={sound_enabled=>setDraft({...draft,sound_enabled})}/></div>
       <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-vibration" className="flex items-center gap-2"><Vibrate className="h-4 w-4"/>{en?'Vibration':'Vibrazione'}</Label><Switch id="telfy-vibration" checked={draft.vibration_enabled} onCheckedChange={vibration_enabled=>setDraft({...draft,vibration_enabled})}/></div>
     </section>
+    <TelfyAlertSettings value={readTelfyAlertPreferences(draft.alert_preferences)} onChange={alert_preferences=>setDraft({...draft,alert_preferences})} en={en}/>
     <Button variant="outline" className="h-12 w-full" onClick={()=>{if(!requestNativeTelfyPush())void ensureNotificationPermission().then(allowed=>{if(!allowed)toast.error(en?'Allow notifications in your device settings':'Consenti le notifiche nelle impostazioni del dispositivo');});}}><Bell className="mr-2 h-4 w-4"/>{en?'Allow Telfy notifications':'Consenti notifiche Telfy'}</Button>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Button className="h-12" disabled={busy} onClick={()=>void save()}>{busy?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<Save className="mr-2 h-4 w-4"/>}{en?'Save':'Salva'}</Button><Button variant="outline" className="h-12" disabled={testBusy} onClick={()=>void test()}><PhoneCall className="mr-2 h-4 w-4"/>{en?'Try a call':'Prova una chiamata'}</Button></div>
     <Button variant="outline" className="h-12 w-full" disabled={testBusy} onClick={()=>void testPrealert()}><PhoneMissed className="mr-2 h-4 w-4"/>{en?'Try a prealert':'Prova un preavviso'}</Button>

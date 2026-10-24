@@ -13,11 +13,13 @@
 - Keep Telfy in a globally mounted account-scoped runtime with authenticated server transitions and an idempotent call ledger; tab navigation must not interrupt calls or snoozes.
 - Store Telfy wall-clock schedules with IANA timezones and deduplicate by local calendar date; skip nonexistent DST times and deliver repeated-hour occurrences only once.
 - Protect Telfy scheduled dispatch with a server-only database token and target OneSignal external account IDs; never put private credentials or spoken reminder text in push payloads.
+- Keep one OneSignal targeting method and the same queue idempotency key across retries; provider acceptance is not proof of device delivery, and changing target formats must never produce blind duplicate fallback sends.
 - When Telfy owns reminders, suppress the older automatic reminder speech and push path so messages are spoken only after answering.
 - Telfy function alerts use explicit agenda dates, device-timezone alarm/routine occurrences, reconciled server-parsed calendar occurrences and serialized timer writes; share the existing call/prealert ledger and suppress legacy alerts only when account ownership is enabled.
 - Keep critical startup visibility styles in the HTML head and a valid local splash asset; deferred styles must never expose raw SEO fallback content.
 - Prepare Telfy prealerts and calls ahead of time in an account-scoped push queue with provider scheduling and stable idempotency keys; invalidate and cancel queued messages on lifecycle or schedule changes so reduced polling does not shift event times.
 - Store each Telfy event prealert as a separate call with immutable event-time metadata and a lead duration; independent rows preserve missed-call history and prevent answering one alert from consuming another.
+- Emit Telfy calls directly from per-account category offset preferences, never from hidden final-call anchors; validate limits in shared rules and PostgreSQL, and invalidate queued schedules when preferences change.
 - Test Telfy lifecycle transitions by executing the applied migration SQL in isolated PGlite fixtures; this covers repeated due snoozes and timeout states without waiting for real schedules or mutating account data.
 - Validate Telfy catalog length with the shared normalized word counter and PostgreSQL constraint, not character caps; both short and long-word texts must follow the same rule.
 - Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically, do not complete empty batches, and pause on provider denials instead of retrying or switching models.
