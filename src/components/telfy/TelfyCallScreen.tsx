@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { vibrateTelfy } from '@/lib/telfyNative';
 import { startTelfyRinging } from '@/lib/telfyRinging';
 import { telfySpeechChunks } from '@/lib/telfySpeech';
+import { telfyLeadLabel } from '../../../supabase/functions/_shared/telfy-alerts';
 
 export default function TelfyCallScreen({ call, settings, onClose }: {call:TelfyCall; settings:TelfySettings|null; onClose:()=>void}) {
   const {currentLanguage}=useLanguage(); const en=currentLanguage.startsWith('en');
@@ -73,7 +74,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
       <div className="mx-auto flex min-h-full w-full max-w-lg flex-col items-center gap-6 px-6 py-8 text-center">
         <p className="text-sm font-semibold text-muted-foreground">TELFY · {en?'VIRTUAL CALL':'CHIAMATA VIRTUALE'}</p>
         <img src={telfyIcon} width={160} height={160} alt="" className="h-32 w-32 object-contain sm:h-40 sm:w-40" />
-        <div><h2 className="font-display text-4xl font-bold">{en?'My Twin':'Mio Gemello'}</h2><p className="mt-2 text-muted-foreground">{active?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:(en?'Incoming call…':'Chiamata in arrivo…')}</p>{call.lead_minutes>0&&<p className="mt-2 text-sm font-semibold">{en?'Prealert':'Preavviso'} · {call.lead_minutes===1440?'24':call.lead_minutes===120?'2':'10'} {call.lead_minutes===10?(en?'minutes':'minuti'):(en?'hours':'ore')}</p>}</div>
+        <div><h2 className="font-display text-4xl font-bold">{en?'My Twin':'Mio Gemello'}</h2><p className="mt-2 text-muted-foreground">{active?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:(en?'Incoming call…':'Chiamata in arrivo…')}</p>{call.lead_minutes>0&&<p className="mt-2 text-sm font-semibold">{en?'Prealert':'Preavviso'} · {telfyLeadLabel(call.lead_minutes,en)}</p>}</div>
         {active?<>
           <div className="w-full flex-1 space-y-5 py-4"><p className="whitespace-pre-wrap break-words text-xl leading-relaxed text-foreground" aria-live="polite">{message}</p><p className="text-sm text-muted-foreground">{voice}</p></div>
           <div className="flex gap-5"><Button variant="outline" size="icon" className="h-14 w-14 rounded-full" aria-label={muted?(en?'Enable sound':'Attiva audio'):(en?'Mute':'Disattiva audio')} onClick={()=>{if(!muted){stopSpeech();setReading(false);}else void read(message);setMuted(!muted);}}>{muted?<VolumeX/>:<Volume2/>}</Button><Button variant="outline" size="icon" className="h-14 w-14 rounded-full" aria-label={en?'Listen again':'Riascolta'} disabled={busy||reading} onClick={()=>{setMuted(false);void read(message);}}><RotateCcw/></Button></div>
