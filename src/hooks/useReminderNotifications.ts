@@ -113,7 +113,7 @@ export function useReminderNotifications() {
 
   // Check for due reminders
   const checkReminders = useCallback(() => {
-    if(!telfy.userId || !telfy.ready || telfy.enabled)return; // Telfy waits for an explicit answer before speaking.
+    if(!telfy.userId || !telfy.ready || telfy.atEvent.reminder)return;
     if (!reminders?.length) return;
     const now = new Date();
 
@@ -136,7 +136,8 @@ export function useReminderNotifications() {
       if (shouldTrigger) {
         checkedRemindersRef.current.add(reminder.id);
         triggerMutation.mutate(reminder.id);
-        speakReminder(reminder);
+        // Telfy still speaks only after an answer, even when only prealerts are selected.
+        if (!telfy.enabled) speakReminder(reminder);
 
         const body = reminder.description
           ? `${reminder.title}: ${reminder.description}`
@@ -152,7 +153,7 @@ export function useReminderNotifications() {
         vibrate([200, 100, 200]);
       }
     }
-  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.userId,telfy.ready,telfy.enabled]);
+  }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.userId,telfy.ready,telfy.enabled,telfy.atEvent.reminder]);
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
 
