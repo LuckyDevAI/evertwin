@@ -60,7 +60,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
 
   // Notifica di sistema + suono quando il countdown termina (funziona anche in background)
   const fireCountdownEnd = useCallback(() => {
-    if (linkedUser.current && latestMode.current.userId === linkedUser.current && latestMode.current.enabled) return;
+    if (linkedUser.current && latestMode.current.userId === linkedUser.current && latestMode.current.atEvent.timer) return;
     playBeep(880, 800);
     vibrate([400, 200, 400]);
     showSystemNotification('⏰ Timer terminato', 'Il conto alla rovescia è finito.', {

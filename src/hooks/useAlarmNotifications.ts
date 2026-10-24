@@ -40,7 +40,7 @@ export function useAlarmNotifications() {
   });
 
   const checkAlarms = useCallback(() => {
-    if (!telfy.userId || !telfy.ready || telfy.enabled) return;
+    if (!telfy.userId || !telfy.ready || telfy.atEvent.alarm) return;
     if (!alarms?.length) return;
 
     const now = new Date();
@@ -69,7 +69,7 @@ export function useAlarmNotifications() {
       playBeep(880, 800);
       vibrate([400, 200, 400, 200, 400]);
     }
-  }, [alarms, isSubscribed, sendPush, telfy.userId, telfy.ready, telfy.enabled]);
+  }, [alarms, isSubscribed, sendPush, telfy.userId, telfy.ready, telfy.atEvent.alarm]);
 
   useEffect(() => {
     ensureNotificationPermission();

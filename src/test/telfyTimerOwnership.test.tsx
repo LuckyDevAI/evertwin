@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import TimerManager from '@/components/TimerManager';
 
 const mock = vi.hoisted(() => ({
-  mode: { userId: 'account-a' as string | null, enabled: true, ready: true },
+  mode: { userId: 'account-a' as string | null, enabled: true, ready: true, atEvent: { timer: true } },
   schedule: vi.fn(), cancel: vi.fn(), cancelBackground: vi.fn(),
 }));
 vi.mock('@/hooks/useTelfyAlertMode', () => ({ useTelfyAlertMode: () => mock.mode }));
@@ -14,7 +14,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mock.mode = { userId: 'account-a', enabled: true, ready: true };
+  mock.mode = { userId: 'account-a', enabled: true, ready: true, atEvent: { timer: true } };
   mock.schedule.mockResolvedValue(undefined);
   mock.cancel.mockResolvedValue(undefined);
 });
@@ -25,7 +25,7 @@ describe('Telfy — account del Timer', () => {
     const view = render(<TimerManager />);
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
     expect(mock.schedule).toHaveBeenCalledWith('account-a', expect.any(Number));
-    mock.mode = { userId: next, enabled: !!next, ready: true };
+    mock.mode = { userId: next, enabled: !!next, ready: true, atEvent: { timer: !!next } };
     view.rerender(<TimerManager />);
     expect(mock.cancel).toHaveBeenCalledWith('account-a');
     expect(mock.cancelBackground).toHaveBeenCalled();
@@ -36,7 +36,7 @@ describe('Telfy — account del Timer', () => {
   it('spegnere Telfy annulla il suo avviso ma lascia in corso il Timer', () => {
     const view = render(<TimerManager />);
     fireEvent.click(screen.getByRole('button', { name: 'Avvia' }));
-    mock.mode = { userId: 'account-a', enabled: false, ready: true };
+    mock.mode = { userId: 'account-a', enabled: false, ready: true, atEvent: { timer: false } };
     view.rerender(<TimerManager />);
     expect(mock.cancel).toHaveBeenCalledWith('account-a');
     expect(screen.getByRole('button', { name: 'Pausa' })).toBeEnabled();

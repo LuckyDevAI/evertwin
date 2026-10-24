@@ -26,7 +26,7 @@ export function calendarInstant(time: CalTime, timezone: string): string | null 
   return null; // Nonexistent DST wall times must not silently move an event.
 }
 
-export function parseTelfyCalendar(text: string, timezone: string, now = new Date()): TelfyCalendarEvent[] {
+export function parseTelfyCalendar(text: string, timezone: string, now = new Date(), purpose: 'alerts' | 'display' = 'alerts'): TelfyCalendarEvent[] {
   const root = new ICAL.Component(ICAL.parse(text));
   ICAL.TimezoneService.reset(); // Never reuse another account's custom VTIMEZONE definition.
   for (const zone of root.getAllSubcomponents('vtimezone')) {
@@ -34,7 +34,7 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
   }
   const components = root.getAllSubcomponents('vevent');
   const start = now.getTime() - 30 * 86400000;
-  const end = now.getTime() + 32 * 86400000;
+  const end = purpose === 'alerts' ? now.getTime() + 32 * 86400000 : Infinity;
   const rows = new Map<string, TelfyCalendarEvent>();
   for (const component of components) {
     const event = new ICAL.Event(component);
@@ -44,6 +44,7 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
     }
     const iterator = event.isRecurring() ? event.iterator() : null;
     let iterations = 0;
+    let displayed = 0;
     while (iterations++ < 50000) {
       const occurrence = iterator ? iterator.next() : event.startDate;
       if (!occurrence) break;
@@ -58,9 +59,17 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
       if (date && new Date(date).getTime() >= start && new Date(date).getTime() <= end && String(actual.component.getFirstPropertyValue('status')).toUpperCase() !== 'CANCELLED') {
         const source_id = `${event.uid}:${occurrence.toString()}`;
         rows.set(source_id, { source_id, uid: event.uid, summary: actual.summary || 'Senza titolo', description: actual.description || '', location: actual.location || null, dtstart: date, dtend: calendarInstant(details.endDate, effectiveZone), allDay: details.startDate.isDate });
+        displayed++;
       }
       if (!iterator) break;
+      // Expand only the next 100 matching occurrences per series for display,
+      // not infinite recurrence rules. One-off appointments have no future date cap.
+      if (purpose === 'display' && displayed >= 100) break;
       if (iterations === 50000) throw new Error('Calendario con troppe ricorrenze: sincronizzazione non completata');
+    }
+    if (purpose === 'display' && rows.size > 100) {
+      const sorted = [...rows.values()].sort((a, b) => a.dtstart.localeCompare(b.dtstart));
+      for (const row of sorted.slice(100)) rows.delete(row.source_id);
     }
   }
   if (rows.size > 2000) throw new Error('Troppi eventi: sincronizzazione non completata');
