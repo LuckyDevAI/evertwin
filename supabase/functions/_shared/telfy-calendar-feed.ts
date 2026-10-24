@@ -19,7 +19,8 @@ async function decrypt(encoded: string | null | undefined, keyHex: string) {
   const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0,12) }, key, combined.slice(12)));
 }
-export async function loadTelfyCalendar(connection: { calendar_url: string; username?: string | null; password?: string | null }, key: string, timezone: string, now = new Date(), encrypted = true) {
+type CalendarConnection = { calendar_url: string; username?: string | null; password?: string | null };
+async function fetchCalendarText(connection: CalendarConnection, key: string, encrypted: boolean) {
   let url = safeCalendarUrl(connection.calendar_url);
   const username = encrypted ? await decrypt(connection.username, key) : connection.username;
   const password = encrypted ? await decrypt(connection.password, key) : connection.password;
@@ -37,7 +38,19 @@ export async function loadTelfyCalendar(connection: { calendar_url: string; user
     if (Number(response.headers.get('content-length')) > 5000000) throw new Error('Calendario troppo grande');
     const text = await response.text();
     if (text.length > 5000000) throw new Error('Calendario troppo grande');
-    return parseTelfyCalendar(text, timezone, now);
+    return text;
   }
   throw new Error('Troppi redirect del calendario');
+}
+
+export async function loadTelfyCalendar(connection: CalendarConnection, key: string, timezone: string, now = new Date(), encrypted = true) {
+  return parseTelfyCalendar(await fetchCalendarText(connection, key, encrypted), timezone, now);
+}
+
+export async function loadCalendarView(connection: CalendarConnection, key: string, timezone: string, now = new Date(), encrypted = true) {
+  const text = await fetchCalendarText(connection, key, encrypted);
+  return {
+    events: parseTelfyCalendar(text, timezone, now, 'display'),
+    alertEvents: parseTelfyCalendar(text, timezone, now),
+  };
 }

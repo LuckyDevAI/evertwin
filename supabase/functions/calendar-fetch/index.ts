@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { loadTelfyCalendar } from '../_shared/telfy-calendar-feed.ts';
+import { loadCalendarView } from '../_shared/telfy-calendar-feed.ts';
 const schema = z.object({ connectionId: z.string().uuid().optional(), calendarUrl: z.string().max(4096).optional(), username: z.string().max(500).nullish(), password: z.string().max(1000).nullish() });
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
@@ -24,9 +24,9 @@ Deno.serve(async req => {
     }
     if(!connection.calendar_url)return json({error:'URL calendario mancante'},400);
     const {data:settings}=await db.from('telfy_settings').select('timezone,reminders_enabled').eq('user_id',user.id).maybeSingle();
-    const events=await loadTelfyCalendar(connection,Deno.env.get('CALENDAR_CRYPTO_KEY')??'',settings?.timezone??'Europe/Rome',new Date(),!!body.connectionId);
+    const {events,alertEvents}=await loadCalendarView(connection,Deno.env.get('CALENDAR_CRYPTO_KEY')??'',settings?.timezone??'Europe/Rome',new Date(),!!body.connectionId);
     if(body.connectionId && settings?.reminders_enabled && connection.is_active){
-      const {error}=await db.rpc('telfy_reconcile_calendar',{_user_id:user.id,_connection_id:body.connectionId,_events:events.filter(e=>!e.allDay).map(e=>({source_id:`${body.connectionId}:${e.source_id}`,due_at:e.dtstart,message:`Mio Calendario: ${e.summary}${e.description?`. ${e.description}`:''}${e.location?`. ${e.location}`:''}`}))});
+      const {error}=await db.rpc('telfy_reconcile_calendar',{_user_id:user.id,_connection_id:body.connectionId,_events:alertEvents.filter(e=>!e.allDay).map(e=>({source_id:`${body.connectionId}:${e.source_id}`,due_at:e.dtstart,message:`Mio Calendario: ${e.summary}${e.description?`. ${e.description}`:''}${e.location?`. ${e.location}`:''}`}))});
       if(error)throw error;
     }else if(body.connectionId){await db.from('calendar_connections').update({last_synced_at:new Date().toISOString()}).eq('id',body.connectionId).eq('user_id',user.id);}
     return json({events,total:events.length});

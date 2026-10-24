@@ -1,10 +1,11 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseTelfyCalendar } from '../../supabase/functions/_shared/telfy-calendar';
-import { safeCalendarUrl } from '../../supabase/functions/_shared/telfy-calendar-feed';
+import { loadCalendarView, loadTelfyCalendar, safeCalendarUrl } from '../../supabase/functions/_shared/telfy-calendar-feed';
 const feed=(...events:string[])=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//IT\r\n${events.join('\r\n')}\r\nEND:VCALENDAR`;
 const event=(start:string,extra='')=>`BEGIN:VEVENT\r\nUID:test\r\nDTSTART${start}\r\nSUMMARY:Riunione\r\n${extra}\r\nEND:VEVENT`;
 const now=new Date('2026-10-24T00:00:00Z');
+afterEach(() => vi.unstubAllGlobals());
 describe('Telfy — calendario e orari',()=>{
   it('mantiene UTC senza convertirlo in ora locale',()=>expect(parseTelfyCalendar(feed(event(':20261024T100000Z')),'Europe/Rome',now)[0]?.dtstart).toBe('2026-10-24T10:00:00.000Z'));
   it('interpreta gli orari floating nel fuso del dispositivo',()=>expect(parseTelfyCalendar(feed(event(':20261024T100000')),'Europe/Rome',now)[0]?.dtstart).toBe('2026-10-24T08:00:00.000Z'));
@@ -15,5 +16,43 @@ describe('Telfy — calendario e orari',()=>{
   it('un’eccezione spostata oltre la finestra non elimina le ricorrenze successive',()=>{const original=event(':20261024T100000Z','RRULE:FREQ=DAILY;COUNT=3');const exception=event(':20261225T120000Z','RECURRENCE-ID:20261025T100000Z');const rows=parseTelfyCalendar(feed(original,exception),'Europe/Rome',now);expect(rows.map(r=>r.dtstart)).toEqual(['2026-10-24T10:00:00.000Z','2026-10-26T10:00:00.000Z']);});
   it('distingue eventi tutto il giorno: nessun orario inventato per chiamare',()=>expect(parseTelfyCalendar(feed(event(';VALUE=DATE:20261024')),'Europe/Rome',now)[0]?.allDay).toBe(true));
   it('esclude gli eventi cancellati',()=>expect(parseTelfyCalendar(feed(event(':20261024T100000Z','STATUS:CANCELLED')),'Europe/Rome',now)).toHaveLength(0));
+  it.each(['20261205T100000Z', '20300101T100000Z'])('mostra l’appuntamento lontano %s senza limite di un mese', start => {
+    const text = feed(event(`:${start}`));
+    expect(parseTelfyCalendar(text, 'Europe/Rome', now, 'display')).toHaveLength(1);
+    expect(parseTelfyCalendar(text, 'Europe/Rome', now)).toHaveLength(0);
+  });
+  it('mostra una ricorrenza che comincia sei settimane dopo', () => {
+    const rows = parseTelfyCalendar(feed(event(':20261205T100000Z', 'RRULE:FREQ=WEEKLY;COUNT=2')), 'Europe/Rome', now, 'display');
+    expect(rows.map(row => row.dtstart)).toEqual(['2026-12-05T10:00:00.000Z', '2026-12-12T10:00:00.000Z']);
+  });
+  it('mostra l’eccezione spostata oltre il mese senza perdere la chiave originale', () => {
+    const text = feed(event(':20261024T100000Z', 'RRULE:FREQ=DAILY;COUNT=2'), event(':20261205T120000Z', 'RECURRENCE-ID:20261025T100000Z'));
+    const rows = parseTelfyCalendar(text, 'Europe/Rome', now, 'display');
+    expect(rows[1]?.dtstart).toBe('2026-12-05T12:00:00.000Z');
+    expect(rows[1]?.source_id).toBe('test:2026-10-25T10:00:00Z');
+  });
+  it('termina le ricorrenze infinite con i prossimi 100 risultati ordinati', () => {
+    const rows = parseTelfyCalendar(feed(event(':20261205T100000Z', 'RRULE:FREQ=DAILY')), 'Europe/Rome', now, 'display');
+    expect(rows).toHaveLength(100);
+    expect(rows[0]?.dtstart).toBe('2026-12-05T10:00:00.000Z');
+    expect(rows[99]?.dtstart).toBe('2027-03-14T10:00:00.000Z');
+  });
+  it('seleziona i 100 eventi più vicini anche quando una serie lontana precede nel feed', () => {
+    const text = feed(event(':20261205T100000Z', 'RRULE:FREQ=DAILY'), event(':20261024T100000Z').replace('UID:test', 'UID:near'));
+    const rows = parseTelfyCalendar(text, 'Europe/Rome', now, 'display');
+    expect(rows).toHaveLength(100);
+    expect(rows[0]?.uid).toBe('near');
+    expect(rows[99]?.dtstart).toBe('2027-03-13T10:00:00.000Z');
+  });
+  it('una sola lettura del feed restituisce eventi lontani ma non li passa alla preparazione Telfy', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(feed(event(':20261024T100000Z'), event(':20261205T100000Z').replace('UID:test', 'UID:far'))));
+    vi.stubGlobal('fetch', fetcher);
+    const result = await loadCalendarView({ calendar_url: 'https://calendar.example/feed' }, '', 'Europe/Rome', now, false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result.events.map(row => row.uid)).toEqual(['test', 'far']);
+    expect(result.alertEvents.map(row => row.uid)).toEqual(['test']);
+    fetcher.mockResolvedValue(new Response(feed(event(':20261205T100000Z'))));
+    expect(await loadTelfyCalendar({ calendar_url: 'https://calendar.example/feed' }, '', 'Europe/Rome', now, false)).toEqual([]);
+  });
   it.each(['http://127.0.0.1/a','http://10.0.0.1/a','http://[::1]/a','http://169.254.169.254/a'])('rifiuta destinazioni private %s',url=>expect(()=>safeCalendarUrl(url)).toThrow());
 });
