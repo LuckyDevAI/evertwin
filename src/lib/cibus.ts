@@ -88,3 +88,29 @@ export function timeAgo(ts: number, now = Date.now()) {
   if (d === 1) return "Ieri";
   return `${d} giorni fa`;
 }
+
+export interface ProductHit { code: string; name: string; brand: string; imageUrl: string | null; }
+
+/** Cerca prodotti per nome o categoria nel catalogo Open Food Facts (Italia). */
+export async function searchProducts(query: string, category?: string, signal?: AbortSignal): Promise<ProductHit[]> {
+  const p = new URLSearchParams({ search_simple: "1", action: "process", json: "1", page_size: "20", fields: "code,product_name,product_name_it,brands,image_front_small_url", sort_by: "unique_scans_n" });
+  if (query.trim()) p.set("search_terms", query.trim());
+  if (category) { p.set("tagtype_0", "categories"); p.set("tag_contains_0", "contains"); p.set("tag_0", category); }
+  const res = await fetch(`https://it.openfoodfacts.org/cgi/search.pl?${p}`, { signal });
+  if (!res.ok) return [];
+  const j = await res.json();
+  return (j.products || [])
+    .map((x: Record<string, string>) => ({ code: x.code, name: x.product_name_it || x.product_name || "", brand: (x.brands || "").split(",")[0].trim(), imageUrl: x.image_front_small_url || null }))
+    .filter((x: ProductHit) => x.name);
+}
+
+/** Nomi più usati nella lista, dal più frequente. */
+export function frequentNames(names: string[], limit = 8): string[] {
+  const m = new Map<string, { n: number; label: string }>();
+  for (const raw of names) {
+    const label = raw.trim(); if (!label) continue;
+    const k = label.toLowerCase();
+    const e = m.get(k); if (e) e.n++; else m.set(k, { n: 1, label });
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n).slice(0, limit).map((e) => e.label);
+}
