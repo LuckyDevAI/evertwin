@@ -226,7 +226,7 @@ export function Cibus() {
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       setSearching(true);
-      try { const r = (await searchProducts(newItem.length >= 2 ? newItem : "", category || undefined); if (!ctrl.signal.aborted) setHits(r); }
+      try { const r = await searchProducts(newItem.length >= 2 ? newItem : "", category || undefined); if (!ctrl.signal.aborted) setHits(r); }
       catch { /* annullata */ }
       finally { if (!ctrl.signal.aborted) setSearching(false); }
     }, 400);
