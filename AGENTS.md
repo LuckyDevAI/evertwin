@@ -26,3 +26,4 @@
 - Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically, do not complete empty batches, and pause on provider denials instead of retrying or switching models.
 - Pass Telfy speech context through the shared voice path and validate each speech chunk server-side; read full function content in ordered chunks without truncating it, preserving other callers' character limits.
 - Keep external Telfy sources disabled until documented authorization is recorded; original generation must not fetch or copy those websites.
+- Route open-source voice cloning through the authenticated openvoice-tts connector with an enabled-flag fallback chain (open-source → ElevenLabs → Kokoro); the GPU endpoint stays in server secrets so production voice behavior never changes until explicitly configured.
