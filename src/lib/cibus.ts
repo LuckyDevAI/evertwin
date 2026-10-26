@@ -9,13 +9,27 @@ export interface CibusProduct {
   organic: number;
   nutriscore: string | null;
   additivesCount: number;
+  isAlcohol: boolean;
+  isWine: boolean;
+  alcohol: string | null;
+  categories: string;
+  origin: string;
 }
 
 const NUTRI: Record<string, number> = { a: 100, b: 80, c: 55, d: 30, e: 10 };
 
+const WINE_RE = /wine|vin|vino|prosecco|champagne|spumante|sparkling/;
+
+/** Vero per vini, birre e altre bevande alcoliche (categorie o gradazione > 1,2%). */
+export function detectAlcohol(categories: string[], alcohol100g: number | null) {
+  const isWine = categories.some((c) => WINE_RE.test(c) && !/vinegar|aceto/.test(c));
+  const isAlcohol = isWine || categories.some((c) => /alcoholic-beverages|beers|spirits|liqueurs/.test(c)) || (alcohol100g ?? 0) > 1.2;
+  return { isWine, isAlcohol };
+}
+
 export async function fetchProduct(ean: string): Promise<CibusProduct | null> {
   const res = await fetch(
-    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json?fields=product_name,product_name_it,brands,image_front_small_url,image_url,nutriscore_grade,additives_tags,labels_tags`,
+    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json?fields=product_name,product_name_it,brands,image_front_small_url,image_url,nutriscore_grade,additives_tags,labels_tags,categories_tags,nutriments,origins,manufacturing_places`,
   );
   if (!res.ok) return null;
   const j = await res.json();
@@ -28,6 +42,9 @@ export async function fetchProduct(ean: string): Promise<CibusProduct | null> {
   const labels: string[] = p.labels_tags || [];
   const organic = labels.some((l) => /organic|bio/.test(l)) ? 100 : 0;
   const score = Math.round(nutrition * 0.6 + additives * 0.3 + organic * 0.1);
+  const cats: string[] = p.categories_tags || [];
+  const alc = typeof p.nutriments?.alcohol_100g === "number" ? p.nutriments.alcohol_100g : (typeof p.nutriments?.alcohol === "number" ? p.nutriments.alcohol : null);
+  const { isWine, isAlcohol } = detectAlcohol(cats, alc);
   return {
     ean,
     name: p.product_name_it || p.product_name || "Prodotto senza nome",
@@ -39,6 +56,11 @@ export async function fetchProduct(ean: string): Promise<CibusProduct | null> {
     organic,
     nutriscore: NUTRI[grade] !== undefined ? grade.toUpperCase() : null,
     additivesCount: addTags.length,
+    isAlcohol,
+    isWine,
+    alcohol: alc !== null ? `${alc}% vol` : null,
+    categories: cats.slice(0, 12).map((c) => c.replace(/^\w+:/, "")).join(", "),
+    origin: [p.origins, p.manufacturing_places].filter(Boolean).join(", "),
   };
 }
 

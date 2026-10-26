@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple, ShoppingCart, History, Check, Plus } from "lucide-react";
+import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple, ShoppingCart, History, Check, Plus, Wine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -68,9 +68,78 @@ function ProductCard({ product, onAdd }: { product: CibusProduct; onAdd: () => v
   );
 }
 
+interface Sheet { tipo: string; uvaggio: string; denominazione: string; regione: string; profilo: string; abbinamenti: string[]; temperatura: string; bicchiere: string; nota: string; }
+
+function WineCard({ product, onAdd }: { product: CibusProduct; onAdd: () => void }) {
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    setBusy(true); setErr(null); setSheet(null);
+    supabase.functions.invoke("cibus-sommelier", {
+      body: { name: product.name, brand: product.brand, categories: product.categories, alcohol: product.alcohol, origin: product.origin },
+    }).then(async ({ data, error }) => {
+      if (!alive) return;
+      if (error) {
+        let msg = "Sommelier non disponibile. Accedi e riprova.";
+        try { const b = await (error as { context?: Response }).context?.json(); if (b?.error) msg = b.error; } catch { /* */ }
+        setErr(msg);
+      } else if (data?.sheet) setSheet(data.sheet);
+      else setErr(data?.error || "Sommelier non disponibile.");
+      setBusy(false);
+    });
+    return () => { alive = false; };
+  }, [product.ean, product.name, product.brand, product.categories, product.alcohol, product.origin]);
+
+  const row = (label: string, v?: string) => v ? (
+    <div className="flex justify-between gap-3 py-2 border-t border-border text-sm">
+      <span className="text-muted-foreground">{label}</span><span className="font-medium text-right">{v}</span>
+    </div>
+  ) : null;
+
+  return (
+    <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
+      <div className="flex gap-3 items-center">
+        {product.imageUrl ? (
+          <img src={product.imageUrl} alt={product.name} loading="lazy" width={64} height={64} className="h-16 w-16 rounded-xl object-contain bg-background" />
+        ) : <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center"><Wine className="h-7 w-7" /></div>}
+        <div className="min-w-0">
+          <h3 className="font-bold text-lg leading-tight">{product.name}</h3>
+          <p className="text-sm text-muted-foreground">{product.brand}{product.alcohol ? ` · ${product.alcohol}` : ""}</p>
+        </div>
+      </div>
+      <p className="flex items-center gap-2 font-bold"><Wine className="h-5 w-5 text-primary" /> Sommelier del gemello</p>
+      {busy && <div className="flex justify-center py-4"><Loader2 className="h-7 w-7 animate-spin" /></div>}
+      {err && <p className="text-sm text-destructive">{err}</p>}
+      {sheet && (
+        <div>
+          {row("Tipo", sheet.tipo)}
+          {row("Uvaggio", sheet.uvaggio)}
+          {row("Denominazione", sheet.denominazione)}
+          {row("Zona", sheet.regione)}
+          {row("Servizio", sheet.temperatura)}
+          {row("Bicchiere", sheet.bicchiere)}
+          <div className="py-2 border-t border-border text-sm space-y-1">
+            <p className="text-muted-foreground">Profilo</p><p>{sheet.profilo}</p>
+          </div>
+          {sheet.abbinamenti?.length > 0 && (
+            <div className="py-2 border-t border-border text-sm space-y-2">
+              <p className="text-muted-foreground">Abbinamenti</p>
+              <div className="flex flex-wrap gap-2">{sheet.abbinamenti.map((a) => <span key={a} className="rounded-full bg-muted px-3 py-1 text-xs">{a}</span>)}</div>
+            </div>
+          )}
+          {sheet.nota && <p className="text-xs text-muted-foreground pt-2">{sheet.nota}</p>}
+        </div>
+      )}
+      <Button className="w-full h-12" variant="secondary" onClick={onAdd}><ShoppingCart className="h-5 w-5 mr-2" /> Aggiungi alla spesa</Button>
+      <p className="text-[11px] text-muted-foreground">Le bevande alcoliche non hanno Nutri-Score. Scheda generata dal gemello digitale: verifica sempre l'etichetta. Bevi responsabilmente.</p>
+    </div>
+  );
+}
+
 export function Cibus() {
   const [tab, setTab] = useState<Tab>("scan");
-  const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState("");
   const [loading, setLoading] = useState(false);
   const [product, setProduct] = useState<CibusProduct | null>(null);
@@ -93,7 +162,7 @@ export function Cibus() {
   useEffect(() => { loadHistory(); loadList(); }, [loadHistory, loadList]);
 
   const lookup = useCallback(async (ean: string) => {
-    setScanning(false); setTab("scan");
+    setTab("scan");
     setLoading(true); setNotFound(false); setProduct(null);
     try {
       const p = await fetchProduct(ean.trim());
@@ -155,23 +224,16 @@ export function Cibus() {
 
       {tab === "scan" && (
         <>
-          {scanning ? (
-            <div className="space-y-2">
-              <BarcodeScanner onScanSuccess={lookup} />
-              <Button variant="outline" className="w-full" onClick={() => setScanning(false)}>Annulla</Button>
-            </div>
-          ) : (
-            <Button size="lg" className="w-full h-14 text-lg" onClick={() => setScanning(true)}>
-              <ScanBarcode className="h-6 w-6 mr-2" /> Scansiona
-            </Button>
-          )}
+          <BarcodeScanner onScanSuccess={lookup} />
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
             <Input inputMode="numeric" placeholder="Oppure scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
             <Button type="submit" variant="secondary" aria-label="Cerca"><Search className="h-5 w-5" /></Button>
           </form>
           {loading && <div className="flex justify-center py-6"><Loader2 className="h-8 w-8 animate-spin" /></div>}
           {notFound && <p className="text-center text-muted-foreground">Prodotto non trovato. Riprova o controlla il codice.</p>}
-          {product && <ProductCard product={product} onAdd={() => addToList(`${product.name}${product.brand ? ` (${product.brand})` : ""}`)} />}
+          {product && (product.isAlcohol
+            ? <WineCard product={product} onAdd={() => addToList(`${product.name}${product.brand ? ` (${product.brand})` : ""}`)} />
+            : <ProductCard product={product} onAdd={() => addToList(`${product.name}${product.brand ? ` (${product.brand})` : ""}`)} />)}
         </>
       )}
 

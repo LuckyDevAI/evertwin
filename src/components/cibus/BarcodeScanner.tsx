@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BrowserMultiFormatReader, type IScannerControls } from "@zxing/browser";
-import { Flashlight, ZoomIn } from "lucide-react";
+import { Flashlight, ZoomIn, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -9,11 +9,14 @@ interface Props {
 
 type Caps = MediaTrackCapabilities & { zoom?: { min: number; max: number }; torch?: boolean; focusMode?: string[] };
 
-/** Legge EAN-13/EAN-8/UPC dalla fotocamera posteriore, in HD con autofocus continuo. */
+/** Scanner continuo stile Yuka: resta acceso e legge un prodotto dopo l'altro. */
 export function BarcodeScanner({ onScanSuccess }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
+  const cbRef = useRef(onScanSuccess);
+  cbRef.current = onScanSuccess;
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [zoomRange, setZoomRange] = useState<{ min: number; max: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [hasTorch, setHasTorch] = useState(false);
@@ -21,7 +24,9 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
 
   useEffect(() => {
     let controls: IScannerControls | null = null;
-    let done = false;
+    let cancelled = false;
+    let last = "", lastAt = 0;
+    setError(null);
     const reader = new BrowserMultiFormatReader(undefined, { delayBetweenScanAttempts: 100 });
     reader
       .decodeFromConstraints(
@@ -37,17 +42,19 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
         },
         videoRef.current!,
         (result) => {
-          if (result && !done) {
-            done = true;
-            controls?.stop();
-            if (navigator.vibrate) navigator.vibrate(60);
-            onScanSuccess(result.getText());
-          }
+          if (!result) return;
+          const code = result.getText();
+          const now = Date.now();
+          // Stesso codice ignorato per 4 secondi, così non si ripete in loop.
+          if (code === last && now - lastAt < 4000) return;
+          last = code; lastAt = now;
+          if (navigator.vibrate) navigator.vibrate(60);
+          cbRef.current(code);
         },
       )
       .then(async (c) => {
         controls = c;
-        if (done) { c.stop(); return; }
+        if (cancelled) { c.stop(); return; }
         const stream = videoRef.current?.srcObject as MediaStream | null;
         const track = stream?.getVideoTracks()[0];
         if (!track) return;
@@ -66,9 +73,9 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
           try { await track.applyConstraints({ advanced: [adv as MediaTrackConstraintSet] }); } catch { /* ignore */ }
         }
       })
-      .catch(() => setError("Impossibile accedere alla fotocamera. Controlla i permessi."));
-    return () => controls?.stop();
-  }, [onScanSuccess]);
+      .catch(() => { if (!cancelled) setError("Per scansionare serve il permesso della fotocamera."); });
+    return () => { cancelled = true; controls?.stop(); };
+  }, [attempt]);
 
   const applyZoom = async (z: number) => {
     setZoom(z);
@@ -80,7 +87,16 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
     try { await trackRef.current?.applyConstraints({ advanced: [{ torch: t } as MediaTrackConstraintSet] }); } catch { /* ignore */ }
   };
 
-  if (error) return <p className="text-destructive text-center p-4">{error}</p>;
+  if (error) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 text-center space-y-3">
+        <Camera className="h-10 w-10 mx-auto text-muted-foreground" />
+        <p className="text-sm">{error}</p>
+        <p className="text-xs text-muted-foreground">Se il telefono non chiede nulla, attiva la fotocamera nelle impostazioni dell'app.</p>
+        <Button className="w-full h-12" onClick={() => setAttempt((a) => a + 1)}>Attiva fotocamera</Button>
+      </div>
+    );
+  }
 
   const zooms = zoomRange ? [1, 2, 3].filter((z) => z >= zoomRange.min && z <= zoomRange.max) : [];
 
@@ -89,9 +105,9 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
       <div className="relative w-full rounded-2xl overflow-hidden bg-muted aspect-[4/3]">
         <video ref={videoRef} className="w-full h-full object-cover" muted playsInline autoPlay />
         <div className="pointer-events-none absolute inset-x-10 top-1/4 bottom-1/4 rounded-xl border-2 border-primary/80" />
-        <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 bg-primary" />
+        <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 bg-primary animate-pulse" />
       </div>
-      <p className="text-xs text-center text-muted-foreground">Tieni il telefono a 20–30 cm dal codice: non avvicinarti troppo.</p>
+      <p className="text-xs text-center text-muted-foreground">Inquadra un prodotto dopo l'altro: lo scanner resta sempre acceso.</p>
       {(zooms.length > 1 || hasTorch) && (
         <div className="flex justify-center gap-2">
           {zooms.map((z) => (
