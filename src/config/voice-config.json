@@ -47,6 +47,10 @@
     "voiceClone": {
       "enabled": false,
       "maxTextLength": 300
+    },
+    "openSourceConnector": {
+      "enabled": false,
+      "maxTextLength": 800
     }
   },
   "permissions": {
