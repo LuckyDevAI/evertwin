@@ -71,11 +71,12 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
       // Busy calendars must never hide upcoming events: keep every event from the
       // past 30 days, then cap the future at the 100 nearest upcoming ones.
       const nowMs = now.getTime();
-      const past = [...rows.values()].filter((row) => new Date(row.dtstart).getTime() < nowMs);
+      const past = [...rows.values()].filter((row) => new Date(row.dtstart).getTime() < nowMs)
+        .sort((a, b) => b.dtstart.localeCompare(a.dtstart));
       const future = [...rows.values()].filter((row) => new Date(row.dtstart).getTime() >= nowMs)
         .sort((a, b) => a.dtstart.localeCompare(b.dtstart));
       rows.clear();
-      for (const row of past) rows.set(row.source_id, row);
+      for (const row of past.slice(0, 100)) rows.set(row.source_id, row);
       for (const row of future.slice(0, 100)) rows.set(row.source_id, row);
     }
   }
