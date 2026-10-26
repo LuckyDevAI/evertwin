@@ -25,7 +25,7 @@ image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("ffmpeg", "git")
     .pip_install(
-        "numpy>=2.0,<3",
+        "pyarrow<18",
         "f5-tts==1.1.7",
         "fastapi[standard]",
     )
