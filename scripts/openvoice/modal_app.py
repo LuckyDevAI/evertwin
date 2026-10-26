@@ -26,6 +26,9 @@ image = (
     .apt_install("ffmpeg", "git")
     .pip_install(
         "pyarrow<18",
+        # torchaudio >= 2.9 richiede torchcodec per leggere l'audio: restiamo su 2.8.
+        "torch==2.8.0",
+        "torchaudio==2.8.0",
         "f5-tts==1.1.7",
         "fastapi[standard]",
     )
@@ -80,7 +83,11 @@ class OpenVoice:
         if reference_url and reference_url.startswith("https://"):
             ref = tempfile.NamedTemporaryFile(suffix=".audio", delete=False)
             urllib.request.urlretrieve(reference_url, ref.name)
-            ref_file = ref.name
+            # Converte qualsiasi formato (webm, m4a, mp3) in WAV mono 24 kHz.
+            import subprocess
+            wav = ref.name + ".wav"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ref.name, "-ac", "1", "-ar", "24000", "-t", "12", wav], check=True)
+            ref_file = wav
             ref_text = reference_text  # vuoto = trascrizione automatica (Whisper)
 
         out = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
