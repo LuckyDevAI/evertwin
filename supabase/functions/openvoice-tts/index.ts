@@ -12,7 +12,7 @@ const corsHeaders = {
 };
 
 const MAX_TEXT_LENGTH = 800;
-const UPSTREAM_TIMEOUT_MS = 55_000;
+const UPSTREAM_TIMEOUT_MS = 120_000;
 
 async function logOpenVoiceUsage(entry: {
   userId?: string | null;
