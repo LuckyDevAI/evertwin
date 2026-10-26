@@ -11,6 +11,8 @@ import {
 import { isMicPermissionDenied, micErrorMessage } from "@/lib/microphonePermission";
 import { pullVoiceProfiles, pushVoiceProfiles } from "@/lib/voiceProfileSync";
 import { supabase } from "@/integrations/supabase/client";
+import { isOpenVoiceEnabled, isOpenVoiceNotConfigured, synthesizeWithOpenVoice } from "@/lib/openVoice";
+import voiceConfig from "@/config/voice-config.json";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -309,6 +311,31 @@ export function useVoiceClone() {
     setState(s => ({ ...s, playbackStatus: "generating", error: null }));
 
     try {
+      // Step 0: se il connettore open-source è abilitato, prova prima quello.
+      // Se non è configurato lato backend (503) o fallisce, si ripiega su ElevenLabs.
+      if (isOpenVoiceEnabled(voiceConfig)) {
+        try {
+          const maxLen = voiceConfig.features.openSourceConnector.maxTextLength;
+          const blob = await synthesizeWithOpenVoice(text, maxLen);
+          const outputUrl = URL.createObjectURL(blob);
+          outputUrlRef.current = outputUrl;
+          setState(s => ({ ...s, playbackStatus: "playing", lastOutputUrl: outputUrl }));
+          const audio = new Audio(outputUrl);
+          audio.onended = () => {
+            setState(s => ({ ...s, playbackStatus: "idle" }));
+            URL.revokeObjectURL(outputUrl);
+            outputUrlRef.current = null;
+          };
+          audio.onerror = () => setState(s => ({ ...s, playbackStatus: "idle" }));
+          await audio.play();
+          return;
+        } catch (ovErr) {
+          if (!isOpenVoiceNotConfigured(ovErr)) {
+            console.warn("OpenVoice fallito, ripiego su ElevenLabs:", ovErr);
+          }
+        }
+      }
+
       // Step 1: Get Italian audio from ElevenLabs via secure edge function.
       // eleven_multilingual_v2 automatically speaks Italian when input is Italian text.
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
