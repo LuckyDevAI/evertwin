@@ -32,8 +32,11 @@ image = (
     .env({"COQUI_TOS_AGREED": "1", "TTS_HOME": "/models"})
 )
 
-with image.imports():
+try:
     from fastapi import Header
+except ImportError:  # sul PC serve: pip install fastapi
+    def Header(default=None):
+        return default
 
 model_volume = modal.Volume.from_name("openvoice-models", create_if_missing=True)
 MAX_TEXT = 800
