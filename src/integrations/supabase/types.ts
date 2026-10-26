@@ -1390,6 +1390,36 @@ export type Database = {
         }
         Relationships: []
       }
+      openvoice_usage: {
+        Row: {
+          characters: number
+          created_at: string
+          function_name: string
+          id: string
+          kind: string
+          success: boolean
+          user_id: string | null
+        }
+        Insert: {
+          characters?: number
+          created_at?: string
+          function_name: string
+          id?: string
+          kind?: string
+          success: boolean
+          user_id?: string | null
+        }
+        Update: {
+          characters?: number
+          created_at?: string
+          function_name?: string
+          id?: string
+          kind?: string
+          success?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
