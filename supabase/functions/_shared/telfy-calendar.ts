@@ -59,17 +59,25 @@ export function parseTelfyCalendar(text: string, timezone: string, now = new Dat
       if (date && new Date(date).getTime() >= start && new Date(date).getTime() <= end && String(actual.component.getFirstPropertyValue('status')).toUpperCase() !== 'CANCELLED') {
         const source_id = `${event.uid}:${occurrence.toString()}`;
         rows.set(source_id, { source_id, uid: event.uid, summary: actual.summary || 'Senza titolo', description: actual.description || '', location: actual.location || null, dtstart: date, dtend: calendarInstant(details.endDate, effectiveZone), allDay: details.startDate.isDate });
-        displayed++;
+        if (purpose !== 'display' || new Date(date).getTime() >= now.getTime()) displayed++;
       }
       if (!iterator) break;
-      // Expand only the next 100 matching occurrences per series for display,
+      // Expand only the next 100 upcoming occurrences per series for display,
       // not infinite recurrence rules. One-off appointments have no future date cap.
       if (purpose === 'display' && displayed >= 100) break;
       if (iterations === 50000) throw new Error('Calendario con troppe ricorrenze: sincronizzazione non completata');
     }
     if (purpose === 'display' && rows.size > 100) {
-      const sorted = [...rows.values()].sort((a, b) => a.dtstart.localeCompare(b.dtstart));
-      for (const row of sorted.slice(100)) rows.delete(row.source_id);
+      // Busy calendars must never hide upcoming events: keep every event from the
+      // past 30 days, then cap the future at the 100 nearest upcoming ones.
+      const nowMs = now.getTime();
+      const past = [...rows.values()].filter((row) => new Date(row.dtstart).getTime() < nowMs)
+        .sort((a, b) => b.dtstart.localeCompare(a.dtstart));
+      const future = [...rows.values()].filter((row) => new Date(row.dtstart).getTime() >= nowMs)
+        .sort((a, b) => a.dtstart.localeCompare(b.dtstart));
+      rows.clear();
+      for (const row of past.slice(0, 100)) rows.set(row.source_id, row);
+      for (const row of future.slice(0, 100)) rows.set(row.source_id, row);
     }
   }
   if (rows.size > 2000) throw new Error('Troppi eventi: sincronizzazione non completata');
