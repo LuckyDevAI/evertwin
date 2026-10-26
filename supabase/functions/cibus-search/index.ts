@@ -15,12 +15,11 @@ Deno.serve(async (req) => {
   const cat = typeof body.category === "string" && /^[a-z-]{2,40}$/.test(body.category) ? body.category : "";
   if (!q && !cat) return json({ hits: [] });
 
-  const parts: string[] = [];
-  if (q) parts.push(q);
-  if (cat) parts.push(`categories_tags:"en:${cat}"`);
-  parts.push(`countries_tags:"en:italy"`);
+  // Testo libero e filtri vanno separati da spazio: "testo AND filtro" non trova nulla.
+  const filters = [`countries_tags:"en:italy"`];
+  if (cat) filters.unshift(`categories_tags:"en:${cat}"`);
   const url = new URL("https://search.openfoodfacts.org/search");
-  url.searchParams.set("q", parts.join(" AND "));
+  url.searchParams.set("q", `${q ? q + " " : ""}${filters.join(" AND ")}`);
   url.searchParams.set("page_size", "20");
   url.searchParams.set("langs", "it");
   url.searchParams.set("fields", "code,product_name,product_name_it,brands,image_front_small_url");
