@@ -13,3 +13,10 @@ describe("Cibus: riconoscimento vini e alcolici", () => {
     expect(detectAlcohol(["en:beverages"], 0.5).isAlcohol).toBe(false);
   });
 });
+
+import { frequentNames } from "@/lib/cibus";
+describe("Cibus: prodotti comprati spesso", () => {
+  it("ordina per frequenza ignorando maiuscole", () => {
+    expect(frequentNames(["Latte", "pane", "latte", "Uova", "LATTE", "Pane"])).toEqual(["Latte", "pane", "Uova"]);
+  });
+});

@@ -5,11 +5,26 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BarcodeScanner } from "./BarcodeScanner";
-import { fetchProduct, scoreLabel, scoreColor, timeAgo, type CibusProduct } from "@/lib/cibus";
+import { fetchProduct, searchProducts, frequentNames, scoreLabel, scoreColor, timeAgo, type CibusProduct, type ProductHit } from "@/lib/cibus";
 
 interface Scan { id: string; ean: string; name: string | null; brand: string | null; image_url: string | null; score: number | null; created_at: string; }
 interface Grocery { id: string; name: string; is_bought: boolean; }
 type Tab = "scan" | "history" | "list";
+
+const CATEGORIES = [
+  { tag: "pastas", label: "Pasta" },
+  { tag: "dairies", label: "Latticini" },
+  { tag: "breads", label: "Pane" },
+  { tag: "fruits", label: "Frutta" },
+  { tag: "vegetables", label: "Verdura" },
+  { tag: "meats", label: "Carne" },
+  { tag: "fishes", label: "Pesce" },
+  { tag: "breakfasts", label: "Colazione" },
+  { tag: "snacks", label: "Snack" },
+  { tag: "beverages", label: "Bevande" },
+  { tag: "wines", label: "Vini" },
+  { tag: "frozen-foods", label: "Surgelati" },
+];
 
 function ScoreRing({ score }: { score: number }) {
   const r = 52, c = 2 * Math.PI * r;
@@ -147,6 +162,11 @@ export function Cibus() {
   const [history, setHistory] = useState<Scan[]>([]);
   const [list, setList] = useState<Grocery[]>([]);
   const [newItem, setNewItem] = useState("");
+  const [hits, setHits] = useState<ProductHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [category, setCategory] = useState<string | null>(null);
+  const [listScan, setListScan] = useState(false);
+  const [frequent, setFrequent] = useState<string[]>([]);
 
   const loadHistory = useCallback(async () => {
     const { data } = await supabase.from("cibus_scans").select("id,ean,name,brand,image_url,score,created_at")
@@ -158,8 +178,12 @@ export function Cibus() {
       .eq("is_deleted", false).order("created_at", { ascending: false });
     setList((data as Grocery[]) || []);
   }, []);
+  const loadFrequent = useCallback(async () => {
+    const { data } = await supabase.from("grocery_items").select("name").order("created_at", { ascending: false }).limit(500);
+    setFrequent(frequentNames(((data as { name: string }[]) || []).map((d) => d.name)));
+  }, []);
 
-  useEffect(() => { loadHistory(); loadList(); }, [loadHistory, loadList]);
+  useEffect(() => { loadHistory(); loadList(); loadFrequent(); }, [loadHistory, loadList, loadFrequent]);
 
   const lookup = useCallback(async (ean: string) => {
     setTab("scan");
@@ -184,9 +208,30 @@ export function Cibus() {
     if (!user) { toast.error("Accedi per salvare la spesa."); return; }
     const { error } = await supabase.from("grocery_items").insert({ user_id: user.id, name: n });
     if (error) { toast.error("Impossibile aggiungere."); return; }
-    toast.success("Aggiunto alla spesa");
-    loadList();
+    toast.success(`"${n}" aggiunto alla spesa`);
+    loadList(); loadFrequent();
   };
+
+  const addScanned = useCallback(async (ean: string) => {
+    try {
+      const p = await fetchProduct(ean);
+      if (!p) { toast.error("Prodotto non trovato."); return; }
+      addToList(`${p.name}${p.brand ? ` (${p.brand})` : ""}`);
+    } catch { toast.error("Errore di rete, riprova."); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (tab !== "list" || (newItem.trim().length < 2 && !category)) { setHits([]); return; }
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      setSearching(true);
+      try { setHits(await searchProducts(newItem.length >= 2 ? newItem : "", category || undefined, ctrl.signal)); }
+      catch { /* annullata */ }
+      finally { if (!ctrl.signal.aborted) setSearching(false); }
+    }, 400);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [newItem, category, tab]);
 
   const toggle = async (g: Grocery) => {
     setList((l) => l.map((x) => x.id === g.id ? { ...x, is_bought: !x.is_bought } : x));
@@ -258,10 +303,42 @@ export function Cibus() {
 
       {tab === "list" && (
         <div className="space-y-2">
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addToList(newItem); setNewItem(""); }}>
-            <Input placeholder="Aggiungi un prodotto" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addToList(newItem); setNewItem(""); setHits([]); }}>
+            <Input placeholder="Cerca un prodotto (es. pasta barilla)" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
             <Button type="submit" variant="secondary" aria-label="Aggiungi"><Plus className="h-5 w-5" /></Button>
+            <Button type="button" variant={listScan ? "default" : "outline"} aria-label="Scansiona e aggiungi" onClick={() => setListScan((s) => !s)}><ScanBarcode className="h-5 w-5" /></Button>
           </form>
+          {listScan && <BarcodeScanner onScanSuccess={addScanned} />}
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <button key={c.tag} type="button" onClick={() => setCategory((x) => x === c.tag ? null : c.tag)}
+                className={`rounded-full px-3 py-1.5 text-xs border ${category === c.tag ? "bg-primary text-primary-foreground border-primary" : "border-border bg-card"}`}>{c.label}</button>
+            ))}
+          </div>
+          {frequent.length > 0 && !newItem && !category && (
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">Compri spesso</p>
+              <div className="flex flex-wrap gap-2">
+                {frequent.map((f) => <button key={f} type="button" onClick={() => addToList(f)} className="rounded-full bg-muted px-3 py-1.5 text-xs">+ {f}</button>)}
+              </div>
+            </div>
+          )}
+          {searching && <div className="flex justify-center py-3"><Loader2 className="h-6 w-6 animate-spin" /></div>}
+          {hits.length > 0 && (
+            <div className="space-y-1 rounded-xl border border-border bg-card p-2 max-h-80 overflow-y-auto">
+              {hits.map((h) => {
+                const label = `${h.name}${h.brand ? ` (${h.brand})` : ""}`;
+                return (
+                  <button key={h.code} type="button" className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-muted"
+                    onClick={() => addToList(label)}>
+                    {h.imageUrl ? <img src={h.imageUrl} alt="" loading="lazy" width={40} height={40} className="h-10 w-10 rounded-lg object-contain bg-background" /> : <div className="h-10 w-10 rounded-lg bg-muted" />}
+                    <span className="flex-1 min-w-0"><span className="block truncate text-sm font-medium">{h.name}</span><span className="block truncate text-xs text-muted-foreground">{h.brand}</span></span>
+                    <Plus className="h-5 w-5 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {list.length === 0 && <p className="text-center text-muted-foreground py-6">La lista della spesa è vuota.</p>}
           {list.filter((g) => !g.is_bought).map((g) => (
             <div key={g.id} className="flex items-center gap-2 rounded-xl bg-card border border-border p-3">
