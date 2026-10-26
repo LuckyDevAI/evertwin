@@ -44,6 +44,19 @@ describe('Telfy — calendario e orari',()=>{
     expect(rows[0]?.uid).toBe('near');
     expect(rows[99]?.dtstart).toBe('2027-03-13T10:00:00.000Z');
   });
+  it('un calendario pieno di eventi passati non nasconde mai quelli futuri', () => {
+    const past = Array.from({ length: 120 }, (_, i) => {
+      const day = String(24 - (i % 25)).padStart(2, '0');
+      const hour = String(i % 24).padStart(2, '0');
+      return event(`:202609${day}T${hour}0000Z`).replace('UID:test', `UID:past${i}`);
+    });
+    const future = [event(':20261025T100000Z').replace('UID:test', 'UID:tomorrow'), event(':20261205T100000Z').replace('UID:test', 'UID:far')];
+    const rows = parseTelfyCalendar(feed(...past, ...future), 'Europe/Rome', now, 'display');
+    expect(rows.some(row => row.uid === 'tomorrow')).toBe(true);
+    expect(rows.some(row => row.uid === 'far')).toBe(true);
+    expect(rows.filter(row => new Date(row.dtstart).getTime() >= now.getTime())).toHaveLength(2);
+    expect(rows.filter(row => new Date(row.dtstart).getTime() < now.getTime()).length).toBeLessThanOrEqual(100);
+  });
   it('una sola lettura del feed restituisce eventi lontani ma non li passa alla preparazione Telfy', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(feed(event(':20261024T100000Z'), event(':20261205T100000Z').replace('UID:test', 'UID:far'))));
     vi.stubGlobal('fetch', fetcher);
