@@ -1,7 +1,7 @@
 // openvoice-tts — connettore verso il servizio GPU serverless open-source
-// (XTTS-v2 / F5-TTS su Modal o RunPod). Se il servizio non è configurato
-// risponde 503 con codice "openvoice_not_configured": il client ripiega
-// automaticamente su ElevenLabs (twin-tts) e poi su Kokoro locale.
+// (F5-TTS su Modal). Se il servizio non è configurato risponde 503 con
+// codice "openvoice_not_configured": il client ripiega automaticamente
+// su ElevenLabs (twin-tts) e poi su Kokoro locale.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
