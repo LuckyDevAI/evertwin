@@ -88,3 +88,24 @@ export function timeAgo(ts: number, now = Date.now()) {
   if (d === 1) return "Ieri";
   return `${d} giorni fa`;
 }
+
+export interface ProductHit { code: string; name: string; brand: string; imageUrl: string | null; }
+
+/** Cerca prodotti per nome o categoria nel catalogo Open Food Facts (Italia), tramite il nostro server. */
+export async function searchProducts(query: string, category?: string): Promise<ProductHit[]> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.functions.invoke("cibus-search", { body: { q: query.trim(), category: category || "" } });
+  if (error || !data?.hits) return [];
+  return data.hits as ProductHit[];
+}
+
+/** Nomi più usati nella lista, dal più frequente. */
+export function frequentNames(names: string[], limit = 8): string[] {
+  const m = new Map<string, { n: number; label: string }>();
+  for (const raw of names) {
+    const label = raw.trim(); if (!label) continue;
+    const k = label.toLowerCase();
+    const e = m.get(k); if (e) e.n++; else m.set(k, { n: 1, label });
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n).slice(0, limit).map((e) => e.label);
+}
