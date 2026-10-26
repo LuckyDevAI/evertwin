@@ -32,6 +32,9 @@ image = (
     .env({"COQUI_TOS_AGREED": "1", "TTS_HOME": "/models"})
 )
 
+with image.imports():
+    from fastapi import Header
+
 model_volume = modal.Volume.from_name("openvoice-models", create_if_missing=True)
 MAX_TEXT = 800
 
@@ -83,11 +86,10 @@ def _authorized(header: str | None) -> bool:
 
 @app.function(image=image, secrets=[modal.Secret.from_name("openvoice")])
 @modal.fastapi_endpoint(method="POST", label="openvoice-tts")
-def tts(body: dict, authorization: str | None = None):
-    from fastapi import Header, HTTPException  # noqa: F401
+def tts(body: dict, authorization: str | None = Header(default=None)):
+    from fastapi import HTTPException
     from fastapi.responses import Response
 
-    raise_if = None
     if not _authorized(authorization):
         raise HTTPException(status_code=401, detail="unauthorized")
 

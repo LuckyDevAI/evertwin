@@ -112,7 +112,7 @@ serve(async (req) => {
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     let upstream: Response;
     try {
-      upstream = await fetch(`${OPENVOICE_API_URL.replace(/\/$/, "")}/tts`, {
+      upstream = await fetch(OPENVOICE_API_URL.replace(/\/$/, ""), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${OPENVOICE_API_KEY}`,
