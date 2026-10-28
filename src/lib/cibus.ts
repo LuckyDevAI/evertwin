@@ -18,7 +18,8 @@ export interface CibusProduct {
 
 const NUTRI: Record<string, number> = { a: 100, b: 80, c: 55, d: 30, e: 10 };
 
-const WINE_RE = /wine|vin|vino|prosecco|champagne|spumante|sparkling/;
+// Parole intere: "vin" non deve matchare "vinaigrette", "sparkling" da solo non implica vino (acque/succhi frizzanti).
+const WINE_RE = /\b(wines?|vinos?|vini|vins?|prosecco|champagne|spumante|sparkling-wines?)\b/;
 
 /** Vero per vini, birre e altre bevande alcoliche (categorie o gradazione > 1,2%). */
 export function detectAlcohol(categories: string[], alcohol100g: number | null) {
