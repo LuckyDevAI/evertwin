@@ -55,13 +55,20 @@ const GoldBrandTitle = () => {
 
     // Margine di sicurezza: almeno 16px puliti dai bordi dello schermo su ogni dispositivo.
     const EDGE = 16;
+    const GAP = 16; // spazio tra testo e medaglia
+    const MIN_MEDAL = 24; // la medaglia resta sempre visibile, mai sotto questa larghezza
     const fit = () => {
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
+      const copyBox0 = element.getBoundingClientRect();
+      const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
 
-      // Riserva spazio per la medaglia solo quando serve, mai oltre un quarto della larghezza.
-      const reserve = Math.min(100, element.clientWidth * 0.25);
-      const target = Math.max(element.clientWidth - reserve, EDGE * 2);
+      // Larghezza medaglia desiderata: alta come il blocco di testo, mai oltre 100px.
+      const desired = Math.min(copyBox0.height * aspect, 100);
+
+      // Il testo centrato lascia la medaglia a destra: serve spazio da entrambi i lati.
+      const clientW = element.clientWidth;
+      const target = Math.max(clientW - 2 * desired - 2 * GAP, EDGE * 2);
       let widest = Math.max(...lines.map((line) => line.scrollWidth));
       let guard = 0;
       while (widest > target && guard < 8) {
@@ -74,14 +81,15 @@ const GoldBrandTitle = () => {
         guard += 1;
       }
 
-      const box = container.getBoundingClientRect();
+      // La medaglia si adatta allo spazio libero accanto al testo: si rimpicciolisce, non sparisce.
       const copyBox = element.getBoundingClientRect();
       const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right));
-      const free = box.right - 16 - rightMost - 16;
-      const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
-      const width = Math.min(copyBox.height * aspect, free);
-      if (!isFinite(width) || width < 48) {
-        logo.style.display = "none";
+      const free = copyBox.right + EDGE - EDGE - rightMost - GAP;
+      const heightFit = copyBox.height * aspect;
+      const width = Math.max(Math.min(heightFit, free), 0);
+      if (!isFinite(width) || width < MIN_MEDAL) {
+        logo.style.display = "block";
+        logo.style.width = `${MIN_MEDAL}px`;
         return;
       }
       logo.style.display = "block";
