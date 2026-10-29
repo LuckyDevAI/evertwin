@@ -53,17 +53,25 @@ const GoldBrandTitle = () => {
     const logo = logoRef.current;
     if (!element || !container || !logo) return;
 
+    // Margine di sicurezza: almeno 16px puliti dai bordi dello schermo su ogni dispositivo.
+    const EDGE = 16;
     const fit = () => {
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
-      const widest = Math.max(...lines.map((line) => line.scrollWidth));
-      const available = element.clientWidth - 100;
-      if (widest > available && available > 0) {
-        const ratio = (available / widest) * 0.98;
+
+      // Riserva spazio per la medaglia solo quando serve, mai oltre un quarto della larghezza.
+      const reserve = Math.min(100, element.clientWidth * 0.25);
+      const target = Math.max(element.clientWidth - reserve, EDGE * 2);
+      let widest = Math.max(...lines.map((line) => line.scrollWidth));
+      let guard = 0;
+      while (widest > target && guard < 8) {
+        const ratio = (target / widest) * 0.98;
         lines.forEach((line) => {
           const size = parseFloat(getComputedStyle(line).fontSize);
-          line.style.fontSize = `${size * ratio}px`;
+          line.style.fontSize = `${Math.max(size * ratio, 10)}px`;
         });
+        widest = Math.max(...lines.map((line) => line.scrollWidth));
+        guard += 1;
       }
 
       const box = container.getBoundingClientRect();
