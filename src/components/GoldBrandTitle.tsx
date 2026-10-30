@@ -93,18 +93,11 @@ const GoldBrandTitle = () => {
       for (let guard = 0; guard < 9; guard += 1) {
         const heightFit = m.copyHeight * aspect;
 
-        // Larghezza dell'icona: piena altezza del testo, ma senza rubare spazio
-        // al testo (restano EDGE + 2 GAP di margini garantiti).
-        let width = heightFit;
-        let rightPad = 0;
-        for (let pass = 0; pass < 5; pass += 1) {
-          rightPad = Math.max((m.containerBox.height - width / aspect) / 2, 0);
-          const available = m.containerBox.width - rightPad - EDGE - 2 * GAP - m.textWidth;
-          width = Math.min(heightFit, Math.max(available, 0));
-        }
-        rightPad = Math.max((m.containerBox.height - width / aspect) / 2, 0);
-        const medalLeft = m.containerBox.width - rightPad - width;
-        const space = medalLeft - GAP - EDGE;
+        // L'icona resta SEMPRE alta esattamente come il blocco di testo; è il
+        // testo, se serve, a ridursi finché icona e testo entrano insieme.
+        const rightPadFit = Math.max((m.containerBox.height - m.copyHeight) / 2, 0);
+        const target = m.containerBox.width - rightPadFit - EDGE - 2 * GAP - heightFit;
+        const space = target + 2 * GAP;
 
         if (m.textWidth <= space - 1 || guard === 8) {
           // La centratura, per costruzione, sta dentro i limiti; i morsetti sono
