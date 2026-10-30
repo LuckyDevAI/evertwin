@@ -446,9 +446,9 @@ body::-webkit-scrollbar,
   text-align: center;
   container-type: inline-size;
 }
-.brand-copy { display:flex; flex-direction:column; align-items:center; width:100%; transform:translateX(-50px); }
+.brand-copy { display:flex; flex-direction:column; align-items:center; width:100%; transform:translateX(calc(-50px - var(--brand-shift, 0px))); }
 @media (max-width: 639px) {
-  .brand-copy { transform:none; }
+  .brand-copy { transform:translateX(calc(-1 * var(--brand-shift, 0px))); }
 }
 .brand-copy > p { margin:0; max-width:100%; }
 .text-3d {
