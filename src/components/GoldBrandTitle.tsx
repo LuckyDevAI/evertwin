@@ -58,80 +58,96 @@ const GoldBrandTitle = () => {
     const GAP = 16; // spazio tra testo e medaglia
     const MIN_MEDAL = 24; // la medaglia resta sempre visibile, mai sotto questa larghezza
     const fit = () => {
+      // Il logo serve per l'altezza: finché non è misurabile non si può centrare nulla.
+      if (!logo.complete || !logo.naturalWidth || !logo.naturalHeight) return;
+
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
-
-      // Misura la geometria naturale del testo partendo da shift zero.
       element.style.setProperty("--brand-shift", "0px");
 
-      const copyBox0 = element.getBoundingClientRect();
-      const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
+      const aspect = logo.naturalWidth / logo.naturalHeight;
 
-      const clientW = element.clientWidth;
-      // Su schermi stretti la medaglia prenota poco spazio (max 12% della larghezza),
-      // così il testo resta grande e leggibile.
-      const desired = Math.min(copyBox0.height * aspect, 100, Math.max(clientW * 0.12, MIN_MEDAL));
+      // Risolutore: il testo DEVE restare centrato tra il bordo sinistro dello schermo
+      // e il lato sinistro della medaglia, su ogni dispositivo e a ogni relayout.
+      // Se lo spazio non basta, il testo si riduce finché la centratura è possibile.
+      for (let guard = 0; guard < 10; guard += 1) {
+        const copyBox = element.getBoundingClientRect();
+        const containerBox = container.getBoundingClientRect();
+        const rects = lines.map((line) => line.getBoundingClientRect());
+        const leftMost = Math.min(...rects.map((r) => r.left)) - containerBox.left;
+        const rightMost = Math.max(...rects.map((r) => r.right)) - containerBox.left;
+        const textCenter = (leftMost + rightMost) / 2;
+        const textWidth = rightMost - leftMost;
+        const heightFit = copyBox.height * aspect;
 
-      // Il testo centrato lascia la medaglia a destra: serve spazio da entrambi i lati.
-      const target = Math.max(clientW - 2 * desired - 2 * GAP - 2 * EDGE, EDGE * 2);
-      let widest = Math.max(...lines.map((line) => line.scrollWidth));
-      let guard = 0;
-      while (widest > target && guard < 8) {
-        const ratio = (target / widest) * 0.98;
+        // Geometria della medaglia: larghezza, margine destro (uguale allo spazio
+        // sopra l'icona) e centraggio si equilibrano insieme, passaggio dopo passaggio.
+        let width = heightFit;
+        let rightPad = 16;
+        let shift = 0;
+        let medalLeft = containerBox.width - rightPad - width;
+        for (let pass = 0; pass < 6; pass += 1) {
+          const medalHeight = width / aspect;
+          rightPad = Math.max((containerBox.height - medalHeight) / 2, 0);
+          width = Math.min(heightFit, Math.max(containerBox.width - rightPad - rightMost - GAP + shift, 0));
+          medalLeft = containerBox.width - rightPad - width;
+          // testo translateX(-shift): centro finale = textCenter - shift
+          shift = textCenter - (EDGE + medalLeft - GAP) / 2;
+        }
+
+        const spaceAvailable = medalLeft - GAP - EDGE;
+        if (textWidth <= spaceAvailable - 1 || guard === 9) {
+          // Fattibile: la centratura sta per costruzione dentro i limiti.
+          const maxShift = Math.max(leftMost - EDGE, 0); // non oltre il bordo sinistro
+          const minShift = rightMost - (medalLeft - GAP); // non sopra la medaglia
+          const finalShift = Math.max(Math.min(shift, maxShift), minShift);
+          if (!isFinite(width) || width < MIN_MEDAL) {
+            logo.style.display = "block";
+            logo.style.width = `${MIN_MEDAL}px`;
+            logo.style.right = `${Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0)}px`;
+            const fallbackLeft = containerBox.width - Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0) - MIN_MEDAL;
+            const fallbackShift = Math.max(
+              Math.min(textCenter - (EDGE + fallbackLeft - GAP) / 2, Math.max(leftMost - EDGE, 0)),
+              rightMost - (fallbackLeft - GAP),
+            );
+            element.style.setProperty("--brand-shift", `${isFinite(fallbackShift) ? fallbackShift : 0}px`);
+            return;
+          }
+          logo.style.display = "block";
+          logo.style.width = `${width}px`;
+          logo.style.right = `${rightPad}px`;
+          element.style.setProperty("--brand-shift", `${finalShift}px`);
+          return;
+        }
+
+        // Non entra centrato: si riduce il testo e si ricalcola tutto.
+        const ratio = (spaceAvailable / textWidth) * 0.98;
         lines.forEach((line) => {
           const size = parseFloat(getComputedStyle(line).fontSize);
           line.style.fontSize = `${Math.max(size * ratio, 10)}px`;
         });
-        widest = Math.max(...lines.map((line) => line.scrollWidth));
-        guard += 1;
       }
-
-      // Il testo viene centrato nello spazio tra il bordo sinistro e la medaglia,
-      // che raggiunge l'altezza esatta del blocco di testo.
-      const copyBox = element.getBoundingClientRect();
-      const containerBox = container.getBoundingClientRect();
-      const heightFit = copyBox.height * aspect;
-      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right)) - containerBox.left;
-      const leftMost = Math.min(...lines.map((line) => line.getBoundingClientRect().left)) - containerBox.left;
-      const textCenter = (leftMost + rightMost) / 2;
-
-      // La medaglia, il suo margine destro (uguale allo spazio sopra l'icona) e il
-      // centro del testo si equilibrano insieme, passaggio dopo passaggio.
-      let shift = 0;
-      let width = 0;
-      let rightPad = 16;
-      for (let pass = 0; pass < 5; pass += 1) {
-        width = Math.max(Math.min(heightFit, containerBox.width - rightPad - rightMost - GAP + shift), 0);
-        const medalH = width / aspect;
-        rightPad = Math.max((containerBox.height - medalH) / 2, 0);
-        const medalLeft = containerBox.width - rightPad - width;
-        const center = (EDGE + medalLeft - GAP) / 2;
-        const desiredShift = textCenter - center; // testo translateX(-shift): centro = textCenter - shift
-        const noOverlap = rightMost - medalLeft + GAP; // il testo non invade la medaglia
-        const edgeGuard = Math.max(leftMost - EDGE, 0); // margine dal bordo sinistro
-        shift = Math.max(Math.min(desiredShift, Math.max(edgeGuard, noOverlap)), noOverlap);
-      }
-
-      if (!isFinite(width) || width < MIN_MEDAL) {
-        logo.style.display = "block";
-        logo.style.width = `${MIN_MEDAL}px`;
-        logo.style.right = `${Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0)}px`;
-        return;
-      }
-      logo.style.display = "block";
-      logo.style.width = `${width}px`;
-      logo.style.right = `${rightPad}px`;
-      element.style.setProperty("--brand-shift", `${shift}px`);
     };
 
-    const observer = new ResizeObserver(fit);
+    // Ricalcolo automatico su ogni relayout: resize, rotazione, immagini e
+    // soprattutto il caricamento dei caratteri web (che cambia solo la larghezza).
+    let frame = 0;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    const observer = new ResizeObserver(refit);
     observer.observe(element);
     observer.observe(container);
-    logo.addEventListener("load", fit);
+    logo.addEventListener("load", refit);
+    document.fonts?.addEventListener("loadingdone", refit);
+    document.fonts?.ready.then(refit).catch(() => {});
     fit();
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
-      logo.removeEventListener("load", fit);
+      logo.removeEventListener("load", refit);
+      document.fonts?.removeEventListener("loadingdone", refit);
     };
   }, [title, copy.subtitle, copy.claim]);
 
