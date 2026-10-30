@@ -67,65 +67,80 @@ const GoldBrandTitle = () => {
 
       const aspect = logo.naturalWidth / logo.naturalHeight;
 
-      // Risolutore: il testo DEVE restare centrato tra il bordo sinistro dello schermo
-      // e il lato sinistro della medaglia, su ogni dispositivo e a ogni relayout.
-      // Se lo spazio non basta, il testo si riduce finché la centratura è possibile.
-      for (let guard = 0; guard < 10; guard += 1) {
+      // Misura la geometria corrente del blocco di testo.
+      const measure = () => {
         const copyBox = element.getBoundingClientRect();
         const containerBox = container.getBoundingClientRect();
         const rects = lines.map((line) => line.getBoundingClientRect());
         const leftMost = Math.min(...rects.map((r) => r.left)) - containerBox.left;
         const rightMost = Math.max(...rects.map((r) => r.right)) - containerBox.left;
-        const textCenter = (leftMost + rightMost) / 2;
-        const textWidth = rightMost - leftMost;
-        const heightFit = copyBox.height * aspect;
+        return {
+          containerBox,
+          leftMost,
+          rightMost,
+          textCenter: (leftMost + rightMost) / 2,
+          textWidth: rightMost - leftMost,
+          copyHeight: copyBox.height,
+        };
+      };
 
-        // Geometria della medaglia: larghezza, margine destro (uguale allo spazio
-        // sopra l'icona) e centraggio si equilibrano insieme, passaggio dopo passaggio.
+      let m = measure();
+
+      // Risolutore congiunto: icona (alta esattamente come il testo), testo e
+      // centratura si equilibrano insieme. Il testo è SEMPRE centrato tra il bordo
+      // sinistro dello schermo e il lato sinistro dell'icona; se lo spazio non
+      // basta, il testo si riduce finché la centratura è possibile.
+      for (let guard = 0; guard < 9; guard += 1) {
+        const heightFit = m.copyHeight * aspect;
+
+        // Larghezza dell'icona: piena altezza del testo, ma senza rubare spazio
+        // al testo (restano EDGE + 2 GAP di margini garantiti).
         let width = heightFit;
-        let rightPad = 16;
-        let shift = 0;
-        let medalLeft = containerBox.width - rightPad - width;
-        for (let pass = 0; pass < 6; pass += 1) {
-          const medalHeight = width / aspect;
-          rightPad = Math.max((containerBox.height - medalHeight) / 2, 0);
-          width = Math.min(heightFit, Math.max(containerBox.width - rightPad - rightMost - GAP + shift, 0));
-          medalLeft = containerBox.width - rightPad - width;
-          // testo translateX(-shift): centro finale = textCenter - shift
-          shift = textCenter - (EDGE + medalLeft - GAP) / 2;
+        let rightPad = 0;
+        for (let pass = 0; pass < 5; pass += 1) {
+          rightPad = Math.max((m.containerBox.height - width / aspect) / 2, 0);
+          const available = m.containerBox.width - rightPad - EDGE - 2 * GAP - m.textWidth;
+          width = Math.min(heightFit, Math.max(available, 0));
         }
+        rightPad = Math.max((m.containerBox.height - width / aspect) / 2, 0);
+        const medalLeft = m.containerBox.width - rightPad - width;
+        const space = medalLeft - GAP - EDGE;
 
-        const spaceAvailable = medalLeft - GAP - EDGE;
-        if (textWidth <= spaceAvailable - 1 || guard === 9) {
-          // Fattibile: la centratura sta per costruzione dentro i limiti.
-          const maxShift = Math.max(leftMost - EDGE, 0); // non oltre il bordo sinistro
-          const minShift = rightMost - (medalLeft - GAP); // non sopra la medaglia
-          const finalShift = Math.max(Math.min(shift, maxShift), minShift);
+        if (m.textWidth <= space - 1 || guard === 8) {
+          // La centratura, per costruzione, sta dentro i limiti; i morsetti sono
+          // solo una rete di sicurezza (testo non oltre il bordo, non sull'icona).
+          const maxShift = Math.max(m.leftMost - EDGE, 0);
+          const minShift = m.rightMost - (medalLeft - GAP);
+          const shift = Math.max(Math.min(m.textCenter - (EDGE + medalLeft - GAP) / 2, maxShift), minShift);
           if (!isFinite(width) || width < MIN_MEDAL) {
+            const fallbackPad = Math.max((m.containerBox.height - MIN_MEDAL / aspect) / 2, 0);
+            const fallbackLeft = m.containerBox.width - fallbackPad - MIN_MEDAL;
+            const fallbackShift = Math.max(
+              Math.min(m.textCenter - (EDGE + fallbackLeft - GAP) / 2, Math.max(m.leftMost - EDGE, 0)),
+              m.rightMost - (fallbackLeft - GAP),
+            );
             logo.style.display = "block";
             logo.style.width = `${MIN_MEDAL}px`;
-            logo.style.right = `${Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0)}px`;
-            const fallbackLeft = containerBox.width - Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0) - MIN_MEDAL;
-            const fallbackShift = Math.max(
-              Math.min(textCenter - (EDGE + fallbackLeft - GAP) / 2, Math.max(leftMost - EDGE, 0)),
-              rightMost - (fallbackLeft - GAP),
-            );
+            logo.style.right = `${fallbackPad}px`;
             element.style.setProperty("--brand-shift", `${isFinite(fallbackShift) ? fallbackShift : 0}px`);
             return;
           }
           logo.style.display = "block";
           logo.style.width = `${width}px`;
           logo.style.right = `${rightPad}px`;
-          element.style.setProperty("--brand-shift", `${finalShift}px`);
+          element.style.setProperty("--brand-shift", `${shift}px`);
           return;
         }
 
-        // Non entra centrato: si riduce il testo e si ricalcola tutto.
-        const ratio = (spaceAvailable / textWidth) * 0.98;
+        // Non entra centrato: si riduce il testo esattamente quanto serve e si
+        // ricalcola icona e centratura con le nuove misure.
+        const target = Math.max(space - 2 * GAP, 40);
+        const ratio = target / m.textWidth;
         lines.forEach((line) => {
           const size = parseFloat(getComputedStyle(line).fontSize);
           line.style.fontSize = `${Math.max(size * ratio, 10)}px`;
         });
+        m = measure();
       }
     };
 
