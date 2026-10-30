@@ -60,6 +60,10 @@ const GoldBrandTitle = () => {
     const fit = () => {
       const lines = Array.from(element.querySelectorAll<HTMLElement>(".text-3d"));
       lines.forEach((line) => line.style.removeProperty("font-size"));
+
+      // Misura la geometria naturale del testo partendo da shift zero.
+      element.style.setProperty("--brand-shift", "0px");
+
       const copyBox0 = element.getBoundingClientRect();
       const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
 
@@ -82,12 +86,21 @@ const GoldBrandTitle = () => {
         guard += 1;
       }
 
-      // La medaglia si adatta allo spazio libero accanto al testo: si rimpicciolisce, non sparisce.
+      // La medaglia raggiunge l'altezza esatta del blocco di testo: icona e testo
+      // hanno la stessa altezza per una UX e una visibilità coerenti.
       const copyBox = element.getBoundingClientRect();
-      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right));
-      const free = copyBox.right + EDGE - EDGE - rightMost - GAP;
+      const elBox = element.getBoundingClientRect();
       const heightFit = copyBox.height * aspect;
-      const width = Math.max(Math.min(heightFit, free), 0);
+      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right));
+      const leftMost = Math.min(...lines.map((line) => line.getBoundingClientRect().left));
+      const freeRight = elBox.right - rightMost - GAP;
+      // Il testo scivola a sinistra solo quanto serve, mantenendo EDGE pulito dal bordo.
+      const shiftable = Math.max((leftMost - elBox.left) - EDGE, 0);
+      const need = Math.max(heightFit - freeRight, 0);
+      const shift = Math.min(need, shiftable);
+      element.style.setProperty("--brand-shift", `${shift}px`);
+
+      const width = Math.max(Math.min(heightFit, freeRight + shift), 0);
       if (!isFinite(width) || width < MIN_MEDAL) {
         logo.style.display = "block";
         logo.style.width = `${MIN_MEDAL}px`;
