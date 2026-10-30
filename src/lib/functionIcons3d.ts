@@ -42,7 +42,7 @@ import temaAsset from "@/assets/icons3d/tema.png.asset.json";
 import timeMachineAsset from "@/assets/icons3d/time-machine-3d.jpg.asset.json";
 import documenti3dAsset from "@/assets/icons3d/documenti-3d.jpg.asset.json";
 import cassaforte from "@/assets/icons3d/cassaforte.png";
-import cibus3dAsset from "@/assets/icons3d/cibus-3d.jpg.asset.json";
+import spesaSmart from "@/assets/icons3d/spesa-smart-3d.jpg";
 import telfy from "@/assets/icons3d/telfy.png";
 
 export const functionIcons3d: Record<string, string> = {
@@ -90,7 +90,7 @@ export const functionIcons3d: Record<string, string> = {
   "Lingua": linguaAsset.url,
   "Profilo": profiloAsset.url,
   "Documenti": documenti3dAsset.url,
-  "Cibus": cibus3dAsset.url,
+  "Spesa Smart": spesaSmart,
   "Cassaforte": cassaforte,
   "Avi e Prole": aviEProleAsset.url,
   "Tema": temaAsset.url,

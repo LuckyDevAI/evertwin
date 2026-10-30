@@ -1,5 +1,6 @@
 # Project architecture rules
 
+- Normalize renamed function labels through the shared dashboard-preferences adapter while preserving tab IDs and Cloud resource names; saved favorites, recents and usage must survive presentation-only renames.
 - Keep experimental third-party AI model checks in isolated authenticated edge functions so production AI behavior cannot change accidentally.
 - Notification badges use an account-scoped IndexedDB event ledger shared with messaging workers; count delivered events, not active tasks, and mark a function read when opened to avoid misleading counts.
 - Desktop badges cross a narrow validated Electron preload IPC bridge; keep renderer isolation and sandbox enabled.

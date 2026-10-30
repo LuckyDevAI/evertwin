@@ -493,7 +493,7 @@ const Home = () => {
   // Rows 4-5: 6 most-frequently used
   const FAV_LABEL_TO_TAB: Record<string, string> = {
     "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
-    "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Cibus": "cibus",
+    "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Spesa Smart": "cibus", "Cibus": "cibus",
     "Storie": "stories", "Timer": "timer", "World Alert": "news", "Foto": "photo", "Video": "video",
     "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
     "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
