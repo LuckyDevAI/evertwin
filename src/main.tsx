@@ -130,6 +130,11 @@ if (import.meta.env.PROD && !isLovablePreviewHost()) {
   });
 }
 
+// Force update on the first launch of each day (web, desktop, native WebViews).
+if (import.meta.env.PROD && !isLovablePreviewHost()) {
+  void import("./lib/dailyUpdateCheck").then((m) => m.runDailyUpdateCheck());
+}
+
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {
