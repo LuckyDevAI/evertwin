@@ -63,12 +63,13 @@ const GoldBrandTitle = () => {
       const copyBox0 = element.getBoundingClientRect();
       const aspect = logo.naturalWidth / (logo.naturalHeight || 1);
 
-      // Larghezza medaglia desiderata: alta come il blocco di testo, mai oltre 100px.
-      const desired = Math.min(copyBox0.height * aspect, 100);
+      const clientW = element.clientWidth;
+      // Su schermi stretti la medaglia prenota poco spazio (max 12% della larghezza),
+      // così il testo resta grande e leggibile.
+      const desired = Math.min(copyBox0.height * aspect, 100, Math.max(clientW * 0.12, MIN_MEDAL));
 
       // Il testo centrato lascia la medaglia a destra: serve spazio da entrambi i lati.
-      const clientW = element.clientWidth;
-      const target = Math.max(clientW - 2 * desired - 2 * GAP, EDGE * 2);
+      const target = Math.max(clientW - 2 * desired - 2 * GAP - 2 * EDGE, EDGE * 2);
       let widest = Math.max(...lines.map((line) => line.scrollWidth));
       let guard = 0;
       while (widest > target && guard < 8) {
