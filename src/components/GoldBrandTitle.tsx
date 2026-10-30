@@ -94,15 +94,17 @@ const GoldBrandTitle = () => {
       const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right)) - containerBox.left;
       const leftMost = Math.min(...lines.map((line) => line.getBoundingClientRect().left)) - containerBox.left;
       const textCenter = (leftMost + rightMost) / 2;
-      const freeRight = containerBox.width - 16 - rightMost - GAP;
 
-      // La medaglia e il centro del testo si equivalgono in due passaggi:
-      // il testo scivola a sinistra finché la medaglia non raggiunge la sua altezza.
+      // La medaglia, il suo margine destro (uguale allo spazio sopra l'icona) e il
+      // centro del testo si equilibrano insieme, passaggio dopo passaggio.
       let shift = 0;
       let width = 0;
-      for (let pass = 0; pass < 3; pass += 1) {
-        width = Math.max(Math.min(heightFit, freeRight + shift), 0);
-        const medalLeft = containerBox.width - 16 - width;
+      let rightPad = 16;
+      for (let pass = 0; pass < 5; pass += 1) {
+        width = Math.max(Math.min(heightFit, containerBox.width - rightPad - rightMost - GAP + shift), 0);
+        const medalH = width / aspect;
+        rightPad = Math.max((containerBox.height - medalH) / 2, 0);
+        const medalLeft = containerBox.width - rightPad - width;
         const center = (EDGE + medalLeft - GAP) / 2;
         const desiredShift = textCenter - center; // testo translateX(-shift): centro = textCenter - shift
         const noOverlap = rightMost - medalLeft + GAP; // il testo non invade la medaglia
@@ -113,10 +115,12 @@ const GoldBrandTitle = () => {
       if (!isFinite(width) || width < MIN_MEDAL) {
         logo.style.display = "block";
         logo.style.width = `${MIN_MEDAL}px`;
+        logo.style.right = `${Math.max((containerBox.height - MIN_MEDAL / aspect) / 2, 0)}px`;
         return;
       }
       logo.style.display = "block";
       logo.style.width = `${width}px`;
+      logo.style.right = `${rightPad}px`;
       element.style.setProperty("--brand-shift", `${shift}px`);
     };
 
