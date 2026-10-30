@@ -102,10 +102,11 @@ const GoldBrandTitle = () => {
         if (m.textWidth <= space - 1 || guard === 8) {
           // La centratura, per costruzione, sta dentro i limiti; i morsetti sono
           // solo una rete di sicurezza (testo non oltre il bordo, non sull'icona).
+          const medalLeft = m.containerBox.width - rightPadFit - heightFit;
           const maxShift = Math.max(m.leftMost - EDGE, 0);
           const minShift = m.rightMost - (medalLeft - GAP);
           const shift = Math.max(Math.min(m.textCenter - (EDGE + medalLeft - GAP) / 2, maxShift), minShift);
-          if (!isFinite(width) || width < MIN_MEDAL) {
+          if (!isFinite(heightFit) || heightFit < MIN_MEDAL) {
             const fallbackPad = Math.max((m.containerBox.height - MIN_MEDAL / aspect) / 2, 0);
             const fallbackLeft = m.containerBox.width - fallbackPad - MIN_MEDAL;
             const fallbackShift = Math.max(
@@ -119,16 +120,16 @@ const GoldBrandTitle = () => {
             return;
           }
           logo.style.display = "block";
-          logo.style.width = `${width}px`;
-          logo.style.right = `${rightPad}px`;
+          logo.style.width = `${heightFit}px`;
+          logo.style.right = `${rightPadFit}px`;
           element.style.setProperty("--brand-shift", `${shift}px`);
           return;
         }
 
         // Non entra centrato: si riduce il testo esattamente quanto serve e si
         // ricalcola icona e centratura con le nuove misure.
-        const target = Math.max(space - 2 * GAP, 40);
-        const ratio = target / m.textWidth;
+        const shrinkTarget = Math.max(target, 40);
+        const ratio = shrinkTarget / m.textWidth;
         lines.forEach((line) => {
           const size = parseFloat(getComputedStyle(line).fontSize);
           line.style.fontSize = `${Math.max(size * ratio, 10)}px`;
