@@ -104,7 +104,7 @@ const GoldBrandTitle = () => {
         width = Math.max(Math.min(heightFit, freeRight + shift), 0);
         const medalLeft = containerBox.width - 16 - width;
         const center = (EDGE + medalLeft - GAP) / 2;
-        const desiredShift = center - textCenter;
+        const desiredShift = textCenter - center; // testo translateX(-shift): centro = textCenter - shift
         const noOverlap = rightMost - medalLeft + GAP; // il testo non invade la medaglia
         const edgeGuard = Math.max(leftMost - EDGE, 0); // margine dal bordo sinistro
         shift = Math.max(Math.min(desiredShift, Math.max(edgeGuard, noOverlap)), noOverlap);
