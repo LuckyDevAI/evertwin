@@ -1,5 +1,7 @@
 # Roadmap attiva
 
+- [ ] **Spesa Smart, nome** — rinominare Cibus nelle schermate e nei cataloghi preservando identificativi e dati salvati.
+- [ ] **Spesa Smart, icona** — mantenere la mela verde 3D e ingrandire leggermente il codice a barre; verificare nome e icona su telefono e desktop.
 - [x] **Verifica QA, avvisi silenziosi** — Sveglie, Timer e Promemoria mantengono suono/vibrazione/notifica all’ora esatta se la categoria Telfy è «Nessuno» o ha solo preavvisi; nessun duplicato con offset zero, lettura dei promemoria ancora solo dopo risposta. 14 nuove prove con preferenze, cambio durante il Timer e errore di collegamento; preferenze account non modificate. Frontend non pubblicato; suono hardware resta separato.
 - [x] **Verifica QA, calendario oltre un mese** — visualizzazione dei prossimi 100 eventi senza limite futuro, ricorrenze limitate e preparazione Telfy ancora a 32 giorni, da un unico recupero del feed. 121 verifiche totali superate; calendario pubblico salvato nell’account, novembre/dicembre visibili e riletti dopo aggiornamento, prova eliminata, nessun errore pagina. Funzioni Cloud aggiornate, frontend non pubblicato.
 - [ ] **Chiusura segnalazioni Project monitoring** — correzioni verificate ma l’elenco restituisce zero segnalazioni e gli identificativi non sono disponibili; non inventare identificativi o dichiarare la chiusura registrata.
