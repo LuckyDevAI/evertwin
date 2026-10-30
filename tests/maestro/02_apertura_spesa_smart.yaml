@@ -1,0 +1,12 @@
+# Apertura di Spesa Smart e ritorno alla home
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Spesa Smart"
+    timeout: 20000
+- tapOn: "Spesa Smart"
+- assertVisible: "Spesa Smart"
+- takeScreenshot: "screenshots/02_spesa_smart"
+- back
+- assertVisible: "GEMELLO AI"
