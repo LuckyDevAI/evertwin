@@ -86,21 +86,30 @@ const GoldBrandTitle = () => {
         guard += 1;
       }
 
-      // La medaglia raggiunge l'altezza esatta del blocco di testo: icona e testo
-      // hanno la stessa altezza per una UX e una visibilità coerenti.
+      // Il testo viene centrato nello spazio tra il bordo sinistro e la medaglia,
+      // che raggiunge l'altezza esatta del blocco di testo.
       const copyBox = element.getBoundingClientRect();
-      const elBox = element.getBoundingClientRect();
+      const containerBox = container.getBoundingClientRect();
       const heightFit = copyBox.height * aspect;
-      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right));
-      const leftMost = Math.min(...lines.map((line) => line.getBoundingClientRect().left));
-      const freeRight = elBox.right - rightMost - GAP;
-      // Il testo scivola a sinistra solo quanto serve, mantenendo EDGE pulito dal bordo.
-      const shiftable = Math.max((leftMost - elBox.left) - EDGE, 0);
-      const need = Math.max(heightFit - freeRight, 0);
-      const shift = Math.min(need, shiftable);
-      element.style.setProperty("--brand-shift", `${shift}px`);
+      const rightMost = Math.max(...lines.map((line) => line.getBoundingClientRect().right)) - containerBox.left;
+      const leftMost = Math.min(...lines.map((line) => line.getBoundingClientRect().left)) - containerBox.left;
+      const textCenter = (leftMost + rightMost) / 2;
+      const freeRight = containerBox.width - 16 - rightMost - GAP;
 
-      const width = Math.max(Math.min(heightFit, freeRight + shift), 0);
+      // La medaglia e il centro del testo si equivalgono in due passaggi:
+      // il testo scivola a sinistra finché la medaglia non raggiunge la sua altezza.
+      let shift = 0;
+      let width = 0;
+      for (let pass = 0; pass < 3; pass += 1) {
+        width = Math.max(Math.min(heightFit, freeRight + shift), 0);
+        const medalLeft = containerBox.width - 16 - width;
+        const center = (EDGE + medalLeft - GAP) / 2;
+        const desiredShift = center - textCenter;
+        const noOverlap = rightMost - medalLeft + GAP; // il testo non invade la medaglia
+        const edgeGuard = Math.max(leftMost - EDGE, 0); // margine dal bordo sinistro
+        shift = Math.max(Math.min(desiredShift, Math.max(edgeGuard, noOverlap)), noOverlap);
+      }
+
       if (!isFinite(width) || width < MIN_MEDAL) {
         logo.style.display = "block";
         logo.style.width = `${MIN_MEDAL}px`;
@@ -108,6 +117,7 @@ const GoldBrandTitle = () => {
       }
       logo.style.display = "block";
       logo.style.width = `${width}px`;
+      element.style.setProperty("--brand-shift", `${shift}px`);
     };
 
     const observer = new ResizeObserver(fit);
