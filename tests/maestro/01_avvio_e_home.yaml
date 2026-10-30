@@ -1,0 +1,11 @@
+# Avvio app e home: titolo dorato e griglia funzioni visibili
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "GEMELLO AI"
+    timeout: 20000
+- assertVisible: "Spesa Smart"
+- assertVisible: "Telfy"
+- takeScreenshot: "screenshots/01_home"
