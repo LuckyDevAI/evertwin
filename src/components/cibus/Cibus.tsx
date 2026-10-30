@@ -255,7 +255,7 @@ export function Cibus() {
   return (
     <div className="space-y-5 max-w-lg mx-auto">
       <div>
-        <h2 className="text-2xl font-bold">Cibus</h2>
+        <h2 className="text-2xl font-bold">Spesa Smart</h2>
         <p className="text-sm text-muted-foreground">Scansiona il codice a barre di un alimento e scopri quanto è buono.</p>
       </div>
 

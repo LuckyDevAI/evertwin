@@ -15,18 +15,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
+import { normalizeDashboardPrefs, type DashboardPrefs } from "@/lib/functionDashboardPrefs";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { PREF_KEYS, hydrate, persist, readLocal, writeLocal, flushPendingPreferences } from "@/lib/userPreferences";
 import { forceAccountSync } from "@/lib/forceSync";
 import NotificationBadge from '@/components/NotificationBadge';
 import { useNotificationBadges } from '@/hooks/useNotificationBadges';
 import { markNotificationsRead } from '@/lib/notificationBadges';
-
-type DashboardPrefs = {
-  recent: string[];
-  usage: Record<string, number>;
-  favorites: string[];
-};
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
 
@@ -40,7 +35,7 @@ const labelToTab: Record<string, string> = {
   "Mio Calendario": "calendar",
   "Musica": "music",
   "Spesa": "grocery",
-  "Cibus": "cibus",
+  "Spesa Smart": "cibus",
   "Storie": "stories",
   "Timer": "timer",
   "World Alert": "news",
@@ -134,7 +129,7 @@ const categories: Category[] = [
       { icon: <Calendar className="h-6 w-6" />, label: "Mio Calendario" },
       { icon: <Music className="h-6 w-6" />, label: "Musica" },
       { icon: <ShoppingCart className="h-6 w-6" />, label: "Spesa" },
-      { icon: <ScanBarcode className="h-6 w-6" />, label: "Cibus" },
+      { icon: <ScanBarcode className="h-6 w-6" />, label: "Spesa Smart" },
       { icon: <BookOpen className="h-6 w-6" />, label: "Storie" },
       { icon: <Timer className="h-6 w-6" />, label: "Timer" },
       { icon: <Newspaper className="h-6 w-6" />, label: "World Alert" },
@@ -236,7 +231,7 @@ const fnColors: Record<string, string> = {
   "Mio Calendario": "#60a5fa",
   "Musica": "#3b82f6",
   "Spesa": "#4ade80",
-  "Cibus": "#22c55e",
+  "Spesa Smart": "#22c55e",
   "Storie": "#f59e0b",
   "Timer": "#f43f5e",
   "World Alert": "#e11d48",
@@ -311,7 +306,7 @@ const fnDescriptions: Record<string, string> = {
   "Mio Calendario": "Calendario personale e condiviso.",
   "Musica": "La tua musica, playlist e preferiti.",
   "Spesa": "Lista della spesa condivisa.",
-  "Cibus": "Scansiona gli alimenti e scopri il punteggio.",
+  "Spesa Smart": "Scansiona gli alimenti e scopri il punteggio.",
   "Storie": "Racconta e conserva i tuoi ricordi.",
   "Timer": "Timer, cronometro e conto alla rovescia.",
   "World Alert": "Notizie LIVE e allerte dal mondo.",
@@ -419,24 +414,24 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // ------- Recents / Favorites / Usage (local + cloud per account) -------
   const [recentLabels, setRecentLabels] = useState<string[]>(() =>
-    readLocal<string[]>("functionsRecent", [])
+    normalizeDashboardPrefs({ recent: readLocal<string[]>("functionsRecent", []), favorites: [], usage: {} }).recent
   );
   const [usageCounts, setUsageCounts] = useState<Record<string, number>>(() =>
-    readLocal<Record<string, number>>("functionsUsageCounts", {})
+    normalizeDashboardPrefs({ recent: [], favorites: [], usage: readLocal<Record<string, number>>("functionsUsageCounts", {}) }).usage
   );
   const [favorites, setFavorites] = useState<string[]>(() =>
-    readLocal<string[]>("functionsFavorites", [])
+    normalizeDashboardPrefs({ recent: [], favorites: readLocal<string[]>("functionsFavorites", []), usage: {} }).favorites
   );
 
   // Hydrate from the cloud on mount so the dashboard follows the account.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const local = {
+      const local = normalizeDashboardPrefs({
         recent: readLocal<string[]>("functionsRecent", []),
         usage: readLocal<Record<string, number>>("functionsUsageCounts", {}),
         favorites: readLocal<string[]>("functionsFavorites", []),
-      };
+      });
       const merged = await hydrate<DashboardPrefs>(
         "functionsDashboardPrefs",
         PREF_KEYS.dashboard,
@@ -444,22 +439,23 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
         v => !v || (!v.recent?.length && !v.favorites?.length && !Object.keys(v.usage || {}).length)
       );
       if (cancelled || !merged) return;
-      writeLocal("functionsRecent", merged.recent || []);
-      writeLocal("functionsUsageCounts", merged.usage || {});
-      writeLocal("functionsFavorites", merged.favorites || []);
-      setRecentLabels(merged.recent || []);
-      setUsageCounts(merged.usage || {});
-      setFavorites(merged.favorites || []);
+      const normalized = normalizeDashboardPrefs(merged);
+      writeLocal("functionsRecent", normalized.recent);
+      writeLocal("functionsUsageCounts", normalized.usage);
+      writeLocal("functionsFavorites", normalized.favorites);
+      setRecentLabels(normalized.recent);
+      setUsageCounts(normalized.usage);
+      setFavorites(normalized.favorites);
     })();
     return () => { cancelled = true; };
   }, []);
 
   const syncDashboard = (next: Partial<DashboardPrefs>) => {
-    const payload: DashboardPrefs = {
+    const payload = normalizeDashboardPrefs({
       recent: next.recent ?? readLocal<string[]>("functionsRecent", []),
       usage: next.usage ?? readLocal<Record<string, number>>("functionsUsageCounts", {}),
       favorites: next.favorites ?? readLocal<string[]>("functionsFavorites", []),
-    };
+    });
     writeLocal("functionsRecent", payload.recent);
     writeLocal("functionsUsageCounts", payload.usage);
     writeLocal("functionsFavorites", payload.favorites);
