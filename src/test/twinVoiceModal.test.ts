@@ -35,8 +35,7 @@ beforeEach(() => {
   vi.stubGlobal('AudioContext', FakeContext);
   vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
   vi.stubGlobal('speechSynthesis', { cancel: vi.fn(), speak: mocks.deviceSpeak });
-  vi.spyOn(URL, 'createObjectURL').mockImplementation(mocks.createUrl);
-  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(mocks.revokeUrl);
+  vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: mocks.createUrl, revokeObjectURL: mocks.revokeUrl }));
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
