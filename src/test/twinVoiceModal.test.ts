@@ -27,7 +27,7 @@ class FakeContext {
 beforeEach(() => {
   vi.clearAllMocks(); audios.length = 0;
   mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'test-session', user: { id: 'test-user' } } } });
-  mocks.fetch.mockResolvedValue(new Response(new Blob(['wav'], { type: 'audio/wav' }), { headers: { 'X-Voice-Cloned': 'true' } }));
+  mocks.fetch.mockImplementation(async () => new Response(new Blob(['wav'], { type: 'audio/wav' }), { headers: { 'X-Voice-Cloned': 'true' } }));
   mocks.play.mockResolvedValue(undefined);
   mocks.createUrl.mockReturnValue('blob:test-audio');
   vi.stubGlobal('fetch', mocks.fetch);
