@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 import { validReminderSpeech } from '../_shared/telfy-speech-text.ts';
+import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,11 +51,6 @@ serve(async (req) => {
       );
     }
 
-    const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
-    if (!ELEVENLABS_API_KEY) {
-      throw new Error("ELEVENLABS_API_KEY non configurata");
-    }
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !supabaseServiceKey) throw new Error('Servizio vocale non configurato');
@@ -81,6 +77,14 @@ serve(async (req) => {
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    if (!ELEVENLABS_TTS_ENABLED) {
+      return new Response(JSON.stringify({ error: 'elevenlabs_paused' }), {
+        status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
+    if (!ELEVENLABS_API_KEY) throw new Error('ELEVENLABS_API_KEY non configurata');
 
     // Cerca la voce clonata dell'utente (default: usa voce clonata se disponibile)
     let voiceId = "JBFqnCBsd6RMkjVDRZzb"; // George - voce di default

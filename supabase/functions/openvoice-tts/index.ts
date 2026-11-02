@@ -1,7 +1,7 @@
 // openvoice-tts — connettore verso il servizio GPU serverless open-source
 // (F5-TTS su Modal). Se il servizio non è configurato risponde 503 con
 // codice "openvoice_not_configured": il client ripiega automaticamente
-// su ElevenLabs (twin-tts) e poi su Kokoro locale.
+// secondo la politica condivisa dei fornitori e la voce locale.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -78,13 +78,13 @@ serve(async (req) => {
     }
 
     const { text } = await req.json();
-    if (!text || typeof text !== "string" || !text.trim()) {
-      return new Response(JSON.stringify({ error: "text is required" }), {
+    if (!text || typeof text !== "string" || !text.trim() || text.length > MAX_TEXT_LENGTH) {
+      return new Response(JSON.stringify({ error: "text must contain 1-800 characters" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const finalText = text.substring(0, MAX_TEXT_LENGTH);
+    const finalText = text;
 
     // Voce di riferimento: ultimo campione pronto dell'utente.
     const admin = createClient(
@@ -139,14 +139,17 @@ serve(async (req) => {
     if (!upstream.ok) {
       const errText = await upstream.text();
       console.error("OpenVoice upstream error:", upstream.status, errText);
-      throw new Error(`OpenVoice TTS error: ${upstream.status}`);
+      return new Response(JSON.stringify({ error: 'Provider request failed', status: upstream.status, details: errText }), {
+        status: upstream.status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const audioBuffer = await upstream.arrayBuffer();
     const contentType = upstream.headers.get("Content-Type") ?? "audio/wav";
 
     return new Response(audioBuffer, {
-      headers: { ...corsHeaders, "Content-Type": contentType },
+      headers: { ...corsHeaders, "Content-Type": contentType, 'X-Voice-Cloned': String(Boolean(referenceUrl)), 'Access-Control-Expose-Headers': 'X-Voice-Cloned' },
     });
   } catch (err) {
     console.error("openvoice-tts error:", err);

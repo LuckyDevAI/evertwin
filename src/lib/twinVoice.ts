@@ -1,9 +1,9 @@
 // Riproduzione vocale del Gemello con la voce dell'utente, di default per tutti gli account.
 //
 // Ordine di preferenza:
-//  1. Voce clonata su ElevenLabs (se l'utente l'ha creata) — gestita lato edge function
-//  2. Voce base + trasformazione locale del profilo vocale registrato (IndexedDB)
-//  3. Voce base
+//  1. F5-TTS su Modal con campione dell'account, se disponibile
+//  2. ElevenLabs soltanto se la politica del fornitore è abilitata
+//  3. Voce del dispositivo (la chat gestisce il proprio ripiego Kokoro)
 //
 // Espone un'unica funzione usata da saluto di benvenuto, promemoria e altre notifiche vocali.
 
@@ -11,6 +11,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { listProfiles } from '@/utils/voiceProfileStore';
 import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransformer';
 import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
+import { isOpenVoiceEnabled, synthesizeWithOpenVoice } from '@/lib/openVoice';
+import voiceConfig from '@/config/voice-config.json';
+import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions/_shared/voice-provider-policy';
 
 function base64ToArrayBuffer(base64: string): ArrayBuffer {
   const binary = atob(base64);
@@ -53,6 +56,7 @@ export interface TwinSpeakResult {
   usedClonedVoice: boolean;
   /** true quando l'audio è prodotto dalla sintesi vocale del dispositivo. */
   usedDeviceVoice: boolean;
+  provider?: 'modal' | 'elevenlabs' | 'device';
 }
 
 export interface TwinSpeakOptions {
@@ -108,7 +112,36 @@ function speakWithDeviceVoice(
     options?.onError?.();
     return silent;
   }
-  return { audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: true };
+  return { audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: true, provider: 'device' };
+}
+
+/** One playable WAV for the entire chunk, including texts longer than 800 chars. */
+async function modalSpeech(text: string): Promise<{ blob: Blob; cloned: boolean }> {
+  const chunks = splitGpuSpeech(text, voiceConfig.features.openSourceConnector.maxTextLength);
+  const blobs: Blob[] = [];
+  let cloned = true;
+  for (const chunk of chunks) {
+    const metadata: { usedClonedVoice?: boolean } = {};
+    blobs.push(await synthesizeWithOpenVoice(chunk, 800, metadata));
+    cloned = cloned && metadata.usedClonedVoice === true;
+  }
+  const single = blobs[0];
+  if (!single) throw new Error('Nessun testo da leggere');
+  if (blobs.length === 1) return { blob: single, cloned };
+  const ctx = new AudioContext({ sampleRate: 24000 });
+  try {
+    const buffers: AudioBuffer[] = [];
+    for (const blob of blobs) buffers.push(await ctx.decodeAudioData(await blob.arrayBuffer()));
+    const combined = ctx.createBuffer(1, buffers.reduce((n, b) => n + b.length, 0), ctx.sampleRate);
+    let offset = 0;
+    for (const buffer of buffers) {
+      combined.copyToChannel(buffer.getChannelData(0), 0, offset);
+      offset += buffer.length;
+    }
+    return { blob: audioBufferToWav(combined), cloned };
+  } finally {
+    void ctx.close();
+  }
 }
 
 /**
@@ -123,6 +156,25 @@ export async function speakWithTwinVoice(
   if (!session?.access_token) {
     return speakWithDeviceVoice(text, handlers);
   }
+
+  if (isOpenVoiceEnabled(voiceConfig)) {
+    let objectUrl: string | null = null;
+    try {
+      const { blob, cloned } = await modalSpeech(text);
+      objectUrl = URL.createObjectURL(blob);
+      const audio = new Audio(objectUrl);
+      const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+      audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
+      audio.onerror = () => { cleanup(); handlers?.onError?.(); };
+      await audio.play();
+      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'modal' };
+    } catch (error) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      console.warn('Modal non disponibile:', error);
+    }
+  }
+  // This controls application usage only; billing is changed on ElevenLabs.
+  if (!ELEVENLABS_TTS_ENABLED) return speakWithDeviceVoice(text, handlers);
 
   let data: { audioContent?: string; isClonedVoice?: boolean } | null = null;
   try {
@@ -177,5 +229,5 @@ export async function speakWithTwinVoice(
     cleanup();
     return speakWithDeviceVoice(text, handlers);
   }
-  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false };
+  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false, provider: 'elevenlabs' };
 }
