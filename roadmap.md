@@ -1,5 +1,7 @@
 # Roadmap attiva
 
+- [ ] **Telfy e promemoria, Modal** — usare prima F5-TTS su Modal anche senza voce già clonata su ElevenLabs; verificare risposta e riproduzione nell’account senza addebiti ElevenLabs.
+- [ ] **ElevenLabs, downgrade** — verificare e attuare il passaggio a Free se disponibile; altrimenti indicare la conferma richiesta nella pagina del servizio, mantenendo account e voci.
 - [x] **Spesa Smart, nome** — titolo e catalogo rinominati, identificativi e risorse Cloud invariati; preferiti, recenti e conteggi preesistenti normalizzati senza perdita. 159 test superati; apertura, Cronologia, Spesa e riapertura nell’account verificate.
 - [x] **Spesa Smart, icona** — stessa mela verde 3D con codice a barre più ampio e contrastato; immagine caricata e nome leggibile a 360, 393, 697 px e desktop. Nessun errore pagina, build OK; modifiche in anteprima, non pubblicate.
 - [x] **Verifica QA, avvisi silenziosi** — Sveglie, Timer e Promemoria mantengono suono/vibrazione/notifica all’ora esatta se la categoria Telfy è «Nessuno» o ha solo preavvisi; nessun duplicato con offset zero, lettura dei promemoria ancora solo dopo risposta. 14 nuove prove con preferenze, cambio durante il Timer e errore di collegamento; preferenze account non modificate. Frontend non pubblicato; suono hardware resta separato.
