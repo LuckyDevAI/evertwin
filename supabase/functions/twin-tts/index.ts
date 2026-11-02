@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
+import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
 
 // Allowlist of valid ElevenLabs voice IDs (20-char alphanumeric)
 const VOICE_ID_REGEX = /^[A-Za-z0-9]{20}$/;
@@ -40,6 +41,12 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid token" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!ELEVENLABS_TTS_ENABLED) {
+      return new Response(JSON.stringify({ error: 'elevenlabs_paused' }), {
+        status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 

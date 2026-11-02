@@ -1,6 +1,6 @@
 // Client per il connettore serverless open-source (openvoice-tts).
 // Se il servizio GPU non è configurato lancia OpenVoiceNotConfiguredError:
-// il chiamante deve ripiegare su ElevenLabs (twin-tts) e poi su Kokoro.
+// il chiamante applica la politica condivisa dei fornitori prima del ripiego.
 import { supabase } from "@/integrations/supabase/client";
 
 export class OpenVoiceNotConfiguredError extends Error {
@@ -33,28 +33,34 @@ export function isOpenVoiceEnabled(config: {
 export async function synthesizeWithOpenVoice(
   text: string,
   maxLength = 800,
+  metadata?: { usedClonedVoice?: boolean },
 ): Promise<Blob> {
+  if (!text.trim() || text.length > maxLength) {
+    throw new Error('Testo GPU non valido: suddividere senza troncamento');
+  }
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const {
     data: { session },
   } = await supabase.auth.getSession();
+  if (!session?.access_token) throw new Error('Accedi per usare la voce del gemello');
 
   const res = await fetch(`${supabaseUrl}/functions/v1/openvoice-tts`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       apikey: supabaseKey,
-      Authorization: `Bearer ${session?.access_token ?? supabaseKey}`,
+      Authorization: `Bearer ${session.access_token}`,
     },
-    body: JSON.stringify({ text: text.substring(0, maxLength) }),
+    body: JSON.stringify({ text }),
   });
 
   if (res.status === 503) {
     throw new OpenVoiceNotConfiguredError();
   }
   if (!res.ok) {
-    throw new Error(`OpenVoice TTS failed: ${res.status}`);
+    throw new Error(`OpenVoice TTS failed [${res.status}]: ${await res.text()}`);
   }
+  if (metadata) metadata.usedClonedVoice = res.headers.get('X-Voice-Cloned') === 'true';
   return res.blob();
 }

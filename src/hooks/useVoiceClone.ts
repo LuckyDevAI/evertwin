@@ -13,6 +13,7 @@ import { pullVoiceProfiles, pushVoiceProfiles } from "@/lib/voiceProfileSync";
 import { supabase } from "@/integrations/supabase/client";
 import { isOpenVoiceEnabled, isOpenVoiceNotConfigured, synthesizeWithOpenVoice } from "@/lib/openVoice";
 import voiceConfig from "@/config/voice-config.json";
+import { ELEVENLABS_TTS_ENABLED } from '../../supabase/functions/_shared/voice-provider-policy';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -335,6 +336,8 @@ export function useVoiceClone() {
           }
         }
       }
+
+      if (!ELEVENLABS_TTS_ENABLED) throw new Error('ElevenLabs sospeso: uso la voce locale');
 
       // Step 1: Get Italian audio from ElevenLabs via secure edge function.
       // eleven_multilingual_v2 automatically speaks Italian when input is Italian text.
