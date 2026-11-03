@@ -319,6 +319,15 @@ serve(async (req) => {
       contextSections.push(`PENSIERI MEMORIZZATI DALL'UTENTE (fondamentali: sono le sue parole su chi è, cosa pensa e cosa vuole; hanno priorità su ogni altra informazione e vanno usati per capirlo e rispondergli come lui):\n${notesContext}`);
     }
 
+    // Shared humor repertoire for every account (Telfy catalog, read-only)
+    try {
+      const { data: jokes } = await supabase.from("telfy_jokes").select("text").eq("active", true).eq("language", "it").order("id", { ascending: false }).limit(120);
+      if (jokes && jokes.length > 0) {
+        const picked = [...jokes].sort(() => Math.random() - 0.5).slice(0, 40);
+        contextSections.push(`REPERTORIO DI BATTUTE E FREDDURE (condiviso; usale solo quando l'utente scherza, chiede una battuta o il tono è leggero, senza ripeterle):\n${picked.map((j: any) => `- ${String(j.text).substring(0, 300)}`).join('\n')}`);
+      }
+    } catch (e) { console.warn("Jokes repertoire error:", e); }
+
     if (stories.length > 0) {
       const storiesContext = stories.map(s => {
         const date = s.story_date ? new Date(s.story_date).toLocaleDateString('it-IT') : 'data non specificata';
