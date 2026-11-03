@@ -43,7 +43,7 @@ const PERSONALITY_PROMPTS: Record<string, string> = {
 // Data categories tracked for learning
 const DATA_CATEGORIES = [
   "stories", "music", "sport", "work", "saved_chats",
-  "stt_transcripts", "videos", "reminders", "routines", "social_links"
+  "stt_transcripts", "videos", "reminders", "routines", "social_links", "twin_notes"
 ];
 
 serve(async (req) => {
@@ -128,7 +128,7 @@ serve(async (req) => {
       const [
         storiesCount, musicCount, sportCount, workCount,
         chatsCount, sttCount, videosCount, remindersCount,
-        routinesCount, socialsCount
+        routinesCount, socialsCount, notesCount
       ] = await Promise.all([
         supabase.from("stories").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
         supabase.from("music_preferences").select("id", { count: "exact", head: true }).eq("user_id", targetUserId),
@@ -140,6 +140,7 @@ serve(async (req) => {
         supabase.from("reminders").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
         supabase.from("routines").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
         supabase.from("social_links").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).eq("is_active", true),
+        supabase.from("twin_notes").select("id", { count: "exact", head: true }).eq("user_id", targetUserId).is("deleted_at", null),
       ]);
 
       const currentCounts: Record<string, number> = {
@@ -153,6 +154,7 @@ serve(async (req) => {
         reminders: remindersCount.count || 0,
         routines: routinesCount.count || 0,
         social_links: socialsCount.count || 0,
+        twin_notes: notesCount.count || 0,
       };
 
       const unreadCategories: { category: string; newItems: number }[] = [];
@@ -238,7 +240,7 @@ serve(async (req) => {
     const [
       profileResult, storiesResult, videosResult, remindersResult,
       routinesResult, socialsResult, musicResult, sportResult, workResult,
-      savedChatsResult, sttTranscriptsResult
+      savedChatsResult, sttTranscriptsResult, twinNotesResult
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", targetUserId).single(),
       supabase.from("stories").select("title, content, story_date").eq("user_id", targetUserId).order("story_date", { ascending: false }).limit(50),
@@ -251,6 +253,7 @@ serve(async (req) => {
       supabase.from("work_experiences").select("company, role, sector, description, start_date, end_date, is_current, skills").eq("user_id", targetUserId).order("start_date", { ascending: false }).limit(10),
       supabase.from("saved_chats").select("title, messages, created_at").eq("user_id", targetUserId).order("created_at", { ascending: false }).limit(20),
       supabase.from("stt_transcripts").select("content, language, created_at").eq("user_id", targetUserId).order("created_at", { ascending: false }).limit(15),
+      supabase.from("twin_notes").select("content, created_at").eq("user_id", targetUserId).is("deleted_at", null).order("created_at", { ascending: false }).limit(200),
     ]);
 
     const profile = profileResult.data;
@@ -264,6 +267,7 @@ serve(async (req) => {
     const works = workResult.data || [];
     const savedChats = savedChatsResult.data || [];
     const sttTranscripts = sttTranscriptsResult.data || [];
+    const twinNotes = twinNotesResult.data || [];
 
     if (profile?.display_name) userName = profile.display_name;
 
@@ -279,6 +283,7 @@ serve(async (req) => {
       reminders: reminders.length,
       routines: routines.length,
       social_links: socials.length,
+      twin_notes: twinNotes.length,
     };
 
     // Upsert checkpoints (fire and forget)
@@ -303,6 +308,15 @@ serve(async (req) => {
       }
       if (profile.email) profileInfo += `, Email: ${profile.email}`;
       contextSections.push(`PROFILO:\n${profileInfo}`);
+    }
+
+    if (twinNotes.length > 0) {
+      const notesContext = twinNotes.map((n: any) => {
+        const body = String(n.content || "").replace(/^---[\s\S]*?---\s*/, "").trim();
+        const date = new Date(n.created_at).toLocaleDateString('it-IT');
+        return `- [${date}] ${body.substring(0, 600)}${body.length > 600 ? '...' : ''}`;
+      }).join('\n');
+      contextSections.push(`PENSIERI MEMORIZZATI DALL'UTENTE (fondamentali: sono le sue parole su chi è, cosa pensa e cosa vuole; hanno priorità su ogni altra informazione e vanno usati per capirlo e rispondergli come lui):\n${notesContext}`);
     }
 
     if (stories.length > 0) {
