@@ -163,7 +163,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const CATEGORY_LABELS: Record<string, string> = {
     stories: "storie", music: "musica", sport: "sport", work: "lavoro",
     saved_chats: "chat salvate", stt_transcripts: "trascrizioni vocali",
-    videos: "video", reminders: "promemoria", routines: "routine", social_links: "social",
+    videos: "video", reminders: "promemoria", routines: "routine", social_links: "social", twin_notes: "pensieri memorizzati",
   };
 
   const checkUnreadData = useCallback(async () => {
