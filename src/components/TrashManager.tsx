@@ -42,6 +42,7 @@ const TRASH_TABLES = [
   { name: "alarms", label: "Sveglie", titleCol: "title", ownerCol: "user_id" },
   { name: "todos", label: "Attività", titleCol: "title", ownerCol: "user_id" },
   { name: "heirs", label: "Eredi", titleCol: "heir_name", ownerCol: "owner_id" },
+  { name: "twin_notes", label: "Pensieri", titleCol: "file_name", ownerCol: "user_id" },
 ] as const;
 
 const TrashManager = () => {

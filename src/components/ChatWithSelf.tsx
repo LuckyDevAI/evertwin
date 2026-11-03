@@ -15,6 +15,8 @@ import { useTTS } from "@/hooks/useTTS";
 import { useVoiceClone } from "@/hooks/useVoiceClone";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { speakWithTwinVoice } from "@/lib/twinVoice";
+import { extractMemorizeCommand, buildTwinNote } from "@/lib/twinNotes";
+import TwinNotesPanel from "@/components/chat/TwinNotesPanel";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -121,6 +123,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const [agentState, setAgentState] = useState<AgentState>("idle");
   const [conversations, setConversations] = useState<StoredConversation[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const pendingMessagesRef = useRef<Message[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speakPlayIdRef = useRef(0);
@@ -461,6 +464,26 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
 
+    const thought = extractMemorizeCommand(text);
+    if (thought) {
+      setInput("");
+      setMessages(prev => [...prev, { role: "user", content: text.trim() }]);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("not signed in");
+        const note = buildTwinNote(thought);
+        const { error } = await supabase.from("twin_notes").insert({ ...note, user_id: user.id });
+        if (error) throw error;
+        const reply = `🧠 Memorizzato: ${note.title} (${note.file_name})`;
+        setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+        if (ttsEnabled) speakText(`Memorizzato: ${note.title}`);
+      } catch (e) {
+        console.error("Memorizza error:", e);
+        toast({ title: t('common.error'), description: "Non sono riuscito a memorizzare il pensiero.", variant: "destructive" });
+      }
+      return;
+    }
+
     const lowerText = text.trim().toLowerCase();
     if (lowerText.startsWith("genera un'immagine") || lowerText.startsWith("genera immagine") || lowerText.startsWith("crea un'immagine") || lowerText.startsWith("disegna")) {
       generateImage(text.trim());
@@ -674,6 +697,10 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     );
   }
 
+  if (showNotes) {
+    return <TwinNotesPanel onBack={() => setShowNotes(false)} />;
+  }
+
   // History panel
   if (showHistory) {
     return (
@@ -724,9 +751,14 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
               <p className="text-xs whitespace-pre-line" style={{color: '#FFD700'}}>{t('chat.description')}</p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => { loadConversations(); setShowHistory(true); }}>
-            <MessageCircle className="h-3.5 w-3.5" /> Cronologia
-          </Button>
+          <div className="flex gap-1">
+            <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => setShowNotes(true)}>
+              <BookOpen className="h-3.5 w-3.5" /> Pensieri
+            </Button>
+            <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => { loadConversations(); setShowHistory(true); }}>
+              <MessageCircle className="h-3.5 w-3.5" /> Cronologia
+            </Button>
+          </div>
         </div>
 
         {/* Personality selector */}

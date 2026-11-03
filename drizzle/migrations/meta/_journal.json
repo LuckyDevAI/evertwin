@@ -183,6 +183,13 @@
       "when": 1793020453556,
       "tag": "0025_openvoice_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1793740601215,
+      "tag": "0026_create_twin_notes",
+      "breakpoints": true
     }
   ]
 }
