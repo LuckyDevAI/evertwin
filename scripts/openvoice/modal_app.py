@@ -16,6 +16,7 @@
 
 import hmac
 import os
+import threading
 
 import modal
 
@@ -52,7 +53,9 @@ MAX_TEXT = 800
     scaledown_window=300,
     timeout=180,
 )
-@modal.concurrent(max_inputs=2)
+# F5-TTS 1.1.7 keeps length-dependent DiT text caches on the model instance.
+# Requests must not share that instance concurrently; separate containers scale.
+@modal.concurrent(max_inputs=1)
 class OpenVoice:
     @modal.enter()
     def load(self):
@@ -67,6 +70,7 @@ class OpenVoice:
         if vocab:
             kwargs["vocab_file"] = str(cached_path(vocab))
         self.tts = F5TTS(**kwargs)
+        self.inference_lock = threading.Lock()
 
         from importlib.resources import files
 
@@ -76,30 +80,41 @@ class OpenVoice:
 
     @modal.method()
     def synthesize(self, text: str, reference_url: str | None, reference_text: str) -> bytes:
+        from pathlib import Path
+        import subprocess
         import tempfile
         import urllib.request
 
-        ref_file, ref_text = self.default_ref, self.default_ref_text
-        if reference_url and reference_url.startswith("https://"):
-            ref = tempfile.NamedTemporaryFile(suffix=".audio", delete=False)
-            urllib.request.urlretrieve(reference_url, ref.name)
-            # Converte qualsiasi formato (webm, m4a, mp3) in WAV mono 24 kHz.
-            import subprocess
-            wav = ref.name + ".wav"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ref.name, "-ac", "1", "-ar", "24000", "-t", "12", wav], check=True)
-            ref_file = wav
-            ref_text = reference_text  # vuoto = trascrizione automatica (Whisper)
+        with tempfile.TemporaryDirectory(prefix="openvoice-") as directory:
+            ref_file, ref_text = self.default_ref, self.default_ref_text
+            if reference_url and reference_url.startswith("https://"):
+                ref = str(Path(directory) / "reference.audio")
+                urllib.request.urlretrieve(reference_url, ref)
+                # Converte qualsiasi formato (webm, m4a, mp3) in WAV mono 24 kHz.
+                wav = str(Path(directory) / "reference.wav")
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ref, "-ac", "1", "-ar", "24000", "-t", "12", wav], check=True)
+                ref_file = wav
+                # F5TTS.infer already preprocesses and transcribes the actual clip
+                # when this is blank. Never substitute the generated speech text.
+                ref_text = reference_text
 
-        out = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-        self.tts.infer(
-            ref_file=ref_file,
-            ref_text=ref_text,
-            gen_text=text,
-            file_wave=out.name,
-            remove_silence=True,
-        )
-        with open(out.name, "rb") as f:
-            return f.read()
+            out = str(Path(directory) / "speech.wav")
+            # Protect the whole inference, including ASR, seeds and DiT caches.
+            # A failed upstream sample leaves caches behind unless cleared here.
+            with self.inference_lock:
+                transformer = self.tts.ema_model.transformer
+                transformer.clear_cache()
+                try:
+                    self.tts.infer(
+                        ref_file=ref_file,
+                        ref_text=ref_text,
+                        gen_text=text,
+                        file_wave=out,
+                        remove_silence=True,
+                    )
+                    return Path(out).read_bytes()
+                finally:
+                    transformer.clear_cache()
 
 
 def _authorized(header: str | None) -> bool:
