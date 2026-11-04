@@ -60,10 +60,13 @@ Deno.serve(async req => {
     // Every lookup and transition is scoped to the authenticated account.
     const {data:call,error:callError}=await admin.from('telfy_calls').select('*').eq('id',body.id).eq('user_id',user.id).single();
     if(callError || !call) return json({error:'Chiamata non disponibile'},404);
+    if(body.action==='cancel' && call.status==='cancelled') return json({call});
     if(body.action==='cancel'){
       const {data,error}=await admin.from('telfy_calls').update({status:'cancelled'}).eq('id',call.id).eq('user_id',user.id).in('status',['pending','ringing','snoozed','missed']).select().maybeSingle();
       if(error||!data)return json({error:'Chiamata non disponibile'},409);await cancelPendingPushes(call.id,user.id);return json({call:data});
     }
+    // Idempotent answer: a second tap, push re-open or another device must not fail an already-answered call.
+    if(body.action==='answer' && call.status==='answered') return json({call});
     if(body.action==='answer' && (!['pending','ringing','snoozed','missed'].includes(call.status) || new Date(call.due_at).getTime()>Date.now())) return json({error:'Chiamata non disponibile'},409);
     if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
       const {data:settings}=await admin.from('telfy_settings').select('timezone').eq('user_id',user.id).maybeSingle();

@@ -62,7 +62,11 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   async function answer() {
     setBusy(true); stopRing();
     try {const answered=await telfyAction('answer',call.id);if(!mounted.current)return;setMessage(answered.message??'');setActive(true);void read(answered.message??'');}
-    catch(e){toast.error(e instanceof Error?e.message:'Errore');}finally{if(mounted.current)setBusy(false);}
+    catch{
+      // The call was already handled, snoozed for later or cancelled elsewhere: close instead of leaving a dead screen.
+      toast.info(en?'This call is no longer available. I’ll call you back when it’s due.':'Questa chiamata non è più disponibile. Ti richiamo all’orario previsto.');
+      if(mounted.current)onClose();
+    }finally{if(mounted.current)setBusy(false);}
   }
   async function close(action:'snooze'|'complete') {
     setBusy(true);stopSpeech();stopRing();
