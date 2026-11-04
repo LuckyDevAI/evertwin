@@ -47,7 +47,7 @@ MAX_TEXT = 800
 
 
 @app.cls(
-    gpu="L4",
+    gpu=["L4", "A10G", "T4"],  # fallback se le L4 sono esaurite
     image=image,
     volumes={"/models": model_volume},
     scaledown_window=300,
