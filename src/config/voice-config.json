@@ -2,7 +2,11 @@
   "app": {
     "name": "VoiceSuite",
     "version": "1.20.10",
-    "platforms": ["web", "ios", "android"]
+    "platforms": [
+      "web",
+      "ios",
+      "android"
+    ]
   },
   "audio": {
     "sampleRate": 16000,
@@ -49,7 +53,7 @@
       "maxTextLength": 300
     },
     "openSourceConnector": {
-      "enabled": true,
+      "enabled": false,
       "maxTextLength": 800
     }
   },

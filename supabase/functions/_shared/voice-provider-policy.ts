@@ -1,6 +1,6 @@
 // Application policy, not the provider's billing status. Keep credentials and
 // saved voices intact so the paid provider can be restored independently.
-export const ELEVENLABS_TTS_ENABLED = false;
+export const ELEVENLABS_TTS_ENABLED = true;
 
 /** Split without dropping characters, respecting the GPU endpoint's limit. */
 export function splitGpuSpeech(text: string, maxLength = 800): string[] {
