@@ -1,5 +1,6 @@
 # Roadmap attiva
 
+- [ ] **Voce Modal, errore di attesa** — riprodurre l’annullamento della richiesta openvoice-tts, correggere gestione dell’avvio e del tempo massimo, verificare la voce senza riattivare ElevenLabs.
 - [ ] **Telfy e gemello, raccolte condivise** — controllare tutte le raccolte caricate, importare solo le battute mancanti e sensate in italiano senza parolacce né doppioni, verificare il repertorio comune per tutti gli account senza copiare note personali.
 - [x] **Telfy e promemoria, instradamento Modal** — percorso vocale condiviso su Modal, testi oltre 800 caratteri suddivisi senza perdita, indicatore del fornitore e ripiego locale; 38 prove superate. Nell’account: nessuna sintesi prima della risposta, richiesta effettiva a Modal e storico completato/riletto; sole chiamate di prova rimosse. Frontend non pubblicato, funzioni Cloud aggiornate.
 - [x] **ElevenLabs, pausa letture nell’app** — politica condivisa e blocco server su speak-reminder/twin-tts; entrambe le funzioni autenticate verificate HTTP 503 elevenlabs_paused. Account, chiavi e voci non cancellati; questa pausa non modifica la fatturazione del fornitore.
