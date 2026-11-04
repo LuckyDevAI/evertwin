@@ -12,7 +12,9 @@ const corsHeaders = {
 };
 
 const MAX_TEXT_LENGTH = 800;
-const UPSTREAM_TIMEOUT_MS = 120_000;
+// Bounded wait below Modal's 150s HTTP limit, including the response body.
+// No automatic retry: another POST could start a second billable generation.
+const UPSTREAM_TIMEOUT_MS = 140_000;
 
 async function logOpenVoiceUsage(entry: {
   userId?: string | null;
@@ -42,6 +44,8 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let usage: { userId: string; functionName: string; characters: number } | undefined;
+  let upstreamStartedAt: number | undefined;
   try {
     // Auth obbligatoria: il connettore è sperimentale e resta isolato.
     const authHeader = req.headers.get("Authorization");
@@ -85,6 +89,7 @@ serve(async (req) => {
       });
     }
     const finalText = text;
+    usage = { userId: userData.user.id, functionName: "openvoice-tts", characters: finalText.length };
 
     // Voce di riferimento: ultimo campione pronto dell'utente.
     const admin = createClient(
@@ -110,9 +115,9 @@ serve(async (req) => {
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-    let upstream: Response;
+    upstreamStartedAt = Date.now();
     try {
-      upstream = await fetch(OPENVOICE_API_URL.replace(/\/$/, ""), {
+      const upstream = await fetch(OPENVOICE_API_URL.replace(/\/$/, ""), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${OPENVOICE_API_KEY}`,
@@ -125,36 +130,45 @@ serve(async (req) => {
         }),
         signal: controller.signal,
       });
+      if (!upstream.ok) {
+        // Provider bodies may contain signed URLs or internal details. Never
+        // return/log them; only record status, duration and character count.
+        await upstream.body?.cancel();
+        console.error("openvoice-tts provider failed", {
+          status: upstream.status, elapsedMs: Date.now() - upstreamStartedAt,
+          characters: finalText.length,
+        });
+        await logOpenVoiceUsage({ ...usage, success: false });
+        return new Response(JSON.stringify({ error: "openvoice_provider_failed", status: upstream.status }), {
+          status: upstream.status === 504 ? 504 : upstream.status === 503 || upstream.status === 429 ? 503 : 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Keep the deadline alive until the entire audio arrives, not just headers.
+      const audioBuffer = await upstream.arrayBuffer();
+      if (audioBuffer.byteLength === 0) throw new Error("openvoice_empty_audio");
+      const contentType = upstream.headers.get("Content-Type") ?? "audio/wav";
+      await logOpenVoiceUsage({ ...usage, success: true });
+      return new Response(audioBuffer, {
+        headers: { ...corsHeaders, "Content-Type": contentType, 'X-Voice-Cloned': String(Boolean(referenceUrl)), 'Access-Control-Expose-Headers': 'X-Voice-Cloned' },
+      });
     } finally {
       clearTimeout(timeout);
     }
-
-    await logOpenVoiceUsage({
-      userId: userData.user.id,
-      functionName: "openvoice-tts",
-      characters: finalText.length,
-      success: upstream.ok,
-    });
-
-    if (!upstream.ok) {
-      const errText = await upstream.text();
-      console.error("OpenVoice upstream error:", upstream.status, errText);
-      return new Response(JSON.stringify({ error: 'Provider request failed', status: upstream.status, details: errText }), {
-        status: upstream.status,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const audioBuffer = await upstream.arrayBuffer();
-    const contentType = upstream.headers.get("Content-Type") ?? "audio/wav";
-
-    return new Response(audioBuffer, {
-      headers: { ...corsHeaders, "Content-Type": contentType, 'X-Voice-Cloned': String(Boolean(referenceUrl)), 'Access-Control-Expose-Headers': 'X-Voice-Cloned' },
-    });
   } catch (err) {
-    console.error("openvoice-tts error:", err);
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
-      status: 500,
+    // DOMException can belong to another realm and need not extend Error.
+    const errorName = typeof err === "object" && err !== null && "name" in err ? err.name : undefined;
+    const timedOut = errorName === "AbortError" || errorName === "TimeoutError";
+    const providerError = upstreamStartedAt !== undefined;
+    const code = timedOut ? "openvoice_timeout" : providerError ? "openvoice_provider_failed" : "openvoice_internal_error";
+    console.error("openvoice-tts request failed", {
+      code, elapsedMs: upstreamStartedAt === undefined ? null : Date.now() - upstreamStartedAt,
+      characters: usage?.characters ?? 0,
+    });
+    if (usage) await logOpenVoiceUsage({ ...usage, success: false });
+    return new Response(JSON.stringify({ error: code }), {
+      status: timedOut ? 504 : providerError ? 502 : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

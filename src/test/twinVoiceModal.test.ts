@@ -10,6 +10,7 @@ vi.mock('@/utils/voiceProfileStore', () => ({ listProfiles: mocks.listProfiles }
 vi.mock('@/lib/voiceProfileSync', () => ({ pullVoiceProfiles: mocks.pull }));
 vi.mock('@/utils/voiceTransformer', () => ({ applyVoiceProfileToBuffer: vi.fn(), audioBufferToWav: () => new Blob(['combined'], { type: 'audio/wav' }) }));
 import { speakWithTwinVoice } from '@/lib/twinVoice';
+import { OpenVoiceTimeoutError, OpenVoiceNotConfiguredError, synthesizeWithOpenVoice } from '@/lib/openVoice';
 
 const audios: { onended?: () => void; onerror?: () => void; play: typeof mocks.play }[] = [];
 class FakeAudio {
@@ -60,13 +61,26 @@ describe('Telfy e promemoria — Modal durante la pausa ElevenLabs', () => {
     expect(result.usedClonedVoice).toBe(false);
     expect(mocks.fetch.mock.calls[0][0]).toContain('openvoice-tts');
   });
-  it.each([503, 500])('con Modal %s usa il dispositivo, mai ElevenLabs', async status => {
+  it.each([503, 500, 502, 504])('con Modal %s usa il dispositivo, mai ElevenLabs', async status => {
     mocks.fetch.mockResolvedValue(new Response('servizio non disponibile', { status }));
     const result = await speakWithTwinVoice('Promemoria: porta i documenti.', { context: 'telfy' });
     expect(result.usedDeviceVoice).toBe(true);
     expect(mocks.deviceSpeak).toHaveBeenCalledTimes(1);
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(mocks.fetch.mock.calls[0][0]).toContain('openvoice-tts');
+  });
+  it('distingue il timeout dalla configurazione mancante, senza riprovare la sintesi a pagamento', async () => {
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ error: 'openvoice_timeout' }), { status: 504 }));
+    await expect(synthesizeWithOpenVoice('Ciao gemello.')).rejects.toBeInstanceOf(OpenVoiceTimeoutError);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+  });
+  it('un servizio temporaneamente indisponibile non viene dichiarato non configurato', async () => {
+    mocks.fetch.mockImplementation(async () => new Response(JSON.stringify({ error: 'openvoice_provider_failed' }), { status: 503 }));
+    await expect(synthesizeWithOpenVoice('Ciao gemello.')).rejects.not.toBeInstanceOf(OpenVoiceNotConfiguredError);
+  });
+  it('riconosce la configurazione mancante dal codice restituito', async () => {
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ error: 'openvoice_not_configured' }), { status: 503 }));
+    await expect(synthesizeWithOpenVoice('Ciao gemello.')).rejects.toBeInstanceOf(OpenVoiceNotConfiguredError);
   });
   it('la chat mantiene il proprio ripiego locale senza voce doppia', async () => {
     mocks.fetch.mockResolvedValue(new Response('no', { status: 503 }));
