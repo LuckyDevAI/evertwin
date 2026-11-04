@@ -153,7 +153,27 @@ export async function speakWithTwinVoice(
   text: string,
   handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
-  // Voce on-device: immediata, gratuita, senza code GPU. Prima scelta.
+  const { data: { session } } = await supabase.auth.getSession();
+
+  // Prima scelta: clone neurale F5-TTS su Modal (voce reale dell'utente).
+  if (session?.access_token && isOpenVoiceEnabled(voiceConfig)) {
+    let objectUrl: string | null = null;
+    try {
+      const { blob, cloned } = await modalSpeech(text);
+      objectUrl = URL.createObjectURL(blob);
+      const audio = new Audio(objectUrl);
+      const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+      audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
+      audio.onerror = () => { cleanup(); handlers?.onError?.(); };
+      await audio.play();
+      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'modal' };
+    } catch (error) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      console.warn('Modal non disponibile:', error);
+    }
+  }
+
+  // Riserva: voce on-device (Piper + profilo vocale), offline e gratuita.
   {
     let objectUrl: string | null = null;
     try {
@@ -171,26 +191,8 @@ export async function speakWithTwinVoice(
     }
   }
 
-  const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
     return speakWithDeviceVoice(text, handlers);
-  }
-
-  if (isOpenVoiceEnabled(voiceConfig)) {
-    let objectUrl: string | null = null;
-    try {
-      const { blob, cloned } = await modalSpeech(text);
-      objectUrl = URL.createObjectURL(blob);
-      const audio = new Audio(objectUrl);
-      const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
-      audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
-      audio.onerror = () => { cleanup(); handlers?.onError?.(); };
-      await audio.play();
-      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'modal' };
-    } catch (error) {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      console.warn('Modal non disponibile:', error);
-    }
   }
   // This controls application usage only; billing is changed on ElevenLabs.
   if (!ELEVENLABS_TTS_ENABLED) return speakWithDeviceVoice(text, handlers);
