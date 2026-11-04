@@ -157,7 +157,9 @@ serve(async (req) => {
       clearTimeout(timeout);
     }
   } catch (err) {
-    const timedOut = err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
+    // DOMException can belong to another realm and need not extend Error.
+    const errorName = typeof err === "object" && err !== null && "name" in err ? err.name : undefined;
+    const timedOut = errorName === "AbortError" || errorName === "TimeoutError";
     const providerError = upstreamStartedAt !== undefined;
     const code = timedOut ? "openvoice_timeout" : providerError ? "openvoice_provider_failed" : "openvoice_internal_error";
     console.error("openvoice-tts request failed", {
