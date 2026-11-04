@@ -12,6 +12,7 @@ import { listProfiles } from '@/utils/voiceProfileStore';
 import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransformer';
 import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
 import { isOpenVoiceEnabled, synthesizeWithOpenVoice } from '@/lib/openVoice';
+import { synthesizeOnDevice } from '@/lib/onDeviceVoice';
 import voiceConfig from '@/config/voice-config.json';
 import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions/_shared/voice-provider-policy';
 
@@ -56,7 +57,7 @@ export interface TwinSpeakResult {
   usedClonedVoice: boolean;
   /** true quando l'audio è prodotto dalla sintesi vocale del dispositivo. */
   usedDeviceVoice: boolean;
-  provider?: 'modal' | 'elevenlabs' | 'device';
+  provider?: 'ondevice' | 'modal' | 'elevenlabs' | 'device';
 }
 
 export interface TwinSpeakOptions {
@@ -152,6 +153,24 @@ export async function speakWithTwinVoice(
   text: string,
   handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
+  // Voce on-device: immediata, gratuita, senza code GPU. Prima scelta.
+  {
+    let objectUrl: string | null = null;
+    try {
+      const { blob, cloned } = await synthesizeOnDevice(text);
+      objectUrl = URL.createObjectURL(blob);
+      const audio = new Audio(objectUrl);
+      const url = objectUrl;
+      audio.onended = () => { URL.revokeObjectURL(url); handlers?.onEnded?.(); };
+      audio.onerror = () => { URL.revokeObjectURL(url); handlers?.onError?.(); };
+      await audio.play();
+      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'ondevice' };
+    } catch (error) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      console.warn('Voce on-device non disponibile:', error);
+    }
+  }
+
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
     return speakWithDeviceVoice(text, handlers);
