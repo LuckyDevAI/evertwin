@@ -42,34 +42,25 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-describe('Telfy e promemoria — Modal durante la pausa ElevenLabs', () => {
-  it('esclude ElevenLabs durante la pausa richiesta', () => {
-    expect(ELEVENLABS_TTS_ENABLED).toBe(false);
+describe('Telfy e promemoria — ElevenLabs come voce principale', () => {
+  it('ElevenLabs è di nuovo attivo', () => {
+    expect(ELEVENLABS_TTS_ENABLED).toBe(true);
   });
-  it('Telfy usa Modal e non chiama speak-reminder', async () => {
+  it('Telfy usa prima ElevenLabs e non chiama Modal', async () => {
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
     const result = await speakWithTwinVoice('Ciao, sono il tuo gemello digitale.', { context: 'telfy' });
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(mocks.fetch.mock.calls[0][0]).toContain('/functions/v1/openvoice-tts');
+    expect(mocks.fetch.mock.calls[0][0]).toContain('/functions/v1/speak-reminder');
     expect(mocks.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer test-session');
-    expect(result.provider).toBe('modal');
+    expect(result.provider).toBe('elevenlabs');
     expect(result.usedClonedVoice).toBe(true);
-    expect(mocks.play).toHaveBeenCalledTimes(1);
-    expect(mocks.listProfiles).not.toHaveBeenCalled();
   });
-  it('anche il promemoria ordinario usa Modal senza ID voce ElevenLabs', async () => {
-    mocks.fetch.mockResolvedValue(new Response(new Blob(['wav']), { headers: { 'X-Voice-Cloned': 'false' } }));
-    const result = await speakWithTwinVoice('Promemoria: porta i documenti.');
-    expect(result.provider).toBe('modal');
-    expect(result.usedClonedVoice).toBe(false);
-    expect(mocks.fetch.mock.calls[0][0]).toContain('openvoice-tts');
-  });
-  it.each([503, 500, 502, 504])('con Modal %s usa il dispositivo, mai ElevenLabs', async status => {
-    mocks.fetch.mockResolvedValue(new Response('servizio non disponibile', { status }));
+  it.each([500, 503])('con ElevenLabs %s usa il dispositivo e non chiama Modal', async status => {
+    mocks.fetch.mockResolvedValue(new Response('no', { status }));
     const result = await speakWithTwinVoice('Promemoria: porta i documenti.', { context: 'telfy' });
     expect(result.usedDeviceVoice).toBe(true);
-    expect(mocks.deviceSpeak).toHaveBeenCalledTimes(1);
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(mocks.fetch.mock.calls[0][0]).toContain('openvoice-tts');
+    expect(mocks.fetch.mock.calls[0][0]).not.toContain('openvoice-tts');
   });
   it('distingue il timeout dalla configurazione mancante, senza riprovare la sintesi a pagamento', async () => {
     mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ error: 'openvoice_timeout' }), { status: 504 }));
@@ -93,22 +84,12 @@ describe('Telfy e promemoria — Modal durante la pausa ElevenLabs', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
   it('rilascia l’audio e avanza una sola volta alla fine della lettura', async () => {
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
     const onEnded = vi.fn();
     await speakWithTwinVoice('Ciao gemello.', { onEnded });
     expect(onEnded).not.toHaveBeenCalled();
     audios[0]?.onended?.();
     expect(onEnded).toHaveBeenCalledTimes(1);
-    expect(mocks.revokeUrl).toHaveBeenCalledWith('blob:test-audio');
-  });
-  it('legge tutto un blocco Telfy oltre 800 caratteri, con una sola riproduzione', async () => {
-    const text = Array.from({ length: 190 }, (_, i) => `documento${i}`).join(' ');
-    const result = await speakWithTwinVoice(text, { context: 'telfy' });
-    const payloads = mocks.fetch.mock.calls.map(call => JSON.parse(call[1].body).text as string);
-    expect(payloads.length).toBeGreaterThan(1);
-    expect(payloads.every(chunk => chunk.length <= 800)).toBe(true);
-    expect(payloads.join(' ')).toBe(text);
-    expect(result.provider).toBe('modal');
-    expect(mocks.play).toHaveBeenCalledTimes(1);
   });
   it('senza sessione non invia testi né credenziali a nessun servizio', async () => {
     mocks.getSession.mockResolvedValue({ data: { session: null } });

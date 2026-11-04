@@ -149,14 +149,39 @@ async function modalSpeech(text: string): Promise<{ blob: Blob; cloned: boolean 
  * Genera l'audio del testo con la voce del gemello e lo riproduce.
  * Restituisce l'elemento audio così che il chiamante possa gestire stop/eventi.
  */
+async function speakOnDevice(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult> {
+  let objectUrl: string | null = null;
+  try {
+    const { blob, cloned } = await synthesizeOnDevice(text);
+    objectUrl = URL.createObjectURL(blob);
+    const audio = new Audio(objectUrl);
+    const url = objectUrl;
+    audio.onended = () => { URL.revokeObjectURL(url); handlers?.onEnded?.(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); handlers?.onError?.(); };
+    await audio.play();
+    return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'ondevice' };
+  } catch (error) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    console.warn('Voce on-device non disponibile:', error);
+    return speakWithDeviceVoice(text, handlers);
+  }
+}
+
 export async function speakWithTwinVoice(
   text: string,
   handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) return speakOnDevice(text, handlers);
 
-  // Prima scelta: clone neurale F5-TTS su Modal (voce reale dell'utente).
-  if (session?.access_token && isOpenVoiceEnabled(voiceConfig)) {
+  // Prima scelta: ElevenLabs (voce clonata dell'account).
+  if (ELEVENLABS_TTS_ENABLED) {
+    const result = await speakWithElevenLabs(text, session, handlers);
+    if (result) return result;
+  }
+
+  // Seconda scelta: Modal F5-TTS, solo se attivato nella configurazione.
+  if (isOpenVoiceEnabled(voiceConfig)) {
     let objectUrl: string | null = null;
     try {
       const { blob, cloned } = await modalSpeech(text);
@@ -173,30 +198,14 @@ export async function speakWithTwinVoice(
     }
   }
 
-  // Riserva: voce on-device (Piper + profilo vocale), offline e gratuita.
-  {
-    let objectUrl: string | null = null;
-    try {
-      const { blob, cloned } = await synthesizeOnDevice(text);
-      objectUrl = URL.createObjectURL(blob);
-      const audio = new Audio(objectUrl);
-      const url = objectUrl;
-      audio.onended = () => { URL.revokeObjectURL(url); handlers?.onEnded?.(); };
-      audio.onerror = () => { URL.revokeObjectURL(url); handlers?.onError?.(); };
-      await audio.play();
-      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'ondevice' };
-    } catch (error) {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      console.warn('Voce on-device non disponibile:', error);
-    }
-  }
+  return speakOnDevice(text, handlers);
+}
 
-  if (!session?.access_token) {
-    return speakWithDeviceVoice(text, handlers);
-  }
-  // This controls application usage only; billing is changed on ElevenLabs.
-  if (!ELEVENLABS_TTS_ENABLED) return speakWithDeviceVoice(text, handlers);
-
+async function speakWithElevenLabs(
+  text: string,
+  session: { access_token: string; user: { id: string } },
+  handlers?: TwinSpeakOptions,
+): Promise<TwinSpeakResult | null> {
   let data: { audioContent?: string; isClonedVoice?: boolean } | null = null;
   try {
     const response = await fetch(
@@ -214,41 +223,29 @@ export async function speakWithTwinVoice(
     if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);
     data = await response.json();
   } catch (e) {
-    console.error('Voce cloud non disponibile, uso la voce del dispositivo:', e);
-    return speakWithDeviceVoice(text, handlers);
+    console.error('ElevenLabs non disponibile:', e);
+    return null;
   }
-
-  if (!data?.audioContent) {
-    return speakWithDeviceVoice(text, handlers);
-  }
+  if (!data?.audioContent) return null;
 
   const mp3 = base64ToArrayBuffer(data.audioContent);
   let src = `data:audio/mpeg;base64,${data.audioContent}`;
   let objectUrl: string | null = null;
   let usedClonedVoice = Boolean(data.isClonedVoice);
-
   if (!usedClonedVoice) {
     const localUrl = await applyLocalClone(mp3);
-    if (localUrl) {
-      objectUrl = localUrl;
-      src = localUrl;
-      usedClonedVoice = true;
-    }
+    if (localUrl) { objectUrl = localUrl; src = localUrl; usedClonedVoice = true; }
   }
-
   const audio = new Audio(src);
-  const cleanup = () => {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-  };
+  const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
   audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
   audio.onerror = () => { cleanup(); handlers?.onError?.(); };
-
   try {
     await audio.play();
   } catch (e) {
-    console.error('Riproduzione audio fallita, uso la voce del dispositivo:', e);
+    console.error('Riproduzione audio fallita:', e);
     cleanup();
-    return speakWithDeviceVoice(text, handlers);
+    return null;
   }
   return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false, provider: 'elevenlabs' };
 }
