@@ -9,6 +9,8 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSessio
 vi.mock('@/utils/voiceProfileStore', () => ({ listProfiles: mocks.listProfiles }));
 vi.mock('@/lib/voiceProfileSync', () => ({ pullVoiceProfiles: mocks.pull }));
 vi.mock('@/utils/voiceTransformer', () => ({ applyVoiceProfileToBuffer: vi.fn(), audioBufferToWav: () => new Blob(['combined'], { type: 'audio/wav' }) }));
+// These tests cover the cloud chain that runs when on-device speech is unavailable.
+vi.mock('@/lib/onDeviceVoice', () => ({ synthesizeOnDevice: () => Promise.reject(new Error('on-device off')) }));
 import { speakWithTwinVoice } from '@/lib/twinVoice';
 import { OpenVoiceTimeoutError, OpenVoiceNotConfiguredError, synthesizeWithOpenVoice } from '@/lib/openVoice';
 
