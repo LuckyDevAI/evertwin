@@ -11,6 +11,14 @@ export class OpenVoiceNotConfiguredError extends Error {
   }
 }
 
+export class OpenVoiceTimeoutError extends Error {
+  readonly code = "OPENVOICE_TIMEOUT";
+  constructor() {
+    super("La voce Modal sta impiegando troppo tempo. Uso la voce locale disponibile.");
+    this.name = "OpenVoiceTimeoutError";
+  }
+}
+
 export function isOpenVoiceNotConfigured(err: unknown): boolean {
   return (
     err instanceof OpenVoiceNotConfiguredError ||
@@ -55,11 +63,11 @@ export async function synthesizeWithOpenVoice(
     body: JSON.stringify({ text }),
   });
 
-  if (res.status === 503) {
-    throw new OpenVoiceNotConfiguredError();
-  }
   if (!res.ok) {
-    throw new Error(`OpenVoice TTS failed [${res.status}]: ${await res.text()}`);
+    const body: { error?: string } = await res.json().catch(() => ({}));
+    if (body.error === "openvoice_not_configured") throw new OpenVoiceNotConfiguredError();
+    if (res.status === 504 || body.error === "openvoice_timeout") throw new OpenVoiceTimeoutError();
+    throw new Error(`Servizio voce Modal non disponibile [${res.status}]`);
   }
   if (metadata) metadata.usedClonedVoice = res.headers.get('X-Voice-Cloned') === 'true';
   return res.blob();
