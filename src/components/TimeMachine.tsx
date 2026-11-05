@@ -143,11 +143,11 @@ const TimeMachine = () => {
       </div>
 
       {selected && (
-        <div className="rounded-2xl overflow-hidden border border-border bg-background/40">
+        <div id="timemachine-player" className="rounded-2xl overflow-hidden border border-border bg-background/40 scroll-mt-4">
           <div className="aspect-video w-full">
             <iframe
               key={selected.id}
-              src={`https://www.youtube.com/embed/${selected.id}`}
+              src={`https://www.youtube.com/embed/${selected.id}?autoplay=1&playsinline=1&rel=0`}
               title={selected.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -163,7 +163,12 @@ const TimeMachine = () => {
           {videos.map((v) => (
             <button
               key={v.id}
-              onClick={() => setSelected(v)}
+              onClick={() => {
+                setSelected(v);
+                requestAnimationFrame(() =>
+                  document.getElementById("timemachine-player")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                );
+              }}
               className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${
                 selected?.id === v.id ? "border-primary bg-primary/10" : "border-border hover:bg-secondary"
               }`}
