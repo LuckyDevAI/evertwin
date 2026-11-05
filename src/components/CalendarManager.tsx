@@ -218,7 +218,7 @@ const CalendarManager = () => {
               <div className="text-xs text-muted-foreground space-y-2 bg-muted/50 rounded-lg p-3">
                 <p className="font-medium text-foreground">Come ottenere l'URL iCal:</p>
                 <ol className="list-decimal list-inside space-y-1">
-                  <li>Apri <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener noreferrer" className="text-primary underline">Google Calendar → Impostazioni</a></li>
+                  <li>Apri <a href="https://calendar.google.com/calendar/u/0/r/settings/calendar/" target="_blank" rel="noopener noreferrer" className="text-primary underline">Google Calendar → Impostazioni</a></li>
                   <li>Clicca sul calendario desiderato nella colonna sinistra</li>
                   <li>Scorri fino a <strong>"Indirizzo segreto in formato iCal"</strong></li>
                   <li>Copia l'URL e incollalo qui sotto</li>
