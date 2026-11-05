@@ -45,7 +45,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
+  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | "microsoft" | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
