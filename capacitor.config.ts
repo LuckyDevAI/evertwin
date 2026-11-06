@@ -1,9 +1,11 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// Same package ID as the current Google Play app (signed with the WebToNative keystore).
+// iOS is selected explicitly by the dedicated sync/build commands.
+// The default Android identity and existing upload keystore stay untouched.
+const isIOS = process.env.CAPACITOR_PLATFORM === 'ios';
 const config: CapacitorConfig = {
-  appId: 'com.wnapp.id1771341379219',
-  appName: 'Gemello 3AI',
+  appId: isIOS ? 'com.lucadev3ai.gemellodigitale' : 'com.wnapp.id1771341379219',
+  appName: 'Gemello AGI',
   webDir: 'dist',
   server: {
     url: 'https://gemellodigitale.io',

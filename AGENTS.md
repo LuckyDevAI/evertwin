@@ -31,6 +31,8 @@
 - Bound the Modal speech deadline through full audio download and classify timeouts separately from missing configuration; never retry billable synthesis automatically or expose provider error bodies, so slow GPU requests safely enter the caller's local fallback.
 - Serialize all inference on each F5-TTS model instance and clear DiT caches before and in finally after sampling; instance-level text embeddings are length-dependent and concurrent or failed requests can contaminate subsequent speech. Keep blank reference transcripts on the library's automatic-ASR path, never substitute generated text.
 
-- Capacitor native builds must keep appId com.wnapp.id1771341379219 and the existing upload keystore; a different ID or key cannot update the Play Store app.
+- Capacitor selects the iOS identity only with CAPACITOR_PLATFORM=ios; the default Android appId and existing upload keystore stay unchanged so each store update preserves its app identity.
 - Native shell detection goes through src/lib/nativePlatform (capacitor | wtn | web); Capacitor branches are added beside WTN ones so the live WTN app keeps working during migration.
 - Keep Apple domain association files identical at the root and .well-known paths, authorize only the verified iOS identity, and exclude OAuth return paths from Universal Links; Android signing identity and browser sign-in must remain unaffected.
+- Keep iOS CocoaPods projects and OneSignal service extensions committed with explicit entitlements and shared schemes; manual GitHub builds select Xcode and separate per-target signing from simulator checks so no local Mac or WTN rebuild is required.
+- Apple signing material lives only in protected GitHub release secrets and ephemeral runner storage; restrict upload to the default branch and clean up even on failure to avoid exposing keys or publishing untested changes.

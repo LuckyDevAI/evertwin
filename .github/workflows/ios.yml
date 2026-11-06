@@ -1,0 +1,116 @@
+name: iPhone - verifica e TestFlight
+
+# No push/PR trigger: signing and uploading require an explicit user action.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Operazione
+        type: choice
+        required: true
+        default: verifica
+        options:
+          - verifica
+          - testflight
+      version:
+        description: Versione iPhone (uguale o successiva a quella in App Store Connect)
+        type: string
+        required: true
+        default: '1.20.10'
+      build_number:
+        description: Numero compilazione mai usato su Apple (vuoto = numero esecuzione GitHub)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  CAPACITOR_PLATFORM: ios
+  ONESIGNAL_DISABLE_LOCATION: 'true'
+  DEVELOPER_DIR: /Applications/Xcode_${{ vars.IOS_XCODE_VERSION || '26.2' }}.app/Contents/Developer
+  IOS_VERSION: ${{ inputs.version }}
+  IOS_BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+
+jobs:
+  simulator:
+    name: Verifica iPhone senza chiavi Apple
+    if: inputs.mode == 'verifica'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Scarica codice
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-ios
+      - name: Compila per simulatore senza firma
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-simulator" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Risultato
+        run: echo 'Compilazione simulatore completata. Non installabile su iPhone e non inviata ad Apple.' >> "$GITHUB_STEP_SUMMARY"
+
+  testflight:
+    name: Firma e invia a TestFlight
+    if: inputs.mode == 'testflight' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: ios-release
+    steps:
+      - name: Scarica codice approvato
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepara cartelle temporanee private
+        run: |
+          echo "IOS_SIGNING_DIR=$RUNNER_TEMP/ios-signing" >> "$GITHUB_ENV"
+          echo "IOS_EXPORT_DIR=$RUNNER_TEMP/ios-export" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/prepare-ios
+      - name: Verifica e importa certificato e profili
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_APP_PROFILE_BASE64: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
+          IOS_EXTENSION_PROFILE_BASE64: ${{ secrets.IOS_EXTENSION_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          python3 scripts/ios/signing.py prepare
+          node scripts/ios/project-settings.cjs
+      - name: Crea archivio firmato
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/GemelloAGI.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/ios-release" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $IOS_SIGNING_DIR/signing.keychain-db" archive
+      - name: Controlla identità e notifiche dell’archivio reale
+        run: python3 scripts/ios/check_archive.py
+      - name: Esporta pacchetto iPhone
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/GemelloAGI.xcarchive" \
+            -exportPath "$IOS_EXPORT_DIR" -exportOptionsPlist "$IOS_SIGNING_DIR/ExportOptions.plist"
+      - name: Conserva soltanto il pacchetto firmato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Gemello-AGI-iPhone-${{ github.run_number }}
+          path: ${{ runner.temp }}/ios-export/*.ipa
+          retention-days: 7
+          if-no-files-found: error
+      - name: Invia ad Apple
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/ios/signing.py upload
+      - name: Elimina chiavi e profili temporanei
+        if: always()
+        run: python3 scripts/ios/signing.py cleanup
+      - name: Risultato
+        run: echo 'Pacchetto inviato ad Apple. Attendi elaborazione in TestFlight; nessuna pubblicazione automatica su App Store.' >> "$GITHUB_STEP_SUMMARY"

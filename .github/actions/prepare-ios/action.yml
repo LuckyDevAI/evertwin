@@ -1,0 +1,35 @@
+name: Prepara iPhone
+description: Seleziona Xcode, installa dipendenze bloccate e sincronizza solo iOS.
+runs:
+  using: composite
+  steps:
+    - name: Seleziona Xcode 26
+      shell: bash
+      run: |
+        set -euo pipefail
+        test -d "$DEVELOPER_DIR" || { echo "Xcode richiesto non presente: aggiorna la variabile IOS_XCODE_VERSION su GitHub."; exit 1; }
+        xcodebuild -version
+        xcrun --sdk iphoneos --show-sdk-version
+        python3 scripts/ios/validate-inputs.py
+    - name: Prepara Node 22
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '22'
+    - name: Installa dipendenze bloccate
+      shell: bash
+      run: |
+        npm install --global bun@1.4.4
+        bun install --frozen-lockfile
+    - name: Controlla identità Apple
+      shell: bash
+      run: |
+        node scripts/ios/project-settings.cjs
+        python3 scripts/ios/check_project.py
+        bunx vitest run src/test/appleAssociation.test.ts src/test/iosBuildRules.test.ts src/test/iosSigningRules.test.ts
+    - name: Prepara pagine e librerie iPhone
+      shell: bash
+      run: |
+        command -v pod >/dev/null || { echo "CocoaPods non disponibile nel Mac GitHub."; exit 1; }
+        bun run build
+        bun run ios:sync
+        python3 scripts/ios/check_project.py

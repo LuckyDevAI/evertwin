@@ -34,22 +34,26 @@ tipo diverso da JSON, la consegna del file va corretta nell'hosting prima della
 prova delle passkey. La risposta del sito pubblico, non quella di Vite, è decisiva.
 Apple può impiegare tempo ad aggiornare la propria copia del collegamento.
 
-## Passi successivi, non ancora eseguiti
+## Passo 2: progetto iPhone e procedura GitHub preparati
 
-1. Preparare il progetto iOS con il Bundle ID iPhone esistente, senza cambiare
-   l'identità dell'app Android.
-2. Abilitare sul progetto Apple i domini associati:
-   `webcredentials:gemellodigitale.io` e `applinks:gemellodigitale.io`.
-3. Preparare certificato di distribuzione, profilo di firma con i domini associati
-   e chiave App Store Connect. Non inserirli nei file del progetto o in chat:
-   andranno nei segreti GitHub.
-4. Preparare una compilazione manuale GitHub Actions su un Mac cloud e invio
-   a TestFlight. I minuti di esecuzione possono avere costi secondo il piano GitHub.
-5. Verificare su iPhone registrazione e accesso con passkey/Face ID, notifiche
-   e acquisti. Il solo file sul sito non abilita Face ID in un'app priva dei domini associati.
+Il progetto `ios/` usa il Bundle ID Apple esistente. Il valore predefinito
+Capacitor resta Android; `CAPACITOR_PLATFORM=ios` seleziona l'identità iPhone.
+Domini associati, accesso Apple, acquisti, push, gruppo OneSignal ed estensione
+notifiche sono configurati nel progetto. I permessi sono descritti in italiano
+e non vengono richiesti in anticipo.
+
+La procedura manuale GitHub **iPhone - verifica e TestFlight** offre:
+1. **verifica**: compilazione simulatore senza chiavi Apple;
+2. **testflight**: firma e caricamento nell'app Apple esistente, solo dal
+   ramo principale e con i segreti dell'ambiente `ios-release`.
+
+Preparazione verificata localmente, **compilazione Mac e prove su iPhone ancora
+da eseguire**. Segui [Firma Apple da Windows](./ios-release-secrets.md).
+Non sono stati caricati certificati né avviati rilasci Apple.
 
 Dopo modifiche alle funzioni native, aggiornare prima il progetto dal repository
-collegato e poi eseguire `npm install` e `npx cap sync` (sul Mac cloud per iOS).
-Questo passo modifica solo file web statici: non richiede una nuova sincronizzazione nativa.
+collegato e poi eseguire `bun install --frozen-lockfile` e `bun run ios:sync`
+(equivalente a `CAPACITOR_PLATFORM=ios npx cap sync ios`, sul Mac cloud).
+GitHub esegue questi passaggi automaticamente quando avvii la procedura.
 
 Guida Lovable: https://lovable.dev/blog/mobile-app-development-with-lovable

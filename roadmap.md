@@ -7,6 +7,8 @@
 - [x] Link esterni (da provare sul telefono)
 - [ ] iPhone
   - [x] File Apple per passkey e collegamenti al sito (11 controlli superati)
-  - [ ] Pubblicazione e verifica del file Apple sul dominio (attende Pubblica → Aggiorna; il dominio restituisce ancora 404)
-  - [ ] Progetto iOS e compilazione con GitHub Actions (richiede certificato e profilo di firma Apple)
-  - [ ] Prova su iPhone con TestFlight
+  - [x] Pubblicazione e verifica del file Apple sul dominio (HTTP 200 e JSON verificati)
+  - [x] Preparazione progetto iOS e automazione manuale GitHub Actions (controlli locali; nessuna compilazione Mac ancora)
+  - [ ] Prima compilazione simulatore sul Mac GitHub (richiede avvio manuale da parte di Luca)
+  - [ ] Compilazione firmata e invio TestFlight (attende certificato, due profili e chiave Apple nei segreti GitHub)
+  - [ ] Prova su iPhone con TestFlight (attende compilazione firmata e telefono reale)
