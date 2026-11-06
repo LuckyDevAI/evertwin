@@ -1,8 +1,20 @@
 import {
-  startRegistration,
-  startAuthentication,
-  browserSupportsWebAuthn,
+  startRegistration as webStartRegistration,
+  startAuthentication as webStartAuthentication,
+  browserSupportsWebAuthn as webSupportsWebAuthn,
 } from "@simplewebauthn/browser";
+import { isCapacitorNative } from "@/lib/nativePlatform";
+
+/** Capacitor: native Credential Manager / Keychain via capacitor-webauthn. */
+async function capPlugin() {
+  const { Webauthn } = await import("capacitor-webauthn");
+  return Webauthn;
+}
+const browserSupportsWebAuthn = (): boolean => isCapacitorNative() || webSupportsWebAuthn();
+const startRegistration = async ({ optionsJSON }: { optionsJSON: any }) =>
+  isCapacitorNative() ? (await capPlugin()).startRegistration(optionsJSON) as any : webStartRegistration({ optionsJSON });
+const startAuthentication = async ({ optionsJSON }: { optionsJSON: any }) =>
+  isCapacitorNative() ? (await capPlugin()).startAuthentication(optionsJSON) as any : webStartAuthentication({ optionsJSON });
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
@@ -25,7 +37,7 @@ export { browserSupportsWebAuthn };
  */
 export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
   try {
-    if (hasNativePasskeySupport()) return true;
+    if (hasNativePasskeySupport() || isCapacitorNative()) return true;
     if (!browserSupportsWebAuthn()) return false;
     const pk = (window as any).PublicKeyCredential;
     if (!pk?.isUserVerifyingPlatformAuthenticatorAvailable) return false;

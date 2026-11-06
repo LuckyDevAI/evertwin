@@ -38,7 +38,11 @@ function getRpInfo(req: Request) {
   try {
     rpID = new URL(origin).hostname;
   } catch { /* ignore */ }
-  return { origin, rpID };
+  // Capacitor Android passkeys sign with origin "android:apk-key-hash:<hash>".
+  const apkOrigins = (Deno.env.get("ANDROID_APK_KEY_HASHES") || "")
+    .split(",").map((h) => h.trim()).filter(Boolean).map((h) => `android:apk-key-hash:${h}`);
+  const expectedOrigin: string | string[] = apkOrigins.length ? [origin, ...apkOrigins] : origin;
+  return { origin: expectedOrigin, rpID };
 }
 
 serve(async (req) => {
