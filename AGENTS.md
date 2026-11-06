@@ -33,3 +33,4 @@
 
 - Capacitor native builds must keep appId com.wnapp.id1771341379219 and the existing upload keystore; a different ID or key cannot update the Play Store app.
 - Native shell detection goes through src/lib/nativePlatform (capacitor | wtn | web); Capacitor branches are added beside WTN ones so the live WTN app keeps working during migration.
+- Keep Apple domain association files identical at the root and .well-known paths, authorize only the verified iOS identity, and exclude OAuth return paths from Universal Links; Android signing identity and browser sign-in must remain unaffected.

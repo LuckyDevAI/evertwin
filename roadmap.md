@@ -6,3 +6,7 @@
 - [x] Notifiche push OneSignal + Telfy (da provare sul telefono)
 - [x] Link esterni (da provare sul telefono)
 - [ ] iPhone
+  - [x] File Apple per passkey e collegamenti al sito (11 controlli superati)
+  - [ ] Pubblicazione e verifica del file Apple sul dominio (attende Pubblica → Aggiorna; il dominio restituisce ancora 404)
+  - [ ] Progetto iOS e compilazione con GitHub Actions (richiede certificato e profilo di firma Apple)
+  - [ ] Prova su iPhone con TestFlight

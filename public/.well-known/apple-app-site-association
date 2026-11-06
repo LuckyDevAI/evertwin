@@ -1,0 +1,24 @@
+{
+  "webcredentials": {
+    "apps": [
+      "HU4W662PZQ.com.lucadev3ai.gemellodigitale"
+    ]
+  },
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "HU4W662PZQ.com.lucadev3ai.gemellodigitale",
+        "paths": [
+          "NOT /~oauth",
+          "NOT /~oauth/*",
+          "NOT /auth/*",
+          "NOT /login",
+          "NOT /logout",
+          "NOT /.well-known/*",
+          "*"
+        ]
+      }
+    ]
+  }
+}
