@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wnapp.id1771341379219",
+      "sha256_cert_fingerprints": [
+        "3F:0A:C1:94:F3:E1:BC:9E:83:F1:85:19:73:FA:F9:FC:95:93:80:B9:90:A8:60:3F:8C:69:86:BA:41:F6:11:28"
+      ]
+    }
+  }
+]
