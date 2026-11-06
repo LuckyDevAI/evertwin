@@ -895,7 +895,7 @@ const Home = () => {
         {isNativeIOS && (
           <header className="ios-home-masthead">
             <div>
-              <h1 className="ios-home-title">Gemello 3AI</h1>
+              <h1 className="ios-home-title">Gemello AGI</h1>
               <p className="ios-home-kicker">Your Twin AI Forever</p>
             </div>
             <button

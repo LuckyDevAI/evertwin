@@ -66,7 +66,7 @@ export default function Telfy(){
       await new Promise(r=>setTimeout(r,wait));
       const status=await registerTelfyPushDevice();
       if(status.registered){
-        if(status.enabled===false||status.tokenPresent===false)toast.error(en?'Phone linked, but notifications are off: enable them in Settings → Gemello 3AI → Notifications':'Telefono collegato, ma le notifiche sono spente: attivale in Impostazioni → Gemello 3AI → Notifiche');
+        if(status.enabled===false||status.tokenPresent===false)toast.error(en?'Phone linked, but notifications are off: enable them in Settings → Gemello AGI → Notifications':'Telefono collegato, ma le notifiche sono spente: attivale in Impostazioni → Gemello AGI → Notifiche');
         else toast.success(en?'This phone will receive Telfy calls':'Questo telefono riceverà le chiamate Telfy');
         return;
       }

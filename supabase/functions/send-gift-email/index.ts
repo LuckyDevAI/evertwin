@@ -103,7 +103,7 @@ serve(async (req) => {
   <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
     
     <div style="margin-bottom:24px;">
-      <img src="${logoUrl}" alt="Gemello 3AI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+      <img src="${logoUrl}" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
 
     <h1 style="color:#FFD700;font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🎁 Hai ricevuto un regalo!</h1>
@@ -115,13 +115,13 @@ serve(async (req) => {
     <div style="background:#0f172a;border-radius:12px;padding:20px;margin:20px 0;border:1px solid rgba(5,255,3,0.2);">
       <p style="font-size:13px;color:#94a3b8;margin:0 0 4px 0;text-transform:uppercase;letter-spacing:1px;">Piano regalo</p>
       <p style="font-size:26px;font-weight:bold;margin:0;background:linear-gradient(90deg,rgb(255,5,3),rgb(5,255,3),rgb(3,5,255));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-        Gemello 3AI – ${safePlanLabel}
+        Gemello AGI – ${safePlanLabel}
       </p>
     </div>
 
 
     <p style="color:#94a3b8;font-size:14px;margin-bottom:28px;">
-      Scarica l'app Gemello AI e attiva il tuo piano regalo!
+      Scarica l'app Gemello AGI e attiva il tuo piano regalo!
     </p>
 
     <div style="margin:24px 0;">
@@ -161,7 +161,7 @@ serve(async (req) => {
     await transporter.sendMail({
       from: Deno.env.get("SMTP_FROM")!,
       to: recipientEmail,
-      subject: `🎁 ${safeSubjectName} ti ha regalato un abbonamento Gemello 3AI – Piano ${safeSubjectPlan}`,
+      subject: `🎁 ${safeSubjectName} ti ha regalato un abbonamento Gemello AGI – Piano ${safeSubjectPlan}`,
       html: htmlBody,
     });
 
