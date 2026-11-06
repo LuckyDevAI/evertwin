@@ -4,9 +4,12 @@
  * display-mode standalone, or referrer from app stores / native shells.
  */
 import { useEffect, useState } from "react";
+import { isCapacitorNative } from "@/lib/nativePlatform";
 
 function detectNativeApp(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+  if (isCapacitorNative()) return true;
 
   // Debug override via ?native=true
   if (new URLSearchParams(window.location.search).get('native') === 'true') return true;

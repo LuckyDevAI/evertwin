@@ -32,3 +32,4 @@
 - Serialize all inference on each F5-TTS model instance and clear DiT caches before and in finally after sampling; instance-level text embeddings are length-dependent and concurrent or failed requests can contaminate subsequent speech. Keep blank reference transcripts on the library's automatic-ASR path, never substitute generated text.
 
 - Capacitor native builds must keep appId com.wnapp.id1771341379219 and the existing upload keystore; a different ID or key cannot update the Play Store app.
+- Native shell detection goes through src/lib/nativePlatform (capacitor | wtn | web); Capacitor branches are added beside WTN ones so the live WTN app keeps working during migration.
