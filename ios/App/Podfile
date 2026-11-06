@@ -36,3 +36,13 @@ end
 post_install do |installer|
   assertDeploymentTarget(installer)
 end
+
+# CocoaPods generates separate OneSignal writers for App and its extension,
+# but both stage shared XCFramework slices (including dSYMs) in the same folder.
+# Apply after integration, including every cap sync, without editing SDK code.
+post_integrate do |installer|
+  guard = File.expand_path('../../scripts/ios/lock_xcframework_copies.py', __dir__)
+  unless system('python3', guard)
+    raise 'Protezione copia OneSignal non applicata: compilazione interrotta.'
+  end
+end

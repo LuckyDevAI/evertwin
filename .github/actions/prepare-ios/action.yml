@@ -26,10 +26,12 @@ runs:
         node scripts/ios/project-settings.cjs
         python3 scripts/ios/check_project.py
         bunx vitest run src/test/appleAssociation.test.ts src/test/iosBuildRules.test.ts src/test/iosSigningRules.test.ts
+        PYTHONDONTWRITEBYTECODE=1 python3 src/test/iosFrameworkCopy_test.py
     - name: Prepara pagine e librerie iPhone
       shell: bash
       run: |
         command -v pod >/dev/null || { echo "CocoaPods non disponibile nel Mac GitHub."; exit 1; }
+        pod --version
         bun run build
         bun run ios:sync
         python3 scripts/ios/check_project.py

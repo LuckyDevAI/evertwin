@@ -118,6 +118,11 @@ su App Store. Potrebbero essere richieste informazioni sulla crittografia.
 - CocoaPods integra i plugin Capacitor/Cordova e l'estensione OneSignal.
   Il primo `Podfile.lock` va conservato dopo una compilazione Mac riuscita;
   non inventiamo un blocco delle dipendenze che non è stato risolto.
+- La copia degli XCFramework OneSignal viene protetta automaticamente dopo
+  ogni sincronizzazione: app ed estensione non possono più copiarli insieme
+  nella stessa cartella. I test locali riproducono la collisione; la conferma
+  della compilazione iPhone richiede un nuovo **Run workflow → verifica** sul
+  codice aggiornato (non **Re-run jobs**, che riusa il vecchio codice).
 - La dichiarazione privacy copre UserDefaults (Preferences, `CA92.1`) e
   assenza di tracking; verifica anche report privacy dei plugin e scheda
   **App Privacy** prima dell'invio allo store. Non è una dichiarazione completa
