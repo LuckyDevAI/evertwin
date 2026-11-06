@@ -19,4 +19,18 @@ describe('Identità delle notifiche Telfy',()=>{
     const trigger=vi.fn();nativeWindow.WTN={haptics:{trigger}};
     vibrateTelfy();expect(trigger).toHaveBeenCalledWith({effect:'notificationWarning'});
   });
+});describe('Notifiche Telfy nella app Capacitor',()=>{
+  it('collega l’account e legge l’ID dispositivo tramite il plugin OneSignal',async()=>{
+    vi.resetModules();
+    vi.doMock('@/lib/nativePlatform',()=>({isCapacitorNative:()=>true}));
+    const os={initialize:vi.fn(),login:vi.fn(),logout:vi.fn(),Notifications:{requestPermission:vi.fn().mockResolvedValue(true)},User:{pushSubscription:{getIdAsync:vi.fn().mockResolvedValue('abcd-1234-efgh')}}};
+    (window as unknown as {plugins?:unknown}).plugins={OneSignal:os};
+    const m=await import('@/lib/telfyNative');
+    expect(m.setNativePushAccount('account-a')).toBe(true);expect(os.login).toHaveBeenCalledWith('account-a');
+    expect(os.initialize).toHaveBeenCalledTimes(1);
+    expect(m.setNativePushAccount(null)).toBe(true);expect(os.logout).toHaveBeenCalled();
+    expect(m.requestNativeTelfyPush()).toBe(true);expect(os.Notifications.requestPermission).toHaveBeenCalledWith(true);
+    await expect(m.getNativePushSubscriptionId()).resolves.toBe('abcd-1234-efgh');
+    delete (window as unknown as {plugins?:unknown}).plugins;vi.doUnmock('@/lib/nativePlatform');
+  });
 });
