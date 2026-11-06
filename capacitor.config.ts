@@ -6,8 +6,8 @@ const config: CapacitorConfig = {
   appName: 'Gemello 3AI',
   webDir: 'dist',
   server: {
-    url: 'https://86dd6ba0-3849-4217-b795-13358285288d.lovableproject.com?forceHideBadge=true',
-    cleartext: true,
+    url: 'https://gemellodigitale.io',
+    cleartext: false,
   },
 };
 
