@@ -67,6 +67,10 @@ Deno.serve(async req => {
     }
     // Idempotent answer: a second tap, push re-open or another device must not fail an already-answered call.
     if(body.action==='answer' && call.status==='answered') return json({call});
+    // Idempotent close: a repeated tap or another device must not fail a call already in its final state.
+    if(body.action==='complete' && ['completed','cancelled'].includes(call.status)) return json({call});
+    if(body.action==='snooze' && call.status==='snoozed') return json({call});
+    if(body.action==='miss' && ['missed','answered','completed','cancelled'].includes(call.status)) return json({call});
     if(body.action==='answer' && (!['pending','ringing','snoozed','missed'].includes(call.status) || new Date(call.due_at).getTime()>Date.now())) return json({error:'Chiamata non disponibile'},409);
     if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
       const {data:settings}=await admin.from('telfy_settings').select('timezone').eq('user_id',user.id).maybeSingle();

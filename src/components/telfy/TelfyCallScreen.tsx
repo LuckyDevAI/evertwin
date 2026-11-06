@@ -71,7 +71,10 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   async function close(action:'snooze'|'complete') {
     setBusy(true);stopSpeech();stopRing();
     try {await telfyAction(action,call.id);if(action==='snooze')toast.success(en?'I’ll call back in 20 minutes':'Ti richiamo tra 20 minuti');onClose();}
-    catch(e){toast.error(e instanceof Error?e.message:'Errore');setBusy(false);}
+    catch{
+      // Already handled by a timeout, another device or a double tap: close quietly instead of failing.
+      if(mounted.current)onClose();
+    }
   }
   const screen=(
     <div className="telfy-call-screen" role="dialog" aria-modal="true" aria-label={en?'Telfy virtual call':'Chiamata virtuale Telfy'}>
