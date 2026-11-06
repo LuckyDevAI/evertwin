@@ -45,6 +45,7 @@ class StoreKitCompatibilityTests < Minitest::Test
 
   def teardown
     FileUtils.remove_entry(@directory)
+    Object.send(:remove_const, :StoreKitCompatibility) if Object.const_defined?(:StoreKitCompatibility)
   end
 
   def config(name, flags = nil, conditions = nil)
