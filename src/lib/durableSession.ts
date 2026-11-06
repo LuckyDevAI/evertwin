@@ -1,3 +1,4 @@
+import { isCapacitorNative } from "@/lib/nativePlatform";
 /**
  * Durable session backup for native iOS (WebToNative / WKWebView).
  *
@@ -237,6 +238,30 @@ async function nativeGet(): Promise<Tokens | null> {
   return p;
 }
 
+/* ------------- Capacitor app store (@capacitor/preferences) ------------- */
+// App-private SharedPreferences / UserDefaults: survives WebView storage purges.
+async function capSet(value: Tokens | null): Promise<void> {
+  if (!isCapacitorNative()) return;
+  try {
+    const { Preferences } = await import("@capacitor/preferences");
+    if (value) await Preferences.set({ key: NATIVE_KEY, value: JSON.stringify(value) });
+    else await Preferences.remove({ key: NATIVE_KEY });
+  } catch { /* ignore */ }
+}
+
+async function capGet(): Promise<Tokens | null> {
+  if (!isCapacitorNative()) return null;
+  try {
+    const { Preferences } = await import("@capacitor/preferences");
+    const { value } = await Preferences.get({ key: NATIVE_KEY });
+    if (!value) return null;
+    const t = JSON.parse(value) as Tokens;
+    return t?.access_token && t?.refresh_token ? t : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Test hook. */
 export const __test = { dispatchAppData, extractTokens, appDataWaiters };
 
@@ -246,18 +271,18 @@ export const __test = { dispatchAppData, extractTokens, appDataWaiters };
 export async function saveDurableSession(tokens: Tokens | null): Promise<void> {
   if (!tokens?.refresh_token || !tokens?.access_token) {
     clearCookie();
-    await Promise.all([idbSet(null), nativeSet(null)]);
+    await Promise.all([idbSet(null), nativeSet(null), capSet(null)]);
     return;
   }
   const payload = JSON.stringify(tokens);
   // Cookies cap around 4KB; skip the cookie when the tokens are too large.
   if (payload.length < 3500) writeCookie(payload);
-  await Promise.all([idbSet(tokens), nativeSet(tokens)]);
+  await Promise.all([idbSet(tokens), nativeSet(tokens), capSet(tokens)]);
 }
 
 export async function clearDurableSession(): Promise<void> {
   clearCookie();
-  await Promise.all([idbSet(null), nativeSet(null)]);
+  await Promise.all([idbSet(null), nativeSet(null), capSet(null)]);
 }
 
 async function readBackups(): Promise<Tokens[]> {
@@ -271,8 +296,8 @@ async function readBackups(): Promise<Tokens[]> {
       /* ignore */
     }
   }
-  const [idb, native] = await Promise.all([idbGet(), nativeGet()]);
-  for (const b of [native, idb]) {
+  const [idb, native, cap] = await Promise.all([idbGet(), isCapacitorNative() ? Promise.resolve(null) : nativeGet(), capGet()]);
+  for (const b of [cap, native, idb]) {
     if (b && !out.some((o) => o.refresh_token === b.refresh_token)) out.push(b);
   }
   // Newest token first: replaying an older, already-rotated refresh token

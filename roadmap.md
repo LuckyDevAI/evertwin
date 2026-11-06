@@ -1,6 +1,6 @@
 # Roadmap Capacitor
 - [x] Riconoscimento app Capacitor, vibrazione, barra di stato, avvio, tasto indietro Android
-- [ ] Sessione salvata 30 giorni (sicura)
+- [x] Sessione salvata 30 giorni (sicura)
 - [ ] Passkey / impronta
 - [ ] Acquisti in-app Google Play
 - [ ] Notifiche push OneSignal + Telfy
