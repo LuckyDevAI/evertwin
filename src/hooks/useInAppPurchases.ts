@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNativeApp } from "@/hooks/useIsNativeApp";
+import { isCapacitorNative, getCapacitorPlatform } from "@/lib/nativePlatform";
+import { capacitorPurchaseBridge } from "@/lib/capacitorPurchases";
 
 // Product IDs - must match App Store Connect / Google Play Console
 const SUBSCRIPTION_PRODUCTS = [
@@ -130,6 +132,7 @@ const directAndroidBridge = (iface: any): NativePurchaseBridge => ({
 });
 
 const getNativeBridge = (): NativePurchaseBridge | null => {
+  if (isCapacitorNative()) return capacitorPurchaseBridge;
   const android = getAndroidInterface();
   if (android) return directAndroidBridge(android);
 
@@ -144,6 +147,7 @@ const getNativeBridge = (): NativePurchaseBridge | null => {
 
 const detectPlatform = (): "android" | "ios" | "web" => {
   if (typeof navigator === 'undefined') return "web";
+  if (isCapacitorNative()) return getCapacitorPlatform();
   const ua = (navigator.userAgent || '').toLowerCase();
   const isIPadOS = navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1;
   const isIOSUA = /iphone|ipad|ipod/.test(ua) || isIPadOS
