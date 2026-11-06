@@ -9,8 +9,9 @@
   - [x] File Apple per passkey e collegamenti al sito (11 controlli superati)
   - [x] Pubblicazione e verifica del file Apple sul dominio (HTTP 200 e JSON verificati)
   - [x] Preparazione progetto iOS e automazione manuale GitHub Actions (controlli locali; nessuna compilazione Mac ancora)
-  - [ ] Prima compilazione simulatore sul Mac GitHub (primo tentativo fermato durante la copia dei framework)
+  - [ ] Prima compilazione simulatore sul Mac GitHub (nuovo tentativo fermato dalle definizioni StoreKit sperimentali del plugin acquisti)
     - [x] Correzione della copia concorrente OneSignal (8 test di regressione + 22 controlli identità/firma superati)
+    - [ ] Correzione della definizione STOREKIT_26_5 del plugin acquisti, con test di regressione
     - [ ] Nuovo test su GitHub dopo la correzione (richiede avvio manuale da parte di Luca)
   - [ ] Compilazione firmata e invio TestFlight (attende certificato, due profili e chiave Apple nei segreti GitHub)
   - [ ] Prova su iPhone con TestFlight (attende compilazione firmata e telefono reale)

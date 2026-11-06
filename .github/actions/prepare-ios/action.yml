@@ -27,6 +27,7 @@ runs:
         python3 scripts/ios/check_project.py
         bunx vitest run src/test/appleAssociation.test.ts src/test/iosBuildRules.test.ts src/test/iosSigningRules.test.ts
         PYTHONDONTWRITEBYTECODE=1 python3 src/test/iosFrameworkCopy_test.py
+        ruby src/test/iosStoreKitCompatibility_test.rb
     - name: Prepara pagine e librerie iPhone
       shell: bash
       run: |

@@ -1,4 +1,5 @@
 require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
+require_relative '../../scripts/ios/storekit_compatibility'
 
 platform :ios, '15.0'
 use_frameworks!
@@ -35,6 +36,7 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  StoreKitCompatibility.apply(installer)
 end
 
 # CocoaPods generates separate OneSignal writers for App and its extension,
