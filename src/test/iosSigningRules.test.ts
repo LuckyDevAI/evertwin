@@ -29,6 +29,21 @@ except ValueError:
   return execFileSync('python3', ['-c', script], { encoding: 'utf8' }).trim();
 }
 
+function decode(value: string) {
+  const script = `
+import importlib.util, sys
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location('signing_rules', 'scripts/ios/signing.py')
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+try:
+    print(module.decode_secret('IOS_APP_PROFILE_BASE64', ${value}).decode())
+except ValueError as error:
+    print('rejected:IOS_APP_PROFILE_BASE64' if 'IOS_APP_PROFILE_BASE64' in str(error) else 'rejected')
+`;
+  return execFileSync('python3', ['-c', script], { encoding: 'utf8' }).trim();
+}
+
 describe('Firma Apple senza cambiare identità', () => {
   it('accetta il profilo distribuzione per il Team e Bundle ID forniti', () => {
     expect(check('')).toBe('accepted');
@@ -53,6 +68,12 @@ describe('Firma Apple senza cambiare identità', () => {
   });
   it('rifiuta profili notifiche di sviluppo per TestFlight', () => {
     expect(check("profile['Entitlements']['aps-environment'] = 'development'")).toBe('rejected');
+  });
+  it('accetta Base64 con a-capo, spazi e BOM copiati da Windows', () => {
+    expect(decode("'\\ufeffaGVs\\r\\nbG8g\\n d29y bGQ=\\r\\n'")).toBe('hello world');
+  });
+  it('rifiuta un segreto che contiene il comando PowerShell invece del Base64', () => {
+    expect(decode("'[Convert]::ToBase64String([IO.File]::ReadAllBytes(\"x.p8\"))'")).toBe('rejected:IOS_APP_PROFILE_BASE64');
   });
   it('accetta un numero compilazione Apple entro quattro cifre', () => {
     const output = execFileSync('python3', ['scripts/ios/validate-inputs.py'], {

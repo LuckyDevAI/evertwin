@@ -38,6 +38,18 @@ def validate_profile(profile, bundle, app=False):
     return profile["UUID"]
 
 
+def decode_secret(name, value):
+    """Decode a Base64 secret, tolerating line breaks, spaces and a BOM from Windows copy/paste."""
+    cleaned = "".join(value.replace("\ufeff", "").split())
+    try:
+        data = base64.b64decode(cleaned, validate=True)
+    except ValueError:
+        raise ValueError("Il segreto " + name + " non è un testo Base64 valido: rigeneralo e incollalo di nuovo.") from None
+    if not data:
+        raise ValueError("Il segreto " + name + " è vuoto.")
+    return data
+
+
 def run(*args, capture=False):
     result = subprocess.run(args, capture_output=True, check=False)
     if result.returncode:
@@ -65,7 +77,7 @@ def prepare():
     }
     for file, name in files.items():
         path = directory / file
-        path.write_bytes(base64.b64decode(os.environ[name], validate=True))
+        path.write_bytes(decode_secret(name, os.environ[name]))
         path.chmod(0o600)
     uuids = []
     certificates = []
