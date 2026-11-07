@@ -71,9 +71,11 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   async function close(action:'snooze'|'complete') {
     setBusy(true);stopSpeech();stopRing();
     try {await telfyAction(action,call.id);if(action==='snooze')toast.success(en?'I’ll call back in 20 minutes':'Ti richiamo tra 20 minuti');onClose();}
-    catch{
-      // Already handled by a timeout, another device or a double tap: close quietly instead of failing.
-      if(mounted.current)onClose();
+    catch(error){
+      // The server already treats already-handled calls as success, so a failure here is real
+      // (no session, network error, server error): warn and keep the screen open so the user can retry.
+      toast.error(error instanceof Error&&error.message?error.message:(en?'Action failed, please retry':'Azione non riuscita, riprova'));
+      if(mounted.current)setBusy(false);
     }
   }
   const screen=(
