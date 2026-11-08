@@ -22,6 +22,15 @@ describe("Optional biometric activation", () => {
     await waitFor(() => expect(mocks.load).toHaveBeenCalledWith("account-a"));
     expect(mocks.register).not.toHaveBeenCalled();
   });
+  it("recovers a failed availability check without dismissing setup or registering before consent", async () => {
+    mocks.load.mockRejectedValueOnce(new Error("Native bridge unavailable"));
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: "Riprova" }));
+    await screen.findByRole("button", { name: "Non ora" });
+    expect(mocks.load).toHaveBeenCalledTimes(2);
+    expect(mocks.register).not.toHaveBeenCalled();
+    expect(mocks.remember).not.toHaveBeenCalled();
+  });
   it("allows declining without registering and keeps account activation available", async () => {
     setup();
     fireEvent.click(await screen.findByRole("button", { name: "Non ora" }));

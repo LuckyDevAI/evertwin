@@ -3,7 +3,8 @@ import {
   startAuthentication as webStartAuthentication,
   browserSupportsWebAuthn as webSupportsWebAuthn,
 } from "@simplewebauthn/browser";
-import { isCapacitorNative } from "@/lib/nativePlatform";
+import { Capacitor } from "@capacitor/core";
+import { isCapacitorNative, getCapacitorPlatform } from "@/lib/nativePlatform";
 
 /** Capacitor: native Credential Manager / Keychain via capacitor-webauthn. */
 async function capPlugin() {
@@ -36,8 +37,38 @@ export { browserSupportsWebAuthn };
  * Usato per mostrare le passkey anche su web desktop e mobile browser.
  */
 export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
+  if (isCapacitorNative()) {
+    // A failed bridge check is unknown, not evidence of unsupported hardware.
+    // Never request registration/Face ID here: this check runs before consent.
+    if (!Capacitor.isPluginAvailable("Webauthn")) {
+      throw new Error("Native passkey plugin is not registered");
+    }
+    const probe = async (): Promise<boolean> => {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const result = await Promise.race([
+          capPlugin().then(plugin => plugin.isWebAuthnAvailable()),
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(() => reject(new Error("Native passkey check timed out")), 2500);
+          }),
+        ]);
+        if (typeof result?.value !== "boolean") {
+          throw new Error("Invalid native passkey availability response");
+        }
+        return result.value;
+      } finally {
+        if (timeout !== undefined) clearTimeout(timeout);
+      }
+    };
+    try {
+      return await probe();
+    } catch (error) {
+      // Retry only the read-only iOS probe once, never credential operations.
+      if (getCapacitorPlatform() !== "ios") throw error;
+      return await probe();
+    }
+  }
   try {
-    if (isCapacitorNative()) return (await (await capPlugin()).isWebAuthnAvailable()).value;
     if (hasNativePasskeySupport()) return true;
     if (!browserSupportsWebAuthn()) return false;
     const pk = (window as any).PublicKeyCredential;

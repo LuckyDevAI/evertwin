@@ -100,7 +100,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
     if (browserSupportsWebAuthn()) setPasskeyAvailable(true);
     isPlatformAuthenticatorAvailable().then((ok) => {
       if (!cancelled && ok) setPasskeyAvailable(true);
-    });
+    }).catch(() => { /* An unknown native check must not interrupt sign-in. */ });
     return () => {
       cancelled = true;
     };

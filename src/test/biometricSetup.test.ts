@@ -38,6 +38,10 @@ describe("Biometric first-login rules", () => {
     queries([], null, new Error("offline"));
     await expect(loadBiometricSetup("offline-account")).rejects.toThrow("offline");
   });
+  it("does not mistake a failed native availability check for unsupported hardware", async () => {
+    queries(); mocks.supported.mockRejectedValue(new Error("Native bridge unavailable"));
+    await expect(loadBiometricSetup("iphone-account")).rejects.toThrow("Native bridge unavailable");
+  });
   it("isolates dismissal and credential lookups by account", async () => {
     const { eq, upsert } = queries();
     await rememberBiometricSetup("account-a");

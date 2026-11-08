@@ -57,3 +57,22 @@ collegato e poi eseguire `bun install --frozen-lockfile` e `bun run ios:sync`
 GitHub esegue questi passaggi automaticamente quando avvii la procedura.
 
 Guida Lovable: https://lovable.dev/blog/mobile-app-development-with-lovable
+
+## Correzione controllo passkey in TestFlight
+
+Il controllo passkey distingue l’esito «non supportato» da un errore nella
+comunicazione con l’app. Su iOS ripete una sola volta il controllo, senza
+richiedere Face ID; se non riesce, nel profilo resta **Riprova**. L’attivazione
+non viene dichiarata riuscita senza la verifica del server.
+
+Per provare l’aggiornamento delle pagine: **Pubblica → Aggiorna** in Lovable,
+poi chiudi e riapri Gemello AGI da TestFlight e apri **Profilo**. La verifica
+nel browser con una passkey di prova non conferma Face ID sul telefono reale.
+
+Se il modulo passkey manca dalla versione installata o **Riprova** continua
+a fallire, serve controllare la nuova compilazione iPhone: aggiorna prima il
+progetto dal repository collegato, quindi esegui
+`CAPACITOR_PLATFORM=ios npx cap sync ios` sul Mac cloud (il workflow GitHub
+esegue già la sincronizzazione), e avvia **testflight** con un nuovo numero
+di build. L’approvazione dei test esterni non modifica la disponibilità
+delle passkey sul dispositivo.

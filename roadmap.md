@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [x] Correggere il falso «Biometria / passkey non disponibile»: controllo iOS con una sola ripetizione, errori riprovabili e nessuna attivazione dichiarata senza conferma
+- [x] Verificare disponibilità, consenso e registrazione con test e profilo autenticato nel browser, inclusa rilettura dopo riapertura
 - [x] Biometria: attivazione da Profilo e Impostazioni e proposta facoltativa dopo il primo accesso, solo se non già attiva
 - [x] Biometria: 34 controlli automatici, registrazione verificata dal server nell’account autenticato, rilettura dopo riapertura e proposta su computer/iPhone/finestra utente
 - [ ] Biometria: prova Face ID su iPhone reale (richiede pubblicazione dell’aggiornamento e prova di Luca)
@@ -11,10 +13,11 @@
 - [ ] iPhone
   - [x] File Apple per passkey e collegamenti al sito (11 controlli superati)
   - [x] Pubblicazione e verifica del file Apple sul dominio (HTTP 200 e JSON verificati)
-  - [x] Preparazione progetto iOS e automazione manuale GitHub Actions (controlli locali; nessuna compilazione Mac ancora)
-  - [ ] Prima compilazione simulatore sul Mac GitHub (nuovo tentativo fermato dalle definizioni StoreKit sperimentali del plugin acquisti)
+  - [x] Preparazione progetto iOS e automazione manuale GitHub Actions
+  - [x] Prima compilazione simulatore sul Mac GitHub riuscita
     - [x] Correzione della copia concorrente OneSignal (8 test di regressione + 22 controlli identità/firma superati)
     - [x] Correzione della definizione STOREKIT_26_5 del plugin acquisti (8 test dedicati superati; acquisti standard e notifiche preservati)
-    - [ ] Nuovo test su GitHub dopo la correzione (richiede avvio manuale da parte di Luca)
-  - [ ] Compilazione firmata e invio TestFlight (attende certificato, due profili e chiave Apple nei segreti GitHub)
-  - [ ] Prova su iPhone con TestFlight (attende compilazione firmata e telefono reale)
+    - [x] Nuovo test su GitHub dopo le correzioni riuscito
+  - [x] Compilazione firmata e invio TestFlight 10.20.0 (1020), workflow #9 riuscito e build disponibile per test interni
+  - [x] Prima prova su iPhone con TestFlight e accesso Apple effettuato da Luca
+  - [ ] Prova Face ID dopo la correzione del controllo disponibilità (attende pubblicazione e telefono di Luca)
