@@ -34,6 +34,7 @@ import GoldBrandTitle from "@/components/GoldBrandTitle";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import StarfieldBackground from "@/components/StarfieldBackground";
 import VoiceCloneBanner from "@/components/VoiceCloneBanner";
+import { BiometricAccessProvider, BiometricSettings } from "@/components/BiometricAccess";
 
 
 // Lazy-loaded components to reduce main bundle size and FID
@@ -678,6 +679,7 @@ const Home = () => {
     : tab === "profile" ? (
       <div className="space-y-6">
         <h3 className="text-lg font-display font-bold">Modifica Profilo</h3>
+        <BiometricSettings />
         <div className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm font-medium text-muted-foreground">Nome</label>
@@ -762,6 +764,7 @@ const Home = () => {
   // Frozen account: only show subscription options
   if (isFrozen) {
     return (
+      <BiometricAccessProvider key={user.id} userId={user.id}>
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center space-y-4">
@@ -773,6 +776,7 @@ const Home = () => {
           </div>
 
           {/* Plans inline */}
+          <BiometricSettings />
           <Suspense fallback={<div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
             <FrozenPlans userId={user.id} />
           </Suspense>
@@ -784,6 +788,7 @@ const Home = () => {
           <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
         </div>
       </div>
+      </BiometricAccessProvider>
     );
   }
 
@@ -791,6 +796,7 @@ const Home = () => {
   if (isNative && nativeFullscreen) {
     const ActiveIcon = activeTabIcon;
     return (
+      <BiometricAccessProvider key={user.id} userId={user.id}>
       <motion.div
         key="fullscreen"
         initial={{ opacity: 0, x: 40 }}
@@ -829,10 +835,12 @@ const Home = () => {
         </div>
         </div>
       </motion.div>
+      </BiometricAccessProvider>
     );
   }
 
   return (
+    <BiometricAccessProvider key={user.id} userId={user.id}>
     <motion.div
       key="dashboard"
       initial={{ opacity: 0, x: -20 }}
@@ -1001,10 +1009,6 @@ const Home = () => {
           <BackupSuggestionBanner onNavigateToBackup={() => setActiveTab("export")} />
         </Suspense>
 
-        {/* Prompt accesso biometrico rimosso: su iOS la biometria è dentro
-            "Accedi con Apple" e nelle passkey. */}
-
-
         {/* Promo line */}
         <p className="text-center text-sm text-muted-foreground">
           <span className="font-semibold text-primary">20+ Funzioni AI</span> e tante altre in arrivo. Abbonati subito per avere tutte le novità.
@@ -1135,6 +1139,7 @@ const Home = () => {
       <AppFooter />
       </div>
     </motion.div>
+    </BiometricAccessProvider>
   );
 };
 

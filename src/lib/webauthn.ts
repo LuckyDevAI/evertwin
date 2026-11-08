@@ -37,7 +37,8 @@ export { browserSupportsWebAuthn };
  */
 export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
   try {
-    if (hasNativePasskeySupport() || isCapacitorNative()) return true;
+    if (isCapacitorNative()) return (await (await capPlugin()).isWebAuthnAvailable()).value;
+    if (hasNativePasskeySupport()) return true;
     if (!browserSupportsWebAuthn()) return false;
     const pk = (window as any).PublicKeyCredential;
     if (!pk?.isUserVerifyingPlatformAuthenticatorAvailable) return false;
@@ -76,7 +77,19 @@ const RP_ID = typeof window !== "undefined" ? window.location.hostname : "localh
 /**
  * Register a new biometric credential for the authenticated user
  */
-export async function registerBiometric(): Promise<boolean> {
+export async function registerBiometric(expectedUserId?: string): Promise<boolean> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token || (expectedUserId && session.user.id !== expectedUserId)) {
+    throw new Error("Accedi per attivare la biometria");
+  }
+  const headers = { Authorization: `Bearer ${session.access_token}` };
+  const requireSameAccount = async () => {
+    const { data: { session: current } } = await supabase.auth.getSession();
+    if (!current?.access_token || current.user.id !== session.user.id) {
+      throw new Error("Account cambiato durante l’attivazione");
+    }
+    return { Authorization: `Bearer ${current.access_token}` };
+  };
   const useNative = hasNativePasskeySupport();
   if (!useNative && !browserSupportsWebAuthn()) {
     throw new Error("Autenticazione rapida non supportata su questo dispositivo");
@@ -85,10 +98,10 @@ export async function registerBiometric(): Promise<boolean> {
   // 1. Get challenge from server
   const { data: challengeData, error: challengeError } = await supabase.functions.invoke(
     "webauthn-register",
-    { body: { action: "generate-challenge" } }
+    { body: { action: "generate-challenge" }, headers }
   );
 
-  if (challengeError || challengeData?.error) {
+  if (challengeError || challengeData?.error || challengeData?.userId !== session.user.id) {
     throw new Error(challengeData?.error || "Errore nella generazione della challenge");
   }
 
@@ -102,21 +115,29 @@ export async function registerBiometric(): Promise<boolean> {
       userName: challengeData.userName,
     });
 
+    if (!nativeResult.attestationObject || !nativeResult.clientDataJSON) {
+      throw new Error("Conferma passkey incompleta: aggiorna l’app");
+    }
+    const id = base64ToBase64url(nativeResult.credentialId);
+
     const { data: nativeVerify, error: nativeVerifyErr } = await supabase.functions.invoke(
       "webauthn-register",
       {
+        headers: await requireSameAccount(),
         body: {
           action: "verify-registration",
-          credential: {
-            credentialId: nativeResult.credentialId,
-            publicKey: nativeResult.publicKey,
-            counter: 0,
-            deviceName: getNativeDeviceLabel(),
+          deviceName: getNativeDeviceLabel(),
+          attestation: {
+            id, rawId: id, type: "public-key", clientExtensionResults: {},
+            response: {
+              attestationObject: base64ToBase64url(nativeResult.attestationObject),
+              clientDataJSON: base64ToBase64url(nativeResult.clientDataJSON),
+            },
           },
         },
       }
     );
-    if (nativeVerifyErr || nativeVerify?.error) {
+    if (nativeVerifyErr || nativeVerify?.error || nativeVerify?.success !== true) {
       throw new Error(nativeVerify?.error || "Errore nella registrazione passkey");
     }
     return true;
@@ -158,19 +179,16 @@ export async function registerBiometric(): Promise<boolean> {
   const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
     "webauthn-register",
     {
+      headers: await requireSameAccount(),
       body: {
         action: "verify-registration",
-        credential: {
-          credentialId: registration.id,
-          publicKey: registration.response.publicKey || "",
-          counter: 0,
-          deviceName: getDeviceName(),
-        },
+        attestation: registration,
+        deviceName: getDeviceName(),
       },
     }
   );
 
-  if (verifyError || verifyData?.error) {
+  if (verifyError || verifyData?.error || verifyData?.success !== true) {
     throw new Error(verifyData?.error || "Errore nella registrazione");
   }
 
@@ -212,6 +230,11 @@ export async function authenticateWithBiometric(email: string): Promise<string |
       allowCredentials: challengeData.allowCredentials || [],
     });
 
+    if (!nativeAuth.signature || !nativeAuth.authenticatorData || !nativeAuth.clientDataJSON) {
+      throw new Error("Conferma passkey incompleta: aggiorna l’app");
+    }
+    const id = base64ToBase64url(nativeAuth.credentialId);
+
     const verifyResp = await fetch(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webauthn-authenticate`,
       {
@@ -223,7 +246,15 @@ export async function authenticateWithBiometric(email: string): Promise<string |
         body: JSON.stringify({
           action: "verify-authentication",
           email,
-          credentialId: nativeAuth.credentialId,
+          credentialId: id,
+          assertion: {
+            id, rawId: id, type: "public-key", clientExtensionResults: {},
+            response: {
+              signature: base64ToBase64url(nativeAuth.signature),
+              authenticatorData: base64ToBase64url(nativeAuth.authenticatorData),
+              clientDataJSON: base64ToBase64url(nativeAuth.clientDataJSON),
+            },
+          },
         }),
       }
     );
@@ -260,6 +291,7 @@ export async function authenticateWithBiometric(email: string): Promise<string |
         action: "verify-authentication",
         email,
         credentialId: authentication.id,
+        assertion: authentication,
       }),
     }
   );

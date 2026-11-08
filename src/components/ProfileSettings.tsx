@@ -10,6 +10,7 @@ import DeleteAccountButton from "@/components/DeleteAccountButton";
 import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 import { updateProfileFields } from "@/lib/profileSync";
+import { BiometricSettings } from "@/components/BiometricAccess";
 
 interface ProfileData {
   birth_date: string | null;
@@ -112,6 +113,7 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
 
   return (
     <div className="space-y-6">
+      <BiometricSettings />
       <div>
         <h3 className="font-display text-xl font-semibold flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />

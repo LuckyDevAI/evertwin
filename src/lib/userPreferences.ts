@@ -16,6 +16,7 @@ export const PREF_KEYS = {
   dashboard: "dashboard_prefs",
   voiceClone: "voice_clone_onboarding",
   voiceProfiles: "voice_clone_profiles",
+  biometricSetup: "biometric_setup_handled",
 
 
 } as const;

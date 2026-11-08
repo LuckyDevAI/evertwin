@@ -1,4 +1,7 @@
 # Roadmap Capacitor
+- [x] Biometria: attivazione da Profilo e Impostazioni e proposta facoltativa dopo il primo accesso, solo se non già attiva
+- [x] Biometria: 34 controlli automatici, registrazione verificata dal server nell’account autenticato, rilettura dopo riapertura e proposta su computer/iPhone/finestra utente
+- [ ] Biometria: prova Face ID su iPhone reale (richiede pubblicazione dell’aggiornamento e prova di Luca)
 - [x] Riconoscimento app Capacitor, vibrazione, barra di stato, avvio, tasto indietro Android
 - [x] Sessione salvata 30 giorni (sicura)
 - [x] Passkey / impronta (da provare sul telefono dopo la pubblicazione)
