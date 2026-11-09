@@ -1,4 +1,5 @@
 # Roadmap Capacitor
+- [x] Battute: raccolta del 6 novembre filtrata e deduplicata; 3 nuove freddure globali (totale 581), 37 controlli e rilettura dall’archivio autenticato
 - [x] Correggere il falso «Biometria / passkey non disponibile»: controllo iOS con una sola ripetizione, errori riprovabili e nessuna attivazione dichiarata senza conferma
 - [x] Verificare disponibilità, consenso e registrazione con test e profilo autenticato nel browser, inclusa rilettura dopo riapertura
 - [x] Biometria: attivazione da Profilo e Impostazioni e proposta facoltativa dopo il primo accesso, solo se non già attiva

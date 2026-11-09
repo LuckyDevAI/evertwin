@@ -23,7 +23,7 @@
 - Store each Telfy event prealert as a separate call with immutable event-time metadata and a lead duration; independent rows preserve missed-call history and prevent answering one alert from consuming another.
 - Emit Telfy calls directly from per-account category offset preferences, never from hidden final-call anchors; validate limits in shared rules and PostgreSQL, and invalidate queued schedules when preferences change.
 - Test Telfy lifecycle transitions by executing the applied migration SQL in isolated PGlite fixtures; this covers repeated due snoozes and timeout states without waiting for real schedules or mutating account data.
-- Validate Telfy catalog length with the shared normalized word counter and PostgreSQL constraint, not character caps; both short and long-word texts must follow the same rule.
+- Validate Telfy catalog length with the shared normalized word counter and PostgreSQL constraint, not character caps; both short and long-word texts must follow the same rule. Import uploads as idempotent data-only SQL retaining provenance.
 - Run original Telfy catalog updates through an isolated server-authenticated monthly job with a lease and per-month ledger; deduplicate atomically, do not complete empty batches, and pause on provider denials instead of retrying or switching models.
 - Pass Telfy speech context through the shared voice path and validate each speech chunk server-side; read full function content in ordered chunks without truncating it, preserving other callers' character limits.
 - Keep external Telfy sources disabled until documented authorization is recorded; original generation must not fetch or copy those websites.
