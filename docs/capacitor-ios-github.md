@@ -76,3 +76,15 @@ progetto dal repository collegato, quindi esegui
 esegue già la sincronizzazione), e avvia **testflight** con un nuovo numero
 di build. L’approvazione dei test esterni non modifica la disponibilità
 delle passkey sul dispositivo.
+
+## Rientro da Accedi con Apple
+
+I token restituiti vengono applicati e salvati prima di aprire qualunque pagina,
+anche quando Apple torna direttamente a `/home`. Il completamento è unico e ha
+precedenza sulle copie delle sessioni precedenti. Se tarda, resta «Accesso in
+corso…»; se fallisce, viene mostrato un messaggio con **Riprova l’accesso**.
+
+La versione TestFlight usa le pagine di `gemellodigitale.io`: per questa
+correzione basta **Pubblica → Aggiorna**, quindi chiudere e riaprire l’app.
+La prova del rientro con una sessione reale nel browser non conferma il foglio
+Apple e Face ID sull’iPhone: Luca deve verificare il flusso sul telefono.

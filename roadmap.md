@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [ ] Accesso Apple: completare il ritorno su ogni pagina prima del ripristino delle vecchie sessioni, con verifica del rientro autenticato e test di regressione
+- [ ] Accesso Apple: conferma Face ID nell’app TestFlight dopo pubblicazione (richiede iPhone di Luca)
 - [x] Battute: raccolta del 6 novembre filtrata e deduplicata; 3 nuove freddure globali (totale 581), 37 controlli e rilettura dall’archivio autenticato
 - [x] Correggere il falso «Biometria / passkey non disponibile»: controllo iOS con una sola ripetizione, errori riprovabili e nessuna attivazione dichiarata senza conferma
 - [x] Verificare disponibilità, consenso e registrazione con test e profilo autenticato nel browser, inclusa rilettura dopo riapertura

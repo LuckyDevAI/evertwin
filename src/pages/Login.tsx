@@ -42,27 +42,6 @@ const Login = () => {
   useEffect(() => {
     let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-    // Consume any OAuth payload stashed by the early cleanup in main.tsx
-    const consumeStashedOAuth = async (): Promise<boolean> => {
-      try {
-        const raw = sessionStorage.getItem("eterny_oauth_payload");
-        if (!raw) return false;
-        sessionStorage.removeItem("eterny_oauth_payload");
-        const payload = JSON.parse(raw) as Record<string, string>;
-        if (payload.access_token && payload.refresh_token) {
-          const { error } = await supabase.auth.setSession({
-            access_token: payload.access_token,
-            refresh_token: payload.refresh_token,
-          });
-          if (!error) return true;
-          console.warn("[OAuth] setSession failed:", error.message);
-        }
-      } catch (e) {
-        console.warn("[OAuth] consume failed:", e);
-      }
-      return false;
-    };
-
     // Always check session on mount - user might already be signed in
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -77,7 +56,7 @@ const Login = () => {
     };
 
     (async () => {
-      await consumeStashedOAuth();
+      // OAuth is completed globally before this page mounts.
       await checkSession();
     })();
 

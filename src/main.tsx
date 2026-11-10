@@ -1,3 +1,4 @@
+import "@/lib/captureOAuthAtStartup";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import { registerSW } from "virtual:pwa-register";
@@ -15,6 +16,8 @@ import "@fontsource/rye/400.css";
 import App from "./App.tsx";
 import "./index.css";
 import { initCapacitorShell } from "@/lib/capacitorShell";
+import { completeOAuthReturn, hasOAuthReturn } from "@/lib/oauthReturn";
+import { getNativeShell } from "@/lib/nativePlatform";
 
 void initCapacitorShell();
 
@@ -48,43 +51,6 @@ const clearServiceWorkersAndCaches = async (reloadKey: string) => {
     window.location.reload();
   }
 };
-
-// EARLY OAUTH URL CLEANUP — runs before React boots.
-// Some browsers (and the Lovable preview iframe) refuse to render URLs with
-// huge query strings (the OAuth tokens returned by the provider). When we
-// detect OAuth tokens, we stash them in sessionStorage and replaceState to a
-// clean URL. Login.tsx then reads them and calls supabase.auth.setSession.
-// IMPORTANT: never touch the URL if there are no OAuth params — otherwise we
-// would strip Lovable's own preview tokens (e.g. __lovable_token) and break
-// the live preview.
-try {
-  const url = new URL(window.location.href);
-  const qs = url.searchParams;
-  const hashParams = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : "");
-  const pick = (k: string) => qs.get(k) ?? hashParams.get(k);
-  const accessToken = pick("access_token");
-  const refreshToken = pick("refresh_token");
-  const hasOAuthTokens = !!(accessToken && refreshToken);
-  if (hasOAuthTokens) {
-    const payload: Record<string, string> = {};
-    ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "type"].forEach((k) => {
-      const v = pick(k);
-      if (v) payload[k] = v;
-    });
-    sessionStorage.setItem("eterny_oauth_payload", JSON.stringify(payload));
-    // Preserve any non-OAuth query params (e.g. __lovable_token, redirect)
-    const preserved = new URLSearchParams();
-    qs.forEach((v, k) => {
-      if (!["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "type"].includes(k)) {
-        preserved.append(k, v);
-      }
-    });
-    const cleanUrl = url.pathname + (preserved.toString() ? `?${preserved.toString()}` : "");
-    window.history.replaceState({}, "", cleanUrl);
-  }
-} catch (e) {
-  console.warn("[OAuth cleanup] skipped:", e);
-}
 
 // Dedupe runaway query params (e.g. __lovable_load_id) that accumulate in the
 // preview iframe URL and eventually make the browser refuse to render the page.
@@ -155,18 +121,19 @@ const renderApp = () =>
     </HelmetProvider>
   );
 
-// On native iOS the WebView storage can be wiped between app launches, which
-// would log the user out. Restore the session from the durable backup first
-// (max 2s, then render anyway so the app never hangs on a white screen).
+// OAuth tokens take precedence over durable backups on EVERY route. If the
+// callback is slow, OAuthSessionGate renders a loading state, never a login form.
 void (async () => {
   try {
-    const { restoreDurableSession } = await import("./lib/durableSession");
-    const inApp = !!((window as any).WTN?.isIosApp || (window as any).WTN?.isAndroidApp) ||
-      /webtonative/i.test(navigator.userAgent || "") ||
-      !!(window as any).webkit?.messageHandlers?.webToNativeInterface;
+    const restoring = (async () => {
+      const result = await completeOAuthReturn();
+      if (result.status !== "none") return;
+      const { restoreDurableSession } = await import("./lib/durableSession");
+      await restoreDurableSession();
+    })();
     await Promise.race([
-      restoreDurableSession(),
-      new Promise((resolve) => setTimeout(resolve, inApp ? 6000 : 2000)),
+      restoring,
+      new Promise((resolve) => setTimeout(resolve, hasOAuthReturn() || getNativeShell() === "web" ? 2000 : 6000)),
     ]);
   } catch (e) {
     console.warn("[Session restore] skipped:", e);

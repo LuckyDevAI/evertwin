@@ -14,6 +14,7 @@ import { useSessionKeepAlive } from "./hooks/useSessionKeepAlive";
 import { useForceSync } from "./hooks/useForceSync";
 import { NotificationBadgeSync } from "./hooks/useNotificationBadges";
 import TelfyRuntime from "./components/telfy/TelfyRuntime";
+import OAuthSessionGate from "./components/OAuthSessionGate";
 
 
 import NativeBottomNav from "./components/NativeBottomNav";
@@ -312,6 +313,7 @@ const App = () => {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AppErrorBoundary>
+          <OAuthSessionGate>
           <AppInner />
           <Toaster />
           <Sonner />
@@ -327,6 +329,7 @@ const App = () => {
               </Suspense>
             </OnboardingGate>
           </BrowserRouter>
+          </OAuthSessionGate>
         </AppErrorBoundary>
       </TooltipProvider>
     </QueryClientProvider>
