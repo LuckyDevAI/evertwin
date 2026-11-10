@@ -271,7 +271,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
           recordSessionStart(true);
           toast.success("Accesso effettuato!");
           onSuccess?.();
-        } else if (!r.cancelled) {
+        } else if (r.ok === false && !r.cancelled) {
           console.warn("[AppleNative] Capacitor", r.message);
           toast.error("Accesso con Apple non riuscito. Entra con email e password e riprova più tardi.");
         }
