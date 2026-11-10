@@ -15,6 +15,7 @@
     "ios:check": "python3 scripts/ios/check_project.py"
   },
   "dependencies": {
+    "@capacitor-community/apple-sign-in": "7.1.0",
     "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8",

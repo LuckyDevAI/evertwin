@@ -263,6 +263,20 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
   const handleSocialLogin = async (provider: "google" | "apple" | "microsoft") => {
     setSocialLoading(provider);
     if (provider === "apple") {
+      const { hasCapacitorAppleSignIn, capacitorAppleSignIn } = await import("@/lib/capacitorAppleSignIn");
+      if (hasCapacitorAppleSignIn()) {
+        const r = await capacitorAppleSignIn();
+        setSocialLoading(null);
+        if (r.ok) {
+          recordSessionStart(true);
+          toast.success("Accesso effettuato!");
+          onSuccess?.();
+        } else if (!r.cancelled) {
+          console.warn("[AppleNative] Capacitor", r.message);
+          toast.error("Accesso con Apple non riuscito. Entra con email e password e riprova più tardi.");
+        }
+        return;
+      }
       const { hasNativeAppleSignIn, nativeAppleSignIn } = await import("@/lib/nativeAppleSignIn");
       if (hasNativeAppleSignIn()) {
         const ok = await nativeAppleSignIn();
