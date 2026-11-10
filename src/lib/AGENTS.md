@@ -1,0 +1,1 @@
+- Capacitor iOS Apple sign-in: system sheet + hashed nonce, no web OAuth fallback (cannot return to WebView).
