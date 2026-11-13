@@ -84,7 +84,8 @@ serve(async (req: Request) => {
   }
 
   const body: ChatRequest = await req.json();
-  const baseUrl = body.lmstudio_url ?? await getLmStudioUrl(supabase, user.id);
+  // Destination comes only from the caller's saved settings, never from the request body
+  const baseUrl = (await getLmStudioUrl(supabase, user.id)).replace(/\/+$/, "");
 
   if (!isSafeUrl(baseUrl)) {
     return new Response(JSON.stringify({ error: "URL LM Studio non valido. Usa un host pubblico (http/https), non IP privati o loopback." }), {
