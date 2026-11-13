@@ -65,5 +65,8 @@ self.onmessage = (event: MessageEvent<Request>) => {
     if (!output || !(output.data instanceof Float32Array)) throw new Error('Audio non generato');
     const audio = wav(output.data, config.audio.sample_rate);
     self.postMessage({ id: message.id, audio }, [audio]);
-  }).catch(() => self.postMessage({ id: message.id, error: 'Impossibile generare la voce personale sul dispositivo' }));
+  }).catch(error => {
+    console.error('Piper worker:', error);
+    self.postMessage({ id: message.id, error: 'Impossibile generare la voce personale sul dispositivo' });
+  });
 };

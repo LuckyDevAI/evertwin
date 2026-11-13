@@ -37,6 +37,9 @@ export async function runtimeBinary(url: string): Promise<ArrayBuffer> {
   if (saved) return saved.arrayBuffer();
   const response = await fetch(url);
   if (!response.ok) throw new Error('Impossibile scaricare il lettore vocale');
+  if (response.headers.get('Content-Type')?.includes('text/html')) {
+    throw new Error('Il lettore vocale non è ancora disponibile in questa anteprima');
+  }
   await cache.put(url, response.clone());
   return response.arrayBuffer();
 }

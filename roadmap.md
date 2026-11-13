@@ -1,5 +1,5 @@
 # Roadmap Capacitor
-- [ ] Integrare il modello Piper personale ricevuto, protetto per l’account, con cache offline e prova di sintesi reale
+- [x] Integrare il modello Piper personale ricevuto, protetto per l’account, con cache offline e prova di sintesi reale nel browser
 - [ ] Verificare la voce Piper personale su iPhone reale (richiede pubblicazione e telefono di Luca)
 - [x] Accesso Apple: ritorno completato su ogni pagina prima delle vecchie sessioni; 16 test superati e Home/profilo autenticati verificati su desktop e formato iPhone, inclusa riapertura
 - [ ] Accesso Apple: conferma Face ID nell’app TestFlight dopo pubblicazione (richiede iPhone di Luca)
