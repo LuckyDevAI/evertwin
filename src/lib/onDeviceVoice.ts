@@ -4,6 +4,7 @@
 import { listProfiles } from '@/utils/voiceProfileStore';
 import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
 import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransformer';
+import { synthesizePersonalVoice } from '@/lib/personalPiperVoice';
 
 export const ON_DEVICE_VOICE_ID = 'it_IT-riccardo-x_low' as const;
 
@@ -22,6 +23,12 @@ async function latestProfile() {
 export async function synthesizeOnDevice(text: string): Promise<{ blob: Blob; cloned: boolean }> {
   const clean = text.trim();
   if (!clean) throw new Error('Nessun testo da leggere');
+  try {
+    const personal = await synthesizePersonalVoice(clean);
+    if (personal) return { blob: personal, cloned: true };
+  } catch (error) {
+    console.warn('Voce Piper personale non disponibile:', error);
+  }
   const { predict } = await import('@diffusionstudio/vits-web');
   const raw = await predict({ text: clean, voiceId: ON_DEVICE_VOICE_ID });
 
