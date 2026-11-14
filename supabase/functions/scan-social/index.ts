@@ -83,7 +83,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log(`Scanning ${socialLink.platform}: ${socialLink.url}`);
+    // Only scan public profiles on known social networks
+    const ALLOWED_SOCIAL_HOSTS = ["instagram.com", "facebook.com", "x.com", "twitter.com", "youtube.com", "linkedin.com", "tiktok.com", "threads.net"];
+    let scanHost = "";
+    try {
+      const u = new URL(String(socialLink.url));
+      if (u.protocol === "https:" && !u.port) scanHost = u.hostname.toLowerCase();
+    } catch { /* invalid */ }
+    if (!scanHost || !ALLOWED_SOCIAL_HOSTS.some((h) => scanHost === h || scanHost.endsWith("." + h))) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Si possono analizzare solo profili di social network supportati" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    console.log(`Scanning ${socialLink.platform}`);
 
     // Call Firecrawl API to scrape the social media page
     const firecrawlResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {

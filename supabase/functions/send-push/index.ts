@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAllowedPushEndpoint } from "../_shared/push-endpoint.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -80,6 +81,9 @@ async function sendWebPush(
   vapidPrivateKeyJwk: JsonWebKey
 ): Promise<{ success: boolean; statusCode?: number; error?: string }> {
   try {
+    if (!isAllowedPushEndpoint(subscription.endpoint)) {
+      return { success: false, error: "endpoint not allowed" };
+    }
     const url = new URL(subscription.endpoint);
     const audience = `${url.protocol}//${url.host}`;
     const jwt = await createVapidJwt(vapidPrivateKeyJwk, audience, "mailto:noreply@eternytwin.lovable.app");

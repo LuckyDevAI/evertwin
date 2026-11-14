@@ -51,9 +51,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Delete remote on Supermemory (best-effort)
+    // Delete remote on Supermemory (best-effort), only for well-formed IDs
     try {
-      const smRes = await fetch(`${SUPERMEMORY_API}/memories/${row.supermemory_id}`, {
+      const remoteId = String(row.supermemory_id ?? "");
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(remoteId)) throw new Error("invalid remote id");
+      const smRes = await fetch(`${SUPERMEMORY_API}/memories/${encodeURIComponent(remoteId)}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${apiKey}` },
       });

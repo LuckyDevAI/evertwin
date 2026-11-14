@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -80,6 +81,12 @@ serve(async (req) => {
     });
 
   try {
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.startsWith("Bearer ")) return json({ error: "Login richiesto" }, 401);
+    const authClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: authData, error: authErr } = await authClient.auth.getUser(authHeader.slice(7));
+    if (authErr || !authData?.user) return json({ error: "Login richiesto" }, 401);
+
     const apiKey = Deno.env.get("YOUTUBE_API_KEY");
     if (!apiKey) return json({ error: "YOUTUBE_API_KEY non configurata" }, 500);
 

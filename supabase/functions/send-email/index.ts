@@ -131,7 +131,7 @@ serve(async (req) => {
       } catch (e: any) {
         failed++;
         errors.push(`${recipient}: ${e.message}`);
-        console.error(`Failed to send to ${recipient}:`, e.message);
+        console.error("Failed to send to a recipient:", String(e?.message ?? "").replace(/[^\s@]+@[^\s@]+/g, "[redacted]"));
       }
     }
 

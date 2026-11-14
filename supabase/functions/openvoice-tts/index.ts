@@ -106,7 +106,7 @@ serve(async (req) => {
       .maybeSingle();
 
     let referenceUrl: string | null = null;
-    if (sample?.file_path) {
+    if (sample?.file_path && sample.file_path.startsWith(`${userData.user.id}/`) && !sample.file_path.includes("..")) {
       const { data: urlData } = await admin.storage
         .from("voice-samples")
         .createSignedUrl(sample.file_path, 300);

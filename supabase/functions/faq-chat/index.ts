@@ -58,12 +58,8 @@ serve(async (req) => {
         .order("usage_count", { ascending: false })
         .limit(50);
 
-      const { data: recentConvos } = await supabase
-        .from("faq_conversations")
-        .select("question, answer, was_helpful")
-        .eq("was_helpful", true)
-        .order("created_at", { ascending: false })
-        .limit(20);
+      // Never share other users' private conversations with the AI provider.
+      const recentConvos: { question: string; answer: string }[] = [];
 
       const faqContext = faqEntries?.length
         ? `\n\nBase di conoscenza FAQ esistente:\n${faqEntries.map(f => `Q: ${f.question}\nA: ${f.answer}\nCategoria: ${f.category}`).join("\n\n")}`

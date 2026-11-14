@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAllowedPushEndpoint } from "../_shared/push-endpoint.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser } from "../_shared/is-admin.ts";
 
@@ -142,6 +143,7 @@ serve(async (req) => {
         for (const sub of webSubs) {
           try {
             const subJson = sub.subscription_json as any;
+            if (!isAllowedPushEndpoint(subJson?.endpoint)) { continue; }
             const url = new URL(subJson.endpoint);
             const audience = `${url.protocol}//${url.host}`;
             const jwt = await createVapidJwt(privateKeyJwk, audience, "mailto:noreply@eternytwin.lovable.app");

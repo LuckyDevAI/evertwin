@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "../_shared/is-admin.ts";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -80,6 +81,13 @@ serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Developer tool: restricted to administrators
+  if (!(await isAdminUser(user.id))) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
@@ -191,9 +199,8 @@ serve(async (req: Request) => {
     const conversation_id = body.conversation_id;
     const startTime = Date.now();
 
-    const systemMsg = body.system_prompt
-      ? [{ role: "system", content: body.system_prompt }]
-      : [];
+    // System instructions are fixed server-side; caller-supplied prompts are ignored
+    const systemMsg = [{ role: "system", content: "Sei il gemello digitale dell'utente. Rispondi in modo utile e sicuro." }];
     const safeMessages = body.messages
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-50)

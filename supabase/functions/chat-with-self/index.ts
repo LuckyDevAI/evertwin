@@ -94,7 +94,9 @@ serve(async (req) => {
 
     // Heir security check — MUST run before any action that uses targetUserId (incl. checkUnread)
     if (ownerId && ownerId !== authenticatedUserId) {
-      const heirUserEmail = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user?.email || "";
+      const heirUser = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user;
+      // Only a confirmed mailbox can prove heir identity
+      const heirUserEmail = heirUser?.email_confirmed_at ? (heirUser.email || "").toLowerCase() : "__unverified__";
       const { data: heirCheck } = await supabase
         .from("heirs").select("id")
         .eq("owner_id", ownerId)

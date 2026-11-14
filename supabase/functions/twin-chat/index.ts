@@ -261,7 +261,7 @@ Regole:
     let resolvedModel = requestedModel || "gemini";
     if (requestedModel === "auto") {
       resolvedModel = classifyMessage(message);
-      console.log(`[auto-route] "${message.slice(0, 50)}…" → ${resolvedModel}`);
+      console.log(`[auto-route] → ${resolvedModel}`);
     }
 
     const useMiniMax = resolvedModel === "minimax-m2-her";

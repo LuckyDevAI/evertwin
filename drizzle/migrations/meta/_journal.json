@@ -204,6 +204,13 @@
       "when": 1794649482813,
       "tag": "0028_restrict_qwen_models_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794661769081,
+      "tag": "0029_harden_admin_heir_roles_memory_voice",
+      "breakpoints": true
     }
   ]
 }

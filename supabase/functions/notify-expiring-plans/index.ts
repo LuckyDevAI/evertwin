@@ -174,7 +174,7 @@ serve(async (req) => {
         console.log("Expiry notification sent");
       } catch (e: any) {
         failed++;
-        console.error(`Failed to notify ${profile.email}:`, e.message);
+        console.error("Failed to notify a subscriber:", String(e?.message ?? "").replace(/[^\s@]+@[^\s@]+/g, "[redacted]"));
       }
     }
 
