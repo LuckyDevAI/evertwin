@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Signed-in users can read model catalog" ON public.qwen3_models;
+CREATE POLICY "Admins can read model catalog" ON public.qwen3_models FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
