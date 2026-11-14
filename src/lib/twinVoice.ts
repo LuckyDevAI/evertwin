@@ -13,6 +13,7 @@ import { applyVoiceProfileToBuffer, audioBufferToWav } from '@/utils/voiceTransf
 import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
 import { isOpenVoiceEnabled, synthesizeWithOpenVoice } from '@/lib/openVoice';
 import { synthesizeOnDevice } from '@/lib/onDeviceVoice';
+import { synthesizePersonalVoice } from '@/lib/personalPiperVoice';
 import voiceConfig from '@/config/voice-config.json';
 import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions/_shared/voice-provider-policy';
 
@@ -174,7 +175,11 @@ export async function speakWithTwinVoice(
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) return speakOnDevice(text, handlers);
 
-  // Prima scelta: ElevenLabs (voce clonata dell'account).
+  // Prima scelta: voce Piper personale salvata sul dispositivo (istantanea, gratuita, offline).
+  const personal = await speakWithPersonalPiper(text, handlers);
+  if (personal) return personal;
+
+  // Poi: ElevenLabs (voce clonata dell'account).
   if (ELEVENLABS_TTS_ENABLED) {
     const result = await speakWithElevenLabs(text, session, handlers);
     if (result) return result;
@@ -248,4 +253,23 @@ async function speakWithElevenLabs(
     return null;
   }
   return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false, provider: 'elevenlabs' };
+}
+
+async function speakWithPersonalPiper(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult | null> {
+  let objectUrl: string | null = null;
+  try {
+    const blob = await synthesizePersonalVoice(text.trim());
+    if (!blob) return null;
+    objectUrl = URL.createObjectURL(blob);
+    const url = objectUrl;
+    const audio = new Audio(url);
+    audio.onended = () => { URL.revokeObjectURL(url); handlers?.onEnded?.(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); handlers?.onError?.(); };
+    await audio.play();
+    return { audio, objectUrl, usedClonedVoice: true, usedDeviceVoice: false, provider: 'ondevice' };
+  } catch (error) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    console.warn('Voce Piper personale non disponibile:', error);
+    return null;
+  }
 }
