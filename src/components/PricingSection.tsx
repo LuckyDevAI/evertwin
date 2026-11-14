@@ -120,7 +120,7 @@ const PricingSection = () => {
 
       if (error) throw error;
 
-      toast.success(`Regalo inviato a ${giftEmail}! 🎁`);
+      toast.success(`Regalo pronto! Controlla la tua email e inoltrala a ${giftEmail} 🎁`);
       setGiftEmail("");
       setGiftOpen(false);
     } catch (err: any) {

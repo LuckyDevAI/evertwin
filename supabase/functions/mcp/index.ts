@@ -42,6 +42,24 @@ var get_profile_default = defineTool({
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.108.2";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.23.0";
 import { z } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/entitlement.ts
+function isSubscriptionEntitled(sub, now = /* @__PURE__ */ new Date()) {
+  if (!sub || !sub.is_active) return false;
+  if (!sub.expires_at) return true;
+  const t = Date.parse(sub.expires_at);
+  return Number.isFinite(t) && t > now.getTime();
+}
+async function requireEntitlement(sb, userId) {
+  const { data } = await sb.from("subscriptions").select("is_active,expires_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (isSubscriptionEntitled(data)) return null;
+  return {
+    content: [{ type: "text", text: "Subscription or trial expired. Renew your plan in Gemello AGI to use this tool." }],
+    isError: true
+  };
+}
+
+// src/lib/mcp/tools/list_stories.ts
 function supabaseForUser2(ctx) {
   return createClient2(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
@@ -59,6 +77,8 @@ var list_stories_default = defineTool2({
   handler: async ({ limit }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const sb = supabaseForUser2(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb.from("stories").select("id,title,story_date,content,created_at").eq("is_deleted", false).order("created_at", { ascending: false }).limit(limit ?? 20);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const items = (data ?? []).map((s) => ({
@@ -95,6 +115,8 @@ var create_story_default = defineTool3({
   handler: async ({ title, content, story_date }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const sb = supabaseForUser3(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb.from("stories").insert({ user_id: ctx.getUserId(), title, content, story_date: story_date ?? null }).select("id,title,story_date,created_at").single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
@@ -126,6 +148,8 @@ var list_reminders_default = defineTool4({
   handler: async ({ limit, include_inactive }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const sb = supabaseForUser4(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     let q = sb.from("reminders").select("id,title,description,remind_at,recurrence_type,is_active").eq("is_deleted", false).order("remind_at", { ascending: true }).limit(limit ?? 30);
     if (!include_inactive) q = q.eq("is_active", true);
     const { data, error } = await q;
@@ -165,6 +189,8 @@ var create_reminder_default = defineTool5({
       return { content: [{ type: "text", text: "Invalid remind_at datetime" }], isError: true };
     }
     const sb = supabaseForUser5(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb.from("reminders").insert({
       user_id: ctx.getUserId(),
       title,
@@ -202,6 +228,8 @@ var list_memories_default = defineTool6({
   handler: async ({ limit }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const sb = supabaseForUser6(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb.from("memories").select("id,title,description,file_type,year,created_at").eq("is_deleted", false).eq("user_id", ctx.getUserId()).order("created_at", { ascending: false }).limit(limit ?? 30);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {

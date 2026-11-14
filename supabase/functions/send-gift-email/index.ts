@@ -37,6 +37,16 @@ serve(async (req) => {
 
     const { recipientEmail, planLabel, senderName } = await req.json();
 
+    // The gift email is delivered only to the sender's own confirmed mailbox,
+    // so the app can never be used to email arbitrary third parties.
+    const senderEmail = user.email_confirmed_at ? (user.email || "").trim() : "";
+    if (!senderEmail) {
+      return new Response(JSON.stringify({ error: "Conferma prima la tua email per inviare un regalo" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (!recipientEmail || !planLabel) {
       return new Response(JSON.stringify({ error: "Email e piano richiesti" }), {
         status: 400,
@@ -106,6 +116,7 @@ serve(async (req) => {
       <img src="${logoUrl}" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
 
+    <p style="font-size:14px;color:#94a3b8;margin:0 0 16px 0;">Ecco il tuo regalo pronto: inoltra questa email a <strong style="color:#FFD700;">${esc(String(recipientEmail).slice(0, 254))}</strong>.</p>
     <h1 style="color:#FFD700;font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🎁 Hai ricevuto un regalo!</h1>
     
     <p style="font-size:18px;color:#e2e8f0;margin:12px 0 4px 0;">
@@ -160,7 +171,7 @@ serve(async (req) => {
 
     await transporter.sendMail({
       from: Deno.env.get("SMTP_FROM")!,
-      to: recipientEmail,
+      to: senderEmail,
       subject: `🎁 ${safeSubjectName} ti ha regalato un abbonamento Gemello AGI – Piano ${safeSubjectPlan}`,
       html: htmlBody,
     });

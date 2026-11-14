@@ -72,7 +72,7 @@ const Gift = () => {
       if (error) throw error;
 
       setSent(true);
-      toast.success(`Regalo inviato a ${email}! 🎁`);
+      toast.success(`Regalo pronto! Controlla la tua email e inoltrala a ${email} 🎁`);
     } catch (err: any) {
       toast.error(err.message || "Errore nell'invio del regalo");
     } finally {
@@ -92,9 +92,9 @@ const Gift = () => {
               <div className="mx-auto w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
                 <Check className="h-8 w-8 text-primary" />
               </div>
-              <h2 className="text-2xl font-bold">Regalo inviato! 🎁</h2>
+              <h2 className="text-2xl font-bold">Regalo pronto! 🎁</h2>
               <p className="text-muted-foreground">
-                Abbiamo inviato l'email a <strong>{email}</strong> con le istruzioni per attivare il piano regalo.
+                Ti abbiamo mandato l'email del regalo: inoltrala a <strong>{email}</strong> per fargli attivare il piano.
               </p>
               <div className="flex flex-col gap-2 pt-4">
                 <Button onClick={() => { setSent(false); setEmail(""); }} variant="outline">

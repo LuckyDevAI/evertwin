@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { requireEntitlement } from "../entitlement";
 
 function supabaseForUser(ctx: ToolContext) {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
@@ -22,6 +23,8 @@ export default defineTool({
   handler: async ({ title, content, story_date }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const sb = supabaseForUser(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb
       .from("stories")
       .insert({ user_id: ctx.getUserId(), title, content, story_date: story_date ?? null })

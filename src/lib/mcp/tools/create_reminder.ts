@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { requireEntitlement } from "../entitlement";
 
 function supabaseForUser(ctx: ToolContext) {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
@@ -27,6 +28,8 @@ export default defineTool({
       return { content: [{ type: "text", text: "Invalid remind_at datetime" }], isError: true };
     }
     const sb = supabaseForUser(ctx);
+    const denied = await requireEntitlement(sb, ctx.getUserId());
+    if (denied) return denied;
     const { data, error } = await sb
       .from("reminders")
       .insert({
