@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [x] Chiarire quale connettore scegliere per VoiceStudio: nessuna voce del menu Lovable collega la sintesi alle chiamate dell’app
+- [ ] Collegare VoiceStudio alla voce del gemello per Telfy e promemoria (attende «CREA» e verifica di VoiceStudio installato con voce personale sul PC di Luca; il servizio vocale mobile documentato si arresta quando VoiceStudio passa in secondo piano)
 - [x] Integrare il modello Piper personale ricevuto, protetto per l’account, con cache offline e prova di sintesi reale nel browser
 - [ ] Verificare la voce Piper personale su iPhone reale (richiede pubblicazione e telefono di Luca)
 - [x] Accesso Apple: ritorno completato su ogni pagina prima delle vecchie sessioni; 16 test superati e Home/profilo autenticati verificati su desktop e formato iPhone, inclusa riapertura
