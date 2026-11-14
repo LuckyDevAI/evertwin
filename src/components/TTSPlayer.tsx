@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Download, Volume2 } from 'lucide-react';
 import PersonalPiperVoicePanel from '@/components/PersonalPiperVoicePanel';
+import VoiceStudioLocalPanel from '@/components/VoiceStudioLocalPanel';
 
 const TTSPlayer = () => {
   const { speak, isModelLoaded, isLoading, isSpeaking, loadModel, error } = useTextToSpeech();
@@ -51,6 +52,7 @@ const TTSPlayer = () => {
 
       {error && <p className="text-xs text-destructive">{error}</p>}
       <PersonalPiperVoicePanel text={text} />
+      <VoiceStudioLocalPanel text={text} />
     </div>
   );
 };
