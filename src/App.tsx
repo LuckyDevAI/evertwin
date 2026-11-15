@@ -1,3 +1,4 @@
+import { LOCALIZED_LANGS } from "@/lib/localeRoutes";
 import { lazy, Suspense, useState, useCallback, useEffect, Component, ReactNode } from "react"; // force rebuild
 import { Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
@@ -25,7 +26,6 @@ import { isNativeApp } from "./hooks/useIsNativeApp";
 
 const Index = lazy(() => import("./pages/Index"));
 const LocalizedPage = lazy(() => import("./pages/LocalizedPage"));
-const LocalizedIndex = lazy(() => import("./pages/LocalizedIndex"));
 const Home = lazy(() => import("./pages/Home"));
 const HeirViewer = lazy(() => import("./pages/HeirViewer"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -199,20 +199,18 @@ const AppInner = () => {
 
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/", "/it", "/en", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info", "/delete-account", "/i-miei-dati"];
+const PUBLIC_ROUTES = ["/", ...LOCALIZED_LANGS.map((l) => `/${l}`), "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info", "/delete-account", "/i-miei-dati"];
 
 const AnimatedRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
-      <Route path="/it" element={<PublicRoute><LocalizedIndex lang="it" /></PublicRoute>} />
-      <Route path="/en" element={<PublicRoute><LocalizedIndex lang="en" /></PublicRoute>} />
-      <Route path="/it/plans" element={<PublicRoute><LocalizedPage lang="it" suffix="/plans"><Plans /></LocalizedPage></PublicRoute>} />
-      <Route path="/it/faq" element={<PublicRoute><LocalizedPage lang="it" suffix="/faq"><FAQ /></LocalizedPage></PublicRoute>} />
-      <Route path="/it/privacy" element={<PublicRoute><LocalizedPage lang="it" suffix="/privacy"><PrivacyEula /></LocalizedPage></PublicRoute>} />
-      <Route path="/en/plans" element={<PublicRoute><LocalizedPage lang="en" suffix="/plans"><Plans /></LocalizedPage></PublicRoute>} />
-      <Route path="/en/faq" element={<PublicRoute><LocalizedPage lang="en" suffix="/faq"><FAQ /></LocalizedPage></PublicRoute>} />
-      <Route path="/en/privacy" element={<PublicRoute><LocalizedPage lang="en" suffix="/privacy"><PrivacyEula /></LocalizedPage></PublicRoute>} />
+      {LOCALIZED_LANGS.flatMap((l) => [
+        <Route key={l} path={`/${l}`} element={<PublicRoute><LocalizedPage lang={l} suffix="/"><Index /></LocalizedPage></PublicRoute>} />,
+        <Route key={`${l}-plans`} path={`/${l}/plans`} element={<PublicRoute><LocalizedPage lang={l} suffix="/plans"><Plans /></LocalizedPage></PublicRoute>} />,
+        <Route key={`${l}-faq`} path={`/${l}/faq`} element={<PublicRoute><LocalizedPage lang={l} suffix="/faq"><FAQ /></LocalizedPage></PublicRoute>} />,
+        <Route key={`${l}-privacy`} path={`/${l}/privacy`} element={<PublicRoute><LocalizedPage lang={l} suffix="/privacy"><PrivacyEula /></LocalizedPage></PublicRoute>} />,
+      ])}
       <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/home" element={<LegalGuard><Home /></LegalGuard>} />
       <Route path="/viewer" element={<PublicRoute><HeirViewer /></PublicRoute>} />

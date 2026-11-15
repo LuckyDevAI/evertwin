@@ -7,18 +7,18 @@ describe("localized routes", () => {
     expect(localizedPath("en", "plans")).toBe("/en/plans");
   });
   it("emits reciprocal hreflang with x-default on English", () => {
-    expect(hreflangAlternates()).toEqual([
-      { hreflang: "it", href: "https://gemellodigitale.io/it/" },
-      { hreflang: "en", href: "https://gemellodigitale.io/en/" },
-      { hreflang: "x-default", href: "https://gemellodigitale.io/en/" },
-    ]);
+    const alts = hreflangAlternates();
+    expect(alts).toHaveLength(13);
+    expect(alts[0]).toEqual({ hreflang: "it", href: "https://gemellodigitale.io/it/" });
+    expect(alts.find((a) => a.hreflang === "de")?.href).toBe("https://gemellodigitale.io/de/");
+    expect(alts.at(-1)).toEqual({ hreflang: "x-default", href: "https://gemellodigitale.io/en/" });
   });
 });
 
 import { LOCALIZED_PAGES } from "@/lib/localizedPages";
 describe("localized sections", () => {
-  it("covers plans, faq and privacy in Italian and English", () => {
-    expect(LOCALIZED_PAGES.map((p) => p.suffix)).toEqual(["/plans", "/faq", "/privacy"]);
-    for (const p of LOCALIZED_PAGES) { expect(p.seo.it.title).toBeTruthy(); expect(p.seo.en.title).toBeTruthy(); }
+  it("covers home, plans, faq and privacy in all 12 languages", () => {
+    expect(LOCALIZED_PAGES.map((p) => p.suffix)).toEqual(["/", "/plans", "/faq", "/privacy"]);
+    for (const p of LOCALIZED_PAGES) expect(Object.keys(p.seo)).toHaveLength(12);
   });
 });
