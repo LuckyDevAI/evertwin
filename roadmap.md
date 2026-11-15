@@ -1,4 +1,8 @@
 # Roadmap Capacitor
+- [x] Spesa Smart: ricerca per nome o marca con apertura delle schede prodotto
+- [x] Spesa Smart: archivio prodotti consultabile senza internet, separato per account
+- [x] Spesa Smart: preferenze alimentari sincronizzate e avvisi basati sui dati disponibili
+- [x] Spesa Smart: 32 controlli superati; ricerca reale, riapertura offline e sincronizzazione preferenze verificati con account autenticato e formati desktop/telefono
 - [x] Chiarire quale connettore scegliere per VoiceStudio: nessuna voce del menu Lovable collega la sintesi alle chiamate dell’app
 - [ ] Collegare VoiceStudio alla voce del gemello per Telfy e promemoria (attende «CREA» e verifica di VoiceStudio installato con voce personale sul PC di Luca; il servizio vocale mobile documentato si arresta quando VoiceStudio passa in secondo piano)
 - [x] Integrare il modello Piper personale ricevuto, protetto per l’account, con cache offline e prova di sintesi reale nel browser

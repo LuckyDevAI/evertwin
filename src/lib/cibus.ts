@@ -14,6 +14,12 @@ export interface CibusProduct {
   alcohol: string | null;
   categories: string;
   origin: string;
+  ingredients?: string;
+  allergens?: string[];
+  traces?: string[];
+  ingredientAnalysis?: string[];
+  labelTags?: string[];
+  categoryTags?: string[];
 }
 
 const NUTRI: Record<string, number> = { a: 100, b: 80, c: 55, d: 30, e: 10 };
@@ -28,11 +34,12 @@ export function detectAlcohol(categories: string[], alcohol100g: number | null) 
   return { isWine, isAlcohol };
 }
 
-export async function fetchProduct(ean: string): Promise<CibusProduct | null> {
+export async function fetchProduct(ean: string, signal?: AbortSignal): Promise<CibusProduct | null> {
   const res = await fetch(
-    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json?fields=product_name,product_name_it,brands,image_front_small_url,image_url,nutriscore_grade,additives_tags,labels_tags,categories_tags,nutriments,origins,manufacturing_places`,
+    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json?fields=product_name,product_name_it,brands,image_front_small_url,image_url,nutriscore_grade,additives_tags,labels_tags,categories_tags,nutriments,origins,manufacturing_places,ingredients_text_it,ingredients_text,allergens_tags,traces_tags,ingredients_analysis_tags`,
+    { signal: signal ?? AbortSignal.timeout(12000) },
   );
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error("Catalogo non disponibile");
   const j = await res.json();
   if (j.status !== 1 || !j.product) return null;
   const p = j.product;
@@ -62,6 +69,12 @@ export async function fetchProduct(ean: string): Promise<CibusProduct | null> {
     alcohol: alc !== null ? `${alc}% vol` : null,
     categories: cats.slice(0, 12).map((c) => c.replace(/^\w+:/, "")).join(", "),
     origin: [p.origins, p.manufacturing_places].filter(Boolean).join(", "),
+    ingredients: p.ingredients_text_it || p.ingredients_text || "",
+    allergens: Array.isArray(p.allergens_tags) ? p.allergens_tags : [],
+    traces: Array.isArray(p.traces_tags) ? p.traces_tags : [],
+    ingredientAnalysis: Array.isArray(p.ingredients_analysis_tags) ? p.ingredients_analysis_tags : [],
+    labelTags: labels,
+    categoryTags: cats,
   };
 }
 
@@ -96,7 +109,7 @@ export interface ProductHit { code: string; name: string; brand: string; imageUr
 export async function searchProducts(query: string, category?: string): Promise<ProductHit[]> {
   const { supabase } = await import("@/integrations/supabase/client");
   const { data, error } = await supabase.functions.invoke("cibus-search", { body: { q: query.trim(), category: category || "" } });
-  if (error || !data?.hits) return [];
+  if (error || !Array.isArray(data?.hits)) throw new Error("Ricerca non disponibile");
   return data.hits as ProductHit[];
 }
 
