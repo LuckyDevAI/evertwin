@@ -148,6 +148,7 @@ const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoStartVoice, setAutoStartVoice] = useState(false);
+  const [selectedUpcoming, setSelectedUpcoming] = useState<string | null>(null);
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const [tabRowMap, setTabRowMap] = useState<Record<number, number>>({});
   useReminderNotifications();
@@ -182,6 +183,7 @@ const Home = () => {
     // Chiude subito la funzione: niente pannello con «Chiudi» che resta aperto.
     setNativeFullscreen(false);
     setActiveTab(null);
+    setSelectedUpcoming(null);
     const next = new URLSearchParams(searchParams);
     next.delete("tab");
     next.delete("game");
@@ -245,6 +247,7 @@ const Home = () => {
     const goHome = () => {
       setNativeFullscreen(false);
       setActiveTab(null);
+      setSelectedUpcoming(null);
       setAutoStartVoice(false);
       const next = new URLSearchParams(searchParams);
       next.delete("tab");
@@ -1053,6 +1056,85 @@ const Home = () => {
 
         {/* Tab content is rendered inside FunctionsShowcase via renderContent prop — no duplicate render here */}
 
+        {/* Funzioni in arrivo */}
+        <details className="border-t border-border/50 pt-3">
+          <summary className="font-semibold mb-2 cursor-pointer list-none flex items-center gap-1 font-sans text-primary" style={{fontSize: '1.5rem'}}>
+            Funzioni in arrivo
+            <ChevronDown className="h-8 w-8 transition-transform duration-300 [details[open]>&]:rotate-180 text-primary" />
+          </summary>
+          <div className="flex flex-wrap gap-1 sm:gap-2 opacity-50 mt-2">
+            {[
+              { icon: "🌳", label: "Albero genealogico" },
+              { icon: "📸", label: "Album condiviso" },
+              { icon: "🐾", label: "Animali domestici" },
+              { icon: "🎧", label: "Audiolibri" },
+              { icon: "🏠", label: "Casa smart" },
+              { icon: "🍕", label: "Cibi preferiti" },
+              { icon: "🧬", label: "Clone" },
+              { icon: "🧠", label: "Diario privato" },
+              { icon: "📖", label: "Diario pubblico" },
+              { icon: "🎬", label: "Film preferiti" },
+              { icon: "🎓", label: "Formazione" },
+              { icon: "💼", label: "CV ATS Lavoro" },
+              { icon: "📧", label: "Lettere future" },
+              { icon: "📚", label: "Libri" },
+              { icon: "📍", label: "Luoghi del cuore" },
+              { icon: "🎥", label: "Mio Film" },
+              { icon: "📺", label: "Mia Serie" },
+              { icon: "🍳", label: "Ricette di famiglia" },
+              { icon: "🎂", label: "Ricorrenze" },
+              { icon: "📺", label: "Serie preferite" },
+              { icon: "🏋️", label: "Sport" },
+              { icon: "📊", label: "Statistiche" },
+              { icon: "📜", label: "Testamento digitale" },
+              { icon: "✈️", label: "Viaggi" },
+              { icon: "🖨️", label: "3D Print" },
+            ].map(({ icon, label }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setSelectedUpcoming(selectedUpcoming === label ? null : label)}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-full border transition-all duration-200 select-none ${
+                  selectedUpcoming === label 
+                    ? "bg-primary/10 border-primary/30 text-primary opacity-100" 
+                    : "bg-transparent border-primary/15 text-primary/50 hover:text-primary/70 hover:border-primary/25"
+                }`}
+              >
+                {icon} {label}
+              </button>
+            ))}
+          </div>
+          {selectedUpcoming && (
+            <div className="mt-3 p-4 rounded-xl border border-primary/20 bg-primary/5 text-center space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+              <p className="text-lg font-semibold text-foreground">
+                {(() => { const item = [
+                  { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
+                  { icon: "🖨️", label: "3D Print" }, { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧬", label: "Clone" }, { icon: "🧠", label: "Diario privato" },
+                  { icon: "📖", label: "Diario pubblico" }, { icon: "🎬", label: "Film preferiti" },
+                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "CV ATS Lavoro" }, { icon: "📧", label: "Lettere future" },
+                  { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
+                  { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "World Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
+                  { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
+                  { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" },
+                  { icon: "✈️", label: "Viaggi" },
+                ].find(i => i.label === selectedUpcoming); return item ? `${item.icon} ${item.label}` : selectedUpcoming; })()}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Nuova funzione in arrivo.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                La troverai nelle funzioni quando sarà attiva.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedUpcoming(null)}
+                className="mt-2 text-xs text-primary hover:underline"
+              >
+                Chiudi
+              </button>
+            </div>
+          )}
+        </details>
       </div>
       <AppFooter />
       </div>

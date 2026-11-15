@@ -74,34 +74,6 @@ const labelToTab: Record<string, string> = {
   "Tema": "theme",
 };
 
-const upcomingFunctions: Fn[] = [
-  { icon: <TreePine className="h-6 w-6" />, label: "Albero genealogico" },
-  { icon: <Images className="h-6 w-6" />, label: "Album condiviso" },
-  { icon: <PawPrint className="h-6 w-6" />, label: "Animali domestici" },
-  { icon: <Headphones className="h-6 w-6" />, label: "Audiolibri" },
-  { icon: <Home className="h-6 w-6" />, label: "Casa smart" },
-  { icon: <UtensilsCrossed className="h-6 w-6" />, label: "Cibi preferiti" },
-  { icon: <Copy className="h-6 w-6" />, label: "Clone" },
-  { icon: <NotebookPen className="h-6 w-6" />, label: "Diario privato" },
-  { icon: <Newspaper className="h-6 w-6" />, label: "Diario pubblico" },
-  { icon: <Film className="h-6 w-6" />, label: "Film preferiti" },
-  { icon: <GraduationCap className="h-6 w-6" />, label: "Formazione" },
-  { icon: <FileText className="h-6 w-6" />, label: "CV ATS Lavoro" },
-  { icon: <Mail className="h-6 w-6" />, label: "Lettere future" },
-  { icon: <Library className="h-6 w-6" />, label: "Libri" },
-  { icon: <MapPin className="h-6 w-6" />, label: "Luoghi del cuore" },
-  { icon: <Clapperboard className="h-6 w-6" />, label: "Mio Film" },
-  { icon: <Tv className="h-6 w-6" />, label: "Mia Serie" },
-  { icon: <UtensilsCrossed className="h-6 w-6" />, label: "Ricette di famiglia" },
-  { icon: <CalendarHeart className="h-6 w-6" />, label: "Ricorrenze" },
-  { icon: <Heart className="h-6 w-6" />, label: "Serie preferite" },
-  { icon: <BarChart3 className="h-6 w-6" />, label: "Statistiche" },
-  { icon: <FileText className="h-6 w-6" />, label: "Testamento digitale" },
-  { icon: <Briefcase className="h-6 w-6" />, label: "Twins For Business" },
-  { icon: <Plane className="h-6 w-6" />, label: "Viaggi" },
-  { icon: <Printer className="h-6 w-6" />, label: "3D Print" },
-];
-
 type Category = {
   id: string;
   title: string;
@@ -204,14 +176,6 @@ const categories: Category[] = [
       { icon: <Rocket className="h-6 w-6" />, label: "Avi e Prole" },
       { icon: <Palette className="h-6 w-6" />, label: "Tema" },
     ],
-  },
-  {
-    id: "in-arrivo",
-    title: "In arrivo",
-    icon: <Rocket className="h-4 w-4" />,
-    gradient: "from-slate-600 to-slate-800",
-    shadow: "shadow-slate-900/20",
-    items: upcomingFunctions,
   },
 ];
 
@@ -485,23 +449,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     });
   };
 
-
-  // ------- Upcoming collapse (localStorage) -------
-  const [isUpcomingCollapsed, setIsUpcomingCollapsed] = useState(() => {
-    try {
-      const raw = localStorage.getItem("functionsUpcomingCollapsed");
-      return raw ? JSON.parse(raw) : false;
-    } catch {
-      return false;
-    }
-  });
-  const toggleUpcoming = () => {
-    setIsUpcomingCollapsed(prev => {
-      const next = !prev;
-      try { localStorage.setItem("functionsUpcomingCollapsed", JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
-  };
 
   // ------- Catalogo completo: chiuso di default -------
   const [catalogOpen, setCatalogOpen] = useState(() => {
@@ -802,37 +749,18 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
             )}
 
             {filteredCategories.map(cat => {
-              const isUpcoming = cat.id === "in-arrivo";
               return (
                 <div key={cat.id}>
-                  <div
-                    className={cn(
-                      "flex items-center gap-2 mb-3 select-none",
-                      isUpcoming && "cursor-pointer hover:opacity-80 transition-opacity"
-                    )}
-                    onClick={isUpcoming ? toggleUpcoming : undefined}
-                    role={isUpcoming ? "button" : undefined}
-                    aria-expanded={isUpcoming ? !isUpcomingCollapsed : undefined}
-                    aria-label={isUpcoming ? (isUpcomingCollapsed ? "Espandi In arrivo" : "Collassa In arrivo") : undefined}
-                  >
+                  <div className="flex items-center gap-2 mb-3 select-none">
                     <span className="text-primary">{cat.icon}</span>
                     <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                       {cat.title}
                     </h3>
-                    {isUpcoming && (
-                      <span className="text-primary">
-                        {isUpcomingCollapsed ? (
-                          <ChevronDown className="h-4 w-4" />
-                        ) : (
-                          <ChevronUp className="h-4 w-4" />
-                        )}
-                      </span>
-                    )}
                     <div className="h-px bg-primary/20 flex-1" />
                     <span className="text-[10px] text-muted-foreground">{cat.items.length}</span>
                   </div>
 
-                  {(!isUpcoming || !isUpcomingCollapsed) && (
+                  {(
                     <>
                       <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-x-3 sm:gap-y-4">
                         {cat.items.map((fn) => {
@@ -928,10 +856,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
 
 
-
-                                  {isUpcoming && (
-                                    <span className="absolute -bottom-1 right-0 bg-background/90 text-[7px] font-bold text-muted-foreground px-1 rounded">SOON</span>
-                                  )}
 
                                   {/* Tooltip descrizione */}
                                   <span
