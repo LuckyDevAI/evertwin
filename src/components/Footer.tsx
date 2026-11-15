@@ -56,6 +56,7 @@ const Footer = () => {
               <li><a href="/faq" className="hover:text-foreground transition-colors">Domande frequenti</a></li>
               <li><a href="/gift" className="hover:text-foreground transition-colors">Regala un abbonamento</a></li>
               <li><a href="/sitemap" className="hover:text-foreground transition-colors">Mappa del sito</a></li>
+              <li><a href="/it/" hrefLang="it" lang="it" className="hover:text-foreground transition-colors">Italiano</a> · <a href="/en/" hrefLang="en" lang="en" className="hover:text-foreground transition-colors">English</a></li>
               <li><a href="/contact" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
             </ul>
           </div>
