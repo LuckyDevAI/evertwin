@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { useLocaleSeo } from "@/lib/localeSeoContext";
 import { hreflangAlternates, OG_LOCALE, type LocalizedLang } from "@/lib/localeRoutes";
 
 interface SEOHeadProps {
@@ -31,6 +32,14 @@ const SEOHead = ({
   lang,
   localizedSuffix = "/",
 }: SEOHeadProps) => {
+  const loc = useLocaleSeo();
+  if (loc) {
+    lang = loc.lang;
+    localizedSuffix = loc.suffix;
+    path = `/${loc.lang}${loc.suffix}`;
+    if (loc.title) title = loc.title;
+    if (loc.description) description = loc.description;
+  }
   const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
   const canonicalUrl = `${BASE_URL}${path}`;
 

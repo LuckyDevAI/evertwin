@@ -24,6 +24,7 @@ import AIConsentDialog from "./components/AIConsentDialog";
 import { isNativeApp } from "./hooks/useIsNativeApp";
 
 const Index = lazy(() => import("./pages/Index"));
+const LocalizedPage = lazy(() => import("./pages/LocalizedPage"));
 const LocalizedIndex = lazy(() => import("./pages/LocalizedIndex"));
 const Home = lazy(() => import("./pages/Home"));
 const HeirViewer = lazy(() => import("./pages/HeirViewer"));
@@ -206,6 +207,12 @@ const AnimatedRoutes = () => {
       <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
       <Route path="/it" element={<PublicRoute><LocalizedIndex lang="it" /></PublicRoute>} />
       <Route path="/en" element={<PublicRoute><LocalizedIndex lang="en" /></PublicRoute>} />
+      <Route path="/it/plans" element={<PublicRoute><LocalizedPage lang="it" suffix="/plans"><Plans /></LocalizedPage></PublicRoute>} />
+      <Route path="/it/faq" element={<PublicRoute><LocalizedPage lang="it" suffix="/faq"><FAQ /></LocalizedPage></PublicRoute>} />
+      <Route path="/it/privacy" element={<PublicRoute><LocalizedPage lang="it" suffix="/privacy"><PrivacyEula /></LocalizedPage></PublicRoute>} />
+      <Route path="/en/plans" element={<PublicRoute><LocalizedPage lang="en" suffix="/plans"><Plans /></LocalizedPage></PublicRoute>} />
+      <Route path="/en/faq" element={<PublicRoute><LocalizedPage lang="en" suffix="/faq"><FAQ /></LocalizedPage></PublicRoute>} />
+      <Route path="/en/privacy" element={<PublicRoute><LocalizedPage lang="en" suffix="/privacy"><PrivacyEula /></LocalizedPage></PublicRoute>} />
       <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/home" element={<LegalGuard><Home /></LegalGuard>} />
       <Route path="/viewer" element={<PublicRoute><HeirViewer /></PublicRoute>} />

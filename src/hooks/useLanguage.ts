@@ -94,6 +94,8 @@ export function useLanguage() {
 
   // Update SEO meta tags based on language and domain
   useEffect(() => {
+    // Localized pages (/it/, /en/) own their head tags via SEOHead.
+    if (/^\/(it|en)(\/|$)/.test(window.location.pathname)) return;
     const host = window.location.hostname.toLowerCase();
     const isEvertwin = host === 'evertwin.ai' || host === 'www.evertwin.ai';
 

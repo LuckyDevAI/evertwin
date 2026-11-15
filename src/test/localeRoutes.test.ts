@@ -14,3 +14,11 @@ describe("localized routes", () => {
     ]);
   });
 });
+
+import { LOCALIZED_PAGES } from "@/lib/localizedPages";
+describe("localized sections", () => {
+  it("covers plans, faq and privacy in Italian and English", () => {
+    expect(LOCALIZED_PAGES.map((p) => p.suffix)).toEqual(["/plans", "/faq", "/privacy"]);
+    for (const p of LOCALIZED_PAGES) { expect(p.seo.it.title).toBeTruthy(); expect(p.seo.en.title).toBeTruthy(); }
+  });
+});
