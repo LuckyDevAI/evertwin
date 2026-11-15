@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { hreflangAlternates, OG_LOCALE, type LocalizedLang } from "@/lib/localeRoutes";
 
 interface SEOHeadProps {
   title?: string;
@@ -7,6 +8,10 @@ interface SEOHeadProps {
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
+  /** Localized page language: adds reciprocal hreflang links and og:locale. */
+  lang?: LocalizedLang;
+  /** Path after the language prefix used for hreflang (default "/"). */
+  localizedSuffix?: string;
 }
 
 const SITE_NAME = "Gemello AGI";
@@ -23,6 +28,8 @@ const SEOHead = ({
   ogImage = DEFAULT_OG_IMAGE,
   noindex = false,
   jsonLd,
+  lang,
+  localizedSuffix = "/",
 }: SEOHeadProps) => {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
   const canonicalUrl = `${BASE_URL}${path}`;
@@ -32,6 +39,10 @@ const SEOHead = ({
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonicalUrl} />
+      {lang && hreflangAlternates(localizedSuffix).map((a) => (
+        <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={a.href} />
+      ))}
+      {lang && <html lang={lang} />}
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Open Graph */}
@@ -41,7 +52,7 @@ const SEOHead = ({
       <meta property="og:image" content={ogImage} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content="website" />
-      <meta property="og:locale" content="it_IT" />
+      <meta property="og:locale" content={lang ? OG_LOCALE[lang] : "it_IT"} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

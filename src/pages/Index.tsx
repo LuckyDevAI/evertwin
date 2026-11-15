@@ -1,3 +1,4 @@
+import type { LocalizedLang } from "@/lib/localeRoutes";
 import SEOHead from "@/components/SEOHead";
 import AuthForm from "@/components/AuthForm";
 import GoldBrandTitle from "@/components/GoldBrandTitle";
@@ -17,7 +18,7 @@ import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 const ImmortalityScene = lazy(() => import("@/components/ImmortalityScene"));
 
-const Index = () => {
+const Index = ({ lang }: { lang?: LocalizedLang } = {}) => {
   const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
 
@@ -97,7 +98,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      <SEOHead path="/" />
+      <SEOHead
+        path={lang ? `/${lang}/` : "/"}
+        lang={lang}
+        {...(lang === "en" ? { title: "Your Digital Twin Forever", description: "Gemello AGI: your intelligent digital twin. Archive memories, clone your voice and leave an eternal digital legacy for future generations." } : {})}
+      />
       <StarfieldBackground />
       <div className="fixed inset-0 z-0 opacity-80 pointer-events-none">
         <Suspense fallback={null}>

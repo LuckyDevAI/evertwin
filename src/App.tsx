@@ -24,6 +24,7 @@ import AIConsentDialog from "./components/AIConsentDialog";
 import { isNativeApp } from "./hooks/useIsNativeApp";
 
 const Index = lazy(() => import("./pages/Index"));
+const LocalizedIndex = lazy(() => import("./pages/LocalizedIndex"));
 const Home = lazy(() => import("./pages/Home"));
 const HeirViewer = lazy(() => import("./pages/HeirViewer"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -197,12 +198,14 @@ const AppInner = () => {
 
 
 /** Routes that should never show onboarding/splash overlays */
-const PUBLIC_ROUTES = ["/", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info", "/delete-account", "/i-miei-dati"];
+const PUBLIC_ROUTES = ["/", "/it", "/en", "/explore", "/plans", "/gift", "/faq", "/contact", "/privacy-eula", "/privacy", "/privacy-terms", "/privacy-policy", "/eula", "/sitemap", "/install", "/store", "/download", "/login", "/csae-policy", "/reset-password", "/viewer", "/admin-check", "/ios-iap-info", "/delete-account", "/i-miei-dati"];
 
 const AnimatedRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
+      <Route path="/it" element={<PublicRoute><LocalizedIndex lang="it" /></PublicRoute>} />
+      <Route path="/en" element={<PublicRoute><LocalizedIndex lang="en" /></PublicRoute>} />
       <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/home" element={<LegalGuard><Home /></LegalGuard>} />
       <Route path="/viewer" element={<PublicRoute><HeirViewer /></PublicRoute>} />
