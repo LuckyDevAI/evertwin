@@ -33,6 +33,7 @@
 
 - Capacitor selects the iOS identity only with CAPACITOR_PLATFORM=ios; the default Android appId and existing upload keystore stay unchanged so each store update preserves its app identity.
 - Native shell detection goes through src/lib/nativePlatform (capacitor | wtn | web); Capacitor branches are added beside WTN ones so the live WTN app keeps working during migration.
+- Return Capacitor plugin proxies only inside plain wrapper objects from asynchronous loaders; Promise assimilation otherwise calls a nonexistent native `then` method and hangs callers.
 - Keep Apple domain association files identical at the root and .well-known paths, authorize only the verified iOS identity, and exclude OAuth return paths from Universal Links; Android signing identity and browser sign-in must remain unaffected.
 - Keep iOS CocoaPods projects and OneSignal service extensions committed with explicit entitlements and shared schemes; manual GitHub builds select Xcode and separate per-target signing from simulator checks so no local Mac or WTN rebuild is required.
 - Serialize every generated OneSignal XCFramework copy by its shared destination in the CocoaPods post-integrate hook, with bounded lock waits and failure propagation; app and notification-extension pod targets otherwise race over framework and dSYM staging. Keep GitHub simulator and archive builds single-job as additional containment.
@@ -40,4 +41,5 @@
 - Apple signing material lives only in protected GitHub release secrets and ephemeral runner storage; restrict upload to the default branch and clean up even on failure to avoid exposing keys or publishing untested changes.
 - VoiceStudio is an optional local engine reached only at 127.0.0.1:3900; release data comes from the GitHub API with a static fallback and downloads are hidden on iOS native.
 - Spesa Smart keeps a bounded account-scoped IndexedDB product archive and account-scoped pending preference writes; catalog evidence yields declared/conflict/unknown results rather than inferring dietary suitability from absent data.
+- Keep the Spesa Smart camera mounted in the upper 30% of a bounded scan workspace and scroll results independently below; product changes must never restart or displace continuous scanning.
 - Localized public pages live under /<lang>/ with hreflang from src/lib/localeRoutes; its base URL changes only at the planned primary-domain switch so canonicals never target a redirecting host.

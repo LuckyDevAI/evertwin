@@ -379,7 +379,7 @@ function CibusContent({ userId }: { userId: string }) {
   const categoryFilters = <div className="flex flex-wrap gap-2" aria-label="Categorie prodotti">{CATEGORIES.map((c) => <Button key={c.tag} type="button" variant={category === c.tag ? "default" : "outline"} size="sm" className="min-h-11" aria-pressed={category === c.tag} onClick={() => setCategory((x) => x === c.tag ? null : c.tag)}>{c.label}</Button>)}</div>;
 
   return (
-    <div className="space-y-5 max-w-lg mx-auto">
+    <div className="space-y-3 max-w-lg mx-auto">
       <div>
         <h2 className="text-2xl font-bold">Spesa Smart</h2>
       </div>
@@ -387,7 +387,7 @@ function CibusContent({ userId }: { userId: string }) {
       {!online && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><WifiOff className="h-5 w-5 shrink-0" />Senza internet · prodotti salvati disponibili, spesa in sola lettura</p>}
       {cacheError && <p className="text-sm text-destructive" role="status">Archivio sul dispositivo non disponibile. I nuovi prodotti potrebbero non essere salvati.</p>}
 
-      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+      <div className="grid grid-cols-5 gap-1">
         {tabs.map((t) => (
           <Button key={t.id} aria-pressed={tab === t.id} variant={tab === t.id ? "default" : "outline"} className="h-12 min-w-0 px-1 flex-col gap-0 text-xs" onClick={() => { setTab(t.id); setCategory(null); setHits([]); }}>
             {t.icon}{t.label}
@@ -409,19 +409,23 @@ function CibusContent({ userId }: { userId: string }) {
       </section>}
 
       {tab === "scan" && (
-        <>
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
-            <Input className="min-w-0" aria-label="Codice a barre" inputMode="numeric" placeholder="Scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
-            <Button type="submit" variant="secondary" aria-label="Cerca codice a barre"><Search className="h-5 w-5" /></Button>
-          </form>
-          {loading && <div className="flex justify-center py-6"><Loader2 className="h-8 w-8 animate-spin" /></div>}
+        <section aria-label="Scanner prodotti" className="grid h-[min(70dvh,48rem)] grid-rows-[minmax(0,3fr)_minmax(0,7fr)] overflow-hidden">
+          <div className="min-h-0 pb-2">
+            <BarcodeScanner compact onScanSuccess={lookup} />
+          </div>
+          <section aria-label="Risultato scansione" className="min-h-0 overflow-y-auto overscroll-contain scrollbar-hide space-y-3" key={visibleProduct?.ean ?? "empty"}>
+          {loading && <div className="flex justify-center py-6" role="status" aria-label="Ricerca prodotto in corso"><Loader2 className="h-8 w-8 animate-spin" /></div>}
           {notFound && <p className="text-center text-muted-foreground">Prodotto non trovato. Riprova o controlla il codice.</p>}
           {productSource && <p className="flex items-start gap-2 text-sm text-muted-foreground" role="status"><HardDrive className="h-5 w-5 shrink-0" />{productSource}</p>}
           {visibleProduct && (visibleProduct.isAlcohol
             ? <WineCard product={visibleProduct} selected={prefs.selected} online={online} onAdd={() => addToList(`${visibleProduct.name}${visibleProduct.brand ? ` (${visibleProduct.brand})` : ""}`)} />
             : <ProductCard product={visibleProduct} selected={prefs.selected} online={online} onAdd={() => addToList(`${visibleProduct.name}${visibleProduct.brand ? ` (${visibleProduct.brand})` : ""}`)} />)}
-          <BarcodeScanner onScanSuccess={lookup} />
-        </>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
+            <Input className="min-w-0 h-11" aria-label="Codice a barre" inputMode="numeric" placeholder="Scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
+            <Button type="submit" variant="secondary" className="h-11" aria-label="Cerca codice a barre"><Search className="h-5 w-5" /></Button>
+          </form>
+          </section>
+        </section>
       )}
 
       {tab === "history" && (

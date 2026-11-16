@@ -9,13 +9,15 @@ import { isCapacitorNative, getCapacitorPlatform } from "@/lib/nativePlatform";
 /** Capacitor: native Credential Manager / Keychain via capacitor-webauthn. */
 async function capPlugin() {
   const { Webauthn } = await import("capacitor-webauthn");
-  return Webauthn;
+  // Never resolve a Promise with the Capacitor proxy: its `then` property
+  // becomes an unsupported native method and leaves credential calls pending.
+  return { plugin: Webauthn };
 }
 const browserSupportsWebAuthn = (): boolean => isCapacitorNative() || webSupportsWebAuthn();
 const startRegistration = async ({ optionsJSON }: { optionsJSON: any }) =>
-  isCapacitorNative() ? (await capPlugin()).startRegistration(optionsJSON) as any : webStartRegistration({ optionsJSON });
+  isCapacitorNative() ? (await capPlugin()).plugin.startRegistration(optionsJSON) as any : webStartRegistration({ optionsJSON });
 const startAuthentication = async ({ optionsJSON }: { optionsJSON: any }) =>
-  isCapacitorNative() ? (await capPlugin()).startAuthentication(optionsJSON) as any : webStartAuthentication({ optionsJSON });
+  isCapacitorNative() ? (await capPlugin()).plugin.startAuthentication(optionsJSON) as any : webStartAuthentication({ optionsJSON });
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
@@ -47,7 +49,7 @@ export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
       let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
         const result = await Promise.race([
-          capPlugin().then(plugin => plugin.isWebAuthnAvailable()),
+          capPlugin().then(({ plugin }) => plugin.isWebAuthnAvailable()),
           new Promise<never>((_, reject) => {
             timeout = setTimeout(() => reject(new Error("Native passkey check timed out")), 2500);
           }),

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 
 interface Props {
   onScanSuccess: (code: string) => void;
+  compact?: boolean;
 }
 
 type Caps = MediaTrackCapabilities & { zoom?: { min: number; max: number }; torch?: boolean; focusMode?: string[] };
 
 /** Scanner continuo stile Yuka: resta acceso e legge un prodotto dopo l'altro. */
-export function BarcodeScanner({ onScanSuccess }: Props) {
+export function BarcodeScanner({ onScanSuccess, compact = false }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const cbRef = useRef(onScanSuccess);
@@ -23,6 +24,8 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
   const [torch, setTorch] = useState(false);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
     let controls: IScannerControls | null = null;
     let cancelled = false;
     let last = "", lastAt = 0;
@@ -40,7 +43,7 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
             advanced: [{ focusMode: "continuous" }],
           },
         },
-        videoRef.current!,
+        video,
         (result) => {
           if (!result) return;
           const code = result.getText();
@@ -89,11 +92,11 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-5 text-center space-y-3">
-        <Camera className="h-10 w-10 mx-auto text-muted-foreground" />
+      <div className={compact ? "h-full overflow-y-auto scrollbar-hide rounded-lg border border-border bg-card p-3 text-center space-y-2" : "rounded-2xl border border-border bg-card p-5 text-center space-y-3"}>
+        <Camera className={compact ? "h-6 w-6 mx-auto text-muted-foreground" : "h-10 w-10 mx-auto text-muted-foreground"} />
         <p className="text-sm">{error}</p>
-        <p className="text-xs text-muted-foreground">Se il telefono non chiede nulla, attiva la fotocamera nelle impostazioni dell'app.</p>
-        <Button className="w-full h-12" onClick={() => setAttempt((a) => a + 1)}>Attiva fotocamera</Button>
+        {!compact && <p className="text-xs text-muted-foreground">Se il telefono non chiede nulla, attiva la fotocamera nelle impostazioni dell'app.</p>}
+        <Button className="w-full h-12" onClick={() => { setError(null); setAttempt((a) => a + 1); }}>Attiva fotocamera</Button>
       </div>
     );
   }
@@ -101,15 +104,15 @@ export function BarcodeScanner({ onScanSuccess }: Props) {
   const zooms = zoomRange ? [1, 2, 3].filter((z) => z >= zoomRange.min && z <= zoomRange.max) : [];
 
   return (
-    <div className="space-y-3 w-full max-w-sm mx-auto">
-      <div className="relative w-full rounded-2xl overflow-hidden bg-muted aspect-[4/3]">
-        <video ref={videoRef} className="w-full h-full object-cover" muted playsInline autoPlay />
+    <div className={compact ? "relative h-full w-full" : "space-y-3 w-full max-w-sm mx-auto"}>
+      <div className={compact ? "relative h-full w-full rounded-lg overflow-hidden bg-muted" : "relative w-full rounded-2xl overflow-hidden bg-muted aspect-[4/3]"}>
+        <video ref={videoRef} aria-label="Fotocamera scanner" className="w-full h-full object-cover" muted playsInline autoPlay />
         <div className="pointer-events-none absolute inset-x-10 top-1/4 bottom-1/4 rounded-xl border-2 border-primary/80" />
         <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 bg-primary animate-pulse" />
       </div>
-      <p className="text-xs text-center text-muted-foreground">Inquadra un prodotto dopo l'altro: lo scanner resta sempre acceso.</p>
+      {!compact && <p className="text-xs text-center text-muted-foreground">Inquadra un prodotto dopo l'altro: lo scanner resta sempre acceso.</p>}
       {(zooms.length > 1 || hasTorch) && (
-        <div className="flex justify-center gap-2">
+        <div className={compact ? "absolute inset-x-0 bottom-2 flex justify-center gap-2" : "flex justify-center gap-2"}>
           {zooms.map((z) => (
             <Button key={z} size="sm" variant={Math.round(zoom) === z ? "default" : "outline"} className="h-11 min-w-14" onClick={() => applyZoom(z)}>
               <ZoomIn className="h-4 w-4 mr-1" />{z}x

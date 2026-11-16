@@ -3,11 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   capacitor: vi.fn(), platform: vi.fn(), pluginAvailable: vi.fn(),
   native: vi.fn(), browser: vi.fn(), available: vi.fn(),
+  thenLookup: vi.fn(() => { throw new Error('"Webauthn.then()" is not implemented on ios'); }),
 }));
 vi.mock("@capacitor/core", () => ({ Capacitor: { isPluginAvailable: mocks.pluginAvailable } }));
 vi.mock("@/lib/nativePlatform", () => ({ isCapacitorNative: mocks.capacitor, getCapacitorPlatform: mocks.platform }));
 vi.mock("@simplewebauthn/browser", () => ({ browserSupportsWebAuthn: mocks.browser, startRegistration: vi.fn(), startAuthentication: vi.fn() }));
-vi.mock("capacitor-webauthn", () => ({ Webauthn: { isWebAuthnAvailable: mocks.available } }));
+vi.mock("capacitor-webauthn", () => ({ Webauthn: new Proxy({ isWebAuthnAvailable: mocks.available }, {
+  get(target, key, receiver) {
+    if (key === "then") return mocks.thenLookup();
+    return Reflect.get(target, key, receiver);
+  },
+}) }));
 vi.mock("@/lib/nativePasskey", () => ({ hasNativePasskeySupport: mocks.native, nativeRegisterPasskey: vi.fn(), nativeAuthenticatePasskey: vi.fn(), getNativeDeviceLabel: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
@@ -24,6 +30,12 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("Native passkey availability", () => {
+  it.each(["ios", "android"])("checks %s availability without resolving the native proxy as a Promise", async platform => {
+    mocks.platform.mockReturnValue(platform);
+    expect(await isPlatformAuthenticatorAvailable()).toBe(true);
+    expect(mocks.available).toHaveBeenCalledTimes(1);
+    expect(mocks.thenLookup).not.toHaveBeenCalled();
+  });
   it("keeps activation available on iOS when the registered native plugin probe rejects once", async () => {
     mocks.available.mockRejectedValueOnce(new Error("Native bridge temporarily unavailable"));
     expect(await isPlatformAuthenticatorAvailable()).toBe(true);

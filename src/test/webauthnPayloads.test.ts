@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), session: vi.fn(), registration: vi.fn(), authentication: vi.fn(), nativeRegistration: vi.fn(), nativeAuthentication: vi.fn(), native: vi.fn(), capacitor: vi.fn() }));
+const proxyMocks = vi.hoisted(() => ({ thenLookup: vi.fn(() => { throw new Error('"Webauthn.then()" is not implemented on ios'); }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: mocks.session }, functions: { invoke: mocks.invoke } } }));
 vi.mock("@simplewebauthn/browser", () => ({ browserSupportsWebAuthn: () => true, startRegistration: mocks.registration, startAuthentication: mocks.authentication }));
 vi.mock("@/lib/nativePlatform", () => ({ isCapacitorNative: mocks.capacitor }));
-vi.mock("capacitor-webauthn", () => ({ Webauthn: { startRegistration: mocks.registration, startAuthentication: mocks.authentication } }));
+vi.mock("capacitor-webauthn", () => ({ Webauthn: new Proxy({ startRegistration: mocks.registration, startAuthentication: mocks.authentication }, {
+  get(target, key, receiver) {
+    if (key === "then") return proxyMocks.thenLookup();
+    return Reflect.get(target, key, receiver);
+  },
+}) }));
 vi.mock("@/lib/nativePasskey", () => ({ hasNativePasskeySupport: mocks.native, nativeRegisterPasskey: mocks.nativeRegistration, nativeAuthenticatePasskey: mocks.nativeAuthentication, getNativeDeviceLabel: () => "iCloud" }));
 import { registerBiometric, authenticateWithBiometric } from "@/lib/webauthn";
 
@@ -29,13 +35,17 @@ describe("WebAuthn verified payloads", () => {
     mocks.capacitor.mockReturnValue(capacitor);
     await registerBiometric();
     expect(mocks.invoke).toHaveBeenLastCalledWith("webauthn-register", expect.objectContaining({ body: expect.objectContaining({ action: "verify-registration", attestation: registration }) }));
+    expect(proxyMocks.thenLookup).not.toHaveBeenCalled();
   });
-  it("sends the full assertion for sign-in instead of only the credential id", async () => {
+  it.each([false, true])("sends the full assertion for browser/Capacitor sign-in (native=%s)", async capacitor => {
+    mocks.capacitor.mockReturnValue(capacitor);
     const fetchMock = vi.fn().mockResolvedValueOnce({ json: async () => ({ challenge: "challenge", allowCredentials: ["credential"] }) })
       .mockResolvedValueOnce({ json: async () => ({ actionLink: "https://example.test/signed-in" }) });
     vi.stubGlobal("fetch", fetchMock);
     await authenticateWithBiometric("test@example.test");
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).assertion).toEqual(assertion);
+    expect(mocks.authentication).toHaveBeenCalledTimes(1);
+    expect(proxyMocks.thenLookup).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
   it("rejects activation without a signed-in session", async () => {
