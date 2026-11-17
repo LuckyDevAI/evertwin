@@ -168,42 +168,56 @@ async function speakOnDevice(text: string, handlers?: TwinSpeakOptions): Promise
   }
 }
 
+/** Piper (personale e base) in standby: resta nel codice, non viene usato. */
+export const PIPER_STANDBY = true;
+
+function speakFallback(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult> | TwinSpeakResult {
+  return PIPER_STANDBY ? speakWithDeviceVoice(text, handlers) : speakOnDevice(text, handlers);
+}
+
+async function speakWithModal(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult | null> {
+  let objectUrl: string | null = null;
+  try {
+    const { blob, cloned } = await modalSpeech(text);
+    objectUrl = URL.createObjectURL(blob);
+    const audio = new Audio(objectUrl);
+    const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+    audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
+    audio.onerror = () => { cleanup(); handlers?.onError?.(); };
+    await audio.play();
+    return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'modal' };
+  } catch (error) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    console.warn('Modal non disponibile:', error);
+    return null;
+  }
+}
+
 export async function speakWithTwinVoice(
   text: string,
   handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) return speakOnDevice(text, handlers);
+  if (!session?.access_token) return speakFallback(text, handlers);
 
-  // Prima scelta: voce Piper personale salvata sul dispositivo (istantanea, gratuita, offline).
-  const personal = await speakWithPersonalPiper(text, handlers);
-  if (personal) return personal;
+  // Prima scelta: Modal F5-TTS con il campione vocale dell'account.
+  if (isOpenVoiceEnabled(voiceConfig)) {
+    const modal = await speakWithModal(text, handlers);
+    if (modal) return modal;
+  }
 
-  // Poi: ElevenLabs (voce clonata dell'account).
+  // Piper personale solo se non in standby.
+  if (!PIPER_STANDBY) {
+    const personal = await speakWithPersonalPiper(text, handlers);
+    if (personal) return personal;
+  }
+
   if (ELEVENLABS_TTS_ENABLED) {
     const result = await speakWithElevenLabs(text, session, handlers);
     if (result) return result;
   }
 
-  // Seconda scelta: Modal F5-TTS, solo se attivato nella configurazione.
-  if (isOpenVoiceEnabled(voiceConfig)) {
-    let objectUrl: string | null = null;
-    try {
-      const { blob, cloned } = await modalSpeech(text);
-      objectUrl = URL.createObjectURL(blob);
-      const audio = new Audio(objectUrl);
-      const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
-      audio.onended = () => { cleanup(); handlers?.onEnded?.(); };
-      audio.onerror = () => { cleanup(); handlers?.onError?.(); };
-      await audio.play();
-      return { audio, objectUrl, usedClonedVoice: cloned, usedDeviceVoice: false, provider: 'modal' };
-    } catch (error) {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      console.warn('Modal non disponibile:', error);
-    }
-  }
-
-  return speakOnDevice(text, handlers);
+  return speakFallback(text, handlers);
 }
 
 async function speakWithElevenLabs(
