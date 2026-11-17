@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { OPENROUTER_VOICE_PREF, pcmToWav, speechChunks } from '../../supabase/functions/_shared/openrouter-speech';
+import { OPENROUTER_VOICE_PREF, mp3Join, speechChunks } from '../../supabase/functions/_shared/openrouter-speech';
 
 export async function openRouterVoiceEnabled(userId: string): Promise<boolean> {
   const { data, error } = await supabase.from('user_preferences').select('value').eq('user_id', userId).eq('key', OPENROUTER_VOICE_PREF).maybeSingle();
@@ -28,5 +28,5 @@ export async function generateOpenRouterVoice(text: string, mode: 'trial' | 'tel
     if (!part.byteLength) throw new Error('OpenRouter non ha prodotto audio');
     parts.push(part);
   }
-  return pcmToWav(parts);
+  return mp3Join(parts);
 }

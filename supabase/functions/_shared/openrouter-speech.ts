@@ -1,5 +1,4 @@
-export const OPENROUTER_VOICE_MODEL = 'google/gemini-3.8-flash-lite-tts';
-export const OPENROUTER_VOICE = 'Orus';
+export const OPENROUTER_VOICE_MODEL = 'fish-audio/s2.1-pro-free:free';
 export const OPENROUTER_VOICE_PREF = 'telfy_openrouter_voice';
 export const OPENROUTER_VOICE_BLOCK = 'telfy_openrouter_block';
 export const SPEECH_CHUNK_POINTS = 1200;
@@ -27,8 +26,7 @@ export function speechChunks(text: string): string[] {
 
 export function openRouterSpeechBody(text: string) {
   return {
-    model: OPENROUTER_VOICE_MODEL, input: text, voice: OPENROUTER_VOICE,
-    response_format: 'pcm', instructions: 'Read naturally and warmly in the language of the text. Do not add any words.',
+    model: OPENROUTER_VOICE_MODEL, input: text, response_format: 'mp3',
   };
 }
 
@@ -46,4 +44,9 @@ export function pcmToWav(parts: ArrayBuffer[]): Blob {
   let offset = 44;
   for (const part of parts) { new Uint8Array(wav, offset, part.byteLength).set(new Uint8Array(part)); offset += part.byteLength; }
   return new Blob([wav], { type: 'audio/wav' });
+}
+
+export function mp3Join(parts: ArrayBuffer[]): Blob {
+  if (!parts.length || parts.some(part => !part.byteLength)) throw new Error('Audio non valido');
+  return new Blob(parts, { type: 'audio/mpeg' });
 }

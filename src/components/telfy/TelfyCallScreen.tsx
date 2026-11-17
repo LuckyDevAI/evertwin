@@ -55,7 +55,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
       if(!chunk || !mounted.current || generation.current!==ownGeneration){if(mounted.current&&generation.current===ownGeneration)setReading(false);return;}
       const result=await speakWithTwinVoice(chunk,{context:'telfy',onEnded:()=>{if(mounted.current&&generation.current===ownGeneration)void play(index+1);},onError:()=>{if(mounted.current&&generation.current===ownGeneration){setReading(false);setVoice(en?'Audio unavailable':'Audio non disponibile');}}});
       if(!mounted.current || generation.current!==ownGeneration){result.audio?.pause();if(result.objectUrl)URL.revokeObjectURL(result.objectUrl);stopDeviceVoice();return;}
-      speech.current=result; setVoice(result.provider==='openrouter'?'OpenRouter · Gemini Flash Lite · Orus':result.provider==='modal'?(result.usedClonedVoice?(en?'Your cloned voice · Modal':'La tua voce clonata · Modal'):(en?'Digital twin voice · Modal':'Voce del gemello · Modal')):result.usedClonedVoice?(en?'Your cloned voice':'La tua voce clonata'):result.usedDeviceVoice?(en?'Device voice':'Voce del dispositivo'):(en?'Digital twin voice':'Voce del gemello'));
+      speech.current=result; setVoice(result.provider==='openrouter'?'OpenRouter · Fish Audio (gratuita)':result.provider==='modal'?(result.usedClonedVoice?(en?'Your cloned voice · Modal':'La tua voce clonata · Modal'):(en?'Digital twin voice · Modal':'Voce del gemello · Modal')):result.usedClonedVoice?(en?'Your cloned voice':'La tua voce clonata'):result.usedDeviceVoice?(en?'Device voice':'Voce del dispositivo'):(en?'Digital twin voice':'Voce del gemello'));
     };
     await play(0);
   }

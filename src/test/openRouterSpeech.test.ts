@@ -9,7 +9,7 @@ const deps = {
 const request = (body: unknown = { text: 'Ciao!', mode: 'trial' }, token = true) => new Request('https://fixture.invalid', { method: 'POST', headers: token ? { Authorization: 'Bearer fixture' } : {}, body: JSON.stringify(body) });
 beforeEach(() => {
   vi.resetAllMocks(); deps.authenticate.mockResolvedValue('user'); deps.readBlock.mockResolvedValue(false);
-  deps.fetch.mockResolvedValue(new Response(new Uint8Array([0, 0, 1, 0]), { headers: { 'Content-Type': 'audio/pcm' } }));
+  deps.fetch.mockResolvedValue(new Response(new Uint8Array([0, 0, 1, 0]), { headers: { 'Content-Type': 'audio/mpeg' } }));
 });
 describe('Prova voce protetta OpenRouter', () => {
   it('richiede una sessione prima di usare la chiave', async () => {
@@ -43,7 +43,7 @@ describe('Prova voce protetta OpenRouter', () => {
     const response = await createSpeechHandler(deps)(request());
     expect(response.status).toBe(200);
     expect(JSON.parse(deps.fetch.mock.calls[0][1].body)).toEqual(openRouterSpeechBody('Ciao!'));
-    expect(openRouterSpeechBody('Ciao!')).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Orus', response_format: 'pcm', input: 'Ciao!' });
+    expect(openRouterSpeechBody('Ciao!')).toMatchObject({ model: 'fish-audio/s2.1-pro-free:free', response_format: 'mp3', input: 'Ciao!' });
   });
   it('registra il rifiuto permanente senza ripetere richieste o esporre il corpo del fornitore', async () => {
     deps.fetch.mockResolvedValue(new Response('private provider response', { status: 403 }));

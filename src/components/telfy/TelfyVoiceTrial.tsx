@@ -39,7 +39,7 @@ export default function TelfyVoiceTrial({ userId, en }: { userId: string; en: bo
   }
   return <section className="space-y-4 border-t border-border pt-5" aria-label={en ? 'OpenRouter voice trial' : 'Prova voce OpenRouter'}>
     <h3 className="font-display text-xl font-bold">{en ? 'OpenRouter voice · trial' : 'Voce OpenRouter · prova'}</h3>
-    <p className="text-sm text-muted-foreground">Gemini Flash Lite · Orus · {en ? 'Standard voice, not your clone' : 'Voce standard, non la tua clonata'}</p>
+    <p className="text-sm text-muted-foreground">Fish Audio · {en ? 'Free' : 'Gratuita'} · {en ? 'Standard voice, not your clone' : 'Voce standard, non la tua clonata'}</p>
     <Button variant="outline" className="h-12 w-full" disabled={busy || !loaded} onClick={() => void listen()}>
       {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Headphones className="mr-2 h-4 w-4"/>}{en ? 'Generate listening sample' : 'Genera prova d’ascolto'}
     </Button>

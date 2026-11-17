@@ -52,9 +52,9 @@ export function createSpeechHandler(deps: Dependencies) {
         return json(response.status, response.status === 401 ? 'OpenRouter rifiuta l’accesso alla sintesi vocale: verifica che la chiave consenta richieste ai modelli' : response.status === 402 ? 'Saldo OpenRouter insufficiente' : response.status === 403 ? 'Accesso OpenRouter negato' : response.status === 404 ? 'Voce OpenRouter non disponibile' : `OpenRouter non ha generato l’audio (${response.status})`);
       }
       const type = response.headers.get('Content-Type') ?? '';
-      if (!response.body || !/audio\/(pcm|l16)/i.test(type)) { await response.body?.cancel(); return json(502, 'Formato audio OpenRouter non valido'); }
+      if (!response.body || !/audio\/(mpeg|mp3)|octet-stream/i.test(type)) { await response.body?.cancel(); return json(502, 'Formato audio OpenRouter non valido'); }
       if (mode === 'trial') await deps.clearBlock(userId);
-      return new Response(response.body, { headers: { ...deps.cors, 'Content-Type': 'audio/pcm', 'Cache-Control': 'no-store' } });
+      return new Response(response.body, { headers: { ...deps.cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
     } catch { return json(502, 'Prova vocale non riuscita'); }
   };
 }
