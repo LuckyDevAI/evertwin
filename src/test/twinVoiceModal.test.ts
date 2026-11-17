@@ -42,20 +42,15 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-describe('Voce del gemello — Modal prima, Piper in standby', () => {
+describe('Voce del gemello — ElevenLabs prima, Modal e Piper in standby', () => {
   it('Piper è in standby', () => { expect(PIPER_STANDBY).toBe(true); });
-  it('usa Modal come prima scelta e non Piper', async () => {
-    const r = await speakWithTwinVoice('Ciao gemello.', { context: 'telfy' });
-    expect(r.provider).toBe('modal');
-    expect(mocks.fetch.mock.calls[0][0]).toContain('openvoice-tts');
-    expect(mocks.personal).not.toHaveBeenCalled();
-  });
-  it('se Modal fallisce passa a ElevenLabs, senza Piper', async () => {
+  it('usa subito ElevenLabs senza chiamare Modal', async () => {
     mocks.fetch.mockReset();
-    mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ error: 'x' }), { status: 500 }));
     mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
-    const r = await speakWithTwinVoice('Ciao gemello.');
+    const r = await speakWithTwinVoice('Ciao gemello.', { context: 'telfy' });
     expect(r.provider).toBe('elevenlabs');
+    expect(mocks.fetch.mock.calls[0][0]).toContain('speak-reminder');
+    expect(mocks.fetch.mock.calls.some(c => String(c[0]).includes('openvoice-tts'))).toBe(false);
     expect(mocks.personal).not.toHaveBeenCalled();
   });
   it('se tutto fallisce usa la voce di sistema, non Piper', async () => {

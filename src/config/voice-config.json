@@ -53,7 +53,7 @@
       "maxTextLength": 300
     },
     "openSourceConnector": {
-      "enabled": true,
+      "enabled": false,
       "maxTextLength": 800
     }
   },
