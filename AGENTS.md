@@ -43,3 +43,4 @@
 - Spesa Smart keeps a bounded account-scoped IndexedDB product archive and account-scoped pending preference writes; catalog evidence yields declared/conflict/unknown results rather than inferring dietary suitability from absent data.
 - Keep the Spesa Smart camera mounted in the upper 30% of a bounded scan workspace and scroll results independently below; product changes must never restart or displace continuous scanning.
 - Localized public pages live under /<lang>/ with hreflang from src/lib/localeRoutes; its base URL changes only at the planned primary-domain switch so canonicals never target a redirecting host.
+- Android ships via Capacitor with the original WTN applicationId and a manual GitHub workflow; target SDK follows Capacitor variables.gradle and the upload keystore lives only in protected GitHub secrets.
