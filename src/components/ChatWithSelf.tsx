@@ -344,6 +344,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
           const chunk = chunks[i];
           const played = await new Promise<boolean>((resolve) => {
             speakWithTwinVoice(chunk, {
+              context: 'self',
               onEnded: () => resolve(true),
               onError: () => resolve(false),
               // La chat ha già il proprio ripiego: evita due voci sovrapposte.

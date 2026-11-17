@@ -63,7 +63,8 @@ export interface TwinSpeakResult {
 }
 
 export interface TwinSpeakOptions {
-  context?: 'telfy';
+  /** 'telfy' and 'self' keep ElevenLabs; other callers may use the OpenRouter trial. */
+  context?: 'telfy' | 'self';
   onEnded?: () => void;
   onError?: () => void;
   /**
@@ -201,15 +202,15 @@ export async function speakWithTwinVoice(
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) return speakFallback(text, handlers);
 
-  // Isolated, account opt-in Telfy experiment; never changes other twin callers.
-  if (handlers?.context === 'telfy' && await openRouterVoiceEnabled(session.user.id)) {
+  // Account opt-in OpenRouter trial for every caller except Telfy and chat with self.
+  if (!handlers?.context && await openRouterVoiceEnabled(session.user.id)) {
     let objectUrl: string | null = null;
     try {
-      objectUrl = URL.createObjectURL(await generateOpenRouterVoice(text, 'telfy'));
+      objectUrl = URL.createObjectURL(await generateOpenRouterVoice(text, 'general'));
       const audio = new Audio(objectUrl);
       const url = objectUrl;
-      audio.onended = () => { URL.revokeObjectURL(url); handlers.onEnded?.(); };
-      audio.onerror = () => { URL.revokeObjectURL(url); handlers.onError?.(); };
+      audio.onended = () => { URL.revokeObjectURL(url); handlers?.onEnded?.(); };
+      audio.onerror = () => { URL.revokeObjectURL(url); handlers?.onError?.(); };
       await audio.play();
       return { audio, objectUrl, usedClonedVoice: false, usedDeviceVoice: false, provider: 'openrouter' };
     } catch {
@@ -255,7 +256,7 @@ async function speakWithElevenLabs(
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ text, userId: session.user.id, context: handlers?.context }),
+        body: JSON.stringify({ text, userId: session.user.id, context: handlers?.context === 'telfy' ? 'telfy' : undefined }),
       },
     );
     if (!response.ok) throw new Error(`Errore generazione audio: ${response.status}`);

@@ -62,19 +62,20 @@ describe('Voce del gemello — ElevenLabs prima, Modal e Piper in standby', () =
     expect(r.provider).toBe('device');
     expect(mocks.deviceSpeak).toHaveBeenCalled();
   });
-  it('OpenRouter richiede la scelta dell’account e si applica solo a Telfy', async () => {
+  it('OpenRouter richiede la scelta dell’account e esclude Telfy e Parla con te stesso', async () => {
     mocks.openRouterEnabled.mockResolvedValue(true);
     mocks.openRouterSpeech.mockResolvedValue(new Blob(['wav']));
-    expect((await speakWithTwinVoice('Avviso', { context: 'telfy' })).provider).toBe('openrouter');
-    expect(mocks.openRouterSpeech).toHaveBeenCalledWith('Avviso', 'telfy');
-    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
-    expect((await speakWithTwinVoice('Saluto')).provider).toBe('elevenlabs');
+    expect((await speakWithTwinVoice('Avviso')).provider).toBe('openrouter');
+    expect(mocks.openRouterSpeech).toHaveBeenCalledWith('Avviso', 'general');
+    mocks.fetch.mockImplementation(async () => new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
+    expect((await speakWithTwinVoice('Avviso', { context: 'telfy' })).provider).toBe('elevenlabs');
+    expect((await speakWithTwinVoice('Ciao', { context: 'self' })).provider).toBe('elevenlabs');
     expect(mocks.openRouterSpeech).toHaveBeenCalledTimes(1);
   });
   it('un rifiuto OpenRouter non avvia richieste ElevenLabs o una ripetizione a pagamento', async () => {
     mocks.openRouterEnabled.mockResolvedValue(true);
     mocks.openRouterSpeech.mockRejectedValue(new Error('Accesso negato'));
-    expect((await speakWithTwinVoice('Avviso', { context: 'telfy' })).provider).toBe('device');
+    expect((await speakWithTwinVoice('Avviso')).provider).toBe('device');
     expect(mocks.openRouterSpeech).toHaveBeenCalledTimes(1);
     expect(mocks.fetch).not.toHaveBeenCalled();
   });

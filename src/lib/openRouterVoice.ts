@@ -11,7 +11,7 @@ export async function setOpenRouterVoiceEnabled(userId: string, enabled: boolean
   if (error) throw new Error('Impostazione vocale non salvata');
 }
 
-export async function generateOpenRouterVoice(text: string, mode: 'trial' | 'telfy'): Promise<Blob> {
+export async function generateOpenRouterVoice(text: string, mode: 'trial' | 'general'): Promise<Blob> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) throw new Error('Accesso richiesto');
   const parts: ArrayBuffer[] = [];

@@ -37,9 +37,9 @@ export function createSpeechHandler(deps: Dependencies) {
         const safeType = ['unauthorized', 'lovable_api_key_not_registered', 'project_not_authorized', 'workspace_not_authorized'].includes(type) ? type : 'connection_access_failed';
         return json(check.status, safeType);
       }
-      if ((mode !== 'trial' && mode !== 'telfy') || !validReminderSpeech(text, 'telfy') || Array.from(text).length > SPEECH_CHUNK_POINTS) return json(400, 'Testo non valido');
+      if ((mode === 'trial' ? !validReminderSpeech(text, 'telfy') : mode === 'general' ? !validReminderSpeech(text, undefined) : true) || Array.from(text).length > SPEECH_CHUNK_POINTS) return json(400, 'Testo non valido');
       // Only a new explicit listening trial may check restored provider access.
-      if (mode === 'telfy' && await deps.readBlock(userId)) return json(403, 'OpenRouter in pausa: verifica l’accesso con una nuova prova d’ascolto');
+      if (mode === 'general' && await deps.readBlock(userId)) return json(403, 'OpenRouter in pausa: verifica l’accesso con una nuova prova d’ascolto');
       if (!deps.apiKey || !deps.connectionKey) return json(503, 'OpenRouter non configurato');
       const response = await deps.fetch('https://connector-gateway.lovable.dev/udc_openrouter/api/v1/audio/speech', {
         method: 'POST', headers: { Authorization: `Bearer ${deps.apiKey}`, 'X-Connection-Api-Key': deps.connectionKey, 'Content-Type': 'application/json' },

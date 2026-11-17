@@ -55,7 +55,7 @@ describe('Prova voce protetta OpenRouter', () => {
   });
   it('le chiamate non riprovano un accesso bloccato', async () => {
     deps.readBlock.mockResolvedValue(true);
-    expect((await createSpeechHandler(deps)(request({ text: 'Avviso', mode: 'telfy' }))).status).toBe(403);
+    expect((await createSpeechHandler(deps)(request({ text: 'Avviso', mode: 'general' }))).status).toBe(403);
     expect(deps.fetch).not.toHaveBeenCalled();
     expect(deps.readBlock).toHaveBeenCalledWith('user');
   });
