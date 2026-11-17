@@ -21,6 +21,7 @@ import { telfyWordCount, validTelfyText } from '../../supabase/functions/_shared
 import TelfyCatalogStatus from '@/components/telfy/TelfyCatalogStatus';
 import { TELFY_PREALERT_TIMEOUT_MS } from '@/lib/telfyRinging';
 import TelfyAlertSettings from '@/components/telfy/TelfyAlertSettings';
+import TelfyVoiceTrial from '@/components/telfy/TelfyVoiceTrial';
 import { readTelfyAlertPreferences, validTelfyAlertPreferences, telfyLeadLabel } from '../../supabase/functions/_shared/telfy-alerts';
 
 export default function Telfy(){
@@ -100,6 +101,7 @@ export default function Telfy(){
       <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-vibration" className="flex items-center gap-2"><Vibrate className="h-4 w-4"/>{en?'Vibration':'Vibrazione'}</Label><Switch id="telfy-vibration" checked={draft.vibration_enabled} onCheckedChange={vibration_enabled=>setDraft({...draft,vibration_enabled})}/></div>
     </section>
     <TelfyAlertSettings value={readTelfyAlertPreferences(draft.alert_preferences)} onChange={alert_preferences=>setDraft({...draft,alert_preferences})} en={en}/>
+    {userId&&<TelfyVoiceTrial key={userId} userId={userId} en={en}/>}
     <Button variant="outline" className="h-12 w-full" onClick={()=>void enablePush()}><Bell className="mr-2 h-4 w-4"/>{en?'Allow Telfy notifications':'Consenti notifiche Telfy'}</Button>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Button className="h-12" disabled={busy} onClick={()=>void save()}>{busy?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<Save className="mr-2 h-4 w-4"/>}{en?'Save':'Salva'}</Button><Button variant="outline" className="h-12" disabled={testBusy} onClick={()=>void test()}><PhoneCall className="mr-2 h-4 w-4"/>{en?'Try a call':'Prova una chiamata'}</Button></div>
     <Button variant="outline" className="h-12 w-full" disabled={testBusy} onClick={()=>void testPrealert()}><PhoneMissed className="mr-2 h-4 w-4"/>{en?'Try a prealert':'Prova un preavviso'}</Button>

@@ -4,6 +4,7 @@ import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(), listProfiles: vi.fn(), pull: vi.fn(), play: vi.fn(),
   createUrl: vi.fn(), revokeUrl: vi.fn(), fetch: vi.fn(), deviceSpeak: vi.fn(), personal: vi.fn(),
+  openRouterEnabled: vi.fn(), openRouterSpeech: vi.fn(),
 }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSession: mocks.getSession } } }));
 vi.mock('@/utils/voiceProfileStore', () => ({ listProfiles: mocks.listProfiles }));
@@ -11,6 +12,7 @@ vi.mock('@/lib/voiceProfileSync', () => ({ pullVoiceProfiles: mocks.pull }));
 vi.mock('@/utils/voiceTransformer', () => ({ applyVoiceProfileToBuffer: vi.fn(), audioBufferToWav: () => new Blob(['combined'], { type: 'audio/wav' }) }));
 // These tests cover the cloud chain that runs when on-device speech is unavailable.
 vi.mock('@/lib/personalPiperVoice', () => ({ synthesizePersonalVoice: mocks.personal }));
+vi.mock('@/lib/openRouterVoice', () => ({ openRouterVoiceEnabled: mocks.openRouterEnabled, generateOpenRouterVoice: mocks.openRouterSpeech }));
 vi.mock('@/lib/onDeviceVoice', () => ({ synthesizeOnDevice: () => Promise.reject(new Error('on-device off')) }));
 import { speakWithTwinVoice, PIPER_STANDBY } from '@/lib/twinVoice';
 
@@ -29,6 +31,7 @@ class FakeContext {
 }
 beforeEach(() => {
   vi.clearAllMocks(); audios.length = 0;
+  mocks.openRouterEnabled.mockResolvedValue(false);
   mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'test-session', user: { id: 'test-user' } } } });
   mocks.fetch.mockImplementation(async () => new Response(new Blob(['wav'], { type: 'audio/wav' }), { headers: { 'X-Voice-Cloned': 'true' } }));
   mocks.play.mockResolvedValue(undefined);
@@ -58,5 +61,21 @@ describe('Voce del gemello — ElevenLabs prima, Modal e Piper in standby', () =
     const r = await speakWithTwinVoice('Ciao gemello.');
     expect(r.provider).toBe('device');
     expect(mocks.deviceSpeak).toHaveBeenCalled();
+  });
+  it('OpenRouter richiede la scelta dell’account e si applica solo a Telfy', async () => {
+    mocks.openRouterEnabled.mockResolvedValue(true);
+    mocks.openRouterSpeech.mockResolvedValue(new Blob(['wav']));
+    expect((await speakWithTwinVoice('Avviso', { context: 'telfy' })).provider).toBe('openrouter');
+    expect(mocks.openRouterSpeech).toHaveBeenCalledWith('Avviso', 'telfy');
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));
+    expect((await speakWithTwinVoice('Saluto')).provider).toBe('elevenlabs');
+    expect(mocks.openRouterSpeech).toHaveBeenCalledTimes(1);
+  });
+  it('un rifiuto OpenRouter non avvia richieste ElevenLabs o una ripetizione a pagamento', async () => {
+    mocks.openRouterEnabled.mockResolvedValue(true);
+    mocks.openRouterSpeech.mockRejectedValue(new Error('Accesso negato'));
+    expect((await speakWithTwinVoice('Avviso', { context: 'telfy' })).provider).toBe('device');
+    expect(mocks.openRouterSpeech).toHaveBeenCalledTimes(1);
+    expect(mocks.fetch).not.toHaveBeenCalled();
   });
 });

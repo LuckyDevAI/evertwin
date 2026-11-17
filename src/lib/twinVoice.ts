@@ -14,6 +14,7 @@ import { pullVoiceProfiles } from '@/lib/voiceProfileSync';
 import { isOpenVoiceEnabled, synthesizeWithOpenVoice } from '@/lib/openVoice';
 import { synthesizeOnDevice } from '@/lib/onDeviceVoice';
 import { synthesizePersonalVoice } from '@/lib/personalPiperVoice';
+import { generateOpenRouterVoice, openRouterVoiceEnabled } from '@/lib/openRouterVoice';
 import voiceConfig from '@/config/voice-config.json';
 import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions/_shared/voice-provider-policy';
 
@@ -58,7 +59,7 @@ export interface TwinSpeakResult {
   usedClonedVoice: boolean;
   /** true quando l'audio è prodotto dalla sintesi vocale del dispositivo. */
   usedDeviceVoice: boolean;
-  provider?: 'ondevice' | 'modal' | 'elevenlabs' | 'device';
+  provider?: 'ondevice' | 'modal' | 'elevenlabs' | 'device' | 'openrouter';
 }
 
 export interface TwinSpeakOptions {
@@ -199,6 +200,24 @@ export async function speakWithTwinVoice(
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) return speakFallback(text, handlers);
+
+  // Isolated, account opt-in Telfy experiment; never changes other twin callers.
+  if (handlers?.context === 'telfy' && await openRouterVoiceEnabled(session.user.id)) {
+    let objectUrl: string | null = null;
+    try {
+      objectUrl = URL.createObjectURL(await generateOpenRouterVoice(text, 'telfy'));
+      const audio = new Audio(objectUrl);
+      const url = objectUrl;
+      audio.onended = () => { URL.revokeObjectURL(url); handlers.onEnded?.(); };
+      audio.onerror = () => { URL.revokeObjectURL(url); handlers.onError?.(); };
+      await audio.play();
+      return { audio, objectUrl, usedClonedVoice: false, usedDeviceVoice: false, provider: 'openrouter' };
+    } catch {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      // Do not retry, switch billed providers or lose the reminder on a denial.
+      return speakWithDeviceVoice(text, handlers);
+    }
+  }
 
   // Prima scelta: Modal F5-TTS con il campione vocale dell'account.
   if (isOpenVoiceEnabled(voiceConfig)) {
