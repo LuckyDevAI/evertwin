@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [ ] Preparare OpenRouter come voce alternativa per Telfy, con prova d’ascolto e ElevenLabs preservato
+- [ ] Collegare la chiave OpenRouter tramite scheda sicura e verificare una sintesi reale
 - [x] Monitoraggio: corretto il blocco passkey del proxy nativo; disponibilità, registrazione e accesso verificati senza chiamare il metodo then su iOS/Android simulati
 - [x] Monitoraggio: scanner Spesa Smart stabile sopra il prodotto, spazio scansione 30/70; scansioni reali consecutive e rilettura cronologia verificate con account autenticato su telefono, computer e finestra utente
 - [x] Spesa Smart: ricerca per nome o marca con apertura delle schede prodotto
