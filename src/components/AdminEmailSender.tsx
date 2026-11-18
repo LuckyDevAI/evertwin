@@ -52,7 +52,7 @@ const EMAIL_TEMPLATES = [
     body: `<div style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;margin:0;">
   <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
     <div style="margin-bottom:24px;">
-      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+      <img src="https://gemellodigitale.io/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
     <h1 style="color:rgb(5,255,3);font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🆕 Nuova Funzione Disponibile!</h1>
     <p style="font-size:18px;color:#e2e8f0;margin:12px 0 16px 0;">
@@ -92,7 +92,7 @@ const EMAIL_TEMPLATES = [
     body: `<div style="font-family:'Roboto Condensed',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px 20px;text-align:center;margin:0;">
   <div style="max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-radius:20px;padding:40px 32px;border:1px solid rgba(3,5,255,0.25);box-shadow:0 0 40px rgba(3,5,255,0.1),0 0 80px rgba(255,5,3,0.05);">
     <div style="margin-bottom:24px;">
-      <img src="https://eternytwin.lovable.app/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
+      <img src="https://gemellodigitale.io/pwa-icon-192.png" alt="Gemello AGI" width="80" height="80" style="border-radius:16px;box-shadow:0 0 20px rgba(5,255,3,0.3);" />
     </div>
     <h1 style="color:#FFD700;font-size:30px;margin:0 0 8px 0;letter-spacing:0.5px;">🎁 Hai ricevuto un regalo!</h1>
     <p style="font-size:18px;color:#e2e8f0;margin:12px 0 4px 0;">

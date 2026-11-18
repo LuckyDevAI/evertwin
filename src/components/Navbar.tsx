@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import ThemeSelector from "./ThemeSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
-import { useSignedAvatarUrl } from "@/lib/avatarUrl";
+import appLogo from "@/assets/gemello-app-logo.png.asset.json";
 
 interface NavbarProps {
   onAccediClick?: () => void;
@@ -13,23 +13,11 @@ interface NavbarProps {
 const Navbar = ({ onAccediClick }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [avatarPath, setAvatarPath] = useState<string | null>(null);
-  const { url: avatarUrl, refresh: refreshAvatar } = useSignedAvatarUrl(avatarPath);
   const { t } = useLanguage();
 
   useEffect(() => {
     const loadSession = async (session: any) => {
       setIsAuthenticated(!!session);
-      if (session?.user) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("avatar_url")
-          .eq("user_id", session.user.id)
-          .single();
-        setAvatarPath(data?.avatar_url ?? null);
-      } else {
-        setAvatarPath(null);
-      }
     };
     supabase.auth.getSession().then(({ data: { session } }) => loadSession(session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -49,13 +37,7 @@ const Navbar = ({ onAccediClick }: NavbarProps) => {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            {avatarUrl ? (
-              <div className="w-[50px] h-[50px] rounded-full overflow-hidden flex-shrink-0 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                <img src={avatarUrl} alt="Profilo" onError={refreshAvatar} className="w-full h-full object-cover" />
-              </div>
-            ) : (
-              <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
-            )}
+            <img src={appLogo.url} alt="Gemello AGI" width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg object-contain" />
             <span className="font-display text-xl font-bold">Gemello AGI</span>
           </div>
 

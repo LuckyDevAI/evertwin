@@ -100,7 +100,7 @@ export default defineConfig(({ mode }) => ({
     prerenderPlugin(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.png", "pwa-icon-192.png", "pwa-icon-512.png"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png", "pwa-icon-192.png", "pwa-icon-512.png", "pwa-icon-maskable-512.png"],
       selfDestroying: false,
       manifest: {
         name: "Gemello AGI – Preserva la Tua Identità per Sempre",
@@ -152,7 +152,7 @@ export default defineConfig(({ mode }) => ({
             type: "image/png",
           },
           {
-            src: "/pwa-icon-512.png",
+            src: "/pwa-icon-maskable-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",

@@ -45,3 +45,4 @@
 - Keep the Spesa Smart camera mounted in the upper 30% of a bounded scan workspace and scroll results independently below; product changes must never restart or displace continuous scanning.
 - Localized public pages live under /<lang>/ with hreflang from src/lib/localeRoutes; its base URL changes only at the planned primary-domain switch so canonicals never target a redirecting host.
 - Android ships via Capacitor with the original WTN applicationId and a manual GitHub workflow; target SDK follows Capacitor variables.gradle and the upload keystore lives only in protected GitHub secrets.
+- Generate bundled platform icons from resources/app-logo.png with scripts/app-assets.py and scripts/ios/native-assets.py; use its CDN pointer for page logos and never profile avatars for app identity, so native, desktop and browser artwork stay aligned.

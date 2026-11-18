@@ -72,6 +72,7 @@ function buildMenu() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === 'darwin') app.dock?.setIcon(path.join(__dirname, 'icon.png'));
   ipcMain.on('gemello:set-badge', (event, count) => {
     if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
     const url = new URL(event.senderFrame.url);

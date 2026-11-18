@@ -1,6 +1,6 @@
 import { useLanguage } from "@/hooks/useLanguage";
 import { useLayoutEffect, useRef } from "react";
-import medallionAsset from "@/assets/medallion.webp";
+import appLogo from "@/assets/gemello-app-logo.png.asset.json";
 
 type BrandCopy = { title: string; subtitle: string; claim: string };
 
@@ -169,7 +169,7 @@ const GoldBrandTitle = () => {
         <p className="text-3d style-luxury-gold sub-size" id="app-subtitle" data-text={copy.subtitle}>{copy.subtitle}</p>
         <p className="text-3d style-luxury-gold claim-size" id="app-claim" data-text={copy.claim}>{copy.claim}</p>
       </div>
-      <img ref={logoRef} className="brand-logo" src={medallionAsset} alt="" aria-hidden="true" />
+      <img ref={logoRef} className="brand-logo" src={appLogo.url} alt="" aria-hidden="true" />
     </div>
   );
 };

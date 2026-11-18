@@ -5,7 +5,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "ios/App/App/Assets.xcassets"
 
-with Image.open(ROOT / "public/pwa-icon-512.png") as original:
+with Image.open(ROOT / "resources/app-logo.png") as original:
     icon = original.convert("RGB")
     icon.resize((1024, 1024), Image.Resampling.LANCZOS).save(
         ASSETS / "AppIcon.appiconset/AppIcon-512@2x.png"

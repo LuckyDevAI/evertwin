@@ -1,14 +1,12 @@
 import { useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { resolveAvatarUrl } from '@/lib/avatarUrl';
 
 /**
- * Dynamically sets the browser favicon and apple-touch-icon
- * to the user's profile photo. Falls back to defaults.
+ * Keep the app logo on browser/home-screen icons, preserving unread badges.
+ * Personal profile photos must not replace the shared brand identity.
  */
 export function useDynamicFavicon() {
   useEffect(() => {
-    let baseIcon = '/favicon.png';
+    const baseIcon = '/favicon.png';
     let badgeCount = 0;
     let renderVersion = 0;
     const drawBadge = () => {
@@ -33,9 +31,9 @@ export function useDynamicFavicon() {
           ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(badgeCount > 99 ? '99+' : String(badgeCount), 46, 19);
           favicon.href = canvas.toDataURL('image/png');
-        } catch { /* Signed avatars can be unavailable for canvas drawing. */ }
+        } catch { /* Retain the app icon if canvas drawing is unavailable. */ }
       };
-      image.onerror = () => { if (baseIcon !== '/favicon.png') { baseIcon = '/favicon.png'; drawBadge(); } };
+      image.onerror = () => { if (version === renderVersion) favicon.href = baseIcon; };
       image.src = baseIcon;
     };
     const onBadge = (event: Event) => {
@@ -43,58 +41,26 @@ export function useDynamicFavicon() {
       drawBadge();
     };
     window.addEventListener('gemello:badge-total', onBadge);
-    const setIcon = (url: string) => {
-      baseIcon = url;
-      // Favicon
-      let favicon = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-      if (!favicon) {
-        favicon = document.createElement('link');
-        favicon.rel = 'icon';
-        document.head.appendChild(favicon);
-      }
-      favicon.href = url;
-
-      // Apple touch icon
-      let apple = document.querySelector<HTMLLinkElement>("link[rel='apple-touch-icon']");
-      if (!apple) {
-        apple = document.createElement('link');
-        apple.rel = 'apple-touch-icon';
-        document.head.appendChild(apple);
-      }
-      apple.href = url;
-      drawBadge();
-    };
-
-    const loadProfilePhoto = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
-
-      const { data } = await supabase
-        .from('profiles')
-        .select('avatar_url')
-        .eq('user_id', session.user.id)
-        .single();
-
-      if (data?.avatar_url) {
-        const signed = await resolveAvatarUrl(data.avatar_url);
-        if (signed) setIcon(signed);
-      }
-    };
-
-    loadProfilePhoto();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        loadProfilePhoto();
-      } else {
-        setIcon('/favicon.png');
-      }
-    });
+    let favicon = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      document.head.appendChild(favicon);
+    }
+    favicon.type = 'image/png';
+    favicon.href = baseIcon;
+    let apple = document.querySelector<HTMLLinkElement>("link[rel='apple-touch-icon']");
+    if (!apple) {
+      apple = document.createElement('link');
+      apple.rel = 'apple-touch-icon';
+      document.head.appendChild(apple);
+    }
+    apple.href = '/apple-touch-icon.png';
 
     return () => {
       renderVersion++;
-      subscription.unsubscribe();
       window.removeEventListener('gemello:badge-total', onBadge);
+      favicon.href = baseIcon;
     };
   }, []);
 }

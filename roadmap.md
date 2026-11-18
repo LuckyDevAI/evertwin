@@ -1,4 +1,8 @@
 # Roadmap Capacitor
+- [x] Uniformare logo, icona browser e avvio sul sito, nelle web app e su desktop all'immagine dorata scelta da Luca
+- [x] Preparare icone Android/iPhone e file pronti per Google Play e Apple, senza modificare versioni, identità o firme
+- [x] Verificare le icone con account autenticato su computer/telefono, i numerini e i file piattaforme; 29 controlli superati
+- [ ] Rendere l'icona disponibile nelle versioni pubbliche (richiede pubblicazione sito, caricamento scheda Google Play e nuove versioni native/desktop; non avviati senza autorizzazione)
 - [x] Preparare OpenRouter come voce alternativa facoltativa per Telfy, con prova d’ascolto, preferenza per account ed ElevenLabs preservato
 - [x] Collegare OpenRouter tramite scheda sicura; 23 controlli automatici superati e pagina autenticata verificata
 - [ ] Verificare sintesi reale e chiamata Telfy con OpenRouter (richiesta audio rifiutata con 401 anche dopo nuovo collegamento; attende chiave autorizzata alla sintesi, nessun ulteriore tentativo automatico)
