@@ -101,18 +101,18 @@ export function BarcodeScanner({ onScanSuccess, compact = false }: Props) {
     );
   }
 
-  const zooms = zoomRange ? [1, 2, 3].filter((z) => z >= zoomRange.min && z <= zoomRange.max) : [];
+  const zooms: number[] = [];
 
   return (
-    <div className={compact ? "relative h-full w-full" : "space-y-3 w-full max-w-sm mx-auto"}>
-      <div className={compact ? "relative h-full w-full rounded-lg overflow-hidden bg-muted" : "relative w-full rounded-2xl overflow-hidden bg-muted aspect-[4/3]"}>
+    <div className={compact ? "relative w-full" : "space-y-3 w-full max-w-sm mx-auto"}>
+      <div className={compact ? "relative w-full aspect-[2/1] rounded-lg overflow-hidden bg-muted" : "relative w-full rounded-2xl overflow-hidden bg-muted aspect-[4/3]"}>
         <video ref={videoRef} aria-label="Fotocamera scanner" className="w-full h-full object-cover" muted playsInline autoPlay />
-        <div className="pointer-events-none absolute inset-x-10 top-1/4 bottom-1/4 rounded-xl border-2 border-primary/80" />
+        <div className="pointer-events-none absolute inset-x-8 top-[20%] bottom-[20%] rounded-xl border-2 border-primary/80" />
         <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 bg-primary animate-pulse" />
       </div>
       {!compact && <p className="text-xs text-center text-muted-foreground">Inquadra un prodotto dopo l'altro: lo scanner resta sempre acceso.</p>}
       {(zooms.length > 1 || hasTorch) && (
-        <div className={compact ? "absolute inset-x-0 bottom-2 flex justify-center gap-2" : "flex justify-center gap-2"}>
+        <div className={compact ? "absolute right-2 bottom-2 flex gap-2" : "flex justify-center gap-2"}>
           {zooms.map((z) => (
             <Button key={z} size="sm" variant={Math.round(zoom) === z ? "default" : "outline"} className="h-11 min-w-14" onClick={() => applyZoom(z)}>
               <ZoomIn className="h-4 w-4 mr-1" />{z}x

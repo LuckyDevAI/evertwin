@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple, ShoppingCart, History, Check, Plus, Wine, WifiOff, HardDrive, SlidersHorizontal } from "lucide-react";
+import { ScanBarcode, Search, Loader2, Trash2, Leaf, FlaskConical, Apple, ShoppingCart, Check, Plus, Wine, WifiOff, HardDrive, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -355,7 +355,6 @@ function CibusContent({ userId }: { userId: string }) {
   const tabs: { id: Tab; label: string; icon: JSX.Element }[] = [
     { id: "scan", label: "Scanner", icon: <ScanBarcode className="h-5 w-5" /> },
     { id: "search", label: "Cerca", icon: <Search className="h-5 w-5" /> },
-    { id: "history", label: "Cronologia", icon: <History className="h-5 w-5" /> },
     { id: "list", label: "Spesa", icon: <ShoppingCart className="h-5 w-5" /> },
     { id: "preferences", label: "Preferenze", icon: <SlidersHorizontal className="h-5 w-5" /> },
   ];
@@ -387,13 +386,6 @@ function CibusContent({ userId }: { userId: string }) {
       {!online && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><WifiOff className="h-5 w-5 shrink-0" />Senza internet · prodotti salvati disponibili, spesa in sola lettura</p>}
       {cacheError && <p className="text-sm text-destructive" role="status">Archivio sul dispositivo non disponibile. I nuovi prodotti potrebbero non essere salvati.</p>}
 
-      <div className="grid grid-cols-5 gap-1">
-        {tabs.map((t) => (
-          <Button key={t.id} aria-pressed={tab === t.id} variant={tab === t.id ? "default" : "outline"} className="h-12 min-w-0 px-1 flex-col gap-0 text-xs" onClick={() => { setTab(t.id); setCategory(null); setHits([]); }}>
-            {t.icon}{t.label}
-          </Button>
-        ))}
-      </div>
 
       {tab === "preferences" && <FoodPreferencesPanel selected={prefs.selected} onChange={prefs.change} ready={prefs.ready} pending={prefs.pending} />}
 
@@ -409,27 +401,18 @@ function CibusContent({ userId }: { userId: string }) {
       </section>}
 
       {tab === "scan" && (
-        <section aria-label="Scanner prodotti" className="grid h-[min(70dvh,48rem)] grid-rows-[minmax(0,3fr)_minmax(0,7fr)] overflow-hidden">
-          <div className="min-h-0 pb-2">
-            <BarcodeScanner compact onScanSuccess={lookup} />
-          </div>
-          <section aria-label="Risultato scansione" className="min-h-0 overflow-y-auto overscroll-contain scrollbar-hide space-y-3" key={visibleProduct?.ean ?? "empty"}>
+        <section aria-label="Scanner prodotti" className="space-y-3">
+          <BarcodeScanner compact onScanSuccess={lookup} />
+          <section aria-label="Risultato scansione" className="space-y-3" key={visibleProduct?.ean ?? "empty"}>
           {loading && <div className="flex justify-center py-6" role="status" aria-label="Ricerca prodotto in corso"><Loader2 className="h-8 w-8 animate-spin" /></div>}
           {notFound && <p className="text-center text-muted-foreground">Prodotto non trovato. Riprova o controlla il codice.</p>}
           {productSource && <p className="flex items-start gap-2 text-sm text-muted-foreground" role="status"><HardDrive className="h-5 w-5 shrink-0" />{productSource}</p>}
           {visibleProduct && (visibleProduct.isAlcohol
             ? <WineCard product={visibleProduct} selected={prefs.selected} online={online} onAdd={() => addToList(`${visibleProduct.name}${visibleProduct.brand ? ` (${visibleProduct.brand})` : ""}`)} />
             : <ProductCard product={visibleProduct} selected={prefs.selected} online={online} onAdd={() => addToList(`${visibleProduct.name}${visibleProduct.brand ? ` (${visibleProduct.brand})` : ""}`)} />)}
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
-            <Input className="min-w-0 h-11" aria-label="Codice a barre" inputMode="numeric" placeholder="Scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
-            <Button type="submit" variant="secondary" className="h-11" aria-label="Cerca codice a barre"><Search className="h-5 w-5" /></Button>
-          </form>
           </section>
-        </section>
-      )}
-
-      {tab === "history" && (
-        <div className="space-y-2">
+          <section aria-label="Cronologia scansioni">
+          <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <Button variant="outline" className="h-11" onClick={() => { setCachedOnly(true); setQuery(""); setTab("search"); }}><HardDrive />Prodotti salvati ({cached.length})</Button>
             <Button size="icon" variant="ghost" disabled={!cached.length} aria-label="Svuota prodotti salvati" title="Svuota prodotti salvati" onClick={async () => {
@@ -452,6 +435,12 @@ function CibusContent({ userId }: { userId: string }) {
             </div>
           ))}
         </div>
+          </section>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) lookup(manual); }}>
+            <Input className="min-w-0 h-11" aria-label="Codice a barre" inputMode="numeric" placeholder="Scrivi il codice a barre" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ""))} />
+            <Button type="submit" variant="secondary" className="h-11" aria-label="Cerca codice a barre"><Search className="h-5 w-5" /></Button>
+          </form>
+        </section>
       )}
 
       {tab === "list" && (
@@ -498,6 +487,13 @@ function CibusContent({ userId }: { userId: string }) {
           ))}
         </div>
       )}
+      <div className="grid grid-cols-4 gap-1">
+        {tabs.map((t) => (
+          <Button key={t.id} aria-pressed={tab === t.id} variant={tab === t.id ? "default" : "outline"} className="h-12 min-w-0 px-1 flex-col gap-0 text-xs" onClick={() => { setTab(t.id); setCategory(null); setHits([]); }}>
+            {t.icon}{t.label}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }
