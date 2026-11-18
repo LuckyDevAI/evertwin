@@ -44,7 +44,7 @@ export default function TelfyVoiceTrial({ userId, en }: { userId: string; en: bo
       {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Headphones className="mr-2 h-4 w-4"/>}{en ? 'Generate listening sample' : 'Genera prova d’ascolto'}
     </Button>
     {audioUrl && <div className="space-y-2"><audio ref={audio} src={audioUrl} controls className="w-full" aria-label={en ? 'OpenRouter audio sample' : 'Campione audio OpenRouter'}/><Button variant="ghost" className="h-12" onClick={() => { if (audio.current) { audio.current.currentTime = 0; void audio.current.play().catch(() => setError(en ? 'Press play on the audio player' : 'Premi play nel lettore audio')); } }}><RotateCcw className="mr-2 h-4 w-4"/>{en ? 'Listen again' : 'Riascolta'}</Button></div>}
-    <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-openrouter">{en ? 'Use in my Telfy calls' : 'Usa nelle mie chiamate Telfy'}</Label><Switch id="telfy-openrouter" checked={enabled} disabled={busy || !loaded || (!ready && !enabled)} onCheckedChange={value => void change(value)}/></div>
+    <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-openrouter">{en ? 'Use for reminders and welcome greeting' : 'Usa per promemoria e saluto di benvenuto'}</Label><Switch id="telfy-openrouter" checked={enabled} disabled={busy || !loaded || (!ready && !enabled)} onCheckedChange={value => void change(value)}/></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
 }
