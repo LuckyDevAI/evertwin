@@ -25,7 +25,7 @@ export default function TelfyVoiceTrial({ userId, en }: { userId: string; en: bo
     const own = ++generation.current;
     setBusy(true); setReady(false); setError('');
     try {
-      const blob = await generateOpenRouterVoice(en ? 'Hello! I am your digital twin. This is a voice test for Telfy. Your reminder is ready.' : 'Ciao! Sono il tuo gemello digitale. Questa è una prova della voce per Telfy. Il tuo promemoria è pronto.', 'trial');
+      const blob = await generateOpenRouterVoice(en ? 'Hello! I am your digital twin. This is a voice test for your reminders and welcome greeting. Your reminder is ready.' : 'Ciao! Sono il tuo gemello digitale. Questa è una prova della voce per promemoria e saluto di benvenuto. Il tuo promemoria è pronto.', 'trial');
       if (generation.current !== own) return;
       setAudioUrl(URL.createObjectURL(blob)); setReady(true);
     } catch (e) { if (generation.current === own) setError(e instanceof Error ? e.message : 'Audio non disponibile'); }
