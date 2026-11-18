@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [ ] Aggiornamento Android: verificare l’ultima schermata pubblicata a ogni avvio completo, senza ricariche durante l’uso né perdita dell’accesso
+- [ ] Aggiornamento Android: prove su versioni diverse nello stesso giorno, ritorno Google, memoria offline e protezione da ricariche ripetute
 - [x] Uniformare logo, icona browser e avvio sul sito, nelle web app e su desktop all'immagine dorata scelta da Luca
 - [x] Preparare icone Android/iPhone e file pronti per Google Play e Apple, senza modificare versioni, identità o firme
 - [x] Verificare le icone con account autenticato su computer/telefono, i numerini e i file piattaforme; 29 controlli superati

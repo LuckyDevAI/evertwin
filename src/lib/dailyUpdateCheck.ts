@@ -1,9 +1,8 @@
-// Forces an app update on the first launch of each local calendar day.
-// Compares the entry script of the freshly fetched index.html with the one
-// currently running; if different, refreshes SW and reloads once.
+// Check at document startup, never when resuming, changing tabs or using a camera.
+import { isPreviewEnvironment } from './appServiceWorker';
 
 const KEY = "last_daily_update_check";
-const RELOAD_GUARD = "daily_update_reloaded";
+const RELOAD_GUARD = 'app_startup_update_target';
 
 export function localDayKey(d: Date = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -27,30 +26,53 @@ function currentEntryScript(): string | null {
   try { return new URL(el.src, location.href).pathname; } catch { return el.getAttribute("src"); }
 }
 
-export async function runDailyUpdateCheck(): Promise<void> {
+export type StartupUpdateOptions = {
+  native: boolean;
+  oauthPending?: boolean;
+  production?: boolean;
+  navigate?: (url: string) => void;
+};
+
+export async function runDailyUpdateCheck(options: StartupUpdateOptions = { native: false }): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
   try {
-    if (!shouldRunDailyCheck(localStorage.getItem(KEY))) return;
-    const today = localDayKey();
-    if (sessionStorage.getItem(RELOAD_GUARD) === today) {
-      localStorage.setItem(KEY, today);
-      return;
-    }
-    if (!navigator.onLine) return;
-    const res = await fetch(`/?_daily=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
+    const url = new URL(location.href);
+    if (!(options.production ?? import.meta.env.PROD) ||
+        isPreviewEnvironment(url, window.self !== window.top) || url.searchParams.get('sw') === 'off') return false;
+    const hash = new URLSearchParams(url.hash.slice(1));
+    if (options.oauthPending || url.pathname.startsWith('/~oauth') || url.pathname.startsWith('/auth/callback') ||
+        ['code', 'access_token', 'refresh_token', 'error'].some((key) => url.searchParams.has(key) || hash.has(key))) return false;
+    if (!options.native && !shouldRunDailyCheck(localStorage.getItem(KEY))) return false;
+    if (!navigator.onLine) return false;
+    const res = await fetch(`/?_app_startup=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
+    if (!res.ok || !res.headers.get('content-type')?.includes('text/html')) return false;
     const remote = extractEntryScript(await res.text());
     const local = currentEntryScript();
-    localStorage.setItem(KEY, today);
-    if (!remote || !local) return;
-    const remotePath = new URL(remote, location.href).pathname;
-    if (remotePath === local) return;
-    sessionStorage.setItem(RELOAD_GUARD, today);
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.allSettled(regs.map((r) => r.update()));
+    if (!remote || !local) return false;
+    const remoteURL = new URL(remote, location.href);
+    if (remoteURL.origin !== location.origin || !remoteURL.pathname.startsWith('/assets/')) return false;
+    localStorage.setItem(KEY, localDayKey());
+    if (remoteURL.pathname === local) {
+      sessionStorage.removeItem(RELOAD_GUARD);
+      if (url.searchParams.has('_app_updated')) {
+        url.searchParams.delete('_app_updated');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      }
+      return false;
     }
-    window.location.reload();
-  } catch (e) {
-    console.warn("[daily update] skipped:", e);
+    // A failed deployment must not cause an infinite reload. A different
+    // deployment later the same day still gets a fresh attempt on native.
+    if (sessionStorage.getItem(RELOAD_GUARD) === remoteURL.pathname ||
+        url.searchParams.get('_app_updated') === remoteURL.pathname) return false;
+    sessionStorage.setItem(RELOAD_GUARD, remoteURL.pathname);
+    url.searchParams.set('_app_updated', remoteURL.pathname);
+    (options.navigate ?? ((target) => window.location.replace(target)))(url.href);
+    return true;
+  } catch {
+    // Offline, unavailable storage or a slow server must never block startup.
+    return false;
+  } finally {
+    clearTimeout(timeout);
   }
 }
