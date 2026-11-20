@@ -235,54 +235,41 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   // Accumulated voice input buffer (for "FINE" trigger pattern)
   const voiceInputBufferRef = useRef<string>("");
 
-  // Process final transcript segments from advanced STT
+  // Process speech: send automatically after 2 seconds of silence
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!isVoiceActive) return;
     const finalSegments = stt.state.segments.filter(s => s.isFinal);
-    if (finalSegments.length === 0) return;
-    
-    const lastSegment = finalSegments[finalSegments.length - 1];
-    if (lastSegment.text === lastProcessedRef.current) return;
-    lastProcessedRef.current = lastSegment.text;
-
-    const transcript = lastSegment.text.trim();
-    if (!transcript) return;
-
-    if (CLOSE_PHRASES.some(p => transcript.toLowerCase().includes(p))) {
-      requestCloseChat();
-      return;
-    }
-
-    // "FINE" trigger: accumulate partial sentences and send when user says "fine"
-    const lowerTranscript = transcript.toLowerCase();
-    const endsWithFine = /\bfine\.?$/i.test(transcript) || lowerTranscript.endsWith("fine");
-
-    if (endsWithFine) {
-      // Strip "fine" from the end, combine with any buffered input
-      const cleanText = transcript.replace(/\s*\bfine\.?\s*$/i, "").trim();
-      const fullMessage = voiceInputBufferRef.current
-        ? `${voiceInputBufferRef.current} ${cleanText}`.trim()
-        : cleanText;
-      voiceInputBufferRef.current = "";
-      if (fullMessage) sendMessage(fullMessage);
-    } else {
-      // Buffer short fragments; auto-send longer complete sentences
-      const wordCount = transcript.split(/\s+/).length;
-      if (wordCount >= 6) {
-        // Long enough to be a complete thought — send immediately
-        const fullMessage = voiceInputBufferRef.current
-          ? `${voiceInputBufferRef.current} ${transcript}`.trim()
-          : transcript;
-        voiceInputBufferRef.current = "";
-        sendMessage(fullMessage);
-      } else {
-        // Short fragment — accumulate
-        voiceInputBufferRef.current = voiceInputBufferRef.current
-          ? `${voiceInputBufferRef.current} ${transcript}`
-          : transcript;
+    if (finalSegments.length > 0) {
+      const lastSegment = finalSegments[finalSegments.length - 1];
+      if (lastSegment.id !== lastProcessedRef.current) {
+        lastProcessedRef.current = lastSegment.id;
+        const transcript = lastSegment.text.trim();
+        if (transcript) {
+          if (CLOSE_PHRASES.some(p => transcript.toLowerCase().includes(p))) {
+            voiceInputBufferRef.current = "";
+            if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+            requestCloseChat();
+            return;
+          }
+          voiceInputBufferRef.current = voiceInputBufferRef.current
+            ? `${voiceInputBufferRef.current} ${transcript}`
+            : transcript;
+        }
       }
     }
-  }, [stt.state.segments]);
+    // Any new speech (final or interim) restarts the 2-second silence timer
+    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    silenceTimerRef.current = setTimeout(() => {
+      silenceTimerRef.current = null;
+      if (stt.state.interimTranscript?.trim()) return;
+      const fullMessage = voiceInputBufferRef.current.trim();
+      voiceInputBufferRef.current = "";
+      if (fullMessage) sendMessage(fullMessage);
+    }, 2000);
+  }, [stt.state.segments, stt.state.interimTranscript]);
+
+  useEffect(() => () => { if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current); }, []);
 
   // Split long replies into speakable chunks (speak-reminder accepts max 1000 chars)
   const splitTextIntoChunks = useCallback((text: string, maxLen = 900): string[] => {
@@ -927,7 +914,9 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
 
       {/* Orb visual (voice mode) */}
       {mode === "voice" && (
-        <OrbVisual state={isVoiceActive ? "listening" : isSpeaking ? "speaking" : isLoading ? "thinking" : "idle"} />
+        <button type="button" onClick={toggleVoice} aria-label={isVoiceActive ? "Ferma microfono" : "Parla"} className="block mx-auto rounded-full">
+          <OrbVisual state={isVoiceActive ? "listening" : isSpeaking ? "speaking" : isLoading ? "thinking" : "idle"} />
+        </button>
       )}
 
       {/* Personality quick selector */}
@@ -950,7 +939,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       {isVoiceActive && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          Microfono attivo — parla liberamente
+          Microfono attivo — rispondo dopo 2 secondi di silenzio
           {stt.state.interimTranscript && (
             <span className="ml-auto text-muted-foreground italic truncate max-w-[150px]">
               {stt.state.interimTranscript}
