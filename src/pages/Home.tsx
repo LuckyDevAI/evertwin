@@ -1084,7 +1084,6 @@ const Home = () => {
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🎂", label: "Ricorrenze" },
               { icon: "📺", label: "Serie preferite" },
-              { icon: "🏋️", label: "Sport" },
               { icon: "📊", label: "Statistiche" },
               { icon: "📜", label: "Testamento digitale" },
               { icon: "✈️", label: "Viaggi" },

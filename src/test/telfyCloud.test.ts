@@ -29,7 +29,9 @@ describe.skipIf(!session)('Telfy — regole verificate nel Cloud',()=>{
     const due=new Date(result.call.due_at).getTime();
     expect(due-start).toBeGreaterThanOrEqual(20*60000-1000);expect(due-end).toBeLessThanOrEqual(20*60000+1000);
     expect((await action('answer',test.call.id)).status).toBe(409);
-    expect((await action('snooze',test.call.id)).status).toBe(409);
+    // Snooze ripetuto è idempotente: un secondo tocco o un altro dispositivo non deve fallire.
+    const again=await action('snooze',test.call.id);
+    expect(again.status).toBe(200);expect(again.call.id).toBe(test.call.id);expect(again.call.status).toBe('snoozed');
     expect((await action('cancel',test.call.id)).status).toBe(200);
   },60000);
   it('protegge anche la coda dei preavvisi dall’accesso diretto dell’account',async()=>{

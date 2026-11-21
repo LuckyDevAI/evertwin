@@ -16,8 +16,8 @@ const homeSrc = fs.readFileSync(path.join(root, "src/pages/Home.tsx"), "utf8");
 /** Labels of functions marked "In arrivo" (not clickable, no icon needed). */
 const upcomingLabels = new Set(
   [
-    ...showcaseSrc
-      .match(/const upcomingFunctions[\s\S]*?\n\];/)![0]
+    ...homeSrc
+      .match(/\{\/\* Funzioni in arrivo \*\/[\s\S]*?\.map\(\(\{ icon, label \}\)/)![0]
       .matchAll(/label:\s*"([^"]+)"/g),
   ].map((m) => m[1])
 );
