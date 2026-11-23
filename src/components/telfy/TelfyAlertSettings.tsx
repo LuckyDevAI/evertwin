@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { TELFY_ALERT_CATEGORIES, telfyLeadLabel, type TelfyAlertCategory, type TelfyAlertPreferences } from '../../../supabase/functions/_shared/telfy-alerts';
+import { TELFY_ALERT_CATEGORIES, type TelfyAlertCategory, type TelfyAlertPreferences } from '../../../supabase/functions/_shared/telfy-alerts';
 
 export default function TelfyAlertSettings({value,onChange,en}:{value:TelfyAlertPreferences;onChange:(value:TelfyAlertPreferences)=>void;en:boolean}) {
   const [open,setOpen]=useState(false);
@@ -22,7 +22,6 @@ export default function TelfyAlertSettings({value,onChange,en}:{value:TelfyAlert
         <ChevronDown className={`h-5 w-5 transition-transform ${open?'rotate-180':''}`}/>
       </span>
     </button>
-    {!open&&<dl className="divide-y divide-border">{TELFY_ALERT_CATEGORIES.map(key=><div key={key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3 py-2 text-sm"><dt className="font-medium">{labels[key]}</dt><dd className="text-right text-muted-foreground">{value[key].length?value[key].map(n=>telfyLeadLabel(n,en)).join(' · '):(en?'None':'Nessuno')}</dd></div>)}</dl>}
     {open&&<>
     <div className="space-y-2"><Label htmlFor="telfy-alert-category">{en?'Function':'Funzione'}</Label><Select value={category} onValueChange={key=>setCategory(key as TelfyAlertCategory)}><SelectTrigger id="telfy-alert-category" className="h-12"><SelectValue/></SelectTrigger><SelectContent>{TELFY_ALERT_CATEGORIES.map(key=><SelectItem key={key} value={key}>{labels[key]}</SelectItem>)}</SelectContent></Select></div>
     <div className="space-y-4">{slots.map((offset,index)=>{
