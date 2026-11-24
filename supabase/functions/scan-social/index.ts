@@ -98,8 +98,8 @@ Deno.serve(async (req) => {
     }
     console.log(`Scanning ${socialLink.platform}`);
 
-    // Call Firecrawl API to scrape the social media page
-    const firecrawlResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    // Call Firecrawl API v2 to scrape the social media page (v1 shuts down 2026-12-10)
+    const firecrawlResponse = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
