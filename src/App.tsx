@@ -16,6 +16,7 @@ import { useForceSync } from "./hooks/useForceSync";
 import { NotificationBadgeSync } from "./hooks/useNotificationBadges";
 import TelfyRuntime from "./components/telfy/TelfyRuntime";
 import OAuthSessionGate from "./components/OAuthSessionGate";
+import { BiometricGate } from "./components/BiometricGate";
 
 
 import NativeBottomNav from "./components/NativeBottomNav";
@@ -322,6 +323,7 @@ const App = () => {
       <TooltipProvider>
         <AppErrorBoundary>
           <OAuthSessionGate>
+          <BiometricGate>
           <AppInner />
           <Toaster />
           <Sonner />
@@ -337,6 +339,7 @@ const App = () => {
               </Suspense>
             </OnboardingGate>
           </BrowserRouter>
+          </BiometricGate>
           </OAuthSessionGate>
         </AppErrorBoundary>
       </TooltipProvider>
