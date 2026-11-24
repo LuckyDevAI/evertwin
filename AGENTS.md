@@ -47,4 +47,3 @@
 - Android ships via Capacitor with the original WTN applicationId and a manual GitHub workflow; target SDK follows Capacitor variables.gradle and the upload keystore lives only in protected GitHub secrets.
 - Generate bundled platform icons from resources/app-logo.png with scripts/app-assets.py and scripts/ios/native-assets.py; use its CDN pointer for page logos and never profile avatars for app identity, so native, desktop and browser artwork stay aligned.
 - Check native web updates only before session restoration at document startup; guard reloads by entry hash and retire only app-shell caches so OAuth, push and account archives survive.
-- Capacitor Android Google sign-in runs in a Custom Tab returning to /auth/android-return, a verified App Link; Chrome landings hand tokens to the app via intent and never sign Chrome in, because Chrome and WebView storage are separate.
