@@ -359,6 +359,13 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
   const handleGoogleLogin = async () => {
     setSocialLoading("google");
     try {
+      const androidOAuth = await import("@/lib/androidOAuth");
+      if (androidOAuth.isAndroidCapacitor()) {
+        // Chrome tab + App Link: the session comes back into the app, not Chrome.
+        await androidOAuth.startAndroidGoogleSignIn();
+        setSocialLoading(null);
+        return;
+      }
       localStorage.setItem(OAUTH_PENDING_KEY, Date.now().toString());
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: getPostAuthRedirectUri(),

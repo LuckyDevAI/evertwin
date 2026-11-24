@@ -7,6 +7,7 @@ export async function initCapacitorShell(): Promise<void> {
   if (started || !isCapacitorNative()) return;
   started = true;
   try { (await import("@/lib/capacitorLinks")).installCapacitorLinks(); } catch {}
+  try { await (await import("@/lib/androidOAuth")).installAndroidOAuthListener(); } catch {}
   try {
     const { StatusBar, Style } = await import("@capacitor/status-bar");
     await StatusBar.setStyle({ style: Style.Dark });

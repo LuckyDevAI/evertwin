@@ -22,6 +22,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Google sign-in return: verified App Link (assetlinks.json) brings tokens back into the app -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="gemellodigitale.io" android:path="/auth/android-return" />
+                <data android:scheme="https" android:host="www.gemellodigitale.io" android:path="/auth/android-return" />
+            </intent-filter>
+
         </activity>
 
         <provider
