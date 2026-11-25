@@ -7,6 +7,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { biometricSetupCopy } from "@/i18n/biometricSetup";
 import { loadBiometricSetup, rememberBiometricSetup, shouldOfferBiometricSetup, type BiometricSetupState } from "@/lib/biometricSetup";
 import { registerBiometric } from "@/lib/webauthn";
+import { deviceBiometricName } from "@/lib/deviceBiometricLabel";
 
 interface AccessState {
   status: BiometricSetupState | null;
@@ -53,7 +54,7 @@ export function BiometricAccessProvider({ userId, children }: { userId: string; 
   };
 
   const activate = async () => {
-    if (inFlight.current || checking || !status?.supported || status.enabled) return;
+    if (inFlight.current || checking || !status?.supported) return;
     inFlight.current = true;
     setBusy(true);
     setError(null);
@@ -112,12 +113,12 @@ export function BiometricSettings() {
         <Fingerprint className="h-5 w-5 text-primary shrink-0" aria-hidden="true" />{copy.title}
       </h3>
       {checking ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label={copy.activating} />
-        : status?.enabled ? <p role="status" className="text-sm text-primary flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0" />{copy.enabled}</p>
         : error === "loadError" ? <Button variant="outline" className="min-h-12" onClick={() => void refresh()}>{copy.retry}</Button>
         : status?.supported ? <Button className="w-full sm:w-auto min-h-12 h-auto py-3 gap-2 whitespace-normal" onClick={() => void activate()} disabled={busy}>
           {busy ? <Loader2 className="h-5 w-5 shrink-0 animate-spin" /> : <Fingerprint className="h-5 w-5 shrink-0" />}
-          {busy ? copy.activating : copy.activate}
-        </Button> : <p className="text-sm text-muted-foreground">{copy.unavailable}</p>}
+          {busy ? copy.activating : `Registra ${deviceBiometricName()} su questo dispositivo`}
+        </Button> : status?.enabled ? null : <p className="text-sm text-muted-foreground">{copy.unavailable}</p>}
+      {!checking && status?.enabled && <p role="status" className="text-sm text-primary flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0" />{copy.enabled}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{copy[error]}</p>}
     </section>
   );

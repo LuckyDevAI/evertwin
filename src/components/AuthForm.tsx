@@ -9,6 +9,7 @@ import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, KeyRound } fro
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric, isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
+import { deviceBiometricName } from "@/lib/deviceBiometricLabel";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
@@ -391,7 +392,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
     // Try to use saved email if field is empty
     const biometricEmail = email.trim() || localStorage.getItem("eterny_last_email") || "";
     if (!biometricEmail) {
-      toast.error("Inserisci la tua email qui sotto, poi tocca di nuovo \"Accedi con passkey\"");
+      toast.error(`Inserisci la tua email qui sotto, poi tocca di nuovo "Accedi con ${deviceBiometricName()}"`);
       const el = document.querySelectorAll<HTMLInputElement>('input[type="email"]')[0] ?? null;
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus();
@@ -570,7 +571,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
             ) : (
               <Fingerprint className="h-5 w-5 mr-2" />
             )}
-            Accedi con passkey
+            Accedi con {deviceBiometricName()}
           </Button>
           <p className="text-center text-[11px] text-foreground/80">
             La chiave del tuo account: usi Face ID, Touch ID o impronta invece della password
