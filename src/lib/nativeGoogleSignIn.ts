@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getCapacitorPlatform, isCapacitorNative } from "@/lib/nativePlatform";
 
 /** ID client Web «Gemello Web» da Google Cloud Console (codice pubblico, non segreto). */
-export const GOOGLE_WEB_CLIENT_ID = "";
+export const GOOGLE_WEB_CLIENT_ID = "714329250760-94i6emoutjgro446rmaotcu7ufi8rfr1.apps.googleusercontent.com";
 
 export interface NativeGoogleResult {
   ok: boolean;
