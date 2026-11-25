@@ -79,37 +79,6 @@ const EternalParticles = () => {
   );
 };
 
-// Central glowing core
-const GlowingCore = () => {
-  const coreRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state) => {
-    if (coreRef.current) {
-      coreRef.current.scale.setScalar(1 + Math.sin(state.clock.elapsedTime * 2) * 0.1);
-    }
-    if (glowRef.current) {
-      glowRef.current.scale.setScalar(1.5 + Math.sin(state.clock.elapsedTime * 1.5) * 0.2);
-    }
-  });
-
-  return (
-    <group>
-      {/* Inner core */}
-      <mesh ref={coreRef}>
-        <sphereGeometry args={[0.5, 32, 32]} />
-        <meshBasicMaterial color="#00ffff" transparent opacity={0.9} />
-      </mesh>
-      
-      {/* Outer glow */}
-      <mesh ref={glowRef}>
-        <sphereGeometry args={[0.8, 32, 32]} />
-        <meshBasicMaterial color="#00ffff" transparent opacity={0.2} />
-      </mesh>
-    </group>
-  );
-};
-
 // Orbital rings
 const OrbitalRings = () => {
   const ring1Ref = useRef<THREE.Mesh>(null);
@@ -250,7 +219,6 @@ const ImmortalityScene = () => {
         <ambientLight intensity={0.5} />
         <pointLight position={[10, 10, 10]} intensity={1} />
         
-        <GlowingCore />
         <OrbitalRings />
         <EternalParticles />
         <DataHelix />
