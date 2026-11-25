@@ -5,12 +5,11 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, ShieldCheck, KeyRound } from "lucide-react";
+import { Mail, Lock, Loader2, UserPlus, LogIn, Fingerprint, User, KeyRound } from "lucide-react";
 import PhoneInput, { validatePhone } from "@/components/PhoneInput";
 import { browserSupportsWebAuthn, authenticateWithBiometric, isPlatformAuthenticatorAvailable } from "@/lib/webauthn";
 import { hasNativePasskeySupport } from "@/lib/nativePasskey";
 import { useIsNativeApp, useIsNativeIOS } from "@/hooks/useIsNativeApp";
-import { Checkbox } from "@/components/ui/checkbox";
 import { OAUTH_PENDING_KEY, recordSessionStart } from "@/lib/authSession";
 
 // Return an absolute same-origin URL to send the user to after auth,
@@ -53,8 +52,6 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
   // Accesso con Face ID separato rimosso: biometria via Apple Sign-In / passkey.
   const [showTermsDialog, setShowTermsDialog] = useState(false);
   const [registeredUserName, setRegisteredUserName] = useState("");
-  const [captchaChecked, setCaptchaChecked] = useState(false);
-  const [captchaError, setCaptchaError] = useState(false);
   const isNative = useIsNativeApp();
   const isNativeIOS = useIsNativeIOS();
   // Hide Google sign-in on any iOS/iPadOS device and inside native wrappers —
@@ -109,19 +106,6 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // CAPTCHA validation (web only) — show inline error AND toast so it's
-    // immediately visible (Apple App Review on iPad reported the button
-    // appearing inert because the toast scrolled off-screen).
-    if (!isNative && !captchaChecked) {
-      toast.error("Conferma di non essere un robot");
-      setCaptchaError(true);
-      const el = document.getElementById("captcha-row");
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    setCaptchaError(false);
-
 
     if (!email.trim() || !password.trim()) {
       toast.error("Inserisci email e password");
@@ -738,31 +722,6 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
           />
         </div>
 
-        {/* Simple CAPTCHA - Web only */}
-        {!isNative && (
-          <div
-            id="captcha-row"
-            className={`flex items-center space-x-3 p-3 rounded-lg border bg-secondary/50 transition-colors ${
-              captchaError ? "border-destructive ring-2 ring-destructive/40" : "border-border"
-            }`}
-          >
-            <Checkbox
-              id="captcha"
-              checked={captchaChecked}
-              onCheckedChange={(checked) => {
-                const ok = checked === true;
-                setCaptchaChecked(ok);
-                if (ok) setCaptchaError(false);
-              }}
-            />
-            <label htmlFor="captcha" className="text-sm flex items-center gap-2 cursor-pointer select-none">
-              <ShieldCheck className={`h-4 w-4 ${captchaError ? "text-destructive" : "text-primary"}`} />
-              {captchaError ? "Spunta questa casella per continuare" : "Non sono un robot"}
-            </label>
-          </div>
-        )}
-
-
         <Button
           type="submit"
           variant="glow"
@@ -808,8 +767,6 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
                 const reviewerPassword = "6u7TjsAKECSj93imix3&";
                 setEmail(reviewerEmail);
                 setPassword(reviewerPassword);
-                setCaptchaChecked(true);
-                setCaptchaError(false);
                 setLoading(true);
                 try {
                   const { error } = await supabase.auth.signInWithPassword({
