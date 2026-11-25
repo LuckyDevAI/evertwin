@@ -361,6 +361,25 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
     try {
       const androidOAuth = await import("@/lib/androidOAuth");
       if (androidOAuth.isAndroidCapacitor()) {
+        // Foglio Google nativo: niente rimbalzo in Chrome. Se non disponibile o in
+        // errore, si torna al flusso Chrome tab + App Link già collaudato.
+        const nativeGoogle = await import("@/lib/nativeGoogleSignIn");
+        if (nativeGoogle.hasNativeGoogleSignIn()) {
+          const r = await nativeGoogle.nativeGoogleSignIn();
+          if (!r.ok) {
+            if (r.cancelled) {
+              setSocialLoading(null);
+              return;
+            }
+            console.warn("[GoogleNative] fallback al flusso Chrome:", r.message);
+          } else {
+            recordSessionStart(true);
+            setSocialLoading(null);
+            toast.success("Accesso effettuato!");
+            onSuccess?.();
+            return;
+          }
+        }
         // Chrome tab + App Link: the session comes back into the app, not Chrome.
         await androidOAuth.startAndroidGoogleSignIn();
         setSocialLoading(null);

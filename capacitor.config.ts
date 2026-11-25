@@ -11,6 +11,16 @@ const config: CapacitorConfig = {
     url: 'https://gemellodigitale.io',
     cleartext: false,
   },
+  plugins: {
+    SocialLogin: {
+      providers: {
+        google: true,
+        apple: true,
+        facebook: false,
+        twitter: false,
+      },
+    },
+  },
 };
 
 export default config;
