@@ -707,7 +707,7 @@ const Home = () => {
               <SubscriptionManager userId={userId} />
             </div>
           )}
-          <div className="pt-4 border-t border-border space-y-4">
+          <div className="pt-4 border-t border-border space-y-4 pb-[calc(8rem+env(safe-area-inset-bottom))]">
             <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-base font-bold bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-600 gap-2">
               <LogOut className="h-5 w-5" />
               Esci dall'account
