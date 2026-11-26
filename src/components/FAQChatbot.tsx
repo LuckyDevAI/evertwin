@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ interface FaqEntry {
 }
 
 const FAQChatbot = () => {
+  const { t, currentLanguage } = useLanguage();
   const [messages, setMessages] = useState<FaqMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -70,7 +72,7 @@ const FAQChatbot = () => {
     const { ensureAIConsent } = await import("@/lib/aiConsent");
     const consent = await ensureAIConsent();
     if (!consent) {
-      toast.error("Consenso AI necessario per ricevere risposte. Puoi attivarlo dalle impostazioni.");
+      toast.error(t("faq.chat.consent"));
       return;
     }
 
@@ -97,10 +99,10 @@ const FAQChatbot = () => {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (e: any) {
       console.error("FAQ error:", e);
-      toast.error(e.message || "Errore nella risposta");
+      toast.error(e.message || t("faq.chat.error"));
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Mi dispiace, c'è stato un errore. Riprova tra poco." },
+        { role: "assistant", content: t("faq.chat.retry") },
       ]);
     } finally {
       setLoading(false);
@@ -109,7 +111,7 @@ const FAQChatbot = () => {
 
   const sendFeedback = async (index: number, wasHelpful: boolean) => {
     const msg = messages[index];
-    if (!msg.conversationId) return;
+    if (!msg?.conversationId) return;
 
     try {
       await supabase.functions.invoke("faq-chat", {
@@ -120,9 +122,9 @@ const FAQChatbot = () => {
         prev.map((m, i) => (i === index ? { ...m, feedback: wasHelpful } : m))
       );
 
-      toast.success(wasHelpful ? "Grazie per il feedback positivo!" : "Grazie, miglioreremo!");
+      toast.success(wasHelpful ? t("faq.chat.positive") : t("faq.chat.negative"));
     } catch {
-      toast.error("Errore nel salvataggio del feedback");
+      toast.error(t("faq.chat.feedbackError"));
     }
   };
 
@@ -131,29 +133,20 @@ const FAQChatbot = () => {
     askQuestion(input);
   };
 
-  const defaultSuggestions = [
-    "Come funziona il Gemello AGI?",
-    "Come posso fare un backup dei miei dati?",
-    "Come aggiungo un erede?",
-    "Quali piani di abbonamento ci sono?",
-    "Come funziona la clonazione vocale?",
-    
-    "Chi siamo?",
-    "Come posso contattarvi?",
-  ];
+  const defaultSuggestions = [1, 2, 3, 4, 5, 6, 7].map((index) => t(`faq.s${index}`));
 
   const lastQuestion = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
   const conversationContext = messages
     .slice(-6)
-    .map((m) => `${m.role === "user" ? "Utente" : "Gemello digitale"}: ${m.content}`)
+    .map((m) => `${m.role === "user" ? t("faq.chat.user") : t("faq.chat.twin")}: ${m.content}`)
     .join("\n\n");
 
-  const suggestions = faqEntries.length > 0
-    ? [...faqEntries.slice(0, 6).map((e) => e.question), "Chi siamo?", "Come posso contattarvi?"]
+  const suggestions = currentLanguage === "it" && faqEntries.length > 0
+    ? [...faqEntries.slice(0, 6).map((e) => e.question), t("faq.s6"), t("faq.s7")]
     : defaultSuggestions;
 
   return (
-    <AIConsentGate featureName="F.A.Q. intelligente">
+    <AIConsentGate featureName={t("faq.chat.feature")}>
     <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
       {/* Header */}
       <div className="text-center">
@@ -161,14 +154,14 @@ const FAQChatbot = () => {
           <HelpCircle className="h-7 w-7 text-primary-foreground" />
         </div>
         <div className="flex items-center justify-center gap-2 mb-1">
-          <h3 className="font-display text-xl font-semibold">F.A.Q. Intelligente</h3>
+          <h3 className="font-display text-xl font-semibold">{t("faq.chat.title")}</h3>
           <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
             <Check className="h-3 w-3" />
-            AI attiva
+            {t("faq.chat.active")}
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          Dimmi cosa devo fare e io lo faccio...
+          {t("faq.chat.intro")}
         </p>
       </div>
 
@@ -181,17 +174,18 @@ const FAQChatbot = () => {
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Sparkles className="h-4 w-4" />
-              Domande suggerite
+              {t("faq.chat.suggested")}
             </div>
             <div className="grid gap-2">
               {suggestions.map((q, i) => (
-                <button
+                <Button
+                  variant="ghost"
                   key={i}
                   onClick={() => askQuestion(q)}
-                  className="text-left text-sm p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors border border-transparent hover:border-primary/20"
+                  className="h-auto justify-start whitespace-normal text-left text-sm p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors border border-transparent hover:border-primary/20"
                 >
                   {q}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -216,24 +210,24 @@ const FAQChatbot = () => {
                   </div>
                   {msg.conversationId && msg.feedback === null && (
                     <div className="flex items-center gap-2 pt-2 border-t border-border/30">
-                      <span className="text-xs text-muted-foreground">Utile?</span>
-                      <button
+                      <span className="text-xs text-muted-foreground">{t("faq.chat.useful")}</span>
+                      <Button variant="ghost" size="icon" aria-label={t("faq.chat.yes")}
                         onClick={() => sendFeedback(i, true)}
                         className="p-1 rounded hover:bg-primary/20 transition-colors"
                       >
                         <ThumbsUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label={t("faq.chat.no")}
                         onClick={() => sendFeedback(i, false)}
                         className="p-1 rounded hover:bg-destructive/20 transition-colors"
                       >
                         <ThumbsDown className="h-3.5 w-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   )}
                   {msg.feedback !== null && msg.feedback !== undefined && (
                     <div className="text-xs text-muted-foreground pt-1">
-                      {msg.feedback ? "👍 Grazie!" : "👎 Miglioreremo!"}
+                      {msg.feedback ? t("faq.chat.thanks") : t("faq.chat.improve")}
                     </div>
                   )}
                 </div>
@@ -258,12 +252,12 @@ const FAQChatbot = () => {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Scrivi la tua domanda..."
+          placeholder={t("faq.chat.placeholder")}
           disabled={loading}
           maxLength={500}
           className="flex-1"
         />
-        <Button type="submit" disabled={loading || !input.trim()} size="icon">
+        <Button aria-label={t("faq.chat.send")} type="submit" disabled={loading || !input.trim()} size="icon">
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -273,7 +267,7 @@ const FAQChatbot = () => {
         <div className="text-center">
           <Button variant="outline" size="sm" onClick={() => setShowSupport(true)}>
             <MessageCircle className="h-4 w-4 mr-2" />
-            Non ho risolto — scrivi all'assistenza
+            {t("faq.chat.escalate")}
           </Button>
         </div>
       )}
@@ -281,14 +275,14 @@ const FAQChatbot = () => {
       <Dialog open={showSupport} onOpenChange={setShowSupport}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Scrivi all'assistenza</DialogTitle>
+            <DialogTitle>{t("faq.chat.support")}</DialogTitle>
             <DialogDescription>
-              Il messaggio arriva a support@mailcripty.com con la conversazione appena fatta, così non devi ripetere tutto.
+              {t("faq.chat.supportDescription")}
             </DialogDescription>
           </DialogHeader>
           <ContactForm
             target="support"
-            defaultSubject={lastQuestion ? `Assistenza: ${lastQuestion.slice(0, 120)}` : "Richiesta di assistenza"}
+            defaultSubject={lastQuestion ? `${t("faq.chat.subjectPrefix")} ${lastQuestion.slice(0, 120)}` : t("faq.chat.subject")}
             context={conversationContext}
             onSent={() => setShowSupport(false)}
           />
@@ -298,7 +292,7 @@ const FAQChatbot = () => {
       {/* Learning indicator */}
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <Sparkles className="h-3 w-3" />
-        Auto-apprendimento attivo — miglioro con ogni feedback
+        {t("faq.chat.learning")}
       </div>
     </div>
     </AIConsentGate>

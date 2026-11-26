@@ -43,3 +43,8 @@
   - [x] Compilazione firmata e invio TestFlight 10.20.0 (1020), workflow #9 riuscito e build disponibile per test interni
   - [x] Prima prova su iPhone con TestFlight e accesso Apple effettuato da Luca
   - [ ] Prova Face ID dopo la correzione del controllo disponibilità (attende pubblicazione e telefono di Luca)
+
+## Correzioni linguistiche sito
+- [x] Correggere copyright e anglicismi italiani mantenendo LifeTime
+- [x] Dare priorità alla lingua nell’indirizzo e tradurre FAQ e schermata di errore in inglese
+- [x] Verificare pagine e FAQ da telefono e computer: 7 test superati, nessun errore nelle pagine aperte; pubblicazione successiva a cura di Luca

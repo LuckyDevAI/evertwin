@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useContext } from 'react';
+import { UNSAFE_LocationContext } from 'react-router-dom';
+import { getRouteLanguage, localizedPath } from '@/lib/localeRoutes';
 import { LanguageId, languages, translations } from '@/i18n/translations';
 import { supabase } from '@/integrations/supabase/client';
 import { updateProfileFields } from '@/lib/profileSync';
@@ -19,6 +21,8 @@ function getDefaultLanguageFromDomain(): LanguageId {
 
 function getInitialLanguage(): LanguageId {
   if (typeof window === 'undefined') return 'it';
+  const routeLanguage = getRouteLanguage(window.location.pathname);
+  if (routeLanguage) return routeLanguage;
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved && languages.some(l => l.id === saved)) return saved as LanguageId;
   const domainDefault = getDefaultLanguageFromDomain();
@@ -31,7 +35,11 @@ function getInitialLanguage(): LanguageId {
 }
 
 export function useLanguage() {
-  const [currentLanguage, setCurrentLanguage] = useState<LanguageId>(getInitialLanguage);
+  const locationContext = useContext(UNSAFE_LocationContext);
+  const pathname = locationContext?.location.pathname ?? window.location.pathname;
+  const routeLanguage = getRouteLanguage(pathname);
+  const [preferredLanguage, setCurrentLanguage] = useState<LanguageId>(getInitialLanguage);
+  const currentLanguage = routeLanguage ?? preferredLanguage;
   const hydratedFromCloudRef = useRef(false);
 
   // Subscribe to global language changes (other components / other tabs)
@@ -85,12 +93,14 @@ export function useLanguage() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, currentLanguage);
     document.documentElement.lang = currentLanguage;
+    // Visiting a localized URL must not overwrite an account's preference.
+    if (routeLanguage) return;
+    localStorage.setItem(STORAGE_KEY, currentLanguage);
     // Persist to cloud on every change (only after cloud hydration)
     if (!hydratedFromCloudRef.current) return;
     void updateProfileFields({ language: currentLanguage });
-  }, [currentLanguage]);
+  }, [currentLanguage, routeLanguage]);
 
   // Update SEO meta tags based on language and domain
   useEffect(() => {
@@ -126,7 +136,14 @@ export function useLanguage() {
     setCurrentLanguage(langId);
     // Broadcast to every other useLanguage consumer in the app
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: langId }));
-  }, []);
+    if (routeLanguage) {
+      const target = langId === 'en-us' ? 'en' : langId;
+      if (target !== routeLanguage) {
+        const suffix = pathname.slice(routeLanguage.length + 1) || '/';
+        window.location.assign(localizedPath(target, suffix) + window.location.search + window.location.hash);
+      }
+    }
+  }, [pathname, routeLanguage]);
 
   const t = useCallback((key: string): string => {
     return translations[currentLanguage]?.[key] || translations['it']?.[key] || key;

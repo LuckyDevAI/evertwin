@@ -208,7 +208,7 @@ const Plans = () => {
                         {plan.isLifetime ? `€ ${plan.lifetimePrice} LifeTime` : `€ ${plan.priceYearly}/anno`}
                       </span>
                       {plan.isLifetime && (
-                        <img src={immortalBadge} alt="Immortal Badge" className="h-12 w-12 object-contain" />
+                        <img src={immortalBadge} alt={t("pricing.badge")} className="h-12 w-12 object-contain" />
                       )}
                     </div>
                   </div>

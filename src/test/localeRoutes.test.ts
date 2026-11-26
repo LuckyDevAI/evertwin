@@ -1,7 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { hreflangAlternates, localizedPath } from "@/lib/localeRoutes";
+import { getRouteLanguage, hreflangAlternates, localizedPath } from "@/lib/localeRoutes";
 
 describe("localized routes", () => {
+  it("recognizes explicit English and Italian paths without matching partial prefixes", () => {
+    expect(getRouteLanguage('/en/faq')).toBe('en');
+    expect(getRouteLanguage('/it/')).toBe('it');
+    expect(getRouteLanguage('/en')).toBe('en');
+    expect(getRouteLanguage('/enough')).toBeUndefined();
+    expect(getRouteLanguage('/faq')).toBeUndefined();
+  });
   it("builds /it/ and /en/ paths", () => {
     expect(localizedPath("it")).toBe("/it/");
     expect(localizedPath("en", "plans")).toBe("/en/plans");

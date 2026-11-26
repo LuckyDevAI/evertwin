@@ -1,4 +1,5 @@
 import { useEffect, useState, ReactNode } from "react";
+import { useLanguage } from "@/hooks/useLanguage";
 import { ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getAIConsent, setAIConsent, AIConsentState } from "@/lib/aiConsent";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const AIConsentGate = ({ featureName, children }: Props) => {
+  const { t } = useLanguage();
   const [state, setState] = useState<AIConsentState>(() => getAIConsent());
 
   useEffect(() => {
@@ -30,14 +32,10 @@ const AIConsentGate = ({ featureName, children }: Props) => {
       <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5 space-y-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-primary" />
-          <h3 className="font-bold text-base">Attiva l'AI per usare {featureName}</h3>
+          <h3 className="font-bold text-base">{t("consent.title")} {featureName}</h3>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Per utilizzare <strong>{featureName}</strong> devi prima dare il consenso
-          all'invio dei tuoi messaggi ai fornitori di intelligenza artificiale
-          (Lovable AI Gateway, Google Gemini, OpenAI). Nessun dato sanitario
-          o file privato viene mai inviato. Puoi revocare il consenso in
-          qualsiasi momento da <strong>Profilo → Impostazioni</strong>.
+          {t("consent.before")} <strong>{featureName}</strong> {t("consent.body")} <strong>{t("consent.settings")}</strong>.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button
@@ -45,19 +43,19 @@ const AIConsentGate = ({ featureName, children }: Props) => {
             className="w-full sm:w-auto"
           >
             <ShieldCheck className="h-4 w-4 mr-1" />
-            Attiva AI e continua
+            {t("consent.enable")}
           </Button>
           <Button
             variant="outline"
             onClick={() => window.open("/privacy-eula#privacy", "_blank")}
             className="w-full sm:w-auto"
           >
-            Leggi l'informativa
+            {t("consent.privacy")}
           </Button>
         </div>
         {state === "denied" && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            Hai precedentemente rifiutato il consenso. Tocca "Attiva AI e continua" per abilitarlo ora.
+            {t("consent.denied")}
           </p>
         )}
       </div>

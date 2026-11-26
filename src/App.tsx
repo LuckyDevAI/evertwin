@@ -1,4 +1,4 @@
-import { LOCALIZED_LANGS } from "@/lib/localeRoutes";
+import { LOCALIZED_LANGS, getRouteLanguage, localizedPath } from "@/lib/localeRoutes";
 import { lazy, Suspense, useState, useCallback, useEffect, Component, ReactNode } from "react"; // force rebuild
 import { Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
@@ -123,6 +123,8 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
 
   render() {
     if (this.state.hasError) {
+      const routeLanguage = getRouteLanguage(window.location.pathname);
+      const english = routeLanguage ? routeLanguage === 'en' : /^(www\.)?evertwin\.ai$/.test(window.location.hostname);
       return (
         <div className="min-h-screen bg-background flex items-center justify-center px-6 text-center">
           <div className="max-w-sm space-y-5 rounded-2xl border border-primary/20 bg-card p-6 shadow-lg">
@@ -132,15 +134,15 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-foreground">Gemello AGI</h1>
               <p className="text-sm text-muted-foreground">
-                La schermata è stata protetta da un errore temporaneo. Ricarica oppure torna alla Home.
+                {english ? 'The screen was protected from a temporary error. Reload or go to Home.' : 'La schermata è stata protetta da un errore temporaneo. Ricarica oppure torna alla Home.'}
               </p>
             </div>
             <div className="grid grid-cols-1 gap-2">
               <Button onClick={() => window.location.reload()} className="w-full">
-                Ricarica
+                {english ? 'Reload' : 'Ricarica'}
               </Button>
-              <Button variant="outline" onClick={() => { window.location.href = "/home"; }} className="w-full">
-                Vai alla Home
+              <Button variant="outline" onClick={() => { window.location.href = routeLanguage ? localizedPath(routeLanguage) : "/"; }} className="w-full">
+                {english ? 'Go to Home' : 'Vai alla Home'}
               </Button>
             </div>
           </div>

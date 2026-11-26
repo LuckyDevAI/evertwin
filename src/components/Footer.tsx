@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import ShareMenu from "@/components/ShareMenu";
+
 
 const Footer = () => {
   const { t } = useLanguage();
@@ -28,11 +28,11 @@ const Footer = () => {
               <span className="font-display text-xl font-bold">Gemello</span>
             </div>
             <p className="text-sm text-muted-foreground mb-3">
-              La piattaforma leader per i gemelli digitali in Italia.
+              {t("footer.brandDescription")}
             </p>
             <div className="flex flex-col gap-1">
-              <a href="/" className="text-sm text-primary hover:text-foreground transition-colors">🌐 Landing Page</a>
-              <a href="/download" className="text-sm text-primary hover:text-foreground transition-colors">⬇️ Download</a>
+              <a href="/" className="text-sm text-primary hover:text-foreground transition-colors">🌐 {t("footer.home")}</a>
+              <a href="/download" className="text-sm text-primary hover:text-foreground transition-colors">⬇️ {t("footer.download")}</a>
             </div>
           </div>
 
@@ -42,10 +42,10 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="/#features" className="hover:text-foreground transition-colors">{t('nav.features')}</a></li>
               <li><a href="/plans" className="hover:text-foreground transition-colors">{t('footer.pricing')}</a></li>
-              <li><a href="/download" className="hover:text-foreground transition-colors">Scarica l'app</a></li>
-              <li><a href="/explore" className="hover:text-foreground transition-colors">Esplora le funzioni</a></li>
-              <li><a href="/install" className="hover:text-foreground transition-colors">Installa la web app</a></li>
-              <li><a href="/store" className="hover:text-foreground transition-colors">Store e Piani</a></li>
+              <li><a href="/download" className="hover:text-foreground transition-colors">{t("footer.download")}</a></li>
+              <li><a href="/explore" className="hover:text-foreground transition-colors">{t("footer.explore")}</a></li>
+              <li><a href="/install" className="hover:text-foreground transition-colors">{t("footer.install")}</a></li>
+              <li><a href="/store" className="hover:text-foreground transition-colors">{t("footer.store")}</a></li>
             </ul>
           </div>
 
@@ -53,11 +53,11 @@ const Footer = () => {
             <h4 className="font-display font-semibold mb-4 text-vivid-green">{t('footer.company')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="/contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</a></li>
-              <li><a href="/faq" className="hover:text-foreground transition-colors">Domande frequenti</a></li>
-              <li><a href="/gift" className="hover:text-foreground transition-colors">Regala un abbonamento</a></li>
-              <li><a href="/sitemap" className="hover:text-foreground transition-colors">Mappa del sito</a></li>
+              <li><a href="/faq" className="hover:text-foreground transition-colors">{t("footer.faq")}</a></li>
+              <li><a href="/gift" className="hover:text-foreground transition-colors">{t("footer.gift")}</a></li>
+              <li><a href="/sitemap" className="hover:text-foreground transition-colors">{t("footer.sitemap")}</a></li>
               <li><a href="/it/" hrefLang="it" lang="it" className="hover:text-foreground transition-colors">Italiano</a> · <a href="/en/" hrefLang="en" lang="en" className="hover:text-foreground transition-colors">English</a></li>
-              <li><a href="/contact" className="hover:text-foreground transition-colors">Lavora con noi</a></li>
+              <li><a href="/contact" className="hover:text-foreground transition-colors">{t("footer.work")}</a></li>
             </ul>
           </div>
 
@@ -66,9 +66,9 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="/privacy-eula#privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</a></li>
               <li><a href="/privacy-eula#terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</a></li>
-              <li><a href="/privacy-eula#eula" className="hover:text-foreground transition-colors">EULA</a></li>
-              <li><a href="/csae-policy" className="hover:text-foreground transition-colors">Child Safety Policy</a></li>
-              <li><a href="/delete-account" className="hover:text-foreground transition-colors">Eliminazione account</a></li>
+              <li><a href="/privacy-eula#eula" className="hover:text-foreground transition-colors">{t("footer.eula")}</a></li>
+              <li><a href="/csae-policy" className="hover:text-foreground transition-colors">{t("footer.safety")}</a></li>
+              <li><a href="/delete-account" className="hover:text-foreground transition-colors">{t("footer.delete")}</a></li>
             </ul>
           </div>
 

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ const ContactForm = ({
   context,
   onSent,
 }: ContactFormProps) => {
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState(defaultSubject);
@@ -42,7 +44,7 @@ const ContactForm = ({
           ? await (error as { context: { text: () => Promise<string> } }).context.text()
           : error.message;
         console.error("send-contact-message failed:", detail);
-        let msg = "Invio non riuscito. Riprova più tardi.";
+        let msg = t("contact.error");
         try {
           const parsed = JSON.parse(detail as string);
           if (parsed?.error) msg = parsed.error;
@@ -59,11 +61,11 @@ const ContactForm = ({
       setEmail("");
       setSubject("");
       setMessage("");
-      toast.success("Messaggio inviato. Ti rispondiamo entro 48 ore lavorative.");
+      toast.success(t("contact.success"));
       onSent?.();
     } catch (err) {
       console.error("send-contact-message error:", err);
-      toast.error("Invio non riuscito. Riprova più tardi.");
+      toast.error(t("contact.error"));
     } finally {
       setSending(false);
     }
@@ -74,12 +76,12 @@ const ContactForm = ({
       <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/30 p-4">
         <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="text-sm">
-          <p className="font-medium">Messaggio inviato</p>
+          <p className="font-medium">{t("contact.sent")}</p>
           <p className="text-muted-foreground">
-            Ti rispondiamo entro 48 ore lavorative all'indirizzo che hai indicato.
+            {t("contact.reply")}
           </p>
           <Button variant="ghost" size="sm" className="mt-2 px-0" onClick={() => setSent(false)}>
-            Scrivi un altro messaggio
+            {t("contact.another")}
           </Button>
         </div>
       </div>
@@ -90,7 +92,7 @@ const ContactForm = ({
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="contact-name">Nome</Label>
+          <Label htmlFor="contact-name">{t("contact.name")}</Label>
           <Input
             id="contact-name"
             value={name}
@@ -102,7 +104,7 @@ const ContactForm = ({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="contact-email">La tua email</Label>
+          <Label htmlFor="contact-email">{t("contact.email")}</Label>
           <Input
             id="contact-email"
             type="email"
@@ -115,7 +117,7 @@ const ContactForm = ({
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="contact-subject">Oggetto</Label>
+        <Label htmlFor="contact-subject">{t("contact.subject")}</Label>
         <Input
           id="contact-subject"
           value={subject}
@@ -126,7 +128,7 @@ const ContactForm = ({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="contact-message">Messaggio</Label>
+        <Label htmlFor="contact-message">{t("contact.message")}</Label>
         <Textarea
           id="contact-message"
           value={message}
@@ -139,10 +141,10 @@ const ContactForm = ({
       </div>
       <Button type="submit" disabled={sending} className="w-full sm:w-auto">
         {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        <span className="ml-2">{sending ? "Invio in corso..." : "Invia messaggio"}</span>
+        <span className="ml-2">{sending ? t("contact.sending") : t("contact.send")}</span>
       </Button>
       <p className="text-xs text-muted-foreground">
-        Il messaggio arriva a {target === "support" ? "support@mailcripty.com" : "info@mailcripty.com"}.
+        {t("contact.destination")} {target === "support" ? "support@mailcripty.com" : "info@mailcripty.com"}.
       </p>
     </form>
   );
