@@ -3,10 +3,15 @@ import { ArrowRight, Play, Images, CalendarCheck, Users, ShieldCheck, Check } fr
 import { useNavigate } from "react-router-dom";
 import DigitalTwinVisual from "./DigitalTwinVisual";
 import { useLanguage } from "@/hooks/useLanguage";
+import { translations } from "@/i18n/translations";
 
 const HeroSection = () => {
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
   const navigate = useNavigate();
+
+  // La quarta riga del titolo esiste solo nelle lingue che la definiscono (it/en):
+  // le altre lingue restano su tre righe, senza cadere nel fallback italiano.
+  const heroTitleLine4 = translations[currentLanguage]?.["hero.title.4"] ?? "";
 
   const paths = [
     {
@@ -58,10 +63,12 @@ const HeroSection = () => {
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6">
-              {t('hero.title.1')}{" "}
-              <span className="text-gradient">{t('hero.title.2')}</span>
-              <br />
-              <span className="text-2xl sm:text-3xl md:text-4xl">{t('hero.title.3')}</span>
+              <span className="block">{t('hero.title.1')}</span>
+              <span className="block text-gradient">{t('hero.title.2')}</span>
+              <span className="block text-2xl sm:text-3xl md:text-4xl">{t('hero.title.3')}</span>
+              {heroTitleLine4 && (
+                <span className="block text-2xl sm:text-3xl md:text-4xl">{heroTitleLine4}</span>
+              )}
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl mx-auto lg:mx-0">
