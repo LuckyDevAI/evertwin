@@ -160,7 +160,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-sm font-semibold whitespace-nowrap">
                     {plan.isLifetime
-                      ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice}/lifetime`
+                      ? `€ ${(plan as any).lifetimePriceDisplay ?? plan.lifetimePrice} LifeTime`
                       : iapProduct?.storePrice || `€ ${plan.priceYearly}/anno`}
                   </span>
                   {isPurchasing && <Loader2 className="h-4 w-4 animate-spin text-primary" />}

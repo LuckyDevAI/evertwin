@@ -26,7 +26,7 @@ const it: EulaContent = {
   subtitle: "End-User License Agreement",
   lastUpdated: "Ultimo aggiornamento: 25 febbraio 2026",
   backHome: "← Torna alla Home",
-  footer: "© 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati",
+  footer: "© 2026 E.T. (Eterny Twin) — Tutti i diritti riservati",
   sections: [
     {
       title: "1. Definizioni",
@@ -157,7 +157,7 @@ const en: EulaContent = {
   lastUpdated: "Last updated: February 25, 2026",
   backHome: "← Back to Home",
   fallbackNotice: "Official version: English. This translation is provided for convenience only — in case of discrepancy, the Italian or English version shall prevail.",
-  footer: "© 2025–2030 E.T. (Eterny Twin) — All rights reserved",
+  footer: "© 2026 E.T. (Eterny Twin) — All rights reserved",
   sections: [
     {
       title: "1. Definitions",

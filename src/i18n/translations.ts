@@ -107,7 +107,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIO',
     'pricing.plan.einsteinium': 'EINSTENIO',
     'pricing.plan.americium': 'AMERICIO',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Il Tuo Abbonamento',
@@ -567,7 +567,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Your Subscription',
@@ -1250,7 +1250,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIO',
     'pricing.plan.einsteinium': 'EINSTENIO',
     'pricing.plan.americium': 'AMERICIO',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Tu Suscripción',
@@ -1668,7 +1668,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMÉRICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Votre Abonnement',
@@ -2086,7 +2086,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URAN',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Ihr Abonnement',
@@ -2249,7 +2249,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Os Teus Planos',
@@ -2677,7 +2677,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Jouw Abonnementen',
@@ -3105,7 +3105,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Twoje plany',
@@ -3533,7 +3533,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Dina planer',
@@ -3961,7 +3961,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Dine planer',
@@ -4389,7 +4389,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Dine planer',
@@ -4817,7 +4817,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.plan.uranium': 'URANIUM',
     'pricing.plan.einsteinium': 'EINSTEINIUM',
     'pricing.plan.americium': 'AMERICIUM',
-    'pricing.lifetime': '/lifetime',
+    'pricing.lifetime': '€ LifeTime',
     
     // Subscription Manager
     'sub.title': 'Tilauksesi',

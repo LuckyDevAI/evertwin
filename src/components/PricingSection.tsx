@@ -173,7 +173,7 @@ const PricingSection = () => {
                   <div className="flex items-baseline justify-center gap-1">
                     <span className={`text-3xl font-extrabold ${!plan.highlight ? 'text-vivid-green' : ''}`}>{plan.price}</span>
                     <span className={`text-sm ${plan.highlight ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                      {plan.isLifetime ? t('pricing.lifetime') || '/lifetime' : t('pricing.perYear')}
+                      {plan.isLifetime ? t('pricing.lifetime') || '€ LifeTime' : t('pricing.perYear')}
                     </span>
                   </div>
                 ) : (

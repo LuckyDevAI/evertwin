@@ -205,7 +205,7 @@ const Plans = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold">
-                        {plan.isLifetime ? `€ ${plan.lifetimePrice}/lifetime` : `€ ${plan.priceYearly}/anno`}
+                        {plan.isLifetime ? `€ ${plan.lifetimePrice} LifeTime` : `€ ${plan.priceYearly}/anno`}
                       </span>
                       {plan.isLifetime && (
                         <img src={immortalBadge} alt="Immortal Badge" className="h-12 w-12 object-contain" />

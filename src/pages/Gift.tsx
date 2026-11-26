@@ -20,7 +20,7 @@ const GIFT_PLANS = [
   { value: "palladio", label: "PALLADIO", storage: "70 GB", price: "50", period: "/anno" },
   { value: "uranio", label: "URANIO", storage: "120 GB", price: "70", period: "/anno" },
   { value: "plutonio", label: "PLUTONIO", storage: "200 GB", price: "100", period: "/anno" },
-  { value: "einstenio", label: "EINSTENIO", storage: "300 GB", price: "991", period: "/lifetime", isLifetime: true },
+  { value: "einstenio", label: "EINSTENIO", storage: "300 GB", price: "991", period: "€ LifeTime", isLifetime: true },
 ];
 
 const Gift = () => {

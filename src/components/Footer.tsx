@@ -45,7 +45,7 @@ const Footer = () => {
               <li><a href="/download" className="hover:text-foreground transition-colors">Scarica l'app</a></li>
               <li><a href="/explore" className="hover:text-foreground transition-colors">Esplora le funzioni</a></li>
               <li><a href="/install" className="hover:text-foreground transition-colors">Installa la web app</a></li>
-              <li><a href="/store" className="hover:text-foreground transition-colors">Scarica l'app</a></li>
+              <li><a href="/store" className="hover:text-foreground transition-colors">Store e Piani</a></li>
             </ul>
           </div>
 

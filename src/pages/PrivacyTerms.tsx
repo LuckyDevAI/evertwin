@@ -191,7 +191,7 @@ const PrivacyTerms = () => {
         <LegalAcceptanceButtons documentKey="privacy-terms" documentLabel="Privacy, Termini e Cookie Policy" />
 
         <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
-          © 2025–2030 E.T. (Eterny Twin) — Tutti i diritti riservati
+          © 2026 E.T. (Eterny Twin) — Tutti i diritti riservati
         </div>
       </div>
       <AppFooter />
