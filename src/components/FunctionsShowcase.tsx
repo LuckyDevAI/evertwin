@@ -649,8 +649,8 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                   <h2 className={cn("font-display text-lg md:text-xl font-bold leading-tight", isNativeIOS && "ios-section-title")}>
                     <span className="inline-flex items-center gap-1.5">
                       Recenti e Preferite
-                      <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FFD700]">
-                        <Star className="h-3 w-3 fill-[#0F172A] text-[#0F172A]" />
+                      <span aria-hidden="true" className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-full bg-[#FFD700]">
+                        <Star className="h-[8.5px] w-[8.5px] fill-[#0F172A] text-[#0F172A]" />
                       </span>
                     </span>
                   </h2>
