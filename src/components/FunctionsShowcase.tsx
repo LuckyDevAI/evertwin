@@ -22,6 +22,9 @@ import { forceAccountSync } from "@/lib/forceSync";
 import NotificationBadge from '@/components/NotificationBadge';
 import { useNotificationBadges } from '@/hooks/useNotificationBadges';
 import { markNotificationsRead } from '@/lib/notificationBadges';
+import { Button } from '@/components/ui/button';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { matchVoiceFunction, stripVoiceCommand } from '@/lib/voiceFunctionMatch';
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
 
@@ -450,23 +453,6 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   };
 
 
-  // ------- Catalogo completo: chiuso di default -------
-  const [catalogOpen, setCatalogOpen] = useState(() => {
-    try {
-      const raw = localStorage.getItem("functionsCatalogOpen");
-      return raw ? JSON.parse(raw) : false;
-    } catch {
-      return false;
-    }
-  });
-  const toggleCatalog = () => {
-    setCatalogOpen(prev => {
-      const next = !prev;
-      try { localStorage.setItem("functionsCatalogOpen", JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
-  };
-
   // ------- Accessi rapidi: recenti + preferite (max 6) -------
   const highlightedItems = useMemo(() => {
     const allFns = visibleCategories.flatMap(c => c.items);
@@ -493,6 +479,10 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   // ------- Filters -------
   const [query, setQuery] = useState("");
+  const speech = useSpeechRecognition({ language: "it-IT", continuous: false, autoRestart: false });
+  const [voiceError, setVoiceError] = useState("");
+  const handledTranscript = useRef("");
+  const listening = speech.state.status === "listening" || speech.state.status === "processing";
 
 
   const nquery = norm(query.trim());
@@ -505,14 +495,12 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
   );
 
   const filteredCategories = useMemo(() => {
-    const allFns = visibleCategories.flatMap(c => c.items);
-
-
-
+    const highlighted = new Set(highlightedItems.map(item => item.label));
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
         if (nquery) items = items.filter(it => norm(it.label).includes(nquery));
+        else items = items.filter(it => !highlighted.has(it.label));
         return { ...cat, items };
       })
       .filter(cat => cat.items.length > 0);
@@ -524,7 +512,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
     return base;
 
-  }, [visibleCategories, nquery]);
+  }, [visibleCategories, nquery, highlightedItems]);
 
   // Remember the exact label the user clicked so multi-label tabs (e.g. all
   // games map to tab="games") can still resolve to Scacchi/Sudoku/etc. instead
@@ -575,7 +563,35 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     navigate(game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`, { replace: false });
   };
 
-  const totalFns = visibleCategories.reduce((n, c) => n + c.items.length, 0);
+  // Voice uses the same selection path as tapping: recents and deep game links survive.
+  const voiceSelectRef = useRef(handleItemClick);
+  voiceSelectRef.current = handleItemClick;
+  useEffect(() => {
+    const transcript = speech.state.transcript.trim();
+    if (!transcript || handledTranscript.current === transcript) return;
+    handledTranscript.current = transcript;
+    speech.stop();
+    const labels = visibleCategories.flatMap(cat => cat.items)
+      .filter(item => !!labelToTab[item.label]).map(item => item.label);
+    const matched = matchVoiceFunction(transcript, labels);
+    setQuery(matched ?? stripVoiceCommand(transcript));
+    if (matched) voiceSelectRef.current(matched);
+  }, [speech.state.transcript, speech.stop, visibleCategories]);
+
+  useEffect(() => {
+    if (activeTab) speech.abort();
+  }, [activeTab, speech.abort]);
+
+  const toggleVoiceSearch = () => {
+    setVoiceError("");
+    if (listening) { speech.stop(); return; }
+    if (!speech.state.isSupported) {
+      setVoiceError("Ricerca vocale non disponibile su questo dispositivo. Puoi scrivere il nome della funzione.");
+      return;
+    }
+    handledTranscript.current = "";
+    speech.start();
+  };
 
   // Quando una funzione è aperta, il menu (header, ricerca, griglie) sparisce:
   // resta solo il pannello della funzione con il pulsante Chiudi.
@@ -707,31 +723,37 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cerca funzione..."
-                className={cn("w-full bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-9 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all", isNativeIOS && "ios-search-field")}
+                placeholder="Cerca funzione…"
+                aria-label="Cerca funzione"
+                className={cn("w-full min-h-11 bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-24 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all", isNativeIOS && "ios-search-field")}
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-primary/10"
+                  className="absolute right-12 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-primary/10"
                   aria-label="Pulisci ricerca"
                 >
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               )}
+              <Button
+                type="button"
+                size="icon"
+                variant={listening ? "default" : "ghost"}
+                onClick={toggleVoiceSearch}
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10"
+                aria-label={listening ? "Ferma ascolto" : "Apri funzione con la voce"}
+                aria-pressed={listening}
+                title={listening ? "Ferma ascolto" : 'Apri funzione con la voce — es. "Apri cruciverba"'}
+              >
+                <Mic className="h-5 w-5" />
+              </Button>
             </div>
-
-            {/* Catalogo completo: nascosto finché non lo si chiede */}
-            <button
-              type="button"
-              onClick={toggleCatalog}
-              className={cn("w-full flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-background/40 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors", isNativeIOS && "ios-catalog-button")}
-              aria-expanded={catalogOpen}
-            >
-              {catalogOpen ? "Nascondi il catalogo" : `Esplora tutte le funzioni (${totalFns})`}
-              {catalogOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </button>
+            <p className="text-xs text-muted-foreground">Es. «Apri cruciverba»</p>
+            <div role="status" aria-live="polite" className="text-xs text-muted-foreground">
+              {voiceError || speech.state.error || (listening ? (speech.state.interimTranscript || "In ascolto…") : "")}
+            </div>
           </div>
           )}
 
@@ -739,7 +761,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
           {functionOpen && openPanel}
 
           {/* Sections */}
-          {!functionOpen && (catalogOpen || !!nquery) && (
+          {!functionOpen && (
           <div className="p-3 space-y-5 max-h-[70vh] overflow-y-auto scrollbar-hide">
 
             {filteredCategories.length === 0 && (

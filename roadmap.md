@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [x] Ricerca funzioni: microfono con apertura diretta, esempio «Apri cruciverba» e catalogo subito visibile senza duplicati; 157 test superati e apertura autenticata verificata con voce simulata su telefono/computer
+- [ ] Ricerca vocale: prova con voce reale nell’app Android/iPhone (richiede dispositivi reali; riconoscimento disponibile solo se supportato dal dispositivo)
 - [ ] Aggiornamento Android: verificare l’ultima schermata pubblicata a ogni avvio completo, senza ricariche durante l’uso né perdita dell’accesso
 - [ ] Aggiornamento Android: prove su versioni diverse nello stesso giorno, ritorno Google, memoria offline e protezione da ricariche ripetute
 - [x] Uniformare logo, icona browser e avvio sul sito, nelle web app e su desktop all'immagine dorata scelta da Luca

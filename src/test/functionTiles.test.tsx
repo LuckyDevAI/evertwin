@@ -53,8 +53,6 @@ describe("Click su icona → apertura funzione corretta", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Esplora tutte le funzioni/i }));
-
     const tile = screen.getAllByRole("button", { name: new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") })[0];
     fireEvent.click(tile);
 
@@ -63,5 +61,21 @@ describe("Click su icona → apertura funzione corretta", () => {
       game ? `/home?tab=${tab}&game=${game}` : `/home?tab=${tab}`,
       { replace: false }
     );
+  });
+});
+
+describe("Catalogo sotto la ricerca", () => {
+  beforeEach(() => { localStorage.clear(); cleanup(); });
+
+  it("mostra subito solo le funzioni non presenti in Recenti e Preferite", () => {
+    localStorage.setItem("functionsFavorites", JSON.stringify(["Telfy"]));
+    render(
+      <MemoryRouter>
+        <FunctionsShowcase onSelectTab={vi.fn()} renderContent={() => null} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole("button", { name: /Esplora tutte le funzioni/i })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Telfy/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Sudoku/ })).toHaveLength(1);
   });
 });

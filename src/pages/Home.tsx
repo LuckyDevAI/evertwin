@@ -1000,7 +1000,6 @@ const Home = () => {
 
         <FunctionsShowcase
           activeTab={activeTab}
-          onSelectTab={(tab) => setActiveTab(tab as TabId)}
           renderContent={(tab) => renderTabContent(tab as TabId)}
         />
 
