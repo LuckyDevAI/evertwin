@@ -486,6 +486,13 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
 
   const nquery = norm(query.trim());
+  const dailyExample = useMemo(() => {
+    const labels = Array.from(new Set(visibleCategories.flatMap(c => c.items.map(it => it.label)))).sort((a, b) => a.localeCompare(b, "it"));
+    if (!labels.length) return "Cruciverba";
+    const d = new Date();
+    const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    return labels[day % labels.length];
+  }, [visibleCategories]);
 
   // Stellina "Preferite": badge circolare blu vivido con stella piena (stile screen1).
   const FavStarBadge = (
@@ -723,9 +730,9 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cerca funzione…"
+                placeholder={query ? "" : "Cerca…"}
                 aria-label="Cerca funzione"
-                className={cn("w-full min-h-11 bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-24 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all", isNativeIOS && "ios-search-field")}
+                className={cn("w-full min-h-11 bg-background/60 border border-primary/30 rounded-lg py-2 pl-9 pr-24 text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all", isNativeIOS && "ios-search-field")}
               />
               {query && (
                 <button
@@ -737,20 +744,39 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               )}
-              <Button
-                type="button"
-                size="icon"
-                variant={listening ? "default" : "ghost"}
-                onClick={toggleVoiceSearch}
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10"
-                aria-label={listening ? "Ferma ascolto" : "Apri funzione con la voce"}
-                aria-pressed={listening}
-                title={listening ? "Ferma ascolto" : 'Apri funzione con la voce — es. "Apri cruciverba"'}
-              >
-                <Mic className="h-5 w-5" />
-              </Button>
+              {!query && (
+                <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1 max-w-[60%]">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant={listening ? "default" : "ghost"}
+                    onClick={toggleVoiceSearch}
+                    className="h-10 w-10 shrink-0"
+                    aria-label={listening ? "Ferma ascolto" : "Apri funzione con la voce"}
+                    aria-pressed={listening}
+                    title={listening ? "Ferma ascolto" : `Apri funzione con la voce — es. "Apri ${dailyExample}"`}
+                  >
+                    <Mic className="h-5 w-5" />
+                  </Button>
+                  <button type="button" onClick={toggleVoiceSearch} className="text-xs text-muted-foreground truncate pr-2 text-left" tabIndex={-1} aria-hidden="true">
+                    es. Apri {dailyExample}
+                  </button>
+                </div>
+              )}
+              {query && (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant={listening ? "default" : "ghost"}
+                  onClick={toggleVoiceSearch}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10"
+                  aria-label={listening ? "Ferma ascolto" : "Apri funzione con la voce"}
+                  aria-pressed={listening}
+                >
+                  <Mic className="h-5 w-5" />
+                </Button>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">Es. «Apri cruciverba»</p>
             <div role="status" aria-live="polite" className="text-xs text-muted-foreground">
               {voiceError || speech.state.error || (listening ? (speech.state.interimTranscript || "In ascolto…") : "")}
             </div>
