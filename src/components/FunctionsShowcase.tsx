@@ -647,7 +647,12 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
               <>
                 <div className={isNativeIOS ? "text-left" : "text-center"}>
                   <h2 className={cn("font-display text-lg md:text-xl font-bold leading-tight", isNativeIOS && "ios-section-title")}>
-                    Recenti e Preferite
+                    <span className="inline-flex items-center gap-1.5">
+                      Recenti e Preferite
+                      <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FFD700]">
+                        <Star className="h-3 w-3 fill-[#0F172A] text-[#0F172A]" />
+                      </span>
+                    </span>
                   </h2>
                 </div>
               <div className={isNativeIOS ? "ios-bento-grid" : "grid grid-cols-4 gap-x-1 gap-y-4"}>
