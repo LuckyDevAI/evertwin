@@ -45,7 +45,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | "microsoft" | null>(null);
+  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [nativePasskeyReady, setNativePasskeyReady] = useState(false);
@@ -245,7 +245,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [socialLoading, onSuccess]);
 
-  const handleSocialLogin = async (provider: "google" | "apple" | "microsoft") => {
+  const handleSocialLogin = async (provider: "google" | "apple") => {
     setSocialLoading(provider);
     if (provider === "apple") {
       const { hasCapacitorAppleSignIn, capacitorAppleSignIn } = await import("@/lib/capacitorAppleSignIn");
@@ -335,7 +335,7 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
       if (errorMessage.includes("popup") || errorMessage.includes("blocked")) {
         toast.error("Il popup di accesso è stato bloccato. Consenti i popup per questo sito e riprova.");
       } else {
-        toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : provider === "microsoft" ? "Microsoft" : "Apple"}. Verifica la connessione internet e riprova.`);
+        toast.error(`Errore durante l'accesso con ${provider === "google" ? "Google" : "Apple"}. Verifica la connessione internet e riprova.`);
       }
       setSocialLoading(null);
     }
@@ -628,26 +628,6 @@ const AuthForm = ({ onSuccess, variant = "card" }: AuthFormProps) => {
           )}
           Continua con Apple
         </Button>}
-
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full h-12"
-          onClick={() => handleSocialLogin("microsoft")}
-          disabled={loading || socialLoading !== null}
-        >
-          {socialLoading === "microsoft" ? (
-            <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          ) : (
-            <svg className="h-5 w-5 mr-2" viewBox="0 0 23 23" aria-hidden="true">
-              <path fill="#F35325" d="M1 1h10v10H1z" />
-              <path fill="#81BC06" d="M12 1h10v10H12z" />
-              <path fill="#05A6F0" d="M1 12h10v10H1z" />
-              <path fill="#FFBA08" d="M12 12h10v10H12z" />
-            </svg>
-          )}
-          Continua con Microsoft
-        </Button>
       </div>
 
 
