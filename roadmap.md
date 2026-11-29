@@ -53,5 +53,6 @@
 
 ## Collegamento voce personale ElevenLabs
 - [x] Chiarire l’origine dell’indirizzo mostrato nella richiesta di accesso: profilo omonimo presente nell’app, diverso dall’account dell’anteprima; nessun accesso eseguito né dato modificato
-- [ ] Collegare MIA VOCE VASCO a Telfy e Parla con me stesso (attende conferma di Luca sull’account destinatario)
-- [ ] Verificare selezione della voce e riproduzione autenticata (attende account destinatario e autorizzazione alla prova)
+- [x] Collegare MIA VOCE VASCO a Telfy e Parla con me stesso nell’account Gmail confermato da Luca; campione completo conservato privatamente, vecchia voce e altri account invariati
+- [x] Verificare campione nella schermata Voce e sintesi autenticata dei due contesti: Voice ID personale confermato, audio decodificato e riproduzione avviata per entrambe le frasi
+- [ ] Confermare ascolto e chiamata programmata Telfy sul telefono di Luca (richiede prova sul dispositivo; il collegamento vocale non modifica la consegna delle notifiche)
