@@ -50,3 +50,8 @@
 - [x] Correggere copyright e anglicismi italiani mantenendo LifeTime
 - [x] Dare priorità alla lingua nell’indirizzo e tradurre FAQ e schermata di errore in inglese
 - [x] Verificare pagine e FAQ da telefono e computer: 7 test superati, nessun errore nelle pagine aperte; pubblicazione successiva a cura di Luca
+
+## Collegamento voce personale ElevenLabs
+- [x] Chiarire l’origine dell’indirizzo mostrato nella richiesta di accesso: profilo omonimo presente nell’app, diverso dall’account dell’anteprima; nessun accesso eseguito né dato modificato
+- [ ] Collegare MIA VOCE VASCO a Telfy e Parla con me stesso (attende conferma di Luca sull’account destinatario)
+- [ ] Verificare selezione della voce e riproduzione autenticata (attende account destinatario e autorizzazione alla prova)
