@@ -83,7 +83,7 @@ const Gift = () => {
   if (sent) {
     return (
       <div className="min-h-screen bg-background relative">
-        <SEOHead title="Regalo Inviato - Gemello AGI" description="Il tuo regalo è stato inviato con successo." path="/gift" />
+        <SEOHead title="Regalo Inviato - Gemello AGI" description="Il tuo regalo è stato inviato con successo." path="/gift" noindex />
         <StarfieldBackground />
         <Navbar />
         <div className="relative z-10 pt-24 pb-20 px-4 flex flex-col items-center justify-center min-h-[70vh]">
@@ -118,6 +118,7 @@ const Gift = () => {
         title="Regala un Abbonamento - Gemello AGI"
         description="Regala un abbonamento Gemello AGI a chi ami. Un dono unico e innovativo per preservare ricordi e identità digitale."
         path="/gift"
+        noindex
       />
       <StarfieldBackground />
       <Navbar />
