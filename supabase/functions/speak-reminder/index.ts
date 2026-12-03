@@ -82,6 +82,18 @@ serve(async (req) => {
     const GOOGLE_TTS_API_KEY = Deno.env.get('GOOGLE_TTS_API_KEY');
     if (context === 'telfy' && GOOGLE_TTS_API_KEY) {
       const googleVoice = Deno.env.get('GOOGLE_TTS_VOICE') || 'it-IT-Wavenet-D';
+      // Quote: per utente nelle ultime 24 ore e totale mensile; oltre soglia il telefono usa la voce di sistema.
+      const userDailyCap = Number(Deno.env.get('GOOGLE_TTS_USER_DAILY_CHARS')) || 20000;
+      const monthlyCap = Number(Deno.env.get('GOOGLE_TTS_MONTHLY_CHARS')) || 900000;
+      const { data: quota, error: quotaError } = await supabase.rpc('reserve_tts_usage', {
+        _user_id: user.id, _provider: 'google', _chars: text.length, _user_daily_cap: userDailyCap, _monthly_cap: monthlyCap,
+      });
+      if (quotaError || quota !== 'ok') {
+        console.warn('Google TTS quota block:', quotaError ? 'check_failed' : quota);
+        return new Response(JSON.stringify({ error: 'tts_quota_exceeded', reason: quotaError ? 'check_failed' : quota, fallback: 'system' }), {
+          status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       const gRes = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(GOOGLE_TTS_API_KEY)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -93,7 +105,7 @@ serve(async (req) => {
       });
       if (!gRes.ok) {
         console.error('Google TTS error status:', gRes.status);
-        return new Response(JSON.stringify({ error: 'google_tts_failed' }), {
+        return new Response(JSON.stringify({ error: 'google_tts_failed', fallback: 'system' }), {
           status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }

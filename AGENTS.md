@@ -48,3 +48,4 @@
 - Generate bundled platform icons from resources/app-logo.png with scripts/app-assets.py and scripts/ios/native-assets.py; use its CDN pointer for page logos and never profile avatars for app identity, so native, desktop and browser artwork stay aligned.
 - Check native web updates only before session restoration at document startup; guard reloads by entry hash and retire only app-shell caches so OAuth, push and account archives survive.
 - Resolve URL locale before saved language; localized visits must not rewrite profiles.
+- Reserve Google TTS characters atomically per account (24h) and globally (monthly) before synthesis via reserve_tts_usage; over quota or on error return a system-speech fallback signal, never another paid provider.
