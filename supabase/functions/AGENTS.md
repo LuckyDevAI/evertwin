@@ -1,0 +1,1 @@
+- speak-reminder: reserve Google TTS characters atomically per account (24h) and globally (monthly) before synthesis via reserve_tts_usage; over quota or on error return a system-speech fallback signal, never another paid provider.
