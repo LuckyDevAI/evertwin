@@ -78,6 +78,31 @@ serve(async (req) => {
       );
     }
 
+    // Telfy usa Google Cloud TTS quando la chiave è configurata; scelta per configurazione, mai come ripiego dopo un errore.
+    const GOOGLE_TTS_API_KEY = Deno.env.get('GOOGLE_TTS_API_KEY');
+    if (context === 'telfy' && GOOGLE_TTS_API_KEY) {
+      const googleVoice = Deno.env.get('GOOGLE_TTS_VOICE') || 'it-IT-Wavenet-D';
+      const gRes = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(GOOGLE_TTS_API_KEY)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          input: { text },
+          voice: { languageCode: googleVoice.slice(0, 5), name: googleVoice },
+          audioConfig: { audioEncoding: 'MP3', speakingRate: 1.0 },
+        }),
+      });
+      if (!gRes.ok) {
+        console.error('Google TTS error status:', gRes.status);
+        return new Response(JSON.stringify({ error: 'google_tts_failed' }), {
+          status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const gJson = await gRes.json();
+      return new Response(JSON.stringify({
+        success: true, audioContent: gJson.audioContent, voiceId: googleVoice, isClonedVoice: false, provider: 'google',
+      }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     if (!ELEVENLABS_TTS_ENABLED) {
       return new Response(JSON.stringify({ error: 'elevenlabs_paused' }), {
         status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
