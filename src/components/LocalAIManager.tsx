@@ -70,6 +70,36 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
       model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
+  {
+    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
+    name: "SmolLM2 360M",
+    size: "~200 MB",
+    description: "HuggingFace ultra-compatto, si scarica in pochi secondi: ideale per connessioni lente",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/SmolLM2-360M-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-360M-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
+  {
+    id: "gemma-2-2b-it-q4f16_1-MLC",
+    name: "Gemma 2 2B",
+    size: "~1.4 GB",
+    description: "Google Gemma 2, ottimo nella comprensione e scrittura in italiano",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/gemma-2-2b-it-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/gemma-2-2b-it-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
+  {
+    id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+    name: "Llama 3.2 3B",
+    size: "~1.8 GB",
+    description: "Meta, più preciso e sintetico dell'1B restando sotto i 2 GB",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-3B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
 ];
 
 type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
@@ -797,7 +827,7 @@ const LocalAIManager = () => {
                   Il download usa la tua connessione e occupa spazio in cache.
                   L'esecuzione richiede WebGPU e può consumare RAM, GPU e batteria
                   in modo significativo. I modelli sono forniti "as is" dai rispettivi
-                  autori (Meta, Microsoft, DeepSeek, MLC-AI), senza alcuna garanzia
+                  autori (Meta, Microsoft, Google, HuggingFace, DeepSeek, MLC-AI), senza alcuna garanzia
                   da parte di Gemello AGI. Puoi rimuovere il modello in qualsiasi
                   momento svuotando la cache del browser.
                 </p>
