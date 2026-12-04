@@ -39,7 +39,7 @@ interface CustomModelConfig {
   model_lib: string;
 }
 
-const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[
+const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
   {
     id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
     name: "SmolLM2 360M",
