@@ -5,6 +5,8 @@ import { ArrowLeft, Shield } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 import SEOHead from "@/components/SEOHead";
 import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
+import ServicePrivacyDetails from '@/components/legal/ServicePrivacyDetails';
+import AITransparencyTerms from '@/components/legal/AITransparencyTerms';
 
 const PrivacyEula = () => {
   const navigate = useNavigate();
@@ -69,7 +71,7 @@ const PrivacyEula = () => {
               <Shield className="h-6 w-6 text-primary" />
               Privacy, Termini & EULA
             </h1>
-            <p className="text-sm text-muted-foreground">Ultimo aggiornamento: 25 febbraio 2026</p>
+            <p className="text-sm text-muted-foreground">Ultimo aggiornamento: 4 dicembre 2026</p>
           </div>
         </div>
 
@@ -132,7 +134,7 @@ const PrivacyEula = () => {
             <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
               <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
               <li><strong>Contenuti generati:</strong> memorie, foto, video, audio, storie</li>
-              <li><strong>Dati biometrici vocali:</strong> campioni vocali (consenso esplicito Art. 9.2.a GDPR)</li>
+              <li><strong>Campioni vocali personali:</strong> forniti con autorizzazione esplicita per la clonazione; l’articolo 9 GDPR si applica quando il trattamento serve a identificare univocamente una persona.</li>
               <li><strong>Documenti personali caricati dall'utente:</strong> archiviati in spazio privato e cifrati con AES-256-GCM tramite una chiave derivata dalla passphrase scelta dall'utente. Non sono richiesti né trattati dati sanitari o medici: l'utente è tenuto a non caricare referti o informazioni cliniche.</li>
               <li><strong>Dati tecnici:</strong> IP, browser, sistema operativo, log di accesso</li>
               <li><strong>Eredità digitale:</strong> informazioni sugli eredi designati</li>
@@ -149,7 +151,7 @@ const PrivacyEula = () => {
                 </thead>
                 <tbody>
                   <tr className="border-b border-border"><td className="p-3">Erogazione del Servizio</td><td className="p-3">Art. 6.1.b</td></tr>
-                  <tr className="border-b border-border"><td className="p-3">Clonazione vocale (dati biometrici)</td><td className="p-3">Art. 6.1.a / Art. 9.2.a</td></tr>
+                  <tr className="border-b border-border"><td className="p-3">Clonazione vocale</td><td className="p-3">Consenso; Art. 9.2.a se finalizzato all’identificazione univoca</td></tr>
                   <tr className="border-b border-border"><td className="p-3">Invio contenuti a provider AI</td><td className="p-3">Art. 6.1.a (consenso revocabile)</td></tr>
                   <tr className="border-b border-border"><td className="p-3">Notifiche push (OneSignal)</td><td className="p-3">Art. 6.1.a</td></tr>
                   <tr className="border-b border-border"><td className="p-3">Sicurezza, analytics</td><td className="p-3">Art. 6.1.f</td></tr>
@@ -186,14 +188,14 @@ const PrivacyEula = () => {
                 </thead>
                 <tbody>
                   <tr className="border-b border-border">
-                    <td className="p-3">Lovable Cloud / Supabase (UE-USA, SCC)</td>
+                    <td className="p-3">Lovable Cloud</td>
                     <td className="p-3">Account, contenuti, file, log</td>
                     <td className="p-3">Hosting database, autenticazione e archiviazione. Conservati fino alla cancellazione dell'account.</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3">Google Gemini e MiniMax (tramite Lovable AI Gateway)</td>
-                    <td className="p-3">Solo il testo della richiesta e il contesto strettamente necessario</td>
-                    <td className="p-3">Generazione delle risposte AI. Invio solo dopo consenso esplicito e revocabile; nessun addestramento sui contenuti; nessuna conservazione lato nostro oltre la cronologia della chat.</td>
+                    <td className="p-3">Testo, trascrizioni e contesto personale della funzione, inclusi ricordi e dati del profilo nella chat del gemello</td>
+                    <td className="p-3">Generazione delle risposte, dopo consenso revocabile. Cronologia nell’account; trattamento del fornitore secondo le sue condizioni.</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3">OneSignal (USA, SCC)</td>
@@ -202,7 +204,7 @@ const PrivacyEula = () => {
                   </tr>
                   <tr>
                     <td className="p-3">ElevenLabs (USA, SCC)</td>
-                    <td className="p-3">Campioni vocali per la clonazione della voce</td>
+                    <td className="p-3">Testo da sintetizzare e campioni vocali per la clonazione autorizzata</td>
                     <td className="p-3">Sintesi vocale personalizzata. Solo con consenso esplicito; cancellati alla revoca.</td>
                   </tr>
                 </tbody>
@@ -227,8 +229,9 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Cookie Policy</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Utilizziamo esclusivamente cookie tecnici (sessione, tema, lingua, accettazione termini). 🔒 NON utilizziamo cookie di profilazione né vendiamo informazioni.
+              Utilizziamo cookie e memoria del dispositivo per accesso e preferenze. Le statistiche Lovable non usano cookie; i contenuti esterni possono utilizzare strumenti propri, come descritto di seguito. Non vendiamo informazioni personali.
             </p>
+            <ServicePrivacyDetails />
           </section>
         </div>
 
@@ -382,7 +385,7 @@ const PrivacyEula = () => {
               <li>No utilizzo per scopi illegali o fraudolenti</li>
               <li>No cessione, sublicenza o trasferimento a terzi</li>
               <li>No bot, scraper o strumenti automatizzati</li>
-              <li>No clonazione vocale di terze persone senza consenso</li>
+              <li>Clonazione riservata alla propria voce; vietati impersonificazione, frode e usi ingannevoli</li>
             </ul>
 
             <h3 className="text-lg font-medium mt-6">3. Proprietà Intellettuale</h3>
@@ -393,9 +396,10 @@ const PrivacyEula = () => {
             <h3 className="text-lg font-medium mt-6">4. AI e Clonazione Vocale</h3>
             <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
               <li>Le risposte AI non costituiscono consulenza professionale</li>
-              <li>Clonazione vocale richiede consenso esplicito (dati biometrici Art. 9 GDPR)</li>
+              <li>La clonazione della propria voce richiede un’autorizzazione esplicita separata</li>
               <li>Nessuna garanzia di accuratezza dei modelli AI</li>
             </ul>
+            <AITransparencyTerms />
 
             <h3 className="text-lg font-medium mt-6">5. Abbonamenti</h3>
             <p className="text-muted-foreground leading-relaxed">
@@ -414,7 +418,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">8. Utilizzo del Microfono</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali al gemello digitale, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio viene elaborato localmente sul dispositivo o inviato in modo crittografato (TLS) ai nostri server per la trascrizione e non viene mai condiviso con terze parti.
+              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali al gemello digitale, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio può essere elaborato sul dispositivo o dai servizi di riconoscimento vocale del browser o del sistema operativo; i campioni destinati alla clonazione autorizzata sono inviati a ElevenLabs tramite TLS.
             </p>
 
             <h3 className="text-lg font-medium mt-6">9. Utilizzo della Fotocamera</h3>
@@ -424,17 +428,17 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">10. Accesso alla Libreria Foto</h3>
             <p className="text-muted-foreground leading-relaxed">
-              L'accesso alla libreria fotografica del dispositivo è utilizzato per: (1) selezionare un'immagine esistente da impostare come foto del profilo, (2) caricare foto e immagini nella galleria dei ricordi personali del Gemello AGI, (3) allegare immagini ai documenti sanitari o alle esperienze lavorative. Esempio: nella sezione Ricordi, tocca "Aggiungi ricordo" e seleziona una foto dalla tua galleria per conservarla nel tuo archivio digitale. Le immagini selezionate vengono caricate in modo crittografato (TLS) e archiviate nel tuo spazio privato; non vengono mai condivise con terze parti né utilizzate per finalità diverse da quelle indicate.
+              L'accesso alla libreria fotografica del dispositivo è utilizzato per: (1) selezionare un'immagine esistente da impostare come foto del profilo, (2) caricare foto e immagini nella galleria dei ricordi personali del Gemello AGI, (3) allegare immagini ai documenti personali non sanitari o alle esperienze lavorative. Esempio: nella sezione Ricordi, tocca "Aggiungi ricordo" e seleziona una foto dalla tua galleria per conservarla nel tuo archivio digitale. Le immagini selezionate vengono caricate in modo crittografato (TLS) e archiviate nel tuo spazio privato; non vengono mai condivise con terze parti né utilizzate per finalità diverse da quelle indicate.
             </p>
 
             <h3 className="text-lg font-medium mt-6">11. Utilizzo della Posizione</h3>
             <p className="text-muted-foreground leading-relaxed">
-              La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti delil gemello digitale in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
+              La posizione del dispositivo è utilizzata esclusivamente per: (1) fornire previsioni meteo localizzate nella sezione Meteo dell'app, (2) personalizzare i suggerimenti del gemello digitale in base alla tua area geografica. Esempio: apri la sezione Meteo per visualizzare automaticamente le condizioni atmosferiche e le previsioni della tua zona attuale. La posizione viene rilevata in tempo reale solo quando richiesto dall'utente, non viene mai tracciata in background, e le coordinate non vengono salvate sui nostri server né condivise con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-6">12. Salvataggio nella Libreria Foto</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dal gemello digitale, (3) scaricare documenti sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
+              Il salvataggio nella libreria fotografica del dispositivo è utilizzato per: (1) esportare foto dei ricordi dal tuo archivio digitale alla galleria del dispositivo, (2) salvare immagini generate o elaborate dal gemello digitale, (3) scaricare documenti personali non sanitari o screenshot delle tue attività. Esempio: nella galleria dei Ricordi, tocca il pulsante di download su un'immagine per salvarla direttamente nella libreria foto del tuo dispositivo. Le immagini vengono salvate esclusivamente su richiesta esplicita dell'utente e non vengono mai condivise con terze parti.
             </p>
 
             <h3 className="text-lg font-medium mt-8 pt-4 border-t border-border">13. Termini Specifici Apple App Store / Apple App Store Specific Terms</h3>

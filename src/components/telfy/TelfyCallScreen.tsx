@@ -11,6 +11,7 @@ import { vibrateTelfy } from '@/lib/telfyNative';
 import { startTelfyRinging } from '@/lib/telfyRinging';
 import { telfySpeechChunks } from '@/lib/telfySpeech';
 import { telfyLeadLabel } from '../../../supabase/functions/_shared/telfy-alerts';
+import AITransparencyNotice from '@/components/AITransparencyNotice';
 
 export default function TelfyCallScreen({ call, settings, onClose }: {call:TelfyCall; settings:TelfySettings|null; onClose:()=>void}) {
   const {currentLanguage}=useLanguage(); const en=currentLanguage.startsWith('en');
@@ -82,6 +83,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
     <div className="telfy-call-screen" role="dialog" aria-modal="true" aria-label={en?'Telfy virtual call':'Chiamata virtuale Telfy'}>
       <div className="mx-auto flex min-h-full w-full max-w-lg flex-col items-center gap-6 px-6 py-8 text-center">
         <p className="text-sm font-semibold text-muted-foreground">TELFY · {en?'VIRTUAL CALL':'CHIAMATA VIRTUALE'}</p>
+        <AITransparencyNotice audio />
         <img src={telfyIcon} width={160} height={160} alt="" className="h-32 w-32 object-contain sm:h-40 sm:w-40" />
         <div><h2 className="font-display text-4xl font-bold">{en?'My Twin':'Mio Gemello'}</h2><p className="mt-2 text-muted-foreground">{active?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:(en?'Incoming call…':'Chiamata in arrivo…')}</p>{call.lead_minutes>0&&<p className="mt-2 text-sm font-semibold">{en?'Prealert':'Preavviso'} · {telfyLeadLabel(call.lead_minutes,en)}</p>}</div>
         {active?<>

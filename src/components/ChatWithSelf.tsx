@@ -17,6 +17,7 @@ import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { speakWithTwinVoice } from "@/lib/twinVoice";
 import { extractMemorizeCommand, buildTwinNote } from "@/lib/twinNotes";
 import TwinNotesPanel from "@/components/chat/TwinNotesPanel";
+import AITransparencyNotice from '@/components/AITransparencyNotice';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -750,6 +751,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         </div>
 
         {/* Personality selector */}
+        <AITransparencyNotice />
+        <AITransparencyNotice audio />
         <div className="p-3 rounded-lg border border-border bg-card space-y-2">
           <span className="text-sm font-medium">🎭 Personalità Gemello AGI</span>
           <Select value={personality} onValueChange={setPersonality}>
@@ -913,6 +916,8 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       </div>
 
       {/* Orb visual (voice mode) */}
+      <AITransparencyNotice />
+      <AITransparencyNotice audio />
       {mode === "voice" && (
         <button type="button" onClick={toggleVoice} aria-label={isVoiceActive ? "Ferma microfono" : "Parla"} className="block mx-auto rounded-full">
           <OrbVisual state={isVoiceActive ? "listening" : isSpeaking ? "speaking" : isLoading ? "thinking" : "idle"} />

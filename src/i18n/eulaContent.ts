@@ -24,7 +24,7 @@ export interface EulaContent {
 const it: EulaContent = {
   pageTitle: "EULA – Contratto di Licenza d'Uso",
   subtitle: "End-User License Agreement",
-  lastUpdated: "Ultimo aggiornamento: 25 febbraio 2026",
+  lastUpdated: "Ultimo aggiornamento: 4 dicembre 2026",
   backHome: "← Torna alla Home",
   footer: "© 2026 E.T. (Eterny Twin) — Tutti i diritti riservati",
   sections: [
@@ -51,7 +51,7 @@ const it: EulaContent = {
         <li>Utilizzare bot, scraper o strumenti automatizzati</li>
         <li>Tentare di aggirare le misure di sicurezza o accedere ad account altrui</li>
         <li>Caricare contenuti illeciti, diffamatori, osceni o che violino la proprietà intellettuale di terzi</li>
-        <li>Utilizzare le funzionalità di clonazione vocale per impersonare terze persone senza il loro consenso</li>
+        <li>Clonare voci diverse dalla propria o usare contenuti sintetici per impersonificazione, frode o inganno</li>
       </ul>`,
     },
     {
@@ -72,12 +72,15 @@ const it: EulaContent = {
     },
     {
       title: "6. Funzionalità di Intelligenza Artificiale",
-      body: `<p>L'Applicazione utilizza tecnologie di intelligenza artificiale. L'Utente riconosce che:</p>
+      body: `<p>Nelle funzioni AI l'Utente interagisce con un sistema automatizzato, non con una persona. Questa informazione riguarda la trasparenza prevista dall'articolo 50 del Regolamento (UE) 2024/1689 (AI Act), non costituisce una certificazione di conformità né sostituisce la marcatura tecnica dei contenuti.</p>
       <ul class="list-disc list-inside space-y-2 ml-4">
         <li>Le risposte AI non costituiscono consulenza professionale (medica, legale, finanziaria)</li>
         <li>La clonazione vocale richiede consenso esplicito e può essere usata solo per la propria voce</li>
         <li>I modelli AI possono produrre risultati imprecisi; il Licenziante non ne garantisce l'accuratezza</li>
-        <li>I campioni vocali sono trattati come dati biometrici (Art. 9 GDPR)</li>
+        <li>Telfy e la voce del gemello riproducono audio sintetico, anche con voce clonata; le chiamate sono simulate</li>
+        <li>Se condivide contenuti sintetici, l'Utente deve renderne chiara la natura artificiale, senza presentarli come autentici</li>
+        <li>Avvocato AI e Dieta Smart forniscono informazioni generali, non pareri professionali, diagnosi o prescrizioni; verificare le informazioni importanti con un professionista</li>
+        <li>Non inserire dati sanitari o medici. I campioni vocali sono dati personali; l'Art. 9 GDPR si applica se trattati per identificare univocamente una persona</li>
       </ul>`,
     },
     {
@@ -154,7 +157,7 @@ const it: EulaContent = {
 const en: EulaContent = {
   pageTitle: "EULA – End-User License Agreement",
   subtitle: "End-User License Agreement",
-  lastUpdated: "Last updated: February 25, 2026",
+  lastUpdated: "Last updated: December 4, 2026",
   backHome: "← Back to Home",
   fallbackNotice: "Official version: English. This translation is provided for convenience only — in case of discrepancy, the Italian or English version shall prevail.",
   footer: "© 2026 E.T. (Eterny Twin) — All rights reserved",
@@ -182,7 +185,7 @@ const en: EulaContent = {
         <li>Use bots, scrapers or automated tools</li>
         <li>Attempt to circumvent security measures or access other users' accounts</li>
         <li>Upload unlawful, defamatory, obscene content or content that infringes third party IP</li>
-        <li>Use voice cloning to impersonate third parties without their consent</li>
+        <li>Clone voices other than your own or use synthetic content for impersonation, fraud or deception</li>
       </ul>`,
     },
     {
@@ -203,12 +206,15 @@ const en: EulaContent = {
     },
     {
       title: "6. Artificial Intelligence Features",
-      body: `<p>The Application uses artificial intelligence technology. The User acknowledges that:</p>
+      body: `<p>In AI features the User interacts with an automated system, not a person. This information concerns transparency under Article 50 of Regulation (EU) 2024/1689 (AI Act); it is not certification of compliance and does not replace technical content marking.</p>
       <ul class="list-disc list-inside space-y-2 ml-4">
         <li>AI responses do not constitute professional advice (medical, legal, financial)</li>
         <li>Voice cloning requires explicit consent and may be used only for one's own voice</li>
         <li>AI models may produce inaccurate results; the Licensor does not warrant accuracy</li>
-        <li>Voice samples are processed as biometric data (GDPR Art. 9)</li>
+        <li>Telfy and the twin's voice play synthetic audio, including cloned voices; calls are simulated</li>
+        <li>When sharing synthetic content, disclose its artificial nature and do not present it as authentic</li>
+        <li>Avvocato AI and Dieta Smart provide general information, not professional advice, diagnoses or prescriptions; verify important information with a qualified professional</li>
+        <li>Do not enter health or medical data. Voice samples are personal data; GDPR Article 9 applies if processed to uniquely identify a person</li>
       </ul>`,
     },
     {

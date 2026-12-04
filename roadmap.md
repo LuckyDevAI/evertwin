@@ -1,4 +1,7 @@
 # Roadmap Capacitor
+- [x] Trasparenza AI Gemello 3AI: EULA IT/EN, privacy, consenso esplicito e diciture chat/voce aggiornati; 18 test superati, consenso e chat autenticati e pagine legali verificati su telefono/computer
+- [ ] Trasparenza AI: pubblicazione e valutazione legale/tecnica della marcatura dei contenuti (gli avvisi non certificano la conformità completa)
+- [ ] Trasparenza AI altri progetti: verifica e applicazione nelle rispettive chat di progetto (questo intervento riguarda Gemello 3AI)
 - [x] Ricerca funzioni: microfono con apertura diretta, esempio «Apri cruciverba» e catalogo subito visibile senza duplicati; 157 test superati e apertura autenticata verificata con voce simulata su telefono/computer
 - [ ] Ricerca vocale: prova con voce reale nell’app Android/iPhone (richiede dispositivi reali; riconoscimento disponibile solo se supportato dal dispositivo)
 - [ ] Aggiornamento Android: verificare l’ultima schermata pubblicata a ogni avvio completo, senza ricariche durante l’uso né perdita dell’accesso

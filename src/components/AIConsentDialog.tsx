@@ -1,122 +1,39 @@
-import { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, Sparkles } from "lucide-react";
-import { setAIConsent } from "@/lib/aiConsent";
+import { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { ShieldCheck, Sparkles } from 'lucide-react';
+import { setAIConsent } from '@/lib/aiConsent';
+import { useLanguage } from '@/hooks/useLanguage';
 
-/**
- * Global one-time AI data-sharing consent dialog.
- * Required by Apple App Review guidelines 5.1.1(i) and 5.1.2(i):
- * the user must be informed of which data is shared, with whom,
- * and must explicitly grant permission before the first transfer
- * to a third-party AI provider.
- */
+/** Open only on an explicit AI request; never block landing or sign-in. */
 const AIConsentDialog = () => {
   const [open, setOpen] = useState(false);
-
+  const { currentLanguage } = useLanguage();
+  const it = currentLanguage === 'it';
   useEffect(() => {
-    // Explicit request from ensureAIConsent() — always reopen, even if previously denied.
     const requestOpen = () => setOpen(true);
-    window.addEventListener("eterny:ai-consent-request", requestOpen);
-    // Do not auto-open on landing/login: it blocked onboarding and Google login.
-    // AI feature components still call ensureAIConsent() before sending data.
-    return () => window.removeEventListener("eterny:ai-consent-request", requestOpen);
+    window.addEventListener('eterny:ai-consent-request', requestOpen);
+    return () => window.removeEventListener('eterny:ai-consent-request', requestOpen);
   }, []);
-
-  const accept = () => {
-    setAIConsent(true);
-    setOpen(false);
-  };
-  const decline = () => {
-    setAIConsent(false);
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) decline(); }}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Consenso all'uso dell'intelligenza artificiale
-          </DialogTitle>
-          <DialogDescription>
-            Prima di utilizzare le funzioni AI dell'app, leggi e accetta
-            quanto segue.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-3 text-sm text-foreground leading-relaxed">
-          <p>
-            Alcune funzioni (Chat con il Gemello, F.A.Q. intelligente,
-            Agenda AI, Avvocato AI, Tips, Dieta Smart, traduzioni e
-            assistenti vocali) inviano i tuoi <strong>messaggi di testo,
-            domande, prompt e trascrizioni vocali</strong> a fornitori di
-            intelligenza artificiale di terze parti per generare la risposta.
-          </p>
-
-          <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-2">
-            <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
-              Quali dati vengono inviati
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-sm">
-              <li>Il testo che scrivi o detti nella funzione AI scelta.</li>
-              <li>Il contesto strettamente necessario (es. titolo dell'attività).</li>
-              <li>Nessun dato sanitario, biometrico vocale o file privato.</li>
-            </ul>
-          </div>
-
-          <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-2">
-            <p className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
-              A chi vengono inviati
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-sm">
-              <li>
-                <strong>Lovable AI Gateway</strong> (E.T. – Eterny Twin / Lovable),
-                che inoltra la richiesta al modello selezionato.
-              </li>
-              <li>
-                <strong>Google</strong> – modelli Gemini (es. Gemini 3 Flash, Gemini 2.5).
-              </li>
-              <li>
-                <strong>OpenAI</strong> – modelli GPT (quando esplicitamente selezionati).
-              </li>
-            </ul>
-            <p className="text-xs text-muted-foreground">
-              I fornitori trattano i dati solo per generare la risposta e
-              applicano standard di protezione equivalenti a quelli previsti dal GDPR.
-            </p>
-          </div>
-
-          <p className="text-xs text-muted-foreground">
-            Puoi revocare il consenso in qualsiasi momento dalle Impostazioni
-            dell'app. Senza consenso, le funzioni AI saranno disattivate ma
-            potrai continuare a usare tutte le altre funzionalità.
-            Maggiori dettagli nella nostra{" "}
-            <a href="/privacy-eula#privacy" className="text-primary underline">
-              Informativa sulla Privacy
-            </a>.
-          </p>
-        </div>
-
-        <DialogFooter className="flex-col sm:flex-row gap-2">
-          <Button variant="outline" onClick={decline} className="w-full sm:w-auto">
-            Rifiuta
-          </Button>
-          <Button onClick={accept} className="w-full sm:w-auto">
-            <ShieldCheck className="h-4 w-4 mr-1" /> Accetto e continuo
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+  const choose = (granted: boolean) => { setAIConsent(granted); setOpen(false); };
+  return <Dialog open={open} onOpenChange={(value) => { if (!value) choose(false); }}>
+    <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2 pr-5"><Sparkles className="h-5 w-5 shrink-0 text-primary" />{it ? 'Intelligenza artificiale e uso dei dati' : 'Artificial intelligence and data use'}</DialogTitle>
+        <DialogDescription>{it ? 'Stai interagendo con un gemello digitale AI, non con una persona. Le risposte possono contenere errori.' : 'You are interacting with an AI digital twin, not a person. Responses may contain errors.'}</DialogDescription>
+      </DialogHeader>
+      <div className="space-y-3 text-sm leading-relaxed text-foreground">
+        <p>{it ? 'Per generare risposte, le funzioni AI cloud inviano messaggi, domande, trascrizioni e il contesto personale della funzione ai fornitori AI. In Chat con il Gemello il contesto può comprendere profilo, pensieri, ricordi e promemoria dell’account.' : 'To generate responses, cloud AI features send messages, questions, transcripts and the feature’s personal context to AI providers. In digital twin chat this context may include profile details, thoughts, memories and account reminders.'}</p>
+        <p>{it ? 'Le richieste passano tramite Lovable al fornitore del modello selezionato, tra cui Google Gemini, MiniMax e OpenAI. Per la sintesi vocale il testo può essere inviato a Google Cloud Text-to-Speech (Telfy) o ElevenLabs.' : 'Requests pass through Lovable to the selected model provider, including Google Gemini, MiniMax and OpenAI. For speech synthesis, text may be sent to Google Cloud Text-to-Speech (Telfy) or ElevenLabs.'}</p>
+        <p>{it ? 'L’audio è sintetico, anche con voce clonata. La clonazione della tua voce richiede un’autorizzazione separata: questo consenso non autorizza l’invio di campioni vocali. Non inserire dati sanitari o medici; i documenti riservati cifrati non vengono inviati al modello.' : 'Audio is synthetic, including cloned voices. Cloning your voice requires separate authorization: this consent does not authorize sending voice samples. Do not enter health or medical data; encrypted confidential documents are not sent to the model.'}</p>
+        <p>{it ? 'Verifica le informazioni importanti: i risultati non sostituiscono pareri professionali. Questa informazione di trasparenza fa riferimento all’articolo 50 del Regolamento (UE) 2024/1689 (AI Act).' : 'Verify important information: results do not replace professional advice. This transparency notice refers to Article 50 of Regulation (EU) 2024/1689 (AI Act).'}</p>
+        <p className="text-xs text-muted-foreground">{it ? 'Puoi revocare il consenso dalle Impostazioni. Rifiutando, le funzioni AI cloud che lo richiedono restano disattivate; le altre funzioni rimangono disponibili. Trattamento e conservazione dei fornitori sono descritti nella ' : 'You can withdraw consent in Settings. If you decline, cloud AI features requiring consent remain disabled; other features remain available. Provider processing and retention are described in the '}<a href="/privacy-eula#privacy" className="text-primary underline">{it ? 'Informativa sulla Privacy' : 'Privacy Policy'}</a>.</p>
+      </div>
+      <DialogFooter className="flex-col gap-2 sm:flex-row">
+        <Button variant="outline" onClick={() => choose(false)} className="w-full sm:w-auto">{it ? 'Rifiuta' : 'Decline'}</Button>
+        <Button onClick={() => choose(true)} className="w-full sm:w-auto"><ShieldCheck className="mr-1 h-4 w-4" />{it ? 'Autorizzo e continuo' : 'Authorize and continue'}</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>;
 };
-
 export default AIConsentDialog;

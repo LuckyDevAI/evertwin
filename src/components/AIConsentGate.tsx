@@ -2,7 +2,8 @@ import { useEffect, useState, ReactNode } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getAIConsent, setAIConsent, AIConsentState } from "@/lib/aiConsent";
+import { getAIConsent, ensureAIConsent, AIConsentState } from "@/lib/aiConsent";
+import AITransparencyNotice from '@/components/AITransparencyNotice';
 
 /**
  * Inline visible consent gate for AI features.
@@ -25,7 +26,7 @@ const AIConsentGate = ({ featureName, children }: Props) => {
     return () => window.removeEventListener("eterny:ai-consent-changed", onChanged);
   }, []);
 
-  if (state === "granted") return <>{children}</>;
+  if (state === "granted") return <><AITransparencyNotice />{children}</>;
 
   return (
     <div className="space-y-4">
@@ -39,7 +40,7 @@ const AIConsentGate = ({ featureName, children }: Props) => {
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button
-            onClick={() => setAIConsent(true)}
+            onClick={() => void ensureAIConsent()}
             className="w-full sm:w-auto"
           >
             <ShieldCheck className="h-4 w-4 mr-1" />

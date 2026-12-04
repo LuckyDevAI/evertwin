@@ -1,5 +1,7 @@
 import AppFooter from "@/components/AppFooter";
 import LegalAcceptanceButtons from "@/components/LegalAcceptanceButtons";
+import ServicePrivacyDetails from '@/components/legal/ServicePrivacyDetails';
+import AITransparencyTerms from '@/components/legal/AITransparencyTerms';
 
 const PrivacyPolicy = () => {
   return (
@@ -8,7 +10,7 @@ const PrivacyPolicy = () => {
         <a href="/home" className="text-primary hover:underline text-sm mb-8 inline-block">← Torna alla Home</a>
 
         <h1 className="text-3xl font-bold mb-2">Informativa sulla Privacy (GDPR)</h1>
-        <p className="text-muted-foreground mb-10 text-sm">Ultimo aggiornamento: 25 febbraio 2026</p>
+        <p className="text-muted-foreground mb-10 text-sm">Ultimo aggiornamento: 4 dicembre 2026</p>
 
         <section className="mb-10 space-y-4">
           <h2 className="text-2xl font-semibold border-b border-border pb-2">1. Titolare del Trattamento</h2>
@@ -23,7 +25,7 @@ const PrivacyPolicy = () => {
           <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
             <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente indirizzo email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
             <li><strong>Contenuti generati dall'utente:</strong> memorie testuali, fotografie, video, registrazioni audio, storie personali</li>
-            <li><strong>Dati biometrici vocali:</strong> campioni vocali forniti volontariamente per la funzionalità di clonazione vocale AI (trattati previo consenso esplicito ai sensi dell'Art. 9.2.a GDPR)</li>
+            <li><strong>Campioni vocali personali:</strong> forniti con autorizzazione esplicita per la clonazione; l’articolo 9 GDPR si applica quando il trattamento serve a identificare univocamente una persona.</li>
             <li><strong>Documenti e note personali riservate (facoltativi):</strong> caricati dall'utente in uno spazio protetto e cifrati sul dispositivo con AES-256-GCM tramite una chiave derivata dalla passphrase dell'utente (PBKDF2-SHA256, 100.000 iterazioni). Poiché la chiave non è nota al Titolare, questi contenuti non sono leggibili dai nostri server. Non richiediamo dati sanitari o medici e queste informazioni non vengono mai inviate ai fornitori AI.</li>
             <li><strong>Dati tecnici:</strong> indirizzo IP, tipo e versione del browser, sistema operativo, dati di navigazione, log di accesso</li>
             <li><strong>Dati relativi all'eredità digitale:</strong> informazioni sugli eredi designati (nome, email, relazione)</li>
@@ -100,15 +102,14 @@ const PrivacyPolicy = () => {
             messaggi di testo, le domande, i prompt e le trascrizioni vocali che
             l'utente sceglie volontariamente di sottoporre a una funzione AI
             (Chat con il Gemello, F.A.Q. intelligente, Agenda AI, Avvocato AI,
-            Tips, Dieta Smart, Traduttore, assistenti vocali). Non vengono
-            inviati documenti riservati cifrati, campioni biometrici vocali,
-            file personali o metadati di account.
+            Tips, Dieta Smart, Traduttore, gemello digitale vocale), oltre al contesto personale della funzione.
+            Nella chat questo può includere profilo, ricordi e promemoria. I documenti riservati cifrati non sono inviati al modello;
+            i campioni vocali sono invece inviati a ElevenLabs per la clonazione autorizzata.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             <strong>Finalità:</strong> generare la risposta richiesta dall'utente.
-            I fornitori trattano i dati come <em>data processor</em>, applicano
-            standard di protezione equivalenti al GDPR (SCC ex Art. 46.2.c) e
-            non li utilizzano per addestrare modelli pubblici.
+            Il trattamento dei fornitori segue le rispettive condizioni e garanzie contrattuali applicabili;
+            non garantiamo assenza di addestramento o cancellazione immediata senza una verifica contrattuale.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             <strong>Consenso:</strong> prima del primo invio di dati a un fornitore
@@ -176,6 +177,7 @@ const PrivacyPolicy = () => {
           </p>
         </section>
 
+        <section className="mb-10 space-y-4"><AITransparencyTerms /><ServicePrivacyDetails /></section>
         <LegalAcceptanceButtons documentKey="privacy-policy" documentLabel="Privacy Policy (GDPR)" />
 
         <div className="border-t border-border pt-6 text-center text-sm text-muted-foreground">
