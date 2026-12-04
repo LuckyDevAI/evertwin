@@ -39,7 +39,17 @@ interface CustomModelConfig {
   model_lib: string;
 }
 
-const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
+const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[
+  {
+    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
+    name: "SmolLM2 360M",
+    size: "~200 MB",
+    description: "HuggingFace ultra-compatto, si scarica in pochi secondi: ideale per connessioni lente",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/SmolLM2-360M-Instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-360M-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
   {
     id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
     name: "Llama 3.2 1B",
@@ -58,26 +68,6 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
     custom: {
       model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
       model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
-    name: "Phi-3.5 Mini",
-    size: "~2.2 GB",
-    description: "Microsoft Phi-3.5 Mini, ottimo bilanciamento qualità/dimensione",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
-    name: "SmolLM2 360M",
-    size: "~200 MB",
-    description: "HuggingFace ultra-compatto, si scarica in pochi secondi: ideale per connessioni lente",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/SmolLM2-360M-Instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-360M-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
   {
@@ -100,13 +90,23 @@ const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
       model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-3B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
     },
   },
+  {
+    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
+    name: "Phi-3.5 Mini",
+    size: "~2.2 GB",
+    description: "Microsoft Phi-3.5 Mini, ottimo bilanciamento qualità/dimensione",
+    custom: {
+      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
+      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
+    },
+  },
 ];
 
 type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
 
 const LocalAIManager = () => {
   const [status, setStatus] = useState<EngineStatus>("idle");
-  const [selectedModelId, setSelectedModelId] = useState(AVAILABLE_MODELS[0].id);
+  const [selectedModelId, setSelectedModelId] = useState("Llama-3.2-1B-Instruct-q4f16_1-MLC");
   const [loadProgress, setLoadProgress] = useState(0);
   const [loadMessage, setLoadMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
