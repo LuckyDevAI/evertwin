@@ -78,7 +78,7 @@ const Plans = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Piani e Abbonamenti"
-        description="Scegli il piano Gemello AGI perfetto per te. Dalla versione gratuita ai piani lifetime con storage illimitato."
+        description="Scegli il piano Gemello 3AI perfetto per te. Dalla versione gratuita ai piani lifetime con storage illimitato."
         path="/plans"
         noindex
       />
@@ -226,32 +226,6 @@ const Plans = () => {
         {/* Subscription Manager (IAP) */}
         <SubscriptionManager userId={userId} />
 
-        {/* Apple Guideline 3.1.2(c) — Required subscription disclosures */}
-        <Card>
-          <CardContent className="pt-4 pb-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
-            <p className="font-semibold text-xs text-foreground">Informazioni sull'abbonamento</p>
-            <ul className="list-disc pl-4 space-y-1">
-              <li><strong>Oro</strong> — 15 GB, €20,00/anno, rinnovo automatico annuale.</li>
-              <li><strong>Platino</strong> — 30 GB, €30,00/anno, rinnovo automatico annuale.</li>
-              <li><strong>Palladio</strong> — 70 GB, €50,00/anno, rinnovo automatico annuale.</li>
-              <li><strong>Uranio</strong> — 120 GB, €70,00/anno, rinnovo automatico annuale.</li>
-              <li><strong>Plutonio</strong> — 200 GB, €100,00/anno, rinnovo automatico annuale.</li>
-            </ul>
-            <p>
-              Se lo store conferma una prova gratuita, il primo pagamento avviene al termine della prova salvo disdetta; altrimenti alla conferma dell’acquisto.
-              L'abbonamento si rinnova automaticamente a meno che il rinnovo automatico non venga
-              disattivato almeno 24 ore prima della scadenza del periodo corrente.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <a href="/privacy-eula" className="text-primary underline" target="_blank" rel="noopener noreferrer">
-                Termini di utilizzo (EULA)
-              </a>
-              <a href="/privacy-terms" className="text-primary underline" target="_blank" rel="noopener noreferrer">
-                Informativa sulla Privacy
-              </a>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Download App Badges */}
         <Card>
