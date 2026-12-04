@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Loader2, BookOpenCheck, Trash2, Check } from "lucide-react";
+import { Send, Loader2, BookOpenCheck, Trash2, Check, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import AIConsentGate from "@/components/AIConsentGate";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { useLanguage } from "@/hooks/useLanguage";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
@@ -22,15 +24,49 @@ const SUGGESTIONS = [
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/howto-chat`;
 
+// Codice di riconoscimento vocale per ogni lingua dell'app
+const SPEECH_LANG: Record<string, string> = {
+  it: "it-IT", en: "en-GB", "en-us": "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE",
+  pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", sv: "sv-SE", da: "da-DK", no: "nb-NO", fi: "fi-FI",
+};
+
 const HowToChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Microfono in basso a sinistra: detta la domanda con la voce (Web Speech API, zero costi)
+  const { currentLanguage } = useLanguage();
+  const speechLang = SPEECH_LANG[currentLanguage] ?? "it-IT";
+  const speech = useSpeechRecognition({ language: speechLang, continuous: false, autoRestart: false });
+  const [voiceError, setVoiceError] = useState("");
+  const handledTranscript = useRef("");
+  const listening = speech.state.status === "listening" || speech.state.status === "processing";
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Quando il parlato è definitivo, la frase finisce nel campo di scrittura
+  useEffect(() => {
+    const transcript = speech.state.transcript.trim();
+    if (!transcript || handledTranscript.current === transcript) return;
+    handledTranscript.current = transcript;
+    speech.stop();
+    setInput((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
+  }, [speech.state.transcript, speech.stop]);
+
+  const toggleVoice = () => {
+    setVoiceError("");
+    if (listening) { speech.stop(); return; }
+    if (!speech.state.isSupported) {
+      setVoiceError("Microfono non disponibile su questo dispositivo. Puoi scrivere la domanda.");
+      return;
+    }
+    handledTranscript.current = "";
+    speech.start();
+  };
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
@@ -161,7 +197,19 @@ const HowToChat = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 items-start">
+        <Button
+          type="button"
+          size="icon"
+          variant={listening ? "default" : "outline"}
+          onClick={toggleVoice}
+          className="h-10 w-10 shrink-0"
+          aria-label={listening ? "Ferma ascolto" : "Parla invece di scrivere"}
+          aria-pressed={listening}
+          title={listening ? "Ferma ascolto" : "Parla invece di scrivere"}
+        >
+          {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+        </Button>
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -182,6 +230,9 @@ const HowToChat = () => {
             <Trash2 className="h-4 w-4" />
           </Button>
         )}
+      </div>
+      <div role="status" aria-live="polite" className="text-xs text-muted-foreground min-h-[16px]">
+        {voiceError || speech.state.error || (listening ? (speech.state.interimTranscript || "In ascolto…") : "")}
       </div>
     </div>
     </AIConsentGate>
