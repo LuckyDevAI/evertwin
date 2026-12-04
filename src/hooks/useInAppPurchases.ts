@@ -3,10 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { isNativeApp } from "@/hooks/useIsNativeApp";
 import { isCapacitorNative, getCapacitorPlatform } from "@/lib/nativePlatform";
 import { capacitorPurchaseBridge } from "@/lib/capacitorPurchases";
+import { isAvailableForNewPurchase } from "@/lib/subscriptionRules";
 
 // Product IDs - must match App Store Connect / Google Play Console
 const SUBSCRIPTION_PRODUCTS = [
-  { id: "eterny_argent", plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false },
   { id: "eterny_oro", plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false },
   { id: "eterny_platino", plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false },
   { id: "eterny_palladio", plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false },
@@ -276,6 +276,9 @@ export const useInAppPurchases = (userId?: string) => {
         console.log(`[IAP ${platform} +${elapsed}ms] ${msg}`, extra ?? "");
       };
       log("purchase() invoked", { productId });
+      if (!isAvailableForNewPurchase(productId)) {
+        return { ok: false, reason: "retired_product", errorMessage: "Questo piano non è più acquistabile. Gli acquisti esistenti restano ripristinabili." };
+      }
 
       // Il bridge può essere iniettato con qualche istante di ritardo: attendi
       // fino a 5s prima di dichiarare lo Store irraggiungibile.
@@ -464,7 +467,7 @@ export const useInAppPurchases = (userId?: string) => {
           });
         }, 20000);
 
-        bridge.getAllPurchases!({
+        bridge.getAllPurchases({
           callback: async (data: any) => {
             if (settled) return;
             console.log("[IAP] Restore callback:", data);

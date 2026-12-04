@@ -14,7 +14,6 @@ import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 
 const GIFT_PLANS = [
-  { value: "argento", label: "ARGENTO", storage: "5 GB", price: "10", period: "/anno" },
   { value: "oro", label: "ORO", storage: "15 GB", price: "20", period: "/anno", popular: true },
   { value: "platino", label: "PLATINO", storage: "30 GB", price: "30", period: "/anno" },
   { value: "palladio", label: "PALLADIO", storage: "70 GB", price: "50", period: "/anno" },

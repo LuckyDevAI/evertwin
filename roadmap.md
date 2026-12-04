@@ -59,3 +59,9 @@
 - [x] Collegare MIA VOCE VASCO a Telfy e Parla con me stesso nell’account Gmail confermato da Luca; campione completo conservato privatamente, vecchia voce e altri account invariati
 - [x] Verificare campione nella schermata Voce e sintesi autenticata dei due contesti: Voice ID personale confermato, audio decodificato e riproduzione avviata per entrambe le frasi
 - [ ] Confermare ascolto e chiamata programmata Telfy sul telefono di Luca (richiede prova sul dispositivo; il collegamento vocale non modifica la consegna delle notifiche)
+
+## Catalogo senza Argento e prova 7 giorni
+- [x] Rimuovere Argento dalle nuove offerte preservando acquisti e ripristini precedenti
+- [x] Portare a 7 giorni la prova dei nuovi account e aggiornare informative piani senza promettere offerte store non confermate
+- [x] Verificare catalogo e prova: 30 test superati, scadenza verificata sul servizio e pagine autenticate/publiche controllate su computer/telefono
+- [ ] Attivare offerte gratuite di 7 giorni in Apple/Google e provarle su dispositivo (richiede accesso alle console e store reali); LifeTime non supporta addebito differito automatico

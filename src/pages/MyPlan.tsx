@@ -1,5 +1,7 @@
 import SEOHead from "@/components/SEOHead";
 import SubscriptionManager from "@/components/SubscriptionManager";
+import SubscriptionTrialTerms from "@/components/SubscriptionTrialTerms";
+import { isFreeAccess } from "@/lib/subscriptionRules";
 import AppFooter from "@/components/AppFooter";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +21,6 @@ import immortalBadge from "@/assets/immortal-gemini-badge.webp";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null },
   { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null },
   { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null },
   { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null },
@@ -110,7 +111,7 @@ const Plans = () => {
           </Card>
         )}
 
-        {!isFrozen && daysLeft !== null && daysLeft <= 10 && (
+        {!isFrozen && isFreeAccess(sub?.plan) && daysLeft !== null && (
           <Card className="border-yellow-500/50 bg-yellow-500/10">
             <CardContent className="p-4 flex items-center gap-3">
               <Clock className="h-6 w-6 text-yellow-600 shrink-0" />
@@ -127,6 +128,7 @@ const Plans = () => {
         )}
 
         {/* Current Plan Info */}
+        <SubscriptionTrialTerms />
         {sub && (
           <Card>
             <CardHeader className="pb-3">
@@ -229,7 +231,6 @@ const Plans = () => {
           <CardContent className="pt-4 pb-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
             <p className="font-semibold text-xs text-foreground">Informazioni sull'abbonamento</p>
             <ul className="list-disc pl-4 space-y-1">
-              <li><strong>Argento</strong> — 5 GB, €10,00/anno, rinnovo automatico annuale.</li>
               <li><strong>Oro</strong> — 15 GB, €20,00/anno, rinnovo automatico annuale.</li>
               <li><strong>Platino</strong> — 30 GB, €30,00/anno, rinnovo automatico annuale.</li>
               <li><strong>Palladio</strong> — 70 GB, €50,00/anno, rinnovo automatico annuale.</li>
@@ -237,7 +238,7 @@ const Plans = () => {
               <li><strong>Plutonio</strong> — 200 GB, €100,00/anno, rinnovo automatico annuale.</li>
             </ul>
             <p>
-              Il pagamento verrà addebitato sul tuo account iTunes alla conferma dell'acquisto.
+              Se lo store conferma una prova gratuita, il primo pagamento avviene al termine della prova salvo disdetta; altrimenti alla conferma dell’acquisto.
               L'abbonamento si rinnova automaticamente a meno che il rinnovo automatico non venga
               disattivato almeno 24 ore prima della scadenza del periodo corrente.
             </p>

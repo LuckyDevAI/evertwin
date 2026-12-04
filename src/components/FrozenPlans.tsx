@@ -10,9 +10,9 @@ import googlePlayBadge from "@/assets/google-play-badge.svg";
 import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 import PurchaseUnavailableDialog, { PurchaseErrorInfo } from "@/components/PurchaseUnavailableDialog";
+import SubscriptionTrialTerms from "@/components/SubscriptionTrialTerms";
 
 const ALL_PLANS = [
-  { plan: "argento", label: "ARGENTO", storageGb: 5, priceYearly: 10, isLifetime: false, lifetimePrice: null, iapId: "eterny_argent" },
   { plan: "oro", label: "ORO", storageGb: 15, priceYearly: 20, isLifetime: false, lifetimePrice: null, iapId: "eterny_oro" },
   { plan: "platino", label: "PLATINO", storageGb: 30, priceYearly: 30, isLifetime: false, lifetimePrice: null, iapId: "eterny_platino" },
   { plan: "palladio", label: "PALLADIO", storageGb: 70, priceYearly: 50, isLifetime: false, lifetimePrice: null, iapId: "eterny_palladio" },
@@ -100,6 +100,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          <SubscriptionTrialTerms />
           {ALL_PLANS
             // Apple 3.1.1: su iOS native nascondi qualsiasi piano senza IAP equivalente
             .filter((plan) => (isNativeIOS ? !!plan.iapId : true))
@@ -153,7 +154,7 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
                   </div>
                   <div className="text-[11px] text-muted-foreground leading-tight text-left">
                     {plan.isLifetime
-                      ? "Acquisto una tantum · Accesso a vita · Nessun rinnovo"
+                      ? "LifeTime · Accesso a vita · Nessun rinnovo"
                       : `Abbonamento 1 anno · Rinnovo automatico · ~€${(plan.priceYearly / 12).toFixed(2)}/mese`}
                   </div>
                 </div>
@@ -178,13 +179,14 @@ const FrozenPlans = ({ userId }: FrozenPlansProps) => {
         <CardContent className="p-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
           <p className="font-semibold text-foreground text-xs">Informazioni sull'abbonamento</p>
           <p>
-            Il pagamento sarà addebitato sull'account Apple ID alla conferma dell'acquisto.
+            Se lo store conferma una prova gratuita, il primo pagamento avviene al termine della prova salvo disdetta; altrimenti alla conferma dell’acquisto.
             L'abbonamento si rinnova automaticamente alla stessa quota annuale a meno che il
             rinnovo automatico non venga disattivato almeno 24 ore prima della fine del periodo
             in corso. L'addebito per il rinnovo viene effettuato entro 24 ore dalla fine del
             periodo corrente. Puoi gestire o annullare l'abbonamento in qualsiasi momento in
             <strong> Impostazioni → [tuo nome] → Abbonamenti</strong> sul tuo dispositivo Apple.
           </p>
+          <SubscriptionTrialTerms lifetime />
           <p className="pt-1">
             Consulta i nostri{" "}
             <a href="/privacy-eula#eula" className="text-primary underline font-medium">

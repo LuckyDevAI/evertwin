@@ -31,7 +31,7 @@ const IosIapInfo = () => {
         <Card className="p-6 mb-6 bg-card/60 backdrop-blur">
           <h2 className="text-xl font-semibold mb-3">Summary</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            All In-App Purchases offered by Gemello AGI (<strong>ARGENTO, ORO,
+            All In-App Purchases offered by Gemello AGI (<strong>ORO,
             PLATINO, PALLADIO, URANIO, PLUTONIO, EINSTENIO</strong>) unlock
             <strong> cloud storage capacity</strong> and account-bound services
             that cannot exist without a user account. Registration is therefore
@@ -46,7 +46,7 @@ const IosIapInfo = () => {
             <li className="flex gap-3">
               <Cloud className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div>
-                <strong>Cloud storage quota (5 GB → 300 GB)</strong> — encrypted
+                <strong>Cloud storage quota (15 GB → 300 GB)</strong> — encrypted
                 memories, photos, videos and voice recordings stored server-side
                 against the user's account ID.
               </div>

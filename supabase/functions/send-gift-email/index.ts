@@ -78,7 +78,7 @@ serve(async (req) => {
     }
     await supabase.from("gift_email_log").insert({ user_id: user.id });
 
-    const ALLOWED_PLANS = ["argento", "oro", "platino", "palladio", "uranio", "plutonio", "einstenio"];
+    const ALLOWED_PLANS = ["oro", "platino", "palladio", "uranio", "plutonio", "einstenio"];
     const planNormalized = String(planLabel).trim().toLowerCase();
     if (!ALLOWED_PLANS.includes(planNormalized)) {
       return new Response(JSON.stringify({ error: "Piano non valido" }), {

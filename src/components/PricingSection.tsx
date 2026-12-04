@@ -11,11 +11,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { APP_STORE_EXTERNAL_URL, GOOGLE_PLAY_EXTERNAL_URL, openAppStore, openGooglePlay } from "@/lib/storeLinks";
 import { useInAppPurchases } from "@/hooks/useInAppPurchases";
+import SubscriptionTrialTerms from "@/components/SubscriptionTrialTerms";
 
 
 const plans = [
   { nameKey: "pricing.plan.free", storage: "1 GB", price: null, highlight: false, isLifetime: false, iapId: null },
-  { nameKey: "pricing.plan.silver", storage: "5 GB", price: "10", highlight: false, isLifetime: false, iapId: "eterny_argent" },
   { nameKey: "pricing.plan.gold", storage: "15 GB", price: "20", highlight: true, isLifetime: false, iapId: "eterny_oro" },
   { nameKey: "pricing.plan.platinum", storage: "30 GB", price: "30", highlight: false, isLifetime: false, iapId: "eterny_platino" },
   { nameKey: "pricing.plan.palladium", storage: "70 GB", price: "50", highlight: false, isLifetime: false, iapId: "eterny_palladio" },
@@ -25,7 +25,6 @@ const plans = [
 ];
 
 const giftPlans = [
-  { label: "ARGENTO", value: "argento" },
   { label: "ORO", value: "oro" },
   { label: "PLATINO", value: "platino" },
   { label: "PALLADIO", value: "palladio" },
@@ -142,6 +141,7 @@ const PricingSection = () => {
           </p>
         </div>
 
+        <div className="mb-8 max-w-2xl mx-auto text-center"><SubscriptionTrialTerms /></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {plans
             // Apple 3.1.1: su iOS native nascondi i piani senza IAP equivalente
@@ -181,6 +181,7 @@ const PricingSection = () => {
                 )}
               </div>
 
+              {plan.isLifetime && <div className="mb-3"><SubscriptionTrialTerms lifetime /></div>}
               <div className={`flex items-center gap-1.5 mt-3 mb-4 text-sm ${plan.highlight ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
                 <Check className={`h-4 w-4 ${!plan.highlight ? 'text-vivid-red' : ''}`} />
                 <span>{plan.storage} {t('pricing.storage')}</span>
@@ -190,7 +191,7 @@ const PricingSection = () => {
                 size="sm"
                 variant={plan.highlight ? "secondary" : "outline"}
                 className="w-full mt-auto text-xs"
-                disabled={purchasing === plan.iapId}
+                disabled={Boolean(plan.iapId) && purchasing === plan.iapId}
                 onClick={() => {
                   // Apple 5.1.1(v): su iOS native consenti acquisto IAP senza login obbligatorio
                   if (isNativeIOS && plan.iapId) {
@@ -200,7 +201,7 @@ const PricingSection = () => {
                   navigate("/login");
                 }}
               >
-                {purchasing === plan.iapId ? (
+                {plan.iapId && purchasing === plan.iapId ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
                   plan.price ? t('pricing.choose') : t('pricing.startFree')
@@ -300,8 +301,8 @@ const PricingSection = () => {
           <div className="mt-6 max-w-2xl text-center text-xs text-muted-foreground leading-relaxed space-y-2">
             <p>
               {isNativeAndroid
-                ? "Il pagamento verrà addebitato sull'account Google Play al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account Google Play dopo l'acquisto."
-                : "Il pagamento verrà addebitato sull'account App Store al momento della conferma. L'abbonamento si rinnova automaticamente salvo disattivazione almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare il rinnovo dalle impostazioni del tuo account App Store dopo l'acquisto."}
+                ? "Google Play conferma prezzo, durata e disponibilità della prova prima dell’acquisto. Se confermata, il pagamento avviene alla fine della prova salvo disdetta; altrimenti alla conferma. Puoi gestire o annullare l’abbonamento da Google Play."
+                : "L’App Store conferma prezzo, durata e disponibilità della prova prima dell’acquisto. Se confermata, il pagamento avviene alla fine della prova salvo disdetta; altrimenti alla conferma. Il rinnovo è automatico: annulla almeno 24 ore prima della scadenza dalle impostazioni degli abbonamenti Apple."}
             </p>
             <p>
               <a href="/privacy-eula#eula" className="text-primary underline font-medium">Termini di Uso (EULA)</a>

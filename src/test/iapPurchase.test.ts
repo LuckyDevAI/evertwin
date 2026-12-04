@@ -48,6 +48,18 @@ afterEach(() => {
 });
 
 describe("Acquisto in-app", () => {
+  it("esclude Argento dal catalogo e rifiuta nuovi acquisti prima di aprire lo store", async () => {
+    const inAppPurchase = vi.fn();
+    setBridge({ inAppPurchase, getAllPurchases: () => {} });
+    const { result } = renderHook(() => useInAppPurchases());
+    expect(result.current.products.map(p => p.plan)).toEqual([
+      "oro", "platino", "palladio", "uranio", "plutonio", "einstenio",
+    ]);
+    let res: any;
+    await act(async () => { res = await result.current.purchase("eterny_argent"); });
+    expect(res.reason).toBe("retired_product");
+    expect(inAppPurchase).not.toHaveBeenCalled();
+  });
   it("completa l'acquisto quando lo Store risponde con successo", async () => {
     setBridge({
       inAppPurchase: ({ callback }: any) =>
@@ -60,7 +72,7 @@ describe("Acquisto in-app", () => {
 
     let res: any;
     await act(async () => {
-      res = await result.current.purchase("eterny_argent");
+      res = await result.current.purchase("eterny_oro");
     });
 
     expect(res.ok).toBe(true);
@@ -78,7 +90,7 @@ describe("Acquisto in-app", () => {
     const { result } = renderHook(() => useInAppPurchases("user-1"));
     let res: any;
     await act(async () => {
-      res = await result.current.purchase("eterny_argent");
+      res = await result.current.purchase("eterny_oro");
     });
 
     expect(res.ok).toBe(false);
@@ -94,7 +106,7 @@ describe("Acquisto in-app", () => {
 
     let res: any;
     const p = act(async () => {
-      res = await result.current.purchase("eterny_argent");
+      res = await result.current.purchase("eterny_oro");
     });
     await vi.advanceTimersByTimeAsync(46000);
     await p;
@@ -177,6 +189,19 @@ describe("Acquisto in-app", () => {
 });
 
 describe("Ripristino acquisti", () => {
+  it("continua a validare i precedenti acquisti Argento nel ripristino", async () => {
+    setBridge({
+      inAppPurchase: () => {},
+      getAllPurchases: ({ callback }: any) => callback({ purchases: [{
+        productId: "eterny_argent", transactionId: "legacy_argento_transaction",
+      }] }),
+    });
+    const { result } = renderHook(() => useInAppPurchases());
+    await act(async () => { expect((await result.current.restorePurchases()).ok).toBe(true); });
+    expect(invoke).toHaveBeenCalledWith("validate-purchase", expect.objectContaining({
+      body: expect.objectContaining({ productId: "eterny_argent", restore: true }),
+    }));
+  });
   it("segnala che non c'è nulla da ripristinare", async () => {
     setBridge({
       inAppPurchase: () => {},

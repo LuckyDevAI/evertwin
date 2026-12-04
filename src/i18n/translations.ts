@@ -54,7 +54,7 @@ export const translations: Record<string, Record<string, string>> = {
     "faq.q3": "I miei dati sono al sicuro?",
     "faq.a3": "Sì: i backup vengono esportati in file .gdtwin crittografati AES-256-GCM e i dati sensibili sono protetti da Row-Level Security.",
     "faq.q4": "Quanto costa Gemello AGI?",
-    "faq.a4": "C'è un piano gratuito e diversi piani a pagamento — dal piano Argento ai piani LifeTime — descritti nella pagina Piani.",
+    "faq.a4": "C'è un piano gratuito e diversi piani a pagamento — dal piano Oro ai piani LifeTime — descritti nella pagina Piani.",
     "faq.q5": "Come gestisco gli eredi digitali?",
     "faq.a5": "Aggiungi eredi autorizzati nelle impostazioni: riceveranno un codice OTP o un file .gdtwin per accedere ai contenuti tramite il portale /viewer.",
     "faq.sources": "Fonti scientifiche (Salute & Nutrizione)",
@@ -183,7 +183,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Inizia Gratis',
     'pricing.storage': 'spazio di memoria',
     'pricing.perYear': '€/anno',
-    'pricing.freeDays': 'Piano Gratuito',
+    'pricing.freeDays': '7 giorni FREE',
     'pricing.renewal': 'REGALA',
     'pricing.renewalDesc': 'Regala un abbonamento Gemello AGI a chi ami. Un dono unico e innovativo.\nInserisci l\'email del destinatario ed il Piano regalato.',
     'pricing.renewalFull': 'REGALA un abbonamento Gemello AGI a chi ami.\nUn dono unico e innovativo.\nInserisci l\'email del destinatario ed il Piano regalato.',
@@ -589,7 +589,7 @@ export const translations: Record<string, Record<string, string>> = {
     "faq.q3": "Are my data secure?",
     "faq.a3": "Backups are exported as AES-256-GCM encrypted .gdtwin files. Account access rules restrict access to stored data.",
     "faq.q4": "How much does Gemello AGI cost?",
-    "faq.a4": "There is a free plan and several paid plans, from Silver to LifeTime, described on the Plans page.",
+    "faq.a4": "There is a free plan and several paid plans, from Gold to LifeTime, described on the Plans page.",
     "faq.q5": "How do I manage digital heirs?",
     "faq.a5": "Add authorized heirs in settings. They can access shared content through the /viewer portal using an access code or a .gdtwin file.",
     "faq.sources": "Scientific sources (Health & Nutrition)",
@@ -663,7 +663,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.3': 'with full control over privacy',
     'hero.title.4': 'and digital legacy',
     'hero.description': 'One place for your memories, your digital twin and the instructions for those who come after you. You decide what stays, who gets access and when.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -732,7 +732,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -805,7 +805,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -1108,7 +1108,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Gemelo Digital',
     'hero.title.3': 'para Personas Inteligentes',
     'hero.description': 'Crea réplicas virtuales de tus activos físicos y procesos. Monitorea, analiza y optimiza en tiempo real con el poder de la inteligencia artificial.',
-    'hero.cta.demo': 'Prueba 10 Días',
+    'hero.cta.demo': 'Prueba 7 Días',
     'hero.cta.video': 'Ver Video',
     'hero.stat.accuracy': 'Precisión',
     'hero.stat.clients': 'Clientes',
@@ -1415,7 +1415,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Empezar Gratis',
     'pricing.storage': 'almacenamiento',
     'pricing.perYear': '€/año',
-    'pricing.freeDays': 'Plan Gratuito',
+    'pricing.freeDays': '7 días GRATIS',
     'pricing.renewal': 'REGALA',
     'pricing.renewalDesc': 'Regala una suscripción Gemello AGI a quien amas. Un regalo único e innovador.\nIntroduce el email del destinatario y el Plan regalado.',
     'pricing.renewalFull': 'REGALA una suscripción Gemello AGI a quien amas.\nUn regalo único e innovador.\nIntroduce el email del destinatario y el Plan regalado.',
@@ -1488,7 +1488,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Cuenta Suspendida',
-    'frozen.message': 'Tu período de acceso gratuito de 10 días ha terminado. Para seguir usando EternyTwin, suscríbete a través de Google Play o App Store.',
+    'frozen.message': 'Tu período de acceso gratuito de 7 días ha terminado. Para seguir usando EternyTwin, suscríbete a través de Google Play o App Store.',
     'frozen.subscribe': 'Suscribirse Ahora',
     'frozen.contact': 'Contacta al soporte para asistencia.',
 
@@ -1526,7 +1526,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Jumeau Numérique',
     'hero.title.3': 'pour les Personnes Intelligentes',
     'hero.description': 'Créez des répliques virtuelles de vos actifs physiques et processus. Surveillez, analysez et optimisez en temps réel.',
-    'hero.cta.demo': 'Essayer 10 Jours',
+    'hero.cta.demo': 'Essayer 7 Jours',
     'hero.cta.video': 'Voir la Vidéo',
     'hero.stat.accuracy': 'Précision',
     'hero.stat.clients': 'Clients',
@@ -1833,7 +1833,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Commencer Gratuit',
     'pricing.storage': 'stockage',
     'pricing.perYear': '€/an',
-    'pricing.freeDays': 'Plan Gratuit',
+    'pricing.freeDays': '7 jours GRATUITS',
     'pricing.renewal': 'OFFRIR',
     'pricing.renewalDesc': 'Offrez un abonnement Gemello AGI à ceux que vous aimez. Un cadeau unique et innovant.\nEntrez l\'email du destinataire et le Plan offert.',
     'pricing.renewalFull': 'OFFRIR un abonnement Gemello AGI à ceux que vous aimez.\nUn cadeau unique et innovant.\nEntrez l\'email du destinataire et le Plan offert.',
@@ -1906,7 +1906,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Compte Suspendu',
-    'frozen.message': 'Votre période d\'accès gratuit de 10 jours est terminée. Pour continuer à utiliser EternyTwin, abonnez-vous via Google Play ou App Store.',
+    'frozen.message': 'Votre période d\'accès gratuit de 7 jours est terminée. Pour continuer à utiliser EternyTwin, abonnez-vous via Google Play ou App Store.',
     'frozen.subscribe': 'S\'abonner Maintenant',
     'frozen.contact': 'Contactez le support pour obtenir de l\'aide.',
 
@@ -1944,7 +1944,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digitaler Zwilling',
     'hero.title.3': 'für Kluge Menschen',
     'hero.description': 'Erstellen Sie virtuelle Repliken Ihrer physischen Assets und Prozesse. Überwachen, analysieren und optimieren Sie in Echtzeit.',
-    'hero.cta.demo': '10 Tage Testen',
+    'hero.cta.demo': '7 Tage Testen',
     'hero.cta.video': 'Video Ansehen',
     'hero.stat.accuracy': 'Genauigkeit',
     'hero.stat.clients': 'Kunden',
@@ -2251,7 +2251,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Kostenlos Starten',
     'pricing.storage': 'Speicher',
     'pricing.perYear': '€/Jahr',
-    'pricing.freeDays': 'Gratis-Plan',
+    'pricing.freeDays': '7 Tage GRATIS',
     'pricing.renewal': 'VERSCHENKEN',
     'pricing.renewalDesc': 'Verschenken Sie ein Gemello AGI-Abo an Ihre Liebsten. Ein einzigartiges und innovatives Geschenk.\nGeben Sie die E-Mail des Empfängers und den geschenkten Plan ein.',
     'pricing.renewalFull': 'VERSCHENKEN Sie ein Gemello AGI-Abo an Ihre Liebsten.\nEin einzigartiges und innovatives Geschenk.\nGeben Sie die E-Mail des Empfängers und den geschenkten Plan ein.',
@@ -2324,7 +2324,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Konto Gesperrt',
-    'frozen.message': 'Ihre 10-tägige kostenlose Testphase ist abgelaufen. Um EternyTwin weiter zu nutzen, abonnieren Sie über Google Play oder App Store.',
+    'frozen.message': 'Ihre 7-tägige kostenlose Testphase ist abgelaufen. Um EternyTwin weiter zu nutzen, abonnieren Sie über Google Play oder App Store.',
     'frozen.subscribe': 'Jetzt Abonnieren',
     'frozen.contact': 'Kontaktieren Sie den Support für Hilfe.',
 
@@ -2361,7 +2361,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -2414,7 +2414,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -2487,7 +2487,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -2789,7 +2789,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -2842,7 +2842,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -2915,7 +2915,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -3217,7 +3217,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -3270,7 +3270,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -3343,7 +3343,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -3645,7 +3645,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -3698,7 +3698,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -3771,7 +3771,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -4073,7 +4073,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -4126,7 +4126,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -4199,7 +4199,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -4501,7 +4501,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -4554,7 +4554,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -4627,7 +4627,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 
@@ -4929,7 +4929,7 @@ export const translations: Record<string, Record<string, string>> = {
     'hero.title.2': 'Digital Twin',
     'hero.title.3': 'for Smart People',
     'hero.description': 'Create virtual replicas of your physical assets and processes. Monitor, analyze and optimize in real-time with the power of artificial intelligence.',
-    'hero.cta.demo': 'Try for 10 Days',
+    'hero.cta.demo': 'Try for 7 Days',
     'hero.cta.video': 'Watch Video',
     'hero.stat.accuracy': 'Accuracy',
     'hero.stat.clients': 'Clients',
@@ -4982,7 +4982,7 @@ export const translations: Record<string, Record<string, string>> = {
     'pricing.startFree': 'Start Free',
     'pricing.storage': 'storage',
     'pricing.perYear': '€/year',
-    'pricing.freeDays': 'Free Plan',
+    'pricing.freeDays': '7 FREE days',
     'pricing.renewal': 'GIFT',
     'pricing.renewalDesc': 'Gift a Gemello AGI subscription to someone you love. A unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
     'pricing.renewalFull': 'GIFT a Gemello AGI subscription to someone you love.\nA unique and innovative present.\nEnter the recipient\'s email and the gifted Plan.',
@@ -5055,7 +5055,7 @@ export const translations: Record<string, Record<string, string>> = {
 
     // Frozen
     'frozen.title': 'Account Suspended',
-    'frozen.message': 'Your 10-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
+    'frozen.message': 'Your 7-day free access has ended. To continue using EternyTwin, subscribe via Google Play or App Store.',
     'frozen.subscribe': 'Subscribe Now',
     'frozen.contact': 'Contact support for assistance.',
 

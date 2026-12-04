@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { differenceInDays } from "date-fns";
+import { freeTrialTimeLeft } from "@/lib/subscriptionRules";
 
 export type AccountStatus = "active" | "frozen" | "loading";
 
@@ -32,22 +32,21 @@ export const useAccountStatus = (userId: string | undefined) => {
         return;
       }
 
-      const daysSinceRegistration = differenceInDays(new Date(), new Date(profile.created_at));
-
       // Has a paid active subscription → active
       if (sub && sub.plan !== "free") {
+        setDaysLeft(null);
         setStatus("active");
         return;
       }
 
-      // Within 10-day trial → active
-      if (daysSinceRegistration <= 10) {
-        setDaysLeft(10 - daysSinceRegistration);
+      const trial = freeTrialTimeLeft(profile.created_at, sub?.expires_at ?? null);
+      setDaysLeft(trial.daysLeft);
+      if (trial.active) {
         setStatus("active");
         return;
       }
 
-      // Free / no sub and > 10 days → frozen
+      // Recorded free access has ended; never infer a paid activation.
       setStatus("frozen");
     };
 

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Crown, RefreshCw, Smartphone, Zap, CheckCircle2, XCircle, AlertCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/useLanguage";
+import SubscriptionTrialTerms from "@/components/SubscriptionTrialTerms";
 
 interface SubscriptionManagerProps {
   userId: string;
@@ -126,7 +127,6 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
         <CardContent className="pt-4 pb-4 space-y-2 text-[11px] text-muted-foreground leading-relaxed">
           <p className="font-semibold text-xs text-foreground">Informazioni sull'abbonamento</p>
           <ul className="list-disc pl-4 space-y-1">
-            <li><strong>Argento</strong> — 5 GB di spazio, €10,00/anno, rinnovo automatico annuale.</li>
             <li><strong>Oro</strong> — 15 GB di spazio, €20,00/anno, rinnovo automatico annuale.</li>
             <li><strong>Platino</strong> — 30 GB di spazio, €30,00/anno, rinnovo automatico annuale.</li>
             <li><strong>Palladio</strong> — 70 GB di spazio, €50,00/anno, rinnovo automatico annuale.</li>
@@ -134,13 +134,15 @@ const SubscriptionManager = ({ userId }: SubscriptionManagerProps) => {
             <li><strong>Plutonio</strong> — 200 GB di spazio, €100,00/anno, rinnovo automatico annuale.</li>
           </ul>
           <p>
-            Il pagamento verrà addebitato sul tuo account iTunes alla conferma dell'acquisto.
+            Se lo store conferma una prova gratuita, il primo pagamento avviene al termine della prova salvo disdetta; altrimenti alla conferma dell’acquisto.
             L'abbonamento si rinnova automaticamente a meno che il rinnovo automatico non venga
             disattivato almeno 24 ore prima della scadenza del periodo corrente.
             L'account verrà addebitato per il rinnovo entro le 24 ore precedenti la scadenza.
             Puoi gestire e disattivare il rinnovo automatico nelle impostazioni del tuo account
             dopo l'acquisto.
           </p>
+          <SubscriptionTrialTerms />
+          <SubscriptionTrialTerms lifetime />
           <div className="flex flex-wrap gap-3 pt-1">
             <a href="/privacy-eula" className="text-primary underline" target="_blank" rel="noopener noreferrer">
               Termini di utilizzo (EULA)
@@ -203,7 +205,7 @@ const ProductCard = ({
           <span className="text-2xl font-extrabold text-primary">
             {product.storePrice || `€${product.priceYearly}`}
           </span>
-          <span className="text-xs text-muted-foreground">{t('sub.perYear')}</span>
+          <span className="text-xs text-muted-foreground">{product.isLifetime ? "LifeTime" : t('sub.perYear')}</span>
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -273,9 +275,9 @@ const IAPDiagnosticsChecklist = ({
     },
     {
       status: productsStatus,
-      title: `Prodotti IAP caricati: ${productsCount}/7`,
+      title: `Prodotti IAP caricati: ${productsCount}/6`,
       desc:
-        productsCount >= 7
+        productsCount >= 6
           ? "Tutti i piani di abbonamento sono visibili."
           : "Alcuni prodotti non sono visibili. Verifica lo stato in App Store Connect.",
     },
@@ -332,10 +334,10 @@ const IAPDiagnosticsChecklist = ({
             <li className="flex items-start gap-1.5">
               <span className="text-primary font-bold">3.</span>
               <span>
-                Tutti i <strong className="text-foreground">7 IAP</strong> in stato{" "}
+                Tutti i <strong className="text-foreground">6 IAP</strong> in stato{" "}
                 <em>"Pronto per l'invio"</em> o <em>"Approvato"</em>:
                 <code className="block mt-1 text-[10px] bg-muted px-1.5 py-1 rounded">
-                  eterny_argent, eterny_oro, eterny_platino,<br />
+                  eterny_oro, eterny_platino,<br />
                   eterny_palladio, eterny_uranio, eterny_plutonio,<br />
                   eterny_einstenio_lifetime
                 </code>
