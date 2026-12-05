@@ -1,6 +1,7 @@
 # Roadmap Capacitor
-- [ ] AI Locale: conservare i download completi sul dispositivo e sincronizzare elenco e modello preferito nell’account, senza confondere altri dispositivi con download locali
-- [ ] AI Locale: verificare riapertura, download interrotti, funzionamento offline e separazione account
+- [x] AI Locale: conservare i download completi sul dispositivo e sincronizzare elenco e modello preferito nell’account, senza confondere altri dispositivi con download locali
+- [x] AI Locale: 15 controlli su download, chiusura, riapertura, interruzioni e separazione account; salvataggio reale e cache completa simulata verificati nel browser su telefono/computer anche offline
+- [ ] AI Locale: download e avvio GPU reali sul telefono di Luca (richiede dispositivo compatibile; il sistema può negare la protezione dello spazio o rimuovere i dati)
 - [x] Chat F.A.Q.: interfaccia, suggerimenti, consenso e modulo assistenza tradotti in tutte le lingue; lingua esplicita alle risposte ed errori localizzati; 31 controlli e domanda reale in francese verificati
 - [x] Trasparenza AI Gemello 3AI: EULA IT/EN, privacy, consenso esplicito e diciture chat/voce aggiornati; 18 test superati, consenso e chat autenticati e pagine legali verificati su telefono/computer
 - [ ] Trasparenza AI: pubblicazione e valutazione legale/tecnica della marcatura dei contenuti (gli avvisi non certificano la conformità completa)
