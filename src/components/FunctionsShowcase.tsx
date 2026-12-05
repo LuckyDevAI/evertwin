@@ -182,6 +182,9 @@ const categories: Category[] = [
   },
 ];
 
+/** Nomi attivi condivisi con le verifiche della base conoscenza F.A.Q. */
+export const activeFunctionNames = categories.flatMap((category) => category.items.map((item) => item.label));
+
 /** Colore vivido dedicato per ogni funzione (stile emoji ma professionale) */
 const fnColors: Record<string, string> = {
   // Giochi

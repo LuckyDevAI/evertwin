@@ -1,11 +1,24 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { aiChat } from "../_shared/ai-provider.ts";
+import { FAQ_FUNCTION_KNOWLEDGE, FAQ_GUEST_LIMIT, FAQ_GUEST_WINDOW_SECONDS } from "../_shared/faq-function-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+async function guestVisitorHash(req: Request, secret: string): Promise<string> {
+  const ip = req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    "unknown";
+  const userAgent = req.headers.get("user-agent") || "unknown";
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`${secret}|faq-guest|${ip}|${userAgent}`),
+  );
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -34,14 +47,8 @@ serve(async (req) => {
 
     const { action, question, conversationId, wasHelpful, category } = await req.json();
 
-    // Action: ask - Ask a question to the FAQ chatbot (auth required to prevent credit abuse)
+    // Action: ask - disponibile anche agli ospiti, con quota server per limitare i costi AI
     if (action === "ask") {
-      if (!userId) {
-        return new Response(JSON.stringify({ error: "Login richiesto per usare l'assistente FAQ" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
       if (!question || typeof question !== "string" || question.trim().length === 0) {
         return new Response(JSON.stringify({ error: "Domanda richiesta" }), {
           status: 400,
@@ -50,6 +57,28 @@ serve(async (req) => {
       }
 
       const sanitizedQuestion = question.trim().slice(0, 1000);
+
+      if (!userId) {
+        const visitorHash = await guestVisitorHash(req, serviceKey);
+        const { data: guestAllowed, error: quotaError } = await supabase.rpc("consume_faq_guest_quota", {
+          p_visitor_hash: visitorHash,
+          p_limit: FAQ_GUEST_LIMIT,
+          p_window_seconds: FAQ_GUEST_WINDOW_SECONDS,
+        });
+        if (quotaError) {
+          console.error("FAQ guest quota error:", quotaError.message);
+          return new Response(JSON.stringify({ error: "Servizio momentaneamente non disponibile. Riprova tra poco." }), {
+            status: 503,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        if (!guestAllowed) {
+          return new Response(JSON.stringify({ error: "Hai raggiunto il limite di 5 domande all'ora per gli ospiti. Accedi per continuare oppure riprova più tardi." }), {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
 
       const { data: faqEntries } = await supabase
         .from("faq_entries")
@@ -76,9 +105,12 @@ serve(async (req) => {
         });
       }
 
-      const systemPrompt = `Sei l'assistente FAQ di Gemello Digitale, un'app per creare e preservare il proprio gemello digitale. 
+      const systemPrompt = `Sei il gemello digitale per le F.A.Q. di Gemello Digitale, un'app per creare e preservare il proprio gemello digitale.
 Rispondi in modo chiaro, conciso e amichevole in italiano.
-Se la domanda riguarda funzionalità dell'app, usa la base di conoscenza fornita.
+Se la domanda riguarda funzionalità dell'app, usa il catalogo completo e la base di conoscenza forniti.
+Quando chiedono dove si trova una funzione, indica il percorso esatto presente nel catalogo.
+Non inventare funzioni e non presentare come disponibili quelle assenti dal catalogo o ancora in arrivo.
+Le funzioni nella dashboard richiedono l'accesso all'account; la pagina /faq è invece pubblica.
 Se non conosci la risposta, suggerisci di contattare l'assistenza all'indirizzo support@mailcripty.com.
 Se la domanda riguarda i contatti, rispondi: "Se non siamo riusciti ad aiutarti finora, puoi scriverci a: support@mailcripty.com (assistenza) oppure info@mailcripty.com (informazioni)".
 IMPORTANTE: Gli unici indirizzi email di contatto sono support@mailcripty.com e info@mailcripty.com. Non usare MAI altri indirizzi email come info@eternytwin.com, supporto@gemellodigitale.com o simili.
@@ -105,7 +137,7 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
 - Piani disponibili: Free (7 giorni, 1 GB), Oro (€20/anno), Platino (€30), Palladio (€50), Uranio (€70), Plutonio (€100), Einstenio (€991 LifeTime). La prova dei nuovi account non addebita nulla; gli abbonamenti partono automaticamente dopo la prova solo se confermata dallo store e salvo disdetta. LifeTime richiede un acquisto separato. Su iOS gli abbonamenti sono solo per espansione storage cloud (Apple Guideline 3.1.1).
 - Conformità Apple: nessun dato sanitario raccolto, permessi solo contestuali, consenso AI esplicito prima di inviare dati a provider esterni.
 - Sicurezza: crittografia AES-256-GCM per backup .gdtwin, RLS su tutte le tabelle, sessioni max 30 giorni.
-${faqContext}${learnedContext}\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
+\n\nCATALOGO COMPLETO DELLE 43 FUNZIONI DISPONIBILI:\n${FAQ_FUNCTION_KNOWLEDGE}\n${faqContext}${learnedContext}\n\nREGOLA DI BREVITÀ: rispondi in modo utile e concreto, mai prolisso. Vai dritto al punto (max 3-4 frasi brevi), senza premesse inutili. Se servono altri dettagli, sarà l'utente a chiederli con un'altra domanda.`;
 
       const { response } = await aiChat({
         messages: [

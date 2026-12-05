@@ -99,10 +99,14 @@ const FAQChatbot = () => {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (e: any) {
       console.error("FAQ error:", e);
-      toast.error(e.message || t("faq.chat.error"));
+      const detail = e?.context?.json
+        ? await e.context.json().catch(() => null)
+        : null;
+      const message = detail?.error || e?.message || t("faq.chat.error");
+      toast.error(message);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: t("faq.chat.retry") },
+        { role: "assistant", content: detail?.error || t("faq.chat.retry") },
       ]);
     } finally {
       setLoading(false);

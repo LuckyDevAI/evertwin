@@ -225,6 +225,13 @@
       "when": 1796377897676,
       "tag": "0031_seven_day_new_account_trial",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796462690174,
+      "tag": "0032_add_faq_guest_rate_limits",
+      "breakpoints": true
     }
   ]
 }

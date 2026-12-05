@@ -721,6 +721,28 @@ export type Database = {
         }
         Relationships: []
       }
+      faq_guest_rate_limits: {
+        Row: {
+          request_count: number
+          updated_at: string
+          visitor_hash: string
+          window_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          request_count?: number
+          updated_at?: string
+          visitor_hash: string
+          window_started_at?: string
+        }
+        Update: {
+          request_count?: number
+          updated_at?: string
+          visitor_hash?: string
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       gift_email_log: {
         Row: {
           created_at: string
@@ -3326,6 +3348,14 @@ export type Database = {
         Returns: undefined
       }
       claim_heir_slots: { Args: Record<PropertyKey, never>; Returns: number }
+      consume_faq_guest_quota: {
+        Args: {
+          p_limit: number
+          p_visitor_hash: string
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       current_verified_email: {
         Args: Record<PropertyKey, never>
         Returns: string
