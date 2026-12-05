@@ -7,6 +7,8 @@ import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 import { speakWithTwinVoice } from '@/lib/twinVoice';
 import { useTelfyAlertMode } from './useTelfyAlertMode';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { localDateKey, reminderAlertTimes } from '@/lib/deviceAlertSchedule';
 
 
 interface Reminder {
@@ -15,6 +17,7 @@ interface Reminder {
   description: string | null;
   remind_at: string;
   recurrence_type: string;
+  recurrence_days?: number[] | null;
   is_active: boolean;
   last_triggered_at: string | null;
 }
@@ -28,7 +31,7 @@ export function useReminderNotifications() {
   const telfy = useTelfyAlertMode();
 
   // Fetch active reminders
-  const { data: reminders } = useQuery({
+  const { data: reminders, refetch } = useQuery({
     queryKey: ['active-reminders', telfy.userId],
     enabled: !!telfy.userId,
     queryFn: async () => {
@@ -44,8 +47,11 @@ export function useReminderNotifications() {
       if (error) throw error;
       return data as Reminder[];
     },
-    refetchInterval: 120000, // Check every 2 minutes
+    ...deviceAlertQueryOptions,
   });
+
+  useDeviceAlertRefresh(refetch, !!telfy.userId, ['reminders']);
+  useEffect(() => { checkedRemindersRef.current.clear(); }, [telfy.userId]);
 
   // Mark reminder as triggered
   const triggerMutation = useMutation({
@@ -118,23 +124,12 @@ export function useReminderNotifications() {
     const now = new Date();
 
     for (const reminder of reminders) {
-      const remindAt = new Date(reminder.remind_at);
-      const lastTriggered = reminder.last_triggered_at
-        ? new Date(reminder.last_triggered_at)
-        : null;
-
-      if (checkedRemindersRef.current.has(reminder.id)) continue;
-
-      const timeDiff = now.getTime() - remindAt.getTime();
-      const isInWindow = timeDiff >= 0 && timeDiff < 60000;
-
-      const shouldTrigger = reminder.recurrence_type === 'once'
-        ? isInWindow && !lastTriggered
-        : isInWindow && (!lastTriggered ||
-            (now.getTime() - new Date(lastTriggered).getTime() > 60000));
+      const key = `${reminder.id}:${localDateKey(now)}`;
+      if (checkedRemindersRef.current.has(key)) continue;
+      const shouldTrigger = reminderAlertTimes([reminder], now.getTime()).some(at => at <= now.getTime());
 
       if (shouldTrigger) {
-        checkedRemindersRef.current.add(reminder.id);
+        checkedRemindersRef.current.add(key);
         triggerMutation.mutate(reminder.id);
         // Telfy still speaks only after an answer, even when only prealerts are selected.
         if (!telfy.enabled) speakReminder(reminder);
@@ -156,6 +151,7 @@ export function useReminderNotifications() {
   }, [reminders, speakReminder, triggerMutation, isPushSubscribed, sendPush,telfy.userId,telfy.ready,telfy.enabled,telfy.atEvent.reminder]);
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
+  useDeviceAlertDeadlines(reminderAlertTimes(reminders ?? []), checkReminders, !!telfy.userId);
 
 
   // Request notification permission on mount

@@ -5,6 +5,8 @@ import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 import { useTelfyAlertMode } from './useTelfyAlertMode';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { dailyAlertTimes, localDateKey } from '@/lib/deviceAlertSchedule';
 
 
 interface ActiveAlarm {
@@ -20,7 +22,7 @@ export function useAlarmNotifications() {
   const { sendPush, isSubscribed } = usePushNotifications();
   const triggeredRef = useRef<Set<string>>(new Set());
 
-  const { data: alarms } = useQuery({
+  const { data: alarms, refetch } = useQuery({
     queryKey: ['active-alarms-push', telfy.userId],
     enabled: !!telfy.userId,
     queryFn: async () => {
@@ -36,8 +38,11 @@ export function useAlarmNotifications() {
       if (error) throw error;
       return data as ActiveAlarm[];
     },
-    refetchInterval: 120000,
+    ...deviceAlertQueryOptions,
   });
+
+  useDeviceAlertRefresh(refetch, !!telfy.userId, ['alarms']);
+  useEffect(() => { triggeredRef.current.clear(); }, [telfy.userId]);
 
   const checkAlarms = useCallback(() => {
     if (!telfy.userId || !telfy.ready || telfy.atEvent.alarm) return;
@@ -46,7 +51,7 @@ export function useAlarmNotifications() {
     const now = new Date();
     const currentDay = now.getDay();
     const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const todayKey = now.toISOString().split('T')[0];
+    const todayKey = localDateKey(now);
 
     for (const alarm of alarms) {
       if (!alarm.days_of_week?.includes(currentDay)) continue;
@@ -76,5 +81,6 @@ export function useAlarmNotifications() {
   }, []);
 
   useBackgroundTicker(checkAlarms, 10000, !!alarms?.length);
+  useDeviceAlertDeadlines((alarms ?? []).flatMap(alarm => dailyAlertTimes(alarm.alarm_time, alarm.days_of_week ?? [])), checkAlarms, !!telfy.userId);
 }
 

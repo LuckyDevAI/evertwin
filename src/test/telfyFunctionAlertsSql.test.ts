@@ -26,12 +26,38 @@ describe('Telfy — avvisi dalle funzioni',()=>{
     CREATE FUNCTION telfy_wake_dispatch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF TG_OP='DELETE' THEN RETURN OLD;END IF;RETURN NEW;END $$;
     ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'),push.indexOf('CREATE FUNCTION public.telfy_enqueue_at('))}
     ${sql('0018_telfy_three_event_prealert_calls.sql')} ${sql('0019_telfy_prealert_settings_alias.sql')}
-    ${sql('0020_telfy_function_alerts.sql')} ${sql('0021_telfy_full_content_and_account_cleanup.sql')} ${sql('0022_telfy_preserve_absolute_reminder_instants.sql')} ${sql('0023_telfy_user_alert_preferences.sql')}`);
+    ${sql('0020_telfy_function_alerts.sql')} ${sql('0021_telfy_full_content_and_account_cleanup.sql')} ${sql('0022_telfy_preserve_absolute_reminder_instants.sql')} ${sql('0023_telfy_user_alert_preferences.sql')} ${sql('0033_telfy_device_24h_schedule.sql')}`);
   },30000);
   beforeEach(async()=>{await db.exec('DELETE FROM telfy_push_queue;DELETE FROM telfy_calls;DELETE FROM telfy_function_events;DELETE FROM calendar_connections;DELETE FROM reminders;DELETE FROM todos;DELETE FROM alarms;DELETE FROM routines;DELETE FROM telfy_settings;');await db.query('INSERT INTO profiles(user_id) VALUES($1),($2) ON CONFLICT DO NOTHING',[owner,other]);await db.query("INSERT INTO telfy_settings(user_id,reminders_enabled,timezone) VALUES($1,true,'Europe/Rome')",[owner]);});
   afterAll(()=>db.close());
 
   async function prefs(category:string,offsets:number[]){await db.query("UPDATE telfy_settings SET alert_preferences=jsonb_set(alert_preferences,ARRAY[$1],$2::jsonb) WHERE user_id=$3",[category,JSON.stringify(offsets),owner]);}
+  it('device snapshot contains the next 24 hours, not later calls',async()=>{
+    await db.query("INSERT INTO todos(user_id,title,remind_at) VALUES($1,'Entro 24 ore',now()+interval '23 hours'),($1,'Oltre 24 ore',now()+interval '26 hours')",[owner]);
+    const rows=(await db.query<Call>('SELECT * FROM telfy_device_schedule($1)',[owner])).rows;
+    expect(rows).toHaveLength(2);
+    expect(rows.every(c=>c.message.includes('Entro 24 ore'))).toBe(true);
+  });
+  it('prepares a 24-hour calendar prealert for an event 47 hours away',async()=>{
+    await prefs('calendar',[1440]);
+    await db.query('INSERT INTO calendar_connections(id,user_id) VALUES($1,$2)',[source,owner]);
+    await db.query("INSERT INTO telfy_function_events(user_id,source,source_id,connection_id,due_at,message) VALUES($1,'calendar','future',$2,now()+interval '47 hours','Evento futuro')",[owner,source]);
+    const rows=(await db.query<Call>('SELECT * FROM telfy_device_schedule($1)',[owner])).rows;
+    expect(rows).toHaveLength(1);expect(rows[0]?.lead_minutes).toBe(1440);
+  });
+  it('device preparation neither creates nor expires another account’s calls',async()=>{
+    await db.query('INSERT INTO telfy_settings(user_id,reminders_enabled) VALUES($1,true)',[other]);
+    await db.query("INSERT INTO todos(user_id,title,remind_at) VALUES($1,'Privato',now()+interval '1 hour')",[other]);
+    await db.query("INSERT INTO telfy_calls(user_id,kind,occurrence_key,due_at,status) VALUES($1,'test','untouched',now()-interval '1 day','pending')",[other]);
+    await db.query('SELECT * FROM telfy_device_schedule($1)',[owner]);
+    const rows=await calls();expect(rows).toHaveLength(1);expect(rows[0]?.status).toBe('pending');expect(rows[0]?.user_id).toBe(other);
+  });
+  it('device snapshot is server-only and repeated requests do not duplicate calls',async()=>{
+    await db.query("INSERT INTO todos(user_id,title,remind_at) VALUES($1,'Prova',now()+interval '1 hour')",[owner]);
+    await db.query('SELECT * FROM telfy_device_schedule($1)',[owner]);await db.query('SELECT * FROM telfy_device_schedule($1)',[owner]);
+    expect(await calls()).toHaveLength(2);
+    expect((await db.query<{allowed:boolean}>("SELECT has_function_privilege('authenticated','telfy_device_schedule(uuid)','EXECUTE') allowed")).rows[0]?.allowed).toBe(false);
+  });
   async function calendar(){await db.query('INSERT INTO calendar_connections(id,user_id) VALUES($1,$2)',[source,owner]);await db.query("INSERT INTO telfy_function_events(user_id,source,source_id,connection_id,due_at,message) VALUES($1,'calendar','calendar:custom',$2,'2026-10-25T00:10:00Z','Riunione')",[owner,source]);}
   it('Calendario crea massimo tre avvisi totali senza chiamata finale nascosta',async()=>{await calendar();await prefs('calendar',[1440,120,10]);await enqueue();await enqueue();expect((await calls()).map(c=>c.lead_minutes)).toEqual([1440,120,10]);});
   it('scegliere l’ora esatta la include nei tre avvisi, non la aggiunge',async()=>{await calendar();await prefs('calendar',[1440,20,0]);await enqueue();const rows=await calls();expect(rows.map(c=>c.lead_minutes)).toEqual([1440,20,0]);for(const c of rows)expect(new Date(c.event_due_at).getTime()-new Date(c.due_at).getTime()).toBe(c.lead_minutes*60000);});

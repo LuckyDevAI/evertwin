@@ -3432,6 +3432,43 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      telfy_device_enqueue_at: {
+        Args: { _clock: string; _user: string }
+        Returns: undefined
+      }
+      telfy_device_enqueue_functions_at: {
+        Args: { _clock: string; _user: string }
+        Returns: undefined
+      }
+      telfy_device_schedule: {
+        Args: { _user: string }
+        Returns: {
+          answered_at: string | null
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          due_at: string
+          event_due_at: string | null
+          id: string
+          joke_id: number | null
+          kind: string
+          lead_minutes: number
+          message: string | null
+          occurrence_key: string
+          push_attempts: number
+          push_error: string | null
+          push_id: string | null
+          push_sent_at: string | null
+          status: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "telfy_calls"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       telfy_enqueue_at: { Args: { _clock: string }; Returns: undefined }
       telfy_enqueue_due: {
         Args: Record<PropertyKey, never>

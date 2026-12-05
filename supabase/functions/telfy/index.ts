@@ -4,7 +4,7 @@ import { z } from 'npm:zod@3';
 import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID } from '../_shared/telfy-push.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash } from '../_shared/telfy-catalog.ts';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke','register_device']), subscriptionId:z.string().regex(/^[A-Za-z0-9-]{8,100}$/).optional(), platform:z.enum(['ios','android']).optional(), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke','register_device','schedule']), subscriptionId:z.string().regex(/^[A-Za-z0-9-]{8,100}$/).optional(), platform:z.enum(['ios','android']).optional(), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -25,6 +25,11 @@ Deno.serve(async req => {
     const parsed=schema.safeParse(await req.json());
     if (!parsed.success) return json({error:'Richiesta non valida'},400);
     const body=parsed.data;
+    if (body.action==='schedule') {
+      const {data,error}=await admin.rpc('telfy_device_schedule',{_user:user.id});
+      if(error) throw error;
+      return json({calls:data??[]});
+    }
     if (body.action==='add_joke') {
       const {data:roles,error}=await admin.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin');
       if(error || !roles?.length) return json({error:'Solo amministratori'},403);

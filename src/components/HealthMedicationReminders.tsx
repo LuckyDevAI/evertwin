@@ -24,6 +24,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { encryptData, decryptData } from "@/lib/healthCrypto";
+import { notifyDeviceAlertsChanged } from "@/lib/deviceAlertSchedule";
 
 interface HealthMedicationRemindersProps {
   password: string;
@@ -147,6 +148,7 @@ const HealthMedicationReminders = ({ password, salt, onUpdate }: HealthMedicatio
       if (error) throw error;
 
       toast.success("Promemoria salvato!");
+      notifyDeviceAlertsChanged();
       setNewReminder({
         type: "medication",
         name: "",
@@ -180,6 +182,7 @@ const HealthMedicationReminders = ({ password, salt, onUpdate }: HealthMedicatio
         r.id === id ? { ...r, isActive } : r
       ));
       toast.success(isActive ? "Promemoria attivato" : "Promemoria disattivato");
+      notifyDeviceAlertsChanged();
     } catch (error) {
       console.error("Error toggling reminder:", error);
       toast.error("Errore durante l'aggiornamento");
@@ -192,6 +195,7 @@ const HealthMedicationReminders = ({ password, salt, onUpdate }: HealthMedicatio
       if (error) throw error;
       setReminders(reminders.filter((r) => r.id !== id));
       toast.success("Eliminato");
+      notifyDeviceAlertsChanged();
       onUpdate?.();
     } catch (error) {
       console.error("Error deleting reminder:", error);

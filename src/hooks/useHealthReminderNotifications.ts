@@ -6,12 +6,18 @@ import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 
 
+import { useTelfyAlertMode } from './useTelfyAlertMode';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { dailyAlertTimes, localDateKey } from '@/lib/deviceAlertSchedule';
+
 export function useHealthReminderNotifications() {
+  const { userId } = useTelfyAlertMode();
   const { sendPush, isSubscribed } = usePushNotifications();
   const triggeredRef = useRef<Set<string>>(new Set());
 
-  const { data: reminders } = useQuery({
-    queryKey: ['active-health-reminders-push'],
+  const { data: reminders, refetch } = useQuery({
+    queryKey: ['active-health-reminders-push', userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return [];
@@ -25,16 +31,19 @@ export function useHealthReminderNotifications() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: 120000,
+    ...deviceAlertQueryOptions,
   });
 
+  useDeviceAlertRefresh(refetch, !!userId, ['health-reminders']);
+  useEffect(() => { triggeredRef.current.clear(); }, [userId]);
+
   const checkReminders = useCallback(() => {
-    if (!reminders?.length) return;
+    if (!userId || !reminders?.length) return;
 
     const now = new Date();
     const currentDay = now.getDay();
     const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = localDateKey(now);
 
     for (const reminder of reminders) {
       if (!reminder.days_of_week?.includes(currentDay)) continue;
@@ -68,12 +77,13 @@ export function useHealthReminderNotifications() {
         .eq('id', reminder.id)
         .then(() => {});
     }
-  }, [reminders, isSubscribed, sendPush]);
+  }, [reminders, isSubscribed, sendPush, userId]);
 
   useEffect(() => {
     ensureNotificationPermission();
   }, []);
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
+  useDeviceAlertDeadlines((reminders ?? []).flatMap(reminder => dailyAlertTimes(reminder.remind_time, reminder.days_of_week ?? [], Date.now(), reminder.start_date, reminder.end_date)), checkReminders, !!userId);
 }
 

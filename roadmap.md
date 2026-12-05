@@ -1,4 +1,6 @@
 # Roadmap Capacitor
+- [x] Avvisi locali: aggiornamento ogni 20 ore delle prossime 24 ore, apertura/ritorno e modifiche locali; notifiche server invariate; chiamata programmata, risposta e storico verificati con account di prova
+- [ ] Avvisi locali: conferma su Android/iPhone reali dopo pubblicazione; richiede i dispositivi di Luca (il sistema può sospendere l’app; ad app chiusa restano le notifiche server)
 - [x] AI Locale: conservare i download completi sul dispositivo e sincronizzare elenco e modello preferito nell’account, senza confondere altri dispositivi con download locali
 - [x] AI Locale: 15 controlli su download, chiusura, riapertura, interruzioni e separazione account; salvataggio reale e cache completa simulata verificati nel browser su telefono/computer anche offline
 - [ ] AI Locale: download e avvio GPU reali sul telefono di Luca (richiede dispositivo compatibile; il sistema può negare la protezione dello spazio o rimuovere i dati)

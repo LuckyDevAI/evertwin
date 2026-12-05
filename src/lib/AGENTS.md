@@ -3,3 +3,4 @@
 - Native quick unlock: local biometric gate over the durable session, no duplicate token store (avoids refresh-token replay).
 - Keep account-access trials separate from store billing offers; only store-confirmed eligibility and duration authorize trial pricing, and retired products remain server-validatable/restorable but cannot be newly purchased.
 - Local AI downloads use WebLLM artifact caches verified through all weight shards plus config, tokenizer and WASM; store per-model account metadata and account-scoped pending writes separately so other-device history never implies local availability or overwrites concurrent downloads.
+- Device alerts use account-scoped 24-hour snapshots renewed every 20 hours and on resume/local invalidation, with device-clock deadlines and server-validated Telfy transitions; the existing closed-app push dispatch stays independent to survive OS suspension.
