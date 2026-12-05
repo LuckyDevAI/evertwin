@@ -18,6 +18,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { hasLocalAIConsent, setLocalAIConsent } from "@/lib/localAIConsent";
+import { AVAILABLE_MODELS, DEFAULT_LOCAL_MODEL, modelAppConfig, modelSize } from "@/lib/localAIModels";
+import { findDownloadedModels, requestLocalAIPersistence } from "@/lib/localAIStorage";
+import { useLocalAIAccount } from "@/hooks/useLocalAIAccount";
+import { supabase } from "@/integrations/supabase/client";
 
 
 
@@ -27,86 +31,11 @@ interface ChatMessage {
   thinking?: string;
 }
 
-interface ModelInfo {
-  id: string;
-  name: string;
-  size: string;
-  description: string;
-}
-
-interface CustomModelConfig {
-  model: string;
-  model_lib: string;
-}
-
-const AVAILABLE_MODELS: (ModelInfo & { custom?: CustomModelConfig })[] = [
-  {
-    id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
-    name: "SmolLM2 360M",
-    size: "~200 MB",
-    description: "HuggingFace ultra-compatto, si scarica in pochi secondi: ideale per connessioni lente",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/SmolLM2-360M-Instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/SmolLM2-360M-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
-    name: "Llama 3.2 1B",
-    size: "~700 MB",
-    description: "Modello Meta compatto, ottime capacità di ragionamento",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-1B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-    name: "DeepSeek R1 1.5B",
-    size: "~1.1 GB",
-    description: "Ragionamento chain-of-thought, mostra il processo di pensiero",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "gemma-2-2b-it-q4f16_1-MLC",
-    name: "Gemma 2 2B",
-    size: "~1.4 GB",
-    description: "Google Gemma 2, ottimo nella comprensione e scrittura in italiano",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/gemma-2-2b-it-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/gemma-2-2b-it-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
-    name: "Llama 3.2 3B",
-    size: "~1.8 GB",
-    description: "Meta, più preciso e sintetico dell'1B restando sotto i 2 GB",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Llama-3.2-3B-Instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-  {
-    id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
-    name: "Phi-3.5 Mini",
-    size: "~2.2 GB",
-    description: "Microsoft Phi-3.5 Mini, ottimo bilanciamento qualità/dimensione",
-    custom: {
-      model: "https://huggingface.co/mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
-      model_lib: "__USE_WEBLLM_PREFIX__/Phi-3.5-mini-instruct-q4f16_1-ctx4k_cs1k-webgpu.wasm",
-    },
-  },
-];
-
 type EngineStatus = "idle" | "loading" | "ready" | "error" | "chatting";
 
 const LocalAIManager = () => {
   const [status, setStatus] = useState<EngineStatus>("idle");
-  const [selectedModelId, setSelectedModelId] = useState("Llama-3.2-1B-Instruct-q4f16_1-MLC");
+  const [selectedModelId, setSelectedModelId] = useState(DEFAULT_LOCAL_MODEL);
   const [loadProgress, setLoadProgress] = useState(0);
   const [loadMessage, setLoadMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -117,6 +46,15 @@ const LocalAIManager = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const account = useLocalAIAccount(userId);
+  const accountRef = useRef(account);
+  accountRef.current = account;
+  const userRef = useRef(userId);
+  userRef.current = userId;
+  const selectionTouched = useRef(false);
+  const cacheChecked = useRef(false);
+  const loadToken = useRef(0);
   const pendingLoadRef = useRef(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -133,37 +71,70 @@ const LocalAIManager = () => {
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }, []);
 
-  // Check which models are cached in the browser
   useEffect(() => {
-    const checkCachedModels = async () => {
-      if (!('caches' in window)) return;
+    let active = true;
+    let authEventSeen = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventSeen = true;
+      if (active) setUserId(session?.user.id ?? null);
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active && !authEventSeen) setUserId(data.session?.user.id ?? null);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    selectionTouched.current = false;
+    setSelectedModelId(DEFAULT_LOCAL_MODEL);
+    setMessages([]); setStatus("idle"); setIsGenerating(false);
+    loadToken.current += 1;
+    const oldEngine = engineRef.current;
+    engineRef.current = null;
+    void oldEngine?.unload().catch(() => {});
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
       try {
-        const cacheNames = await caches.keys();
-        const found = new Set<string>();
-        for (const model of AVAILABLE_MODELS) {
-          const isCached = cacheNames.some(name => 
-            name.toLowerCase().includes(model.id.toLowerCase().replace(/-/g, '').replace(/_/g, ''))
-            || name.toLowerCase().includes(model.id.toLowerCase())
-          );
-          if (isCached) found.add(model.id);
-        }
-        // Also check by looking inside webllm cache entries
-        for (const cacheName of cacheNames) {
-          if (cacheName.includes('webllm') || cacheName.includes('mlc') || cacheName.includes('model')) {
-            const cache = await caches.open(cacheName);
-            const keys = await cache.keys();
-            for (const model of AVAILABLE_MODELS) {
-              if (keys.some(k => k.url.includes(model.id))) {
-                found.add(model.id);
-              }
-            }
-          }
-        }
-        setCachedModels(found);
-      } catch { /* ignore */ }
+        const found = await findDownloadedModels();
+        if (active) { cacheChecked.current = true; setCachedModels(found); }
+      } catch { /* Storage unavailable: no false downloaded badges. */ }
     };
-    checkCachedModels();
+    void check();
+    window.addEventListener("focus", check);
+    return () => { active = false; window.removeEventListener("focus", check); };
   }, [status]);
+
+  useEffect(() => {
+    if (!account.ready || !cacheChecked.current || selectionTouched.current) return;
+    const preferred = account.selected;
+    const local = AVAILABLE_MODELS.find(model => cachedModels.has(model.id));
+    setSelectedModelId(preferred ?? local?.id ?? DEFAULT_LOCAL_MODEL);
+  }, [account.ready, account.selected, cachedModels]);
+
+  useEffect(() => {
+    if (!userId || !account.ready) return;
+    for (const id of cachedModels) {
+      if (!account.downloads.some(download => download.id === id)) account.recordDownload(id);
+    }
+  }, [userId, account.ready, account.downloads, account.recordDownload, cachedModels]);
+
+  const selectModel = useCallback((id: string) => {
+    selectionTouched.current = true;
+    setSelectedModelId(id);
+    accountRef.current.select(id);
+  }, []);
+
+  useEffect(() => () => {
+    loadToken.current += 1;
+    void engineRef.current?.unload().catch(() => {});
+    recognitionRef.current?.stop();
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    void audioContextRef.current?.close().catch(() => {});
+  }, []);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -206,8 +177,12 @@ const LocalAIManager = () => {
       setConsentOpen(true);
       return;
     }
+    if (status === "loading") return;
+    const owner = userRef.current;
+    const token = ++loadToken.current;
     setErrorMsg(null);
     const gpuReady = await checkWebGPU();
+    if (token !== loadToken.current || owner !== userRef.current) return;
     if (!gpuReady) {
       setStatus("error");
       return;
@@ -220,39 +195,34 @@ const LocalAIManager = () => {
     try {
       const webllm = await import("@mlc-ai/web-llm");
       
-      const selectedModelInfo = AVAILABLE_MODELS.find(m => m.id === selectedModelId);
-      
-      const engineOptions: any = {
-        initProgressCallback: (report: any) => {
+      const protectedStorage = await requestLocalAIPersistence();
+      if (!protectedStorage) toast({ title: "Spazio non protetto", description: "Il modello resta sul dispositivo, ma il sistema può eliminarlo se manca spazio." });
+      if (token !== loadToken.current || owner !== userRef.current) return;
+      const engineOptions = {
+        initProgressCallback: (report: { progress: number; text: string }) => {
+          if (token !== loadToken.current) return;
           setLoadProgress(Math.round(report.progress * 100));
           setLoadMessage(report.text || "Download in corso...");
         },
+        appConfig: modelAppConfig(selectedModelId, webllm.modelLibURLPrefix, webllm.modelVersion),
       };
-
-      // Add custom appConfig for community-hosted or HF models
-      if (selectedModelInfo?.custom) {
-        const libPrefix = (webllm as any).modelLibURLPrefix || "https://raw.githubusercontent.com/nicolo-mn/nicolo-mn.github.io/refs/heads/master/mlc-llm-libs/";
-        const libVersion = (webllm as any).modelVersion || "v0_2_80";
-        let modelLib = selectedModelInfo.custom.model_lib;
-        if (modelLib.startsWith("__USE_WEBLLM_PREFIX__/")) {
-          modelLib = libPrefix + libVersion + "/" + modelLib.replace("__USE_WEBLLM_PREFIX__/", "");
-        }
-        engineOptions.appConfig = {
-          model_list: [{
-            model_id: selectedModelId,
-            model: selectedModelInfo.custom.model,
-            model_lib: modelLib,
-          }],
-        };
-      }
 
       const engine = await webllm.CreateMLCEngine(selectedModelId, engineOptions);
 
+      if (token !== loadToken.current || owner !== userRef.current) {
+        await engine.unload(); return;
+      }
       engineRef.current = engine;
+      const downloaded = await findDownloadedModels();
+      if (token !== loadToken.current || owner !== userRef.current) return;
+      setCachedModels(downloaded);
+      if (downloaded.has(selectedModelId)) accountRef.current.recordDownload(selectedModelId);
+      accountRef.current.select(selectedModelId);
       setStatus("ready");
       setMessages([]);
       toast({ title: "Gemello AGI pronto! 🤖", description: "100% locale — funziona anche offline" });
     } catch (err: any) {
+      if (token !== loadToken.current || owner !== userRef.current) return;
       console.error("Error loading model:", err);
       const msg = err.message || "Errore nel caricamento del modello";
       if (isIOSDevice()) {
@@ -264,7 +234,7 @@ const LocalAIManager = () => {
       }
       setStatus("error");
     }
-  }, [selectedModelId, checkWebGPU, toast]);
+  }, [selectedModelId, checkWebGPU, toast, status]);
 
   const unloadModel = useCallback(async () => {
     if (engineRef.current) {
@@ -276,11 +246,12 @@ const LocalAIManager = () => {
     setStatus("idle");
     setMessages([]);
     setLoadProgress(0);
-    toast({ title: "Modello scaricato dalla memoria" });
+    toast({ title: "Modello chiuso", description: "Il download rimane salvato sul dispositivo." });
   }, [toast]);
 
   const sendMessage = useCallback(async () => {
     if (!inputText.trim() || !engineRef.current || isGenerating) return;
+    const token = loadToken.current;
 
     const userMsg: ChatMessage = { role: "user", content: inputText.trim() };
     const newMessages = [...messages, userMsg];
@@ -304,6 +275,7 @@ const LocalAIManager = () => {
       setMessages(prev => [...prev, { role: "assistant", content: "", thinking: "" }]);
 
       for await (const chunk of response) {
+        if (token !== loadToken.current) return;
         const delta = chunk.choices[0]?.delta?.content || "";
         fullContent += delta;
 
@@ -327,10 +299,11 @@ const LocalAIManager = () => {
         }
       }
     } catch (err: any) {
+      if (token !== loadToken.current) return;
       console.error("Generation error:", err);
       toast({ title: "Errore", description: "Errore nella generazione della risposta", variant: "destructive" });
     } finally {
-      setIsGenerating(false);
+      if (token === loadToken.current) setIsGenerating(false);
     }
   }, [inputText, messages, isGenerating, toast]);
 
@@ -473,28 +446,25 @@ const LocalAIManager = () => {
             <div className="flex items-start gap-2 p-2 rounded-lg bg-accent/50 border border-accent">
               <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                <strong>Attenzione:</strong> I modelli AI occupano da 700 MB a 1.1 GB di spazio. 
+                <strong>Attenzione:</strong> I modelli AI occupano da {modelSize(AVAILABLE_MODELS[0])} a {modelSize(AVAILABLE_MODELS[AVAILABLE_MODELS.length - 1])} di spazio. 
                 Assicurati di avere una connessione Wi-Fi stabile e sufficiente memoria disponibile sul dispositivo. 
-                Una volta scaricato, il modello resta in cache e funziona offline.
+                Una volta scaricato, il modello resta sul dispositivo e funziona offline.
               </p>
             </div>
             <div className="grid gap-2">
-              {[...AVAILABLE_MODELS].sort((a, b) => {
-                const aCached = cachedModels.has(a.id) ? 1 : 0;
-                const bCached = cachedModels.has(b.id) ? 1 : 0;
-                return bCached - aCached;
-              }).map((model) => (
+              {AVAILABLE_MODELS.map((model) => (
                 <div key={model.id} className="space-y-2">
-                  <button
-                    onClick={() => setSelectedModelId(model.id)}
-                    className={`w-full p-2.5 rounded-lg border text-left transition-all ${
+                  <Button
+                    variant="ghost"
+                    onClick={() => selectModel(model.id)}
+                    className={`block h-auto whitespace-normal w-full p-2.5 rounded-lg border text-left transition-all ${
                       selectedModelId === model.id
                         ? "border-primary bg-primary/10"
                         : "border-border hover:border-primary/50 bg-secondary/20"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="font-medium text-sm">{model.name}</span>
                         {cachedModels.has(model.id) && (
                           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold">
@@ -502,18 +472,21 @@ const LocalAIManager = () => {
                             Scaricato
                           </span>
                         )}
+                        {!cachedModels.has(model.id) && account.downloads.some(d => d.id === model.id) && (
+                          <span className="text-[10px] text-muted-foreground">Nell’account · da scaricare qui</span>
+                        )}
                       </div>
-                      <span className="text-xs text-muted-foreground">{model.size}</span>
+                      <span className="text-xs text-muted-foreground shrink-0">{modelSize(model)}</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">{model.description}</p>
-                  </button>
+                  </Button>
 
                   {/* Show chat + mic for cached & selected model */}
                   {cachedModels.has(model.id) && selectedModelId === model.id && (
                     <div className="space-y-2 pl-2 pr-2">
                       <Button
                         onClick={() => {
-                          setSelectedModelId(model.id);
+                          selectModel(model.id);
                           loadModel();
                         }}
                         className="w-full"
@@ -550,7 +523,7 @@ const LocalAIManager = () => {
                           onKeyDown={(e) => {
                             if (e.key === "Enter" && !e.shiftKey) {
                               e.preventDefault();
-                              setSelectedModelId(model.id);
+                              selectModel(model.id);
                               loadModel();
                             }
                           }}
@@ -559,7 +532,7 @@ const LocalAIManager = () => {
                         />
                         <Button
                           onClick={() => {
-                            setSelectedModelId(model.id);
+                            selectModel(model.id);
                             loadModel();
                           }}
                           size="icon"
@@ -589,12 +562,12 @@ const LocalAIManager = () => {
           <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-20 bg-background py-2">
           <Button onClick={loadModel} className="w-full whitespace-normal h-auto min-h-11 py-2" size="lg">
             <Download className="h-4 w-4 mr-2" />
-            Scarica e Avvia {selectedModel.name}
+            {cachedModels.has(selectedModelId) ? "Avvia Chat con" : "Scarica e Avvia"} {selectedModel.name}
           </Button>
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            Il modello viene scaricato nella cache del browser. Non occupa spazio di archiviazione del tuo account.
+            Il modello resta su questo dispositivo. Nell’account vengono salvati solo il nome e la data del download, non le conversazioni.
           </p>
         </div>
       )}
@@ -632,7 +605,7 @@ const LocalAIManager = () => {
               <Button variant="ghost" size="sm" onClick={() => { setMessages([]); }} title="Nuova chat">
                 <RefreshCw className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={unloadModel} title="Scarica modello">
+              <Button variant="ghost" size="sm" onClick={unloadModel} title="Chiudi modello (conserva il download)">
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
@@ -749,7 +722,7 @@ const LocalAIManager = () => {
                     onClick={() => {
                       unloadModel();
                       setTimeout(() => {
-                        setSelectedModelId(model.id);
+                        selectModel(model.id);
                       }, 100);
                     }}
                     disabled={isGenerating}
@@ -765,7 +738,7 @@ const LocalAIManager = () => {
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-muted-foreground">{model.size}</span>
+                      <span className="text-[10px] text-muted-foreground">{modelSize(model)}</span>
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-0.5">{model.description}</p>
                   </button>
@@ -800,7 +773,7 @@ const LocalAIManager = () => {
                     Cosa viene scaricato
                   </p>
                   <ul className="list-disc pl-5 space-y-1 text-sm">
-                    <li>Pesi del modello (700 MB – 2,2 GB) e libreria WebGPU.</li>
+                    <li>Pesi del modello ({modelSize(AVAILABLE_MODELS[0])} – {modelSize(AVAILABLE_MODELS[AVAILABLE_MODELS.length - 1])}) e libreria WebGPU.</li>
                     <li>File salvati nella cache del browser, non sui server di Gemello AGI.</li>
                   </ul>
                 </div>
@@ -821,7 +794,7 @@ const LocalAIManager = () => {
                   </p>
                   <ul className="list-disc pl-5 space-y-1 text-sm">
                     <li>Le tue conversazioni: restano sul dispositivo, mai inviate al cloud.</li>
-                    <li>Nessun dato personale, sanitario o biometrico.</li>
+                    <li>Nessun dato sanitario o biometrico. Nell’account registriamo solo nome e data dei modelli scaricati e il modello scelto.</li>
                   </ul>
                 </div>
 

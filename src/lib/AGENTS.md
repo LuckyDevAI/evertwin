@@ -2,3 +2,4 @@
 - Capacitor Android Google sign-in: Custom Tab returning to /auth/android-return (verified App Link); Chrome landings hand tokens to the app via intent, never sign Chrome in.
 - Native quick unlock: local biometric gate over the durable session, no duplicate token store (avoids refresh-token replay).
 - Keep account-access trials separate from store billing offers; only store-confirmed eligibility and duration authorize trial pricing, and retired products remain server-validatable/restorable but cannot be newly purchased.
+- Local AI downloads use WebLLM artifact caches verified through all weight shards plus config, tokenizer and WASM; store per-model account metadata and account-scoped pending writes separately so other-device history never implies local availability or overwrites concurrent downloads.
