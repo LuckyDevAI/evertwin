@@ -816,7 +816,7 @@ const Home = () => {
             paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
           }}
         >
-          <Button onClick={handleBackToGrid} variant="ghost" className="h-14 px-3 rounded-full flex-shrink-0 gap-1" aria-label="Home">
+          <Button onClick={handleBackToGrid} variant="ghost" className="h-11 px-3 rounded-full flex-shrink-0 gap-1" aria-label="Home">
             <ChevronLeft className="h-8 w-8 text-primary" strokeWidth={2.5} />
             <span className="font-display font-semibold text-base text-primary">Home</span>
           </Button>
@@ -826,7 +826,7 @@ const Home = () => {
           </div>
         </div>
         {/* Fullscreen content */}
-        <div className="p-4">
+        <div className="px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
           <Suspense fallback={<LazyFallback />}>
             <div className="min-h-[40vh]">
               {renderTabContent(activeTab)}

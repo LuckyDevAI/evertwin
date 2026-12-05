@@ -432,13 +432,13 @@ const LocalAIManager = () => {
   const selectedModel = AVAILABLE_MODELS.find(m => m.id === selectedModelId) || AVAILABLE_MODELS[0];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       {/* Header */}
-      <div className="text-center mb-4">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary mb-3">
-          <Cpu className="h-6 w-6 text-primary-foreground" />
+      <div className="flex items-center justify-center gap-2">
+        <div className="inline-flex shrink-0 items-center justify-center w-8 h-8 rounded-lg bg-gradient-primary">
+          <Cpu className="h-4 w-4 text-primary-foreground" />
         </div>
-        <h3 className="font-display text-lg font-semibold">🤖 AI in locale su tuo SmartPhone <WifiOff className="inline-block w-5 h-5 ml-1" /></h3>
+        <h3 className="font-display text-base font-semibold">AI in locale su tuo SmartPhone <WifiOff className="inline-block w-4 h-4 ml-1" /></h3>
         
       </div>
 
@@ -466,11 +466,11 @@ const LocalAIManager = () => {
 
       {/* Status + Model Select (when idle or error) */}
       {(status === "idle" || status === "error") && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Model selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium">🧠 Scegli il tuo Modello AI da scaricare. <Satellite className="inline-block w-4 h-4" /> Nessun dato inviato ai cloud. Privacy totale.</label>
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-accent/50 border border-accent">
+            <div className="flex items-start gap-2 p-2 rounded-lg bg-accent/50 border border-accent">
               <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
                 <strong>Attenzione:</strong> I modelli AI occupano da 700 MB a 1.1 GB di spazio. 
@@ -487,7 +487,7 @@ const LocalAIManager = () => {
                 <div key={model.id} className="space-y-2">
                   <button
                     onClick={() => setSelectedModelId(model.id)}
-                    className={`w-full p-3 rounded-lg border text-left transition-all ${
+                    className={`w-full p-2.5 rounded-lg border text-left transition-all ${
                       selectedModelId === model.id
                         ? "border-primary bg-primary/10"
                         : "border-border hover:border-primary/50 bg-secondary/20"
@@ -586,10 +586,12 @@ const LocalAIManager = () => {
             </div>
           )}
 
-          <Button onClick={loadModel} className="w-full" size="lg">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-20 bg-background py-2">
+          <Button onClick={loadModel} className="w-full whitespace-normal h-auto min-h-11 py-2" size="lg">
             <Download className="h-4 w-4 mr-2" />
             Scarica e Avvia {selectedModel.name}
           </Button>
+          </div>
 
           <p className="text-xs text-muted-foreground text-center">
             Il modello viene scaricato nella cache del browser. Non occupa spazio di archiviazione del tuo account.
