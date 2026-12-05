@@ -36,7 +36,7 @@ export function useAlarmNotifications() {
       if (error) throw error;
       return data as ActiveAlarm[];
     },
-    refetchInterval: 30000,
+    refetchInterval: 120000,
   });
 
   const checkAlarms = useCallback(() => {

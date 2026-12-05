@@ -38,7 +38,7 @@ export function useForceSync() {
     window.addEventListener("pageshow", () => void forceAccountSync(10_000));
 
     // Periodic sync while the app is open: pull + flush every 30 seconds.
-    const PERIODIC_SYNC_MS = 30_000;
+    const PERIODIC_SYNC_MS = 300_000;
     const syncTimer = window.setInterval(() => {
       void flushPendingPreferences();
       if (document.visibilityState === "visible") void forceAccountSync(10_000);

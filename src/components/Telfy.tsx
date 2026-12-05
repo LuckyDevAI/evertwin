@@ -37,7 +37,7 @@ export default function Telfy(){
     return data??{user_id:userId,enabled:false,days:[1,2,3,4,5,6,7],hour:20,minute:0,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome',reminders_enabled:false,sound_enabled:true,vibration_enabled:true,alert_preferences:readTelfyAlertPreferences(null),updated_at:new Date().toISOString()};
   }});
   useEffect(()=>{if(settings)setDraft(settings);},[settings]);
-  const {data:history=[]}=useQuery({queryKey:['telfy-history',userId,historyView],enabled:!!userId,refetchInterval:20000,queryFn:async()=>{
+  const {data:history=[]}=useQuery({queryKey:['telfy-history',userId,historyView],enabled:!!userId,refetchInterval:60000,queryFn:async()=>{
     if(!userId)return[];
     let query=supabase.from('telfy_calls').select('*').eq('user_id',userId).lte('due_at',new Date().toISOString()).order('due_at',{ascending:false}).limit(50);
     if(historyView==='missed')query=query.in('status',['missed','pending','ringing','snoozed']);

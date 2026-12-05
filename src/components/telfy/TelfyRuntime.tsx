@@ -53,7 +53,7 @@ export default function TelfyRuntime(){
         }}
       }finally{busy.current=false;}
     };
-    void check();const timer=window.setInterval(()=>void check(),20000);const visible=()=>void check();document.addEventListener('visibilitychange',visible);
+    void check();const timer=window.setInterval(()=>void check(),60000);const visible=()=>void check();document.addEventListener('visibilitychange',visible);
     return ()=>{alive=false;window.clearInterval(timer);for(const timeout of scheduled.values())window.clearTimeout(timeout);document.removeEventListener('visibilitychange',visible);};
   },[userId,location.search,show]);
   const close=()=>{current.current=null;setCall(null);void queries.invalidateQueries({queryKey:['telfy-history',userId]});void queries.invalidateQueries({queryKey:['telfy-usage',userId]});const params=new URLSearchParams(location.search);if(params.has('telfyCall')){params.delete('telfyCall');navigate({pathname:location.pathname,search:params.toString()},{replace:true});}};

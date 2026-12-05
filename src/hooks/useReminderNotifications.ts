@@ -44,7 +44,7 @@ export function useReminderNotifications() {
       if (error) throw error;
       return data as Reminder[];
     },
-    refetchInterval: 30000, // Check every 30 seconds
+    refetchInterval: 120000, // Check every 2 minutes
   });
 
   // Mark reminder as triggered
