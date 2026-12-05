@@ -85,7 +85,7 @@ const FAQChatbot = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("faq-chat", {
-        body: { action: "ask", question: question.trim() },
+        body: { action: "ask", question: question.trim(), language: currentLanguage },
       });
 
       if (error) throw error;
@@ -102,7 +102,7 @@ const FAQChatbot = () => {
       const detail = e?.context?.json
         ? await e.context.json().catch(() => null)
         : null;
-      const message = detail?.error || e?.message || t("faq.chat.error");
+      const message = detail?.error || t("faq.chat.error");
       toast.error(message);
       setMessages((prev) => [
         ...prev,
@@ -119,7 +119,7 @@ const FAQChatbot = () => {
 
     try {
       await supabase.functions.invoke("faq-chat", {
-        body: { action: "feedback", conversationId: msg.conversationId, wasHelpful },
+        body: { action: "feedback", conversationId: msg.conversationId, wasHelpful, language: currentLanguage },
       });
 
       setMessages((prev) =>
@@ -150,7 +150,7 @@ const FAQChatbot = () => {
     : defaultSuggestions;
 
   return (
-    <AIConsentGate featureName={t("faq.chat.feature")}>
+    <AIConsentGate featureName={t("faq.chat.feature")} transparencyMessage={t("faq.chat.transparency")}>
     <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
       {/* Header */}
       <div className="text-center">

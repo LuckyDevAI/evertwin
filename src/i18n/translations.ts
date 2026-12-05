@@ -1,3 +1,5 @@
+import { faqChatTranslations } from './faqChatTranslations';
+
 export type LanguageId = 'it' | 'en' | 'en-us' | 'es' | 'fr' | 'de' | 'pt' | 'nl' | 'pl' | 'sv' | 'da' | 'no' | 'fi';
 
 export interface Language {
@@ -5343,6 +5345,10 @@ export const translations: Record<string, Record<string, string>> = {
     'common.notAuthenticated': 'Ei kirjautunut',
   },
 };
+
+for (const [language, dictionary] of Object.entries(faqChatTranslations)) {
+  Object.assign(translations[language], dictionary);
+}
 
 // en-us shares all translations with en (British English)
 // Add US-specific overrides here if needed in the future

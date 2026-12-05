@@ -13,10 +13,11 @@ import AITransparencyNotice from '@/components/AITransparencyNotice';
  */
 interface Props {
   featureName: string; // e.g. "Avvocato AI"
+  transparencyMessage?: string;
   children: ReactNode;
 }
 
-const AIConsentGate = ({ featureName, children }: Props) => {
+const AIConsentGate = ({ featureName, transparencyMessage, children }: Props) => {
   const { t } = useLanguage();
   const [state, setState] = useState<AIConsentState>(() => getAIConsent());
 
@@ -26,7 +27,7 @@ const AIConsentGate = ({ featureName, children }: Props) => {
     return () => window.removeEventListener("eterny:ai-consent-changed", onChanged);
   }, []);
 
-  if (state === "granted") return <><AITransparencyNotice />{children}</>;
+  if (state === "granted") return <><AITransparencyNotice message={transparencyMessage} />{children}</>;
 
   return (
     <div className="space-y-4">

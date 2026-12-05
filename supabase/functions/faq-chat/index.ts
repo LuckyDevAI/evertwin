@@ -1,12 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { aiChat } from "../_shared/ai-provider.ts";
 import { FAQ_FUNCTION_KNOWLEDGE, FAQ_GUEST_LIMIT, FAQ_GUEST_WINDOW_SECONDS } from "../_shared/faq-function-catalog.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { FAQ_LOCALES, resolveFaqLocale, faqLanguageInstruction } from "../_shared/faq-localization.ts";
 
 async function guestVisitorHash(req: Request, secret: string): Promise<string> {
   const ip = req.headers.get("cf-connecting-ip") ||
@@ -23,10 +20,20 @@ async function guestVisitorHash(req: Request, secret: string): Promise<string> {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  let localized = FAQ_LOCALES.it as (typeof FAQ_LOCALES)[keyof typeof FAQ_LOCALES];
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const body = await req.json();
+    const locale = resolveFaqLocale(body?.language);
+    localized = FAQ_LOCALES[locale];
+    const { action, question, conversationId, wasHelpful, category } = body ?? {};
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !serviceKey || !anonKey) {
+      return new Response(JSON.stringify({ error: localized.unavailable }), {
+        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Service client used for all reads/writes so the FAQ works for guests too
     // (Apple App Review accesses the FAQ tab without logging in).
@@ -45,12 +52,10 @@ serve(async (req) => {
       }
     }
 
-    const { action, question, conversationId, wasHelpful, category } = await req.json();
-
     // Action: ask - disponibile anche agli ospiti, con quota server per limitare i costi AI
     if (action === "ask") {
       if (!question || typeof question !== "string" || question.trim().length === 0) {
-        return new Response(JSON.stringify({ error: "Domanda richiesta" }), {
+        return new Response(JSON.stringify({ error: localized.questionRequired }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -67,13 +72,13 @@ serve(async (req) => {
         });
         if (quotaError) {
           console.error("FAQ guest quota error:", quotaError.message);
-          return new Response(JSON.stringify({ error: "Servizio momentaneamente non disponibile. Riprova tra poco." }), {
+          return new Response(JSON.stringify({ error: localized.unavailable }), {
             status: 503,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
         if (!guestAllowed) {
-          return new Response(JSON.stringify({ error: "Hai raggiunto il limite di 5 domande all'ora per gli ospiti. Accedi per continuare oppure riprova più tardi." }), {
+          return new Response(JSON.stringify({ error: localized.guestLimit }), {
             status: 429,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
@@ -99,22 +104,22 @@ serve(async (req) => {
         : "";
 
       if (!Deno.env.get("NVIDIA_API_KEY") && !Deno.env.get("LOVABLE_API_KEY")) {
-        return new Response(JSON.stringify({ error: "AI non configurata" }), {
+        return new Response(JSON.stringify({ error: localized.unavailable }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
       const systemPrompt = `Sei il gemello digitale per le F.A.Q. di Gemello Digitale, un'app per creare e preservare il proprio gemello digitale.
-Rispondi in modo chiaro, conciso e amichevole in italiano.
+Rispondi in modo chiaro, conciso e amichevole nella lingua richiesta: ${FAQ_LOCALES[locale].name}.
 Se la domanda riguarda funzionalità dell'app, usa il catalogo completo e la base di conoscenza forniti.
 Quando chiedono dove si trova una funzione, indica il percorso esatto presente nel catalogo.
 Non inventare funzioni e non presentare come disponibili quelle assenti dal catalogo o ancora in arrivo.
 Le funzioni nella dashboard richiedono l'accesso all'account; la pagina /faq è invece pubblica.
 Se non conosci la risposta, suggerisci di contattare l'assistenza all'indirizzo support@mailcripty.com.
-Se la domanda riguarda i contatti, rispondi: "Se non siamo riusciti ad aiutarti finora, puoi scriverci a: support@mailcripty.com (assistenza) oppure info@mailcripty.com (informazioni)".
+Se la domanda riguarda i contatti, traduci nella lingua richiesta: "Se non siamo riusciti ad aiutarti finora, puoi scriverci a: support@mailcripty.com (assistenza) oppure info@mailcripty.com (informazioni)".
 IMPORTANTE: Gli unici indirizzi email di contatto sono support@mailcripty.com e info@mailcripty.com. Non usare MAI altri indirizzi email come info@eternytwin.com, supporto@gemellodigitale.com o simili.
-Se la domanda riguarda "Chi siamo" o "Cos'è il Gemello Digitale" o "Come funziona il Gemello Digitale", INIZIA SEMPRE la risposta con questo testo esatto:
+Se la domanda riguarda "Chi siamo" o "Cos'è il Gemello Digitale" o "Come funziona il Gemello Digitale", in qualsiasi lingua, inizia con questo testo (traducilo nella lingua richiesta se non è italiano):
 
 "Io sono la mia A.I. !
 Lui impara da me e io imparo da lui,
@@ -141,7 +146,7 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
 
       const { response } = await aiChat({
         messages: [
-          { role: "system", content: systemPrompt },
+          { role: "system", content: `${systemPrompt}\n\n${faqLanguageInstruction(locale)}` },
           { role: "user", content: sanitizedQuestion },
         ],
         stream: false,
@@ -149,27 +154,27 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
 
       if (!response.ok) {
         if (response.status === 429) {
-          return new Response(JSON.stringify({ error: "Troppe richieste, riprova tra poco." }), {
+          return new Response(JSON.stringify({ error: localized.tooManyRequests }), {
             status: 429,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
         if (response.status === 402) {
-          return new Response(JSON.stringify({ error: "Crediti AI esauriti." }), {
+          return new Response(JSON.stringify({ error: localized.unavailable }), {
             status: 402,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
         const errText = await response.text();
         console.error("AI error:", response.status, errText);
-        return new Response(JSON.stringify({ error: "Errore AI" }), {
+        return new Response(JSON.stringify({ error: localized.unavailable }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
       const aiResult = await response.json();
-      const aiAnswer = aiResult.choices?.[0]?.message?.content || "Mi dispiace, non ho una risposta al momento.";
+      const aiAnswer = aiResult.choices?.[0]?.message?.content || localized.noAnswer;
 
       // Save conversation for learning (only if user is logged in — table requires user_id)
       let convoId: string | undefined;
@@ -207,13 +212,13 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
     // Action: feedback - Mark a conversation as helpful/not helpful (login required)
     if (action === "feedback") {
       if (!userId) {
-        return new Response(JSON.stringify({ error: "Login richiesto per inviare feedback" }), {
+        return new Response(JSON.stringify({ error: localized.loginRequired }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (!conversationId) {
-        return new Response(JSON.stringify({ error: "ID conversazione richiesto" }), {
+        return new Response(JSON.stringify({ error: localized.conversationRequired }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -277,13 +282,13 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
       });
     }
 
-    return new Response(JSON.stringify({ error: "Azione non valida" }), {
+    return new Response(JSON.stringify({ error: localized.invalidAction }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("FAQ error:", error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Errore sconosciuto" }), {
+    return new Response(JSON.stringify({ error: localized.unavailable }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

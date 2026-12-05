@@ -1,4 +1,5 @@
 # Roadmap Capacitor
+- [x] Chat F.A.Q.: interfaccia, suggerimenti, consenso e modulo assistenza tradotti in tutte le lingue; lingua esplicita alle risposte ed errori localizzati; 31 controlli e domanda reale in francese verificati
 - [x] Trasparenza AI Gemello 3AI: EULA IT/EN, privacy, consenso esplicito e diciture chat/voce aggiornati; 18 test superati, consenso e chat autenticati e pagine legali verificati su telefono/computer
 - [ ] Trasparenza AI: pubblicazione e valutazione legale/tecnica della marcatura dei contenuti (gli avvisi non certificano la conformità completa)
 - [ ] Trasparenza AI altri progetti: verifica e applicazione nelle rispettive chat di progetto (questo intervento riguarda Gemello 3AI)
