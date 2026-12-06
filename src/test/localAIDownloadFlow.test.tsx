@@ -53,4 +53,41 @@ describe("AI Locale: percorso download e chiusura", () => {
     expect(mocks.record).not.toHaveBeenCalled();
     log.mockRestore();
   });
+  it("detta nel campo senza aprire un secondo flusso del microfono", async () => {
+    let recognition: any;
+    class FakeSpeechRecognition {
+      continuous = false;
+      interimResults = true;
+      maxAlternatives = 1;
+      lang = "it-IT";
+      onresult: any;
+      onstart: any;
+      onend: any;
+      onerror: any;
+      onaudiostart: any;
+      onaudioend: any;
+      start = vi.fn(() => this.onstart?.());
+      stop = vi.fn(() => this.onend?.());
+      abort = vi.fn();
+      constructor() { recognition = this; }
+    }
+    vi.stubGlobal("SpeechRecognition", FakeSpeechRecognition);
+    const getUserMedia = vi.fn();
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+
+    render(<LocalAIManager />);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+    fireEvent.click(screen.getByRole("button", { name: "Scarica e Avvia Llama 3.2 1B" }));
+    const mic = await screen.findByRole("button", { name: "Detta un messaggio" });
+    fireEvent.click(mic);
+    expect(recognition.start).toHaveBeenCalledOnce();
+    expect(getUserMedia).not.toHaveBeenCalled();
+
+    const result = Object.assign([{ transcript: "Ciao gemello", confidence: 1 }], { isFinal: true });
+    act(() => recognition.onresult({ resultIndex: 0, results: [result] }));
+    await waitFor(() => expect((screen.getByPlaceholderText("Scrivi o parla...") as HTMLTextAreaElement).value).toBe("Ciao gemello"));
+    expect(recognition.stop).toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

@@ -21,6 +21,7 @@ import { hasLocalAIConsent, setLocalAIConsent } from "@/lib/localAIConsent";
 import { AVAILABLE_MODELS, DEFAULT_LOCAL_MODEL, modelAppConfig, modelSize } from "@/lib/localAIModels";
 import { findDownloadedModels, requestLocalAIPersistence } from "@/lib/localAIStorage";
 import { useLocalAIAccount } from "@/hooks/useLocalAIAccount";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -43,8 +44,6 @@ const LocalAIManager = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cachedModels, setCachedModels] = useState<Set<string>>(new Set());
-  const [isRecording, setIsRecording] = useState(false);
-  const [audioLevel, setAudioLevel] = useState(0);
   const [consentOpen, setConsentOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const account = useLocalAIAccount(userId);
@@ -58,12 +57,10 @@ const LocalAIManager = () => {
   const pendingLoadRef = useRef(false);
   const engineRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animFrameRef = useRef<number | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const handledTranscript = useRef("");
   const { toast } = useToast();
+  const speech = useSpeechRecognition({ language: "it-IT", continuous: false, autoRestart: false });
+  const isRecording = speech.state.status === "listening" || speech.state.status === "processing";
 
   // Detect iOS/iPadOS devices upfront
   const isIOS = useCallback(() => {
@@ -130,11 +127,20 @@ const LocalAIManager = () => {
   useEffect(() => () => {
     loadToken.current += 1;
     void engineRef.current?.unload().catch(() => {});
-    recognitionRef.current?.stop();
-    streamRef.current?.getTracks().forEach(track => track.stop());
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    void audioContextRef.current?.close().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const transcript = speech.state.transcript.trim();
+    if (!transcript || handledTranscript.current === transcript) return;
+    handledTranscript.current = transcript;
+    speech.stop();
+    setInputText(transcript);
+  }, [speech.state.transcript, speech.stop]);
+
+  useEffect(() => {
+    if (!speech.state.error) return;
+    toast({ title: "Errore microfono", description: speech.state.error, variant: "destructive" });
+  }, [speech.state.error, toast]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -243,11 +249,12 @@ const LocalAIManager = () => {
       } catch { /* ignore */ }
       engineRef.current = null;
     }
+    speech.stop();
     setStatus("idle");
     setMessages([]);
     setLoadProgress(0);
     toast({ title: "Modello chiuso", description: "Il download rimane salvato sul dispositivo." });
-  }, [toast]);
+  }, [speech.stop, toast]);
 
   const sendMessage = useCallback(async () => {
     if (!inputText.trim() || !engineRef.current || isGenerating) return;
@@ -317,90 +324,16 @@ const LocalAIManager = () => {
 
   const toggleRecording = useCallback(() => {
     if (isRecording) {
-      const ref = recognitionRef.current;
-      recognitionRef.current = null;
-      ref?.stop();
-      setIsRecording(false);
-      // Stop audio analysis
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      if (audioContextRef.current) audioContextRef.current.close();
-      if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
-      audioContextRef.current = null;
-      analyserRef.current = null;
-      streamRef.current = null;
-      setAudioLevel(0);
+      speech.stop();
       return;
     }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      toast({ title: "Microfono non supportato", description: "Il tuo browser non supporta il riconoscimento vocale", variant: "destructive" });
+    if (!speech.state.isSupported) {
+      toast({ title: "Microfono non supportato", description: "Il tuo dispositivo non supporta il riconoscimento vocale. Puoi continuare a scrivere.", variant: "destructive" });
       return;
     }
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'it-IT';
-
-    let finalTranscript = '';
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let interim = '';
-      for (let i = 0; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript + ' ';
-        } else {
-          interim += event.results[i][0].transcript;
-        }
-      }
-      setInputText((finalTranscript + interim).trim());
-    };
-
-    recognition.onend = () => {
-      // Auto-restart if still recording (browser may stop unexpectedly)
-      if (recognitionRef.current && isRecording) {
-        try {
-          recognition.start();
-        } catch {
-          setIsRecording(false);
-        }
-      } else {
-        setIsRecording(false);
-      }
-    };
-    recognition.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return; // Ignore non-critical errors
-      setIsRecording(false);
-      toast({ title: "Errore microfono", variant: "destructive" });
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsRecording(true);
-
-    // Start audio level monitoring
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      streamRef.current = stream;
-      const audioContext = new AudioContext();
-      audioContextRef.current = audioContext;
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256;
-      analyserRef.current = analyser;
-      const source = audioContext.createMediaStreamSource(stream);
-      source.connect(analyser);
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-      const updateLevel = () => {
-        if (!analyserRef.current) return;
-        analyser.getByteFrequencyData(dataArray);
-        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-        setAudioLevel(Math.min(avg / 128, 1)); // Normalize 0-1
-        animFrameRef.current = requestAnimationFrame(updateLevel);
-      };
-      updateLevel();
-    }).catch(() => { /* mic already granted via SpeechRecognition */ });
-  }, [isRecording, toast]);
+    handledTranscript.current = "";
+    speech.start();
+  }, [isRecording, speech, toast]);
 
   const selectedModel = AVAILABLE_MODELS.find(m => m.id === selectedModelId) || AVAILABLE_MODELS[0];
 
@@ -502,13 +435,9 @@ const LocalAIManager = () => {
                             variant={isRecording ? "destructive" : "outline"}
                             size="icon"
                             className="h-[38px] w-[38px] relative overflow-hidden"
+                            aria-label={isRecording ? "Ferma dettatura" : "Detta un messaggio"}
+                            aria-pressed={isRecording}
                           >
-                            {isRecording && (
-                              <span
-                                className="absolute inset-0 rounded-md bg-primary/20 transition-transform origin-bottom"
-                                style={{ transform: `scaleY(${audioLevel})` }}
-                              />
-                            )}
                             <span className="relative z-10">
                               {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                             </span>
@@ -674,13 +603,9 @@ const LocalAIManager = () => {
                 size="icon"
                 className="h-[44px] w-[44px] relative overflow-hidden"
                 disabled={isGenerating}
+                aria-label={isRecording ? "Ferma dettatura" : "Detta un messaggio"}
+                aria-pressed={isRecording}
               >
-                {isRecording && (
-                  <span
-                    className="absolute inset-0 rounded-md bg-primary/20 transition-transform origin-bottom"
-                    style={{ transform: `scaleY(${audioLevel})` }}
-                  />
-                )}
                 <span className="relative z-10">
                   {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </span>
