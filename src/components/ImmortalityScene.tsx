@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useRef, useMemo } from "react";
+import { Component, useRef, useMemo, type ReactNode } from "react";
 import * as THREE from "three";
 
 // Particle system representing eternal consciousness
@@ -209,9 +209,24 @@ const FloatingNodes = () => {
   );
 };
 
+// La scena è solo decorativa: se la grafica 3D fallisce, la pagina resta usabile.
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn("Scena 3D disattivata:", error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const ImmortalityScene = () => {
   return (
     <div className="absolute inset-0 w-full h-full">
+      <SceneBoundary>
       <Canvas
         camera={{ position: [0, 0, 6], fov: 60 }}
         style={{ background: 'transparent' }}
@@ -224,6 +239,7 @@ const ImmortalityScene = () => {
         <DataHelix />
         <FloatingNodes />
       </Canvas>
+      </SceneBoundary>
     </div>
   );
 };
