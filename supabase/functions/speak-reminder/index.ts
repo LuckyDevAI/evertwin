@@ -78,6 +78,34 @@ serve(async (req) => {
       );
     }
 
+    // Prova Fish Audio: voce clonata del titolare, solo per account admin e solo per Telfy. Nessun ripiego a pagamento su errore.
+    const FISH_AUDIO_API_KEY = Deno.env.get('FISH_AUDIO_API_KEY');
+    if (context === 'telfy' && FISH_AUDIO_API_KEY) {
+      const { data: adminRow } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
+      if (adminRow) {
+        const fishVoice = Deno.env.get('FISH_AUDIO_VOICE_ID') || '2200b51039864c1eab22bde6abd38f43';
+        const fishModel = Deno.env.get('FISH_AUDIO_MODEL') || 's2.1-pro-free';
+        const { data: quota, error: quotaError } = await supabase.rpc('reserve_tts_usage', {
+          _user_id: user.id, _provider: 'fish', _chars: text.length, _user_daily_cap: 20000, _monthly_cap: 300000,
+        });
+        if (quotaError || quota !== 'ok') {
+          return new Response(JSON.stringify({ error: 'tts_quota_exceeded', fallback: 'system' }), { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        const fRes = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${FISH_AUDIO_API_KEY}`, 'Content-Type': 'application/json', model: fishModel },
+          body: JSON.stringify({ text, reference_id: fishVoice, format: 'mp3' }),
+        });
+        if (!fRes.ok) {
+          console.error('Fish Audio error status:', fRes.status);
+          return new Response(JSON.stringify({ error: 'fish_tts_failed', fallback: 'system' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        const bytes = new Uint8Array(await fRes.arrayBuffer());
+        let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return new Response(JSON.stringify({ success: true, audioContent: btoa(bin), voiceId: fishVoice, isClonedVoice: true, provider: 'fish' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
+
     // Telfy usa Google Cloud TTS quando la chiave è configurata; scelta per configurazione, mai come ripiego dopo un errore.
     const GOOGLE_TTS_API_KEY = Deno.env.get('GOOGLE_TTS_API_KEY');
     if (context === 'telfy' && GOOGLE_TTS_API_KEY) {
