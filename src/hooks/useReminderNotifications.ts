@@ -7,7 +7,7 @@ import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 import { speakWithTwinVoice } from '@/lib/twinVoice';
 import { useTelfyAlertMode } from './useTelfyAlertMode';
-import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines, useNativeAlertPlan } from './useDeviceAlertSchedule';
 import { localDateKey, reminderAlertTimes } from '@/lib/deviceAlertSchedule';
 
 
@@ -152,6 +152,10 @@ export function useReminderNotifications() {
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
   useDeviceAlertDeadlines(reminderAlertTimes(reminders ?? []), checkReminders, !!telfy.userId);
+  // Telfy-owned reminders are delivered by Telfy's call queue, never twice.
+  useNativeAlertPlan('reminders', (reminders ?? []).flatMap(r => reminderAlertTimes([r]).map(at => ({
+    key: r.id, at, title: 'Gemello AGI – Promemoria', body: r.description ? `${r.title}: ${r.description}` : r.title,
+  }))), !!telfy.userId && telfy.ready && !telfy.atEvent.reminder);
 
 
   // Request notification permission on mount

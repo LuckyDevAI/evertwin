@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { DEVICE_ALERT_CHANGED, DEVICE_ALERT_REFRESH_MS } from '@/lib/deviceAlertSchedule';
 import { scheduleBackgroundFire } from './useBackgroundTicker';
 import { isCapacitorNative } from '@/lib/nativePlatform';
+import { syncNativeAlerts, type NativeAlert } from '@/lib/nativeLocalAlerts';
 
 export const deviceAlertQueryOptions = {
   staleTime: DEVICE_ALERT_REFRESH_MS,
@@ -70,4 +71,10 @@ export function useDeviceAlertDeadlines(times: readonly number[], callback: () =
     const cancellations = [...new Set(key.split(',').map(Number))].map(at => scheduleBackgroundFire(at, () => ref.current()));
     return () => { for (const cancel of cancellations) cancel(); };
   }, [key, enabled]);
+}
+/** Mirror the 24h plan into the OS scheduler so it rings with the app closed (native only). */
+export function useNativeAlertPlan(group: string, alerts: readonly NativeAlert[], enabled: boolean) {
+  const key = alerts.map(a => `${a.key}@${a.at}:${a.title}:${a.body}`).join('|');
+  const ref = useRef(alerts); ref.current = alerts;
+  useEffect(() => { void syncNativeAlerts(group, enabled ? ref.current : []); }, [group, key, enabled]);
 }

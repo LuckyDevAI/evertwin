@@ -7,7 +7,7 @@ import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate
 
 
 import { useTelfyAlertMode } from './useTelfyAlertMode';
-import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines, useNativeAlertPlan } from './useDeviceAlertSchedule';
 import { dailyAlertTimes, localDateKey } from '@/lib/deviceAlertSchedule';
 
 export function useHealthReminderNotifications() {
@@ -85,5 +85,8 @@ export function useHealthReminderNotifications() {
 
   useBackgroundTicker(checkReminders, 10000, !!reminders?.length);
   useDeviceAlertDeadlines((reminders ?? []).flatMap(reminder => dailyAlertTimes(reminder.remind_time, reminder.days_of_week ?? [], Date.now(), reminder.start_date, reminder.end_date)), checkReminders, !!userId);
+  useNativeAlertPlan('health', (reminders ?? []).flatMap(reminder => dailyAlertTimes(reminder.remind_time, reminder.days_of_week ?? [], Date.now(), reminder.start_date, reminder.end_date).map(at => ({
+    key: reminder.id, at, title: 'Promemoria Salute', body: `Promemoria delle ${reminder.remind_time.slice(0, 5)}`,
+  }))), !!userId);
 }
 

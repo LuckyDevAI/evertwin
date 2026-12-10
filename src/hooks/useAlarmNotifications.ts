@@ -5,7 +5,7 @@ import { usePushNotifications } from './usePushNotifications';
 import { useBackgroundTicker } from './useBackgroundTicker';
 import { ensureNotificationPermission, showSystemNotification, playBeep, vibrate } from '@/lib/backgroundNotify';
 import { useTelfyAlertMode } from './useTelfyAlertMode';
-import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines } from './useDeviceAlertSchedule';
+import { deviceAlertQueryOptions, useDeviceAlertRefresh, useDeviceAlertDeadlines, useNativeAlertPlan } from './useDeviceAlertSchedule';
 import { dailyAlertTimes, localDateKey } from '@/lib/deviceAlertSchedule';
 
 
@@ -82,5 +82,8 @@ export function useAlarmNotifications() {
 
   useBackgroundTicker(checkAlarms, 10000, !!alarms?.length);
   useDeviceAlertDeadlines((alarms ?? []).flatMap(alarm => dailyAlertTimes(alarm.alarm_time, alarm.days_of_week ?? [])), checkAlarms, !!telfy.userId);
+  useNativeAlertPlan('alarms', (alarms ?? []).flatMap(alarm => dailyAlertTimes(alarm.alarm_time, alarm.days_of_week ?? []).map(at => ({
+    key: alarm.id, at, title: `⏰ ${alarm.title}`, body: `Sveglia delle ${alarm.alarm_time.slice(0, 5)}`,
+  }))), !!telfy.userId && telfy.ready && !telfy.atEvent.alarm);
 }
 
