@@ -18,3 +18,9 @@ export async function cancelTelfyPush(messageId: string, key: string): Promise<b
     return response.ok || response.status === 404;
   } catch { return false; }
 }
+export function telfyCallbackContents() {
+  return { it: "Richiamami", en: "Call me back" };
+}
+export function telfyPushCallAvailable(call: {status: string; attempt: number; due_at: string}, attempt: number, now: number) {
+  return call.attempt === attempt && (call.status === "missed" || (["pending", "snoozed", "ringing"].includes(call.status) && Date.parse(call.due_at) >= now - 600_000));
+}

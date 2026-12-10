@@ -22,12 +22,12 @@ describe.skipIf(!session)('Telfy — regole verificate nel Cloud',()=>{
     expect(used).toEqual([{joke_id:a.call.joke_id}]);
     await action('complete',second.call.id);
   },60000);
-  it('rinvia la stessa chiamata di 20 minuti e impedisce la risposta anticipata',async()=>{
+  it('rinvia la stessa chiamata di 10 minuti e impedisce la risposta anticipata',async()=>{
     const test=await action('test');expect(test.status).toBe(200);
     const start=Date.now();const result=await action('snooze',test.call.id);const end=Date.now();
     expect(result.status).toBe(200);expect(result.call.id).toBe(test.call.id);expect(result.call.attempt).toBe(1);expect(result.call.status).toBe('snoozed');
     const due=new Date(result.call.due_at).getTime();
-    expect(due-start).toBeGreaterThanOrEqual(20*60000-1000);expect(due-end).toBeLessThanOrEqual(20*60000+1000);
+    expect(due-start).toBeGreaterThanOrEqual(10*60000-1000);expect(due-end).toBeLessThanOrEqual(10*60000+1000);
     expect((await action('answer',test.call.id)).status).toBe(409);
     // Snooze ripetuto è idempotente: un secondo tocco o un altro dispositivo non deve fallire.
     const again=await action('snooze',test.call.id);

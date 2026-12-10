@@ -239,6 +239,20 @@
       "when": 1796482249429,
       "tag": "0033_telfy_device_24h_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796912313109,
+      "tag": "0034_telfy_five_rings_retry_callback",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796912364578,
+      "tag": "0035_telfy_callback_wake",
+      "breakpoints": true
     }
   ]
 }

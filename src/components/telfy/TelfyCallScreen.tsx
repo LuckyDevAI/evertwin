@@ -71,7 +71,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   }
   async function close(action:'snooze'|'complete') {
     setBusy(true);stopSpeech();stopRing();
-    try {await telfyAction(action,call.id);if(action==='snooze')toast.success(en?'I’ll call back in 20 minutes':'Ti richiamo tra 20 minuti');onClose();}
+    try {await telfyAction(action,call.id);if(action==='snooze')toast.success(en?'I’ll call back in 10 minutes':'Ti richiamo tra 10 minuti');onClose();}
     catch(error){
       // The server already treats already-handled calls as success, so a failure here is real
       // (no session, network error, server error): warn and keep the screen open so the user can retry.
@@ -93,7 +93,7 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
         </>:<>
           <div className="min-h-16 flex-1"/>
           <div className="grid w-full grid-cols-2 gap-6 pb-6">
-            <div className="flex flex-col items-center gap-3"><Button className="telfy-decline h-16 w-16 rounded-full" aria-label={en?'Call back in 20 minutes':'Richiamami tra 20 minuti'} disabled={busy} onClick={()=>void close('snooze')}><PhoneOff className="!h-7 !w-7"/></Button><span className="text-sm font-medium">{en?'Call back in':'Richiamami tra'}<br/>20 {en?'minutes':'minuti'}</span></div>
+            <div className="flex flex-col items-center gap-3"><Button className="telfy-decline h-16 w-16 rounded-full" aria-label={en?'Call back in 10 minutes':'Richiamami tra 10 minuti'} disabled={busy} onClick={()=>void close('snooze')}><PhoneOff className="!h-7 !w-7"/></Button><span className="text-sm font-medium">{en?'Call back in':'Richiamami tra'}<br/>10 {en?'minutes':'minuti'}</span></div>
             <div className="flex flex-col items-center gap-3"><Button autoFocus className="telfy-answer h-16 w-16 rounded-full" aria-label={en?'Answer':'Rispondi'} disabled={busy} onClick={()=>void answer()}>{busy?<Loader2 className="animate-spin"/>:<Phone className="!h-7 !w-7"/>}</Button><span className="text-sm font-medium">{en?'Answer':'Rispondi'}</span></div>
           </div>
         </>}

@@ -73,3 +73,6 @@
 - [x] Portare a 7 giorni la prova dei nuovi account e aggiornare informative piani senza promettere offerte store non confermate
 - [x] Verificare catalogo e prova: 30 test superati, scadenza verificata sul servizio e pagine autenticate/publiche controllate su computer/telefono
 - [ ] Attivare offerte gratuite di 7 giorni in Apple/Google e provarle su dispositivo (richiede accesso alle console e store reali); LifeTime non supporta addebito differito automatico
+
+- [x] Telfy: cinque squilli per tutte le chiamate, una riprova automatica dopo dieci minuti e notifica finale «Richiamami»; 198 test superati, schermata e prima mancata risposta verificate nell’app, invio non autenticato respinto.
+- [ ] Telfy: ascolto dei cinque squilli e ricezione di «Richiamami» su Android/iPhone reali, anche ad app chiusa; richiede pubblicazione, dispositivi e autorizzazione notifiche.

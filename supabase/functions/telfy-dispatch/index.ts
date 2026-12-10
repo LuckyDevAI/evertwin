@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { safeEqual } from '../_shared/safe-equal.ts';
 import { TELFY_LOOKAHEAD_MINUTES, telfyPushPlan } from '../_shared/telfy-push-plan.ts';
-import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID, telfyPushTarget, telfyPushFailure } from '../_shared/telfy-push.ts';
+import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID, telfyPushTarget, telfyPushFailure, telfyCallbackContents, telfyPushCallAvailable } from '../_shared/telfy-push.ts';
 import { loadTelfyCalendar } from '../_shared/telfy-calendar-feed.ts';
 import { telfyLeadLabel } from '../_shared/telfy-alerts.ts';
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -50,7 +50,7 @@ Deno.serve(async req=>{
     for(const item of queue??[]) {
       if(item.state==='sending' && new Date(item.updated_at).getTime()>now.getTime()-120_000)continue;
       const {data:call}=await db.from('telfy_calls').select('*').eq('id',item.call_id).eq('user_id',item.user_id).maybeSingle();
-      if(!call || !['pending','snoozed','ringing'].includes(call.status) || call.attempt!==item.attempt || new Date(call.due_at).getTime()<now.getTime()-600_000) {
+      if(!call || !telfyPushCallAvailable(call,item.attempt,now.getTime())) {
         await db.from('telfy_push_queue').update({state:'cancel_pending',updated_at:now.toISOString()}).eq('id',item.id);continue;
       }
       const {data:claimed}=await db.from('telfy_push_queue').update({state:'sending',attempts:item.attempts+1,updated_at:now.toISOString()}).eq('id',item.id).eq('state',item.state).eq('attempts',item.attempts).select('id').maybeSingle();
@@ -58,16 +58,17 @@ Deno.serve(async req=>{
       let pushError='Esito push sconosciuto: verrà riprovato senza duplicare l’invio';
       try {
         const {data:fresh}=await db.from('telfy_calls').select('status,attempt,due_at').eq('id',call.id).eq('user_id',call.user_id).maybeSingle();
-        if(!fresh || !['pending','snoozed','ringing'].includes(fresh.status) || fresh.attempt!==item.attempt || fresh.due_at!==call.due_at){await db.from('telfy_push_queue').update({state:'cancel_pending'}).eq('id',item.id);continue;}
+        if(!fresh || !telfyPushCallAvailable(fresh,item.attempt,now.getTime()) || fresh.status!==call.status || fresh.due_at!==call.due_at){await db.from('telfy_push_queue').update({state:'cancel_pending'}).eq('id',item.id);continue;}
         if(item.phase==='prealert'){await db.from('telfy_push_queue').update({state:'cancel_pending',updated_at:now.toISOString()}).eq('id',item.id);continue;}
-        const prealert=call.lead_minutes>0;
+        const callback=call.status==='missed';
+        const prealert=!callback && call.lead_minutes>0;
         if(prealert && call.attempt===0 && new Date(item.scheduled_for).getTime()<Date.now()-30_000){await db.from('telfy_push_queue').update({state:'cancelled'}).eq('id',item.id);continue;}
         const sendAfter=new Date(item.scheduled_for).getTime()>Date.now()?item.scheduled_for:undefined;
         const leadIt=telfyLeadLabel(call.lead_minutes);
         const leadEn=telfyLeadLabel(call.lead_minutes,true);
         const {data:settings}=await db.from('telfy_settings').select('sound_enabled,vibration_enabled').eq('user_id',call.user_id).maybeSingle();
         const {data:devices}=await db.from('telfy_push_devices').select('subscription_id').eq('user_id',call.user_id);
-        const res=await fetch('https://onesignal.com/api/v1/notifications',{method:'POST',headers:{Authorization:`Basic ${pushKey}`,'Content-Type':'application/json'},body:JSON.stringify({app_id:TELFY_ONESIGNAL_APP_ID,...telfyPushTarget(call.user_id,(devices??[]).map(d=>d.subscription_id)),headings:{it:'Mio Gemello · Telfy',en:'My Twin · Telfy'},contents:prealert?{it:`Preavviso ${leadIt}. Chiamata virtuale: tocca per rispondere.`,en:`${leadEn} prealert. Virtual call: tap to answer.`}:{it:'Chiamata virtuale in arrivo. Tocca per rispondere.',en:'Incoming virtual call. Tap to answer.'},url:`https://gemellodigitale.io/home?tab=telfy&telfyCall=${call.id}`,data:{tab:'telfy',telfyCall:call.id,phase:item.phase,lead_minutes:call.lead_minutes,event_id:`${call.id}:${call.attempt}:${item.phase}`},send_after:sendAfter,priority:10,ttl:prealert?600:300,ios_sound:settings?.sound_enabled===false?'nil':'default',android_sound:settings?.sound_enabled===false?'nil':'default',android_vibration:settings?.vibration_enabled!==false,ios_badgeType:'Increase',ios_badgeCount:1,idempotency_key:item.id})});
+        const res=await fetch('https://onesignal.com/api/v1/notifications',{method:'POST',headers:{Authorization:`Basic ${pushKey}`,'Content-Type':'application/json'},body:JSON.stringify({app_id:TELFY_ONESIGNAL_APP_ID,...telfyPushTarget(call.user_id,(devices??[]).map(d=>d.subscription_id)),headings:{it:'Mio Gemello · Telfy',en:'My Twin · Telfy'},contents:callback?telfyCallbackContents():prealert?{it:`Preavviso ${leadIt}. Chiamata virtuale: tocca per rispondere.`,en:`${leadEn} prealert. Virtual call: tap to answer.`}:{it:'Chiamata virtuale in arrivo. Tocca per rispondere.',en:'Incoming virtual call. Tap to answer.'},url:`https://gemellodigitale.io/home?tab=telfy&telfyCall=${call.id}`,data:{tab:'telfy',telfyCall:call.id,phase:item.phase,lead_minutes:call.lead_minutes,event_id:`${call.id}:${call.attempt}:${item.phase}`},send_after:sendAfter,priority:10,ttl:callback?86400:prealert?600:300,ios_sound:settings?.sound_enabled===false?'nil':'default',android_sound:settings?.sound_enabled===false?'nil':'default',android_vibration:settings?.vibration_enabled!==false,ios_badgeType:'Increase',ios_badgeCount:1,idempotency_key:item.id})});
         const result=await res.json();
         const failure=telfyPushFailure(res.status,typeof result.id==='string'&&result.id.length>0);
         if(failure) {
@@ -77,7 +78,7 @@ Deno.serve(async req=>{
         }
         const {data:saved}=await db.from('telfy_push_queue').update({state:'scheduled',message_id:result.id,updated_at:new Date().toISOString()}).eq('id',item.id).eq('state','sending').select('id').maybeSingle();
         if(!saved){const cancelled=await cancelTelfyPush(result.id,pushKey);await db.from('telfy_push_queue').update({message_id:result.id,state:cancelled?'cancelled':'cancel_pending'}).eq('id',item.id);continue;}
-        await db.from('telfy_calls').update({push_id:item.id,push_sent_at:new Date().toISOString(),push_error:null}).eq('id',call.id).eq('attempt',item.attempt).in('status',['pending','snoozed','ringing']);
+        await db.from('telfy_calls').update({push_id:item.id,push_sent_at:new Date().toISOString(),push_error:null}).eq('id',call.id).eq('attempt',item.attempt).in('status',['pending','snoozed','ringing','missed']);
         sent++;
       } catch { console.warn('Telfy push not accepted',{queue:item.id,call:call.id,reason:pushError});await db.from('telfy_push_queue').update({state:'failed',updated_at:new Date().toISOString()}).eq('id',item.id).eq('state','sending');await db.from('telfy_calls').update({push_error:pushError}).eq('id',call.id).eq('attempt',item.attempt); }
     }

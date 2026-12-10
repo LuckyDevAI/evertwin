@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useUserRole } from '@/hooks/useUserRole';
-import { TELFY_MINUTES, validateTelfySchedule } from '@/lib/telfyRules';
+import { TELFY_MINUTES, validateTelfySchedule, isTelfyMissed } from '@/lib/telfyRules';
 import { telfyAction, openTelfyCall, type TelfySettings, type TelfyCall } from '@/lib/telfy';
 import telfyIcon from '@/assets/icons3d/telfy.png';
 import { toast } from 'sonner';
@@ -19,7 +19,6 @@ import { registerTelfyPushDevice } from '@/lib/telfyPushDevice';
 import { ensureNotificationPermission } from '@/lib/backgroundNotify';
 import { telfyWordCount, validTelfyText } from '../../supabase/functions/_shared/telfy-catalog';
 import TelfyCatalogStatus from '@/components/telfy/TelfyCatalogStatus';
-import { TELFY_PREALERT_TIMEOUT_MS } from '@/lib/telfyRinging';
 import TelfyAlertSettings from '@/components/telfy/TelfyAlertSettings';
 import { readTelfyAlertPreferences, validTelfyAlertPreferences, telfyLeadLabel } from '../../supabase/functions/_shared/telfy-alerts';
 import { deviceAlertQueryOptions, useDeviceAlertRefresh } from '@/hooks/useDeviceAlertSchedule';
@@ -40,7 +39,7 @@ export default function Telfy(){
   const {data:history=[],refetch:refreshHistory}=useQuery({queryKey:['telfy-history',userId,historyView],enabled:!!userId,...deviceAlertQueryOptions,queryFn:async()=>{
     if(!userId)return[];
     let query=supabase.from('telfy_calls').select('*').eq('user_id',userId).lte('due_at',new Date().toISOString()).order('due_at',{ascending:false}).limit(50);
-    if(historyView==='missed')query=query.in('status',['missed','pending','ringing','snoozed']);
+    if(historyView==='missed')query=query.eq('status','missed');
     const {data,error}=await query;if(error)throw error;return data;
   }});
   useDeviceAlertRefresh(refreshHistory,!!userId,[]);
@@ -82,8 +81,8 @@ export default function Telfy(){
     const {data,error}=await supabase.functions.invoke('telfy',{body:{action:'add_joke',text,source,kind,language:en?'en':'it'},headers:{Authorization:`Bearer ${session.access_token}`}});
     if(error||!data?.success)toast.error(en?'Joke not saved':'Battuta non salvata');else{setText('');setSource('');toast.success(en?'Archive updated':'Archivio aggiornato');void queryClient.invalidateQueries({queryKey:['telfy-catalog',userId]});}setBusy(false);
   }
-  const missed=(call:TelfyCall)=>call.status==='missed'||(call.lead_minutes>0&&['pending','ringing','snoozed'].includes(call.status)&&Date.now()-new Date(call.due_at).getTime()>=TELFY_PREALERT_TIMEOUT_MS);
-  const status=(call:TelfyCall)=>missed(call)?(en?'Missed':'Persa'):({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back in 20 min':'Rinvio di 20 min',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
+  const missed=isTelfyMissed;
+  const status=(call:TelfyCall)=>missed(call)?(en?'Missed':'Persa'):({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back in 10 min':'Rinvio di 10 min',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
   const historyTitle=(call:TelfyCall)=>call.lead_minutes>0?`${en?'Prealert':'Preavviso'} · ${telfyLeadLabel(call.lead_minutes,en)}`:call.kind==='reminder'?(en?'Reminder':'Promemoria'):call.kind==='test'?(en?'Test call':'Chiamata di prova'):(en?'Daily joke':'Battuta del giorno');
   const visibleHistory=historyView==='missed'?history.filter(missed):history;
   const shownHistory=historyExpanded?visibleHistory:visibleHistory.slice(0,5);

@@ -34,7 +34,7 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
       ${table(base, 'telfy_calls')}
       ${table(push, 'telfy_push_queue')}
       ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'), push.indexOf('CREATE FUNCTION public.telfy_invalidate_schedule()'))}
-      ${sqlFile('0015_telfy_repeat_due_snoozes.sql')}
+      ${sqlFile('0034_telfy_five_rings_retry_callback.sql').split('DO $$ DECLARE signature')[0]}
       INSERT INTO public.telfy_jokes(text,source_hash) VALUES ('Battuta di prova','test');`);
   }, 30000);
   beforeEach(async () => {
@@ -44,20 +44,20 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
   });
   afterAll(async () => { await db.close(); });
 
-  it('rinvia la stessa chiamata di altri 20 minuti ogni volta che torna in arrivo', async () => {
+  it('rinvia la stessa chiamata di altri 10 minuti ogni volta che torna in arrivo', async () => {
     for (let attempt = 1; attempt <= 3; attempt++) {
       if (attempt > 1) await db.exec(`UPDATE public.telfy_calls SET due_at=now()-interval '1 second' WHERE id='${callId}';`);
       const call = await transition('snooze');
       expect(call.id).toBe(callId);
       expect(call.status).toBe('snoozed');
       expect(call.attempt).toBe(attempt);
-      expect(call.delay).toBe(20 * 60);
+      expect(call.delay).toBe(10 * 60);
       expect(call.message).toBe('Stesso messaggio');
       expect(call.joke_id).toBe(1);
     }
   });
 
-  it('rifiuta un ulteriore rinvio prima dei 20 minuti', async () => {
+  it('rifiuta un ulteriore rinvio prima dei 10 minuti', async () => {
     await transition('snooze');
     await expect(transition('snooze')).rejects.toThrow('Call unavailable');
     expect((await db.query<{attempt:number}>('SELECT attempt FROM public.telfy_calls')).rows[0]?.attempt).toBe(1);
@@ -68,9 +68,36 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
     await expect(transition('answer')).rejects.toThrow('Call unavailable');
   });
 
-  it.each(['pending', 'ringing', 'snoozed'])('segna persa una chiamata %s senza risposta quando è già dovuta', async status => {
+  it.each(['pending', 'ringing', 'snoozed'])('riprova una chiamata %s alla prima mancata risposta', async status => {
     await db.query('UPDATE public.telfy_calls SET status=$1', [status]);
-    expect((await transition('miss')).status).toBe('missed');
+    const retry=await transition('miss');
+    expect(retry.status).toBe('snoozed');expect(retry.attempt).toBe(1);expect(retry.delay).toBe(600);
+  });
+
+  it('dopo due mancate risposte chiude i tentativi e prepara una sola notifica', async () => {
+    await transition('miss');
+    await db.exec(`UPDATE public.telfy_calls SET due_at=now()-interval '1 second' WHERE id='${callId}';`);
+    const final=await transition('miss');expect(final.status).toBe('missed');expect(final.attempt).toBe(2);
+    await expect(transition('miss')).rejects.toThrow('Call unavailable');
+    expect((await db.query("SELECT * FROM public.telfy_push_queue WHERE state='pending'")).rows).toHaveLength(1);
+    await db.exec(`UPDATE public.telfy_calls SET push_error='Delivery delayed' WHERE id='${callId}';`);
+    expect((await db.query<{state:string}>('SELECT state FROM public.telfy_push_queue')).rows[0]?.state).toBe('pending');
+  });
+  it('ad app chiusa riprova dopo 15 secondi e dieci minuti, poi lascia la notifica', async () => {
+    const due=new Date('2026-12-10T10:00:00Z');
+    await db.query('UPDATE public.telfy_calls SET due_at=$1',[due.toISOString()]);
+    await db.query('SELECT public.telfy_expire_calls($1,$2)',[new Date(due.getTime()+14000).toISOString(),owner]);
+    expect((await db.query<{attempt:number}>('SELECT attempt FROM public.telfy_calls')).rows[0]?.attempt).toBe(0);
+    await db.query('SELECT public.telfy_expire_calls($1,$2)',[new Date(due.getTime()+15000).toISOString(),owner]);
+    const retry=(await db.query<{status:string;due_at:string;attempt:number}>('SELECT * FROM public.telfy_calls')).rows[0];
+    expect(retry?.status).toBe('snoozed');expect(retry?.attempt).toBe(1);expect(new Date(retry!.due_at).getTime()-due.getTime()).toBe(615000);
+    for(let i=0;i<2;i++)await db.query('SELECT public.telfy_expire_calls($1,$2)',[new Date(due.getTime()+630000).toISOString(),owner]);
+    expect((await db.query<{status:string}>('SELECT status FROM public.telfy_calls')).rows[0]?.status).toBe('missed');
+    expect((await db.query('SELECT * FROM public.telfy_push_queue')).rows).toHaveLength(1);
+  });
+  it('la scadenza di un account non cambia le chiamate altrui',async()=>{
+    await db.query("SELECT public.telfy_expire_calls(now()+interval '1 day',$1)",[other]);
+    expect((await db.query<{status:string}>('SELECT status FROM public.telfy_calls')).rows[0]?.status).toBe('ringing');
   });
 
   it('non segna persa una chiamata rinviata ancora futura', async () => {
@@ -92,7 +119,7 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
   it('invalida i preavvisi precedenti anche al secondo rinvio', async () => {
     await transition('snooze');
     await db.query(`INSERT INTO public.telfy_push_queue(call_id,user_id,attempt,phase,scheduled_for,state)
-      VALUES ($1,$2,1,'call',now()+interval '20 minutes','scheduled')`, [callId, owner]);
+      VALUES ($1,$2,1,'call',now()+interval '10 minutes','scheduled')`, [callId, owner]);
     await db.exec(`UPDATE public.telfy_calls SET due_at=now()-interval '1 second' WHERE id='${callId}';
       UPDATE public.telfy_push_queue SET state='scheduled';`);
     expect((await transition('snooze')).attempt).toBe(2);

@@ -21,7 +21,13 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
       ${push.slice(push.indexOf('CREATE FUNCTION public.telfy_invalidate_push()'),push.indexOf('CREATE FUNCTION public.telfy_enqueue_at('))}
       ${sql('0018_telfy_three_event_prealert_calls.sql')}
       ${sql('0019_telfy_prealert_settings_alias.sql')} ${sql('0023_telfy_user_alert_preferences.sql')}
-      ${sql('0015_telfy_repeat_due_snoozes.sql').split('CREATE OR REPLACE FUNCTION public.telfy_enqueue_due')[0]}`);
+      DO $$ DECLARE definition text; BEGIN
+        definition:=pg_get_functiondef('public.telfy_enqueue_at(timestamptz)'::regprocedure);
+        definition:=replace(definition,'public.telfy_enqueue_at(_clock timestamp with time zone)','public.telfy_device_enqueue_at(_clock timestamp with time zone,_user uuid)');
+        definition:=replace(definition,'SET status=''missed'' WHERE status','SET status=''missed'' WHERE user_id=_user AND status');
+        EXECUTE definition;
+      END $$;
+      ${sql('0034_telfy_five_rings_retry_callback.sql')}`);
   },30000);
   beforeEach(async()=>{
     await db.exec('DELETE FROM public.telfy_push_queue; DELETE FROM public.telfy_calls; DELETE FROM public.reminders; DELETE FROM public.telfy_settings;');
@@ -42,7 +48,9 @@ describe('Telfy — preavvisi PostgreSQL applicati',()=>{
     await enqueue('2026-10-23T23:00:00Z');expect((await calls()).map(c=>c.lead_minutes)).toEqual([60,20,10]);
   });
   it('registra la chiamata persa ad app chiusa senza consumare il prossimo avviso',async()=>{
-    await enqueue();await enqueue('2026-10-23T23:10:10Z');
+    await enqueue();await enqueue('2026-10-23T23:10:15Z');
+    expect((await calls()).find(c=>c.lead_minutes===60)?.status).toBe('snoozed');
+    await enqueue('2026-10-23T23:20:30Z');
     const rows=await calls();expect(rows.find(c=>c.lead_minutes===60)?.status).toBe('missed');
     expect(rows.find(c=>c.lead_minutes===20)?.status).toBe('pending');
   });

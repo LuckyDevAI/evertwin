@@ -3478,6 +3478,10 @@ export type Database = {
         Args: { _clock: string }
         Returns: undefined
       }
+      telfy_expire_calls: {
+        Args: { _clock: string; _user?: string }
+        Returns: undefined
+      }
       telfy_insert_alerts: {
         Args: {
           _clock: string

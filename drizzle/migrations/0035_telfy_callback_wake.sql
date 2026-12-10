@@ -1,0 +1,1 @@
+CREATE TRIGGER telfy_callback_wake AFTER INSERT ON public.telfy_push_queue FOR EACH ROW WHEN (NEW.phase='call' AND NEW.attempt>=2 AND NEW.state='pending') EXECUTE FUNCTION public.telfy_wake_dispatch();

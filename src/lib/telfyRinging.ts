@@ -1,11 +1,11 @@
-export const TELFY_PREALERT_RINGS = 3;
+export const TELFY_PREALERT_RINGS = 5;
 export const TELFY_RING_INTERVAL_MS = 3000;
 export const TELFY_PREALERT_TIMEOUT_MS = TELFY_PREALERT_RINGS * TELFY_RING_INTERVAL_MS;
 
-export function startTelfyRinging(ring: () => void, missed: () => void, prealert: boolean) {
+export function startTelfyRinging(ring: () => void, missed: () => void, _prealert: boolean) {
   let count = 0;
   const play = () => {
-    if (prealert && count >= TELFY_PREALERT_RINGS) return;
+    if (count >= TELFY_PREALERT_RINGS) return;
     count++;
     ring();
   };
@@ -14,7 +14,7 @@ export function startTelfyRinging(ring: () => void, missed: () => void, prealert
   const timeout = window.setTimeout(() => {
     window.clearInterval(interval);
     missed();
-  }, prealert ? TELFY_PREALERT_TIMEOUT_MS : 60000);
+  }, TELFY_PREALERT_TIMEOUT_MS);
   return () => {
     window.clearInterval(interval);
     window.clearTimeout(timeout);

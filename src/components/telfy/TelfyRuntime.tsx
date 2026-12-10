@@ -55,7 +55,7 @@ export default function TelfyRuntime(){
     for(const incoming of scheduledCalls){
       if(incoming.user_id!==userId)continue;
       const late=Date.now()-Date.parse(incoming.due_at);
-      if(late<0||late>=(incoming.lead_minutes>0?TELFY_PREALERT_TIMEOUT_MS:120000))continue;
+      if(late<0||late>=(TELFY_PREALERT_TIMEOUT_MS))continue;
       if(seen.current.has(`${incoming.id}:${incoming.attempt}`))continue;
       show(incoming);break;
     }
