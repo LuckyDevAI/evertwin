@@ -19,6 +19,7 @@ export const PREF_KEYS = {
   personalPiperVoice: "personal_piper_voice",
   biometricSetup: "biometric_setup_handled",
   cibusFood: "cibus_food_preferences",
+  devicePermissions: "device_permissions_status",
 
 
 } as const;

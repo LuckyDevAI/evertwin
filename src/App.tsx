@@ -160,6 +160,17 @@ const AppInner = () => {
   useForceSync();
 
   useEffect(() => {
+    // Read-only periodic check of location/mic/camera/notification permissions,
+    // saved to the account only when they change. Never opens a system prompt.
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import("@/lib/permissionMonitor").then(({ startPermissionMonitor }) => {
+      if (!cancelled) stop = startPermissionMonitor();
+    });
+    return () => { cancelled = true; stop?.(); };
+  }, []);
+
+  useEffect(() => {
     // Keep a durable copy of the session (cookie + IndexedDB) so a WebView
     // storage wipe on native iOS can never log the user out.
     let stopWatch: (() => void) | undefined;
