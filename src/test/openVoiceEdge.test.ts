@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { z } from 'zod';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Exercise the actual deployed handler with isolated auth/storage/provider fixtures.
@@ -20,10 +21,10 @@ function handler(fetcher: typeof fetch) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
   let callback: ((req: Request) => Promise<Response>) | undefined;
-  new Function('serve', 'createClient', 'Deno', 'fetch', compiled)(
+  new Function('serve', 'createClient', 'Deno', 'fetch', 'corsHeaders', 'z', compiled)(
     (fn: typeof callback) => { callback = fn; }, () => client,
     { env: { get: (key: string) => key === 'OPENVOICE_API_URL' ? 'https://voice.fixture/tts' : 'fixture-value' } },
-    fetcher,
+    fetcher, { 'Access-Control-Allow-Origin': '*' }, z,
   );
   if (!callback) throw new Error('Handler not registered');
   return { call: callback, usage };
@@ -68,6 +69,15 @@ describe('openvoice-tts — annullamento della richiesta Modal', () => {
     const { call } = handler(vi.fn().mockResolvedValue(new Response('signed url and private provider details', { status: 500 })));
     const response = await call(request());
     expect(await response.text()).not.toContain('private provider details');
+  });
+  it('Telfy senza campione non invia sintesi GPU né usa una voce standard', async () => {
+    const fetcher = vi.fn();
+    const { call, usage } = handler(fetcher);
+    const response = await call(new Request('https://edge.fixture/tts', { method: 'POST', headers: { Authorization: 'Bearer fixture' }, body: JSON.stringify({ text: 'Ciao gemello.', requireReference: true }) }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: 'voice_reference_required' });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(usage).not.toHaveBeenCalled();
   });
 
   it('restituisce l’audio completo e registra il successo', async () => {

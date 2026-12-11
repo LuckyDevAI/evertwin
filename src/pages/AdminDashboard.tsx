@@ -24,6 +24,7 @@ import {
 import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
 import AdminElevenLabsUsage from "@/components/AdminElevenLabsUsage";
+import AdminModalUsage from "@/components/AdminModalUsage";
 
 
 interface UserProfile {
@@ -689,6 +690,7 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="stats" className="space-y-6">
+            <AdminModalUsage />
             <AdminElevenLabsUsage />
             {/* Distribuzione Piani */}
             <Card>

@@ -4,12 +4,8 @@
 // secondo la politica condivisa dei fornitori e la voce locale.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
 const MAX_TEXT_LENGTH = 800;
 // Bounded wait below Modal's 150s HTTP limit, including the response body.
@@ -81,7 +77,9 @@ serve(async (req) => {
       );
     }
 
-    const { text } = await req.json();
+    const parsed = z.object({ text: z.string().min(1).max(MAX_TEXT_LENGTH), requireReference: z.boolean().optional() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'invalid_speech_parameters' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const { text, requireReference } = parsed.data;
     if (!text || typeof text !== "string" || !text.trim() || text.length > MAX_TEXT_LENGTH) {
       return new Response(JSON.stringify({ error: "text must contain 1-800 characters" }), {
         status: 400,
@@ -112,6 +110,8 @@ serve(async (req) => {
         .createSignedUrl(sample.file_path, 300);
       referenceUrl = urlData?.signedUrl ?? null;
     }
+
+    if (requireReference === true && !referenceUrl) return new Response(JSON.stringify({ error: 'voice_reference_required' }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);

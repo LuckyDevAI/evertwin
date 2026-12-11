@@ -1,4 +1,7 @@
 # Roadmap Capacitor
+- [x] Collegare la prova Modal a Telfy personale/admin con campione privato, quote e ripiego dispositivo; sintesi autenticata reale riuscita, 8,2 secondi di audio decodificato.
+- [x] Contatore Modal nelle statistiche admin: 45 test superati, conteggio reale verificato (1 sintesi, 64 caratteri), accesso non admin respinto e aspetto verificato con dati simulati.
+- [ ] Modal: ascolto in una chiamata Telfy sul telefono di Luca e apertura statistiche con account admin; richiede dispositivo e accesso admin (anteprima autenticata nell’account vocale non admin).
 - [x] Avvisi locali: aggiornamento ogni 20 ore delle prossime 24 ore, apertura/ritorno e modifiche locali; notifiche server invariate; chiamata programmata, risposta e storico verificati con account di prova
 - [ ] Avvisi locali: conferma su Android/iPhone reali dopo pubblicazione; richiede i dispositivi di Luca (il sistema può sospendere l’app; ad app chiusa restano le notifiche server)
 - [x] AI Locale: conservare i download completi sul dispositivo e sincronizzare elenco e modello preferito nell’account, senza confondere altri dispositivi con download locali

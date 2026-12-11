@@ -47,6 +47,18 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('Voce del gemello — ElevenLabs prima, Modal e Piper in standby', () => {
   it('Piper è in standby', () => { expect(PIPER_STANDBY).toBe(true); });
+  it('riproduce WAV Modal e mostra il fornitore corretto', async () => {
+    mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ audioContent: 'AAAA', contentType: 'audio/wav', isClonedVoice: true, provider: 'modal' })));
+    expect((await speakWithTwinVoice('Ciao.', { context: 'telfy' })).provider).toBe('modal');
+    expect(mocks.play).toHaveBeenCalledTimes(1);
+  });
+  it('combina tutti i segmenti Modal prima di riprodurli', async () => {
+    mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ audioContent: 'AAAA', audioSegments: ['AAAA','AAAA'], contentType: 'audio/wav', isClonedVoice: true, provider: 'modal' })));
+    const result = await speakWithTwinVoice('Ciao.', { context: 'telfy' });
+    expect(result.provider).toBe('modal');
+    expect(result.objectUrl).toBe('blob:test-audio');
+    expect(mocks.play).toHaveBeenCalledTimes(1);
+  });
   it('usa subito ElevenLabs senza chiamare Modal', async () => {
     mocks.fetch.mockReset();
     mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ audioContent: 'AAAA', isClonedVoice: true })));

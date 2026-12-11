@@ -4,12 +4,9 @@ import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 import { validReminderSpeech } from '../_shared/telfy-speech-text.ts';
 import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { useTelfyModal, telfyModalAudio } from '../_shared/telfy-modal.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
 function validateUUID(id: unknown): id is string {
   if (typeof id !== 'string') return false;
@@ -32,7 +29,9 @@ serve(async (req) => {
       );
     }
 
-    const body = await req.json();
+    const parsed = z.object({ text: z.string(), userId: z.string().uuid().nullish(), useClonedVoice: z.boolean().optional(), context: z.enum(['telfy', 'self']).optional() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'Parametri vocali non validi' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const body = parsed.data;
     const { text, userId, useClonedVoice, context } = body;
 
     // Validate text input
@@ -76,6 +75,24 @@ serve(async (req) => {
         JSON.stringify({ error: "Non autorizzato ad usare la voce di un altro utente" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // The caller-scoped role check cannot trust client flags or profile metadata.
+    if (context === 'telfy') {
+      const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
+      const { data: admin, error: roleError } = await caller.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+      if (roleError) return new Response(JSON.stringify({ error: 'voice_access_check_failed', fallback: 'system' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      if (useTelfyModal(context, admin === true, user.id)) {
+        if (!Deno.env.get('OPENVOICE_API_URL') || !Deno.env.get('OPENVOICE_API_KEY')) return new Response(JSON.stringify({ error: 'modal_not_configured', fallback: 'system' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        const { data: quota, error: quotaError } = await supabase.rpc('reserve_tts_usage', { _user_id: user.id, _provider: 'modal', _chars: text.length, _user_daily_cap: 20000, _monthly_cap: 300000 });
+        if (quotaError || quota !== 'ok') return new Response(JSON.stringify({ error: 'tts_quota_exceeded', fallback: 'system' }), { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        try {
+          const audio = await telfyModalAudio(text, supabaseUrl, authHeader, Deno.env.get('SUPABASE_ANON_KEY')!);
+          return new Response(JSON.stringify(audio), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        } catch {
+          return new Response(JSON.stringify({ error: 'modal_speech_unavailable', fallback: 'system' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+      }
     }
 
     // Prova Fish Audio: voce clonata del titolare, solo per account admin e solo per Telfy. Nessun ripiego a pagamento su errore.

@@ -245,7 +245,7 @@ async function speakWithElevenLabs(
   session: { access_token: string; user: { id: string } },
   handlers?: TwinSpeakOptions,
 ): Promise<TwinSpeakResult | null> {
-  let data: { audioContent?: string; isClonedVoice?: boolean } | null = null;
+  let data: { audioContent?: string; audioSegments?: string[]; contentType?: string; isClonedVoice?: boolean; provider?: 'modal' | 'google' | 'fish' | 'elevenlabs' } | null = null;
   try {
     const response = await fetch(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-reminder`,
@@ -268,9 +268,21 @@ async function speakWithElevenLabs(
   if (!data?.audioContent) return null;
 
   const mp3 = base64ToArrayBuffer(data.audioContent);
-  let src = `data:audio/mpeg;base64,${data.audioContent}`;
+  let src = `data:${data.contentType || 'audio/mpeg'};base64,${data.audioContent}`;
   let objectUrl: string | null = null;
   let usedClonedVoice = Boolean(data.isClonedVoice);
+  if (data.audioSegments && data.audioSegments.length > 1) {
+    const ctx = new AudioContext({ sampleRate: 24000 });
+    try {
+      const buffers: AudioBuffer[] = [];
+      for (const segment of data.audioSegments) buffers.push(await ctx.decodeAudioData(base64ToArrayBuffer(segment)));
+      const combined = ctx.createBuffer(1, buffers.reduce((n, b) => n + b.length, 0), ctx.sampleRate);
+      let offset = 0;
+      for (const buffer of buffers) { combined.copyToChannel(buffer.getChannelData(0), 0, offset); offset += buffer.length; }
+      objectUrl = URL.createObjectURL(audioBufferToWav(combined));
+      src = objectUrl;
+    } catch { return null; } finally { void ctx.close(); }
+  }
   if (!usedClonedVoice) {
     const localUrl = await applyLocalClone(mp3);
     if (localUrl) { objectUrl = localUrl; src = localUrl; usedClonedVoice = true; }
@@ -286,7 +298,7 @@ async function speakWithElevenLabs(
     cleanup();
     return null;
   }
-  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false, provider: 'elevenlabs' };
+  return { audio, objectUrl, usedClonedVoice, usedDeviceVoice: false, provider: data.provider === 'modal' ? 'modal' : 'elevenlabs' };
 }
 
 async function speakWithPersonalPiper(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult | null> {

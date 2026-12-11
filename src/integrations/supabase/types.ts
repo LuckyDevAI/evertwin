@@ -3334,6 +3334,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_modal_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_subscription: {
         Args: {
           _plan: string
