@@ -37,7 +37,7 @@ export const FAQ_FUNCTION_CATALOG: FaqFunctionKnowledge[] = [
   { name: "Avvocato AI", category: "Funzioni A.I.", description: "Fornisce informazioni generali sul diritto italiano, senza sostituire un professionista.", location: "Home → Funzioni A.I. → Avvocato AI (/home?tab=avvocato)" },
   { name: "Consigli", category: "Funzioni A.I.", description: "Spiega come svolgere attività pratiche della vita quotidiana.", location: "Home → Funzioni A.I. → Consigli (/home?tab=tips)" },
   { name: "F.A.Q.", category: "Funzioni A.I.", description: "Risponde sulle funzioni dell'app e permette di contattare l'assistenza.", location: "Home → Funzioni A.I. → F.A.Q. (/home?tab=faq), oppure pagina pubblica /faq" },
-  { name: "VoiceSuite", category: "Funzioni A.I.", description: "Riunisce gli strumenti per sintesi vocale, voci e comandi vocali.", location: "Home → Funzioni A.I. → VoiceSuite (/home?tab=voicesuite)" },
+  { name: "Addestrami", category: "Funzioni A.I.", description: "Registra o carica letture della propria voce, conserva i campioni nell'account e addestra o riaddestra il gemello digitale a parlare con quella voce.", location: "Home → Funzioni A.I. → Addestrami (/home?tab=voicesuite)" },
   { name: "Traduttore", category: "Funzioni A.I.", description: "Traduce frasi e testi tra le lingue supportate.", location: "Home → Funzioni A.I. → Traduttore (/home?tab=translator)" },
   { name: "Word Hunt", category: "Giochi", description: "Gioco per trovare parole nascoste nella griglia.", location: "Home → Giochi → Word Hunt (/home?tab=games&game=wordhunt)" },
   { name: "Cruciverba", category: "Giochi", description: "Cruciverba in italiano.", location: "Home → Giochi → Cruciverba (/home?tab=games&game=crossword)" },

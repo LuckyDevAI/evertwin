@@ -75,7 +75,7 @@ export const functionIcons3d: Record<string, string> = {
   "Avvocato AI": avvocato.url,
   "Consigli": consigliAsset.url,
   "F.A.Q.": faq,
-  "VoiceSuite": voicesuiteAsset.url,
+  "Addestrami": voicesuiteAsset.url,
   // Attrezzi
   "Chiama": chiama,
   "VideoChiama con Uazap": uazap,

@@ -4,7 +4,12 @@ export type DashboardPrefs = {
   favorites: string[];
 };
 
-const currentLabel = (label: string) => label === "Cibus" ? "Spesa Smart" : label;
+const LABEL_RENAMES: Record<string, string> = {
+  Cibus: "Spesa Smart",
+  VoiceSuite: "Addestrami",
+};
+
+const currentLabel = (label: string) => LABEL_RENAMES[label] ?? label;
 
 /** Preserve saved shortcuts and usage when a function's display name changes. */
 export function normalizeDashboardPrefs(prefs: DashboardPrefs): DashboardPrefs {

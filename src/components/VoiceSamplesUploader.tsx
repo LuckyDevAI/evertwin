@@ -18,6 +18,7 @@ import {
   ChevronDown
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { findLatestTrainedSample } from "@/lib/voiceTraining";
 import AudioVisualizer from "@/components/AudioVisualizer";
 import ContentPrivacyMenu from "@/components/ContentPrivacyMenu";
 import {
@@ -388,6 +389,11 @@ const VoiceSamplesUploader = () => {
   const totalDuration = samples.reduce((acc, s) => acc + (s.duration_seconds || 30), 0);
   const minDuration = 60; // 1 minute minimum for voice cloning
   const progress = Math.min((totalDuration / minDuration) * 100, 100);
+  const latestTrainedSample = findLatestTrainedSample(samples);
+  const hasSavedVoice = Boolean(latestTrainedSample);
+  const savedVoiceDate = latestTrainedSample
+    ? new Intl.DateTimeFormat("it-IT", { dateStyle: "long" }).format(new Date(latestTrainedSample.created_at))
+    : null;
 
   if (loading) {
     return (
@@ -401,14 +407,41 @@ const VoiceSamplesUploader = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center">
-          <Mic className="h-8 w-8 text-white" />
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-primary/15 flex items-center justify-center">
+          <Mic className="h-8 w-8 text-primary" />
         </div>
-        <h3 className="font-display text-xl font-bold">Addestra con la tua voce</h3>
+        <h2 className="font-display text-2xl font-bold">Addestrami</h2>
         <p className="text-sm text-muted-foreground">
-          Leggi ad alta voce uno dei due testi e registra: la stessa voce serve a ElevenLabs, Modal e Fish Audio
+          Leggi ad alta voce uno dei due testi e registra: il tuo gemello digitale imparerà a parlare con la tua voce.
         </p>
       </div>
+
+      {latestTrainedSample && (
+        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4 space-y-3">
+          <div className="flex items-start gap-3">
+            <CheckCircle className="h-6 w-6 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <p className="font-semibold text-primary">Voce memorizzata nel tuo account</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Salvata il {savedVoiceDate}. La ritrovi quando accedi da un altro dispositivo.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full min-h-11"
+            onClick={() => handlePlay(latestTrainedSample)}
+          >
+            {playingId === latestTrainedSample.id ? (
+              <Pause className="h-4 w-4 mr-2" />
+            ) : (
+              <Play className="h-4 w-4 mr-2" />
+            )}
+            {playingId === latestTrainedSample.id ? "Interrompi riascolto" : "Ascolta il campione salvato"}
+          </Button>
+        </div>
+      )}
 
       {/* Tips */}
       <div className="p-4 rounded-lg bg-secondary/50 border border-border">
@@ -492,7 +525,7 @@ const VoiceSamplesUploader = () => {
                   Copia testo
                 </Button>
               </div>
-              <div className="p-4 rounded-lg bg-secondary/50 max-h-64 overflow-y-auto">
+              <div className="p-4 rounded-lg bg-secondary/50 max-h-64 overflow-y-auto scrollbar-hide">
                 <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
                   {selectedScript.content}
                 </p>
@@ -586,7 +619,7 @@ const VoiceSamplesUploader = () => {
       {samples.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium">Campioni caricati ({samples.length})</h4>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+          <div className="space-y-2 max-h-48 overflow-y-auto scrollbar-hide">
             {samples.map((sample) => (
               <div
                 key={sample.id}
@@ -653,7 +686,7 @@ const VoiceSamplesUploader = () => {
           ) : (
             <>
               <Mic className="h-4 w-4 mr-2" />
-              Addestra voce per il Gemello
+              {hasSavedVoice ? "Riaddestrami" : "Addestrami"}
             </>
           )}
         </Button>

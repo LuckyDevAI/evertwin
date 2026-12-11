@@ -499,7 +499,7 @@ const Home = () => {
     "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
     "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
     "Parlo con me stesso": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
-    "Consigli": "tips", "F.A.Q.": "faq", "VoiceSuite": "voicesuite", "Giochi": "games",
+    "Consigli": "tips", "F.A.Q.": "faq", "Addestrami": "voicesuite", "VoiceSuite": "voicesuite", "Giochi": "games",
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "profile", "Eredi": "heirs", "Documenti": "documenti", "Cassaforte": "cassaforte", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",

@@ -1,4 +1,8 @@
 # Roadmap Capacitor
+
+## Addestrami
+- [x] Sostituire il laboratorio VoiceSuite con la sola esperienza «Addestrami», mantenendo ID, icona, preferiti, recenti e utilizzi esistenti.
+- [x] Mostrare la voce memorizzata nell’account, il riascolto del campione e il pulsante «Riaddestrami»; catalogo, 12 traduzioni e 183 controlli superati, schermata autenticata verificata sul formato telefono. Riascolto reale non eseguito perché l’account di anteprima non ha campioni.
 - [x] Privacy: promesse sanitarie/end-to-end bonificate nei testi pubblici e statici; distinte cifratura locale, contenuti leggibili dal server e servizi esterni.
 - [x] Privacy: aggiunti «Dove vivono i tuoi dati?» e tabella condivisa dei fornitori, incluse prove Modal/Fish Audio, senza promesse di residenza UE o conservazione non verificate.
 - [x] Privacy: homepage, informative condivise e consenso verificati su computer/telefono in IT/EN nella versione pubblicabile; testi statici e compilazione verificati. In anteprima persiste un errore della scena 3D preesistente, non riprodotto nella versione pubblicabile.

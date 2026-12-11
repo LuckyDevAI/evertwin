@@ -31,6 +31,7 @@ const cases: [string, string, string?][] = [
   ["Parlo con me stesso", "chat"],
   ["Avvocato AI", "avvocato"],
   ["Traduttore", "translator"],
+  ["Addestrami", "voicesuite"],
   ["Chiama", "call"],
   ["Telfy", "telfy"],
   ["Profilo", "profile"],

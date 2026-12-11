@@ -60,6 +60,7 @@ const labelToTab: Record<string, string> = {
   "Avvocato AI": "avvocato",
   "Consigli": "tips",
   "F.A.Q.": "faq",
+  "Addestrami": "voicesuite",
   "VoiceSuite": "voicesuite",
   "Giochi": "games",
   "Word Hunt": "games",
@@ -128,7 +129,7 @@ const categories: Category[] = [
       { icon: <Scale className="h-6 w-6" />, label: "Avvocato AI" },
       { icon: <Lightbulb className="h-6 w-6" />, label: "Consigli" },
       { icon: <HelpCircle className="h-6 w-6" />, label: "F.A.Q." },
-      { icon: <Mic className="h-6 w-6" />, label: "VoiceSuite" },
+      { icon: <Mic className="h-6 w-6" />, label: "Addestrami" },
       { icon: <Languages className="h-6 w-6" />, label: "Traduttore" },
     ],
 
@@ -215,7 +216,7 @@ const fnColors: Record<string, string> = {
   "Avvocato AI": "#f87171",
   "Consigli": "#fde047",
   "F.A.Q.": "#fb923c",
-  "VoiceSuite": "#ef4444",
+  "Addestrami": "#ef4444",
   // Attrezzi
   "Chiama": "#22c55e",
   "VideoChiama con Uazap": "#25D366",
@@ -290,7 +291,7 @@ const fnDescriptions: Record<string, string> = {
   "Avvocato AI": "Assistenza legale italiana AI.",
   "Consigli": "Risposte pratiche stile wikiHow.",
   "F.A.Q.": "Domande frequenti e assistenza.",
-  "VoiceSuite": "Sintesi vocale e comandi vocali.",
+  "Addestrami": "Insegna al tuo gemello digitale a parlare con la tua voce.",
   // Attrezzi
   "Chiama": "Chiamate rapide ai tuoi contatti.",
   "VideoChiama con Uazap": "Videochiamata via WhatsApp.",

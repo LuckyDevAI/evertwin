@@ -20,4 +20,17 @@ describe("Dashboard preferences after a function rename", () => {
     expect(original.usage.Cibus).toBe(7);
     expect(original.favorites).toHaveLength(3);
   });
+
+  it("mantiene preferiti, recenti e utilizzi di VoiceSuite dopo il passaggio ad Addestrami", () => {
+    const normalized = normalizeDashboardPrefs({
+      recent: ["VoiceSuite", "Timer"],
+      favorites: ["VoiceSuite"],
+      usage: { VoiceSuite: 6, Addestrami: 2 },
+    });
+
+    expect(normalized.recent).toEqual(["Addestrami", "Timer"]);
+    expect(normalized.favorites).toEqual(["Addestrami"]);
+    expect(normalized.usage.Addestrami).toBe(8);
+    expect(normalized.usage.VoiceSuite).toBeUndefined();
+  });
 });

@@ -160,7 +160,7 @@ const Download = () => {
                 { label: "AI in locale", icon: functionIcons3d["AI in locale"] },
                 { label: "Consigli", icon: functionIcons3d["Consigli"] },
                 { label: "Cruciverba", icon: functionIcons3d["Cruciverba"] },
-                { label: "VoiceSuite", icon: functionIcons3d["VoiceSuite"] },
+                { label: "Addestrami", icon: functionIcons3d["Addestrami"] },
                 { label: "Parlo con me stesso", icon: functionIcons3d["Parlo con me stesso"] },
               ].map((f) => (
                 <div key={f.label} className="relative flex flex-col items-center gap-1.5">

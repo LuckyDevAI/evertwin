@@ -344,7 +344,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Musica',
     'tab.profile': 'Profilo',
     'tab.translator': 'Traduttore',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Addestrami',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -878,7 +878,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Train Me',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -1191,7 +1191,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Música',
     'tab.profile': 'Perfil',
     'tab.translator': 'Traductor',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Entrena mi voz',
     
     // Sport Section
     'sport.title': 'Deporte & Rendimiento',
@@ -1608,7 +1608,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Musique',
     'tab.profile': 'Profil',
     'tab.translator': 'Traducteur',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Entraîne-moi',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -2025,7 +2025,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Musik',
     'tab.profile': 'Profil',
     'tab.translator': 'Übersetzer',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Trainiere mich',
     
     // Sport Section
     'sport.title': 'Sport & Leistung',
@@ -2556,7 +2556,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Treina-me',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -2983,7 +2983,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Train mij',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -3410,7 +3410,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Trenuj mnie',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -3837,7 +3837,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Träna mig',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -4264,7 +4264,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Træn mig',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -4691,7 +4691,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Tren meg',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
@@ -5118,7 +5118,7 @@ export const translations: Record<string, Record<string, string>> = {
     'tab.music': 'Music',
     'tab.profile': 'Profile',
     'tab.translator': 'Translator',
-    'tab.voicesuite': 'VoiceSuite',
+    'tab.voicesuite': 'Harjoita minua',
     
     // Sport Section
     'sport.title': 'Sport & Performance',
