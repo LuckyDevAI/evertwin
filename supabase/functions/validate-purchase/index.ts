@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser } from "../_shared/is-admin.ts";
+import { verifiedStoreMetadata, existingSubscriptionMetadata } from "./subscription-metadata.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -266,7 +267,7 @@ async function createGoogleAccessToken(): Promise<string> {
 async function verifyGoogleSubscription(
   productId: string,
   purchaseToken: string
-): Promise<{ valid: boolean; expiresDate?: number; reason?: string }> {
+): Promise<{ valid: boolean; expiresDate?: number; reason?: string; metadata?: ReturnType<typeof verifiedStoreMetadata> }> {
   try {
     const packageName = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME");
     if (!packageName) {
@@ -321,14 +322,14 @@ async function verifyGoogleSubscription(
       }
     }
 
-    return { valid: true, expiresDate };
+    return { valid: true, expiresDate, metadata: verifiedStoreMetadata("android", data) };
   } catch (err) {
     console.error("Google verification error:", err);
     return { valid: false, reason: "exception" };
   }
 }
 
-async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number; reason?: string; detail?: string }> {
+async function verifyAppleTransaction(transactionId: string): Promise<{ valid: boolean; productId?: string; expiresDate?: number; reason?: string; detail?: string; metadata?: ReturnType<typeof verifiedStoreMetadata> }> {
   // Pre-flight: verify Apple secrets are configured
   const keyId = Deno.env.get("APPLE_IAP_KEY_ID");
   const issuerId = Deno.env.get("APPLE_IAP_ISSUER_ID");
@@ -394,7 +395,7 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
         const parts = signedTx.split(".");
         const txPayload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
         console.log(`[APPLE] ✓ ${env.name} verified — productId=${txPayload.productId}, env=${txPayload.environment}, bundleId=${txPayload.bundleId}`);
-        return { valid: true, productId: txPayload.productId, expiresDate: txPayload.expiresDate };
+        return { valid: true, productId: txPayload.productId, expiresDate: txPayload.expiresDate, metadata: verifiedStoreMetadata("ios", txPayload) };
       }
 
       // Read body for diagnostics (Apple returns JSON with errorCode + errorMessage)
@@ -505,6 +506,7 @@ serve(async (req) => {
 
     // Calculate dates
     const now = new Date();
+    let metadata: ReturnType<typeof verifiedStoreMetadata>;
     const expiresAt = new Date(now);
     if (productInfo.isLifetime) {
       // Lifetime plan: set expiry far in the future (year 9999)
@@ -558,6 +560,7 @@ serve(async (req) => {
       }
 
       console.log(`Apple verification OK: product=${appleResult.productId}`);
+      metadata = appleResult.metadata!;
     } else if (platform === "android") {
       // Android sends purchaseToken as transactionId
       const googleResult = await verifyGoogleSubscription(productId, transactionId);
@@ -572,18 +575,23 @@ serve(async (req) => {
         expiresAt.setTime(googleResult.expiresDate);
       }
       console.log(`Google verification OK: product=${productId}, expires=${expiresAt.toISOString()}`);
+      metadata = googleResult.metadata!;
     }
 
     // Prevent duplicate active subscriptions for same plan
     const { data: existingSub } = await adminClient
       .from("subscriptions")
-      .select("id")
+      .select("id, source, starts_at, expires_at, paid_at")
       .eq("user_id", userId)
       .eq("plan", productInfo.plan)
       .eq("is_active", true)
       .maybeSingle();
 
     if (existingSub) {
+      const { error: updateError } = await adminClient.from("subscriptions")
+        .update(existingSubscriptionMetadata(existingSub, metadata!, expiresAt.toISOString()))
+        .eq("id", existingSub.id).eq("user_id", userId);
+      if (updateError) throw new Error("Failed to update verified subscription metadata");
       // Idempotent: Apple/StoreKit 2 may resend the same transaction. Treat as success.
       console.log(`[IAP] Idempotent re-validation: user=${userId}, product=${productId}, tx=${transactionId} — already active, returning success`);
       return new Response(
@@ -611,7 +619,9 @@ serve(async (req) => {
       storage_limit_gb: productInfo.storageGb,
       price_yearly: productInfo.priceYearly,
       is_active: true,
-      starts_at: now.toISOString(),
+      starts_at: metadata!.starts_at || now.toISOString(),
+      source: metadata!.source,
+      paid_at: metadata!.paid_at,
       expires_at: expiresAt.toISOString(),
     });
 

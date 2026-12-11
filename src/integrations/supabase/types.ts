@@ -2126,12 +2126,16 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          admin_action_at: string | null
+          admin_action_by: string | null
           created_at: string
           expires_at: string
           id: string
           is_active: boolean
+          paid_at: string | null
           plan: string
           price_yearly: number
+          source: string
           starts_at: string
           storage_limit_gb: number
           updated_at: string
@@ -2139,24 +2143,32 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_action_at?: string | null
+          admin_action_by?: string | null
           created_at?: string
           expires_at?: string
           id?: string
           is_active?: boolean
+          paid_at?: string | null
           plan?: string
           price_yearly?: number
+          source?: string
           starts_at?: string
           storage_limit_gb?: number
           updated_at?: string
           user_id: string
         }
         Update: {
+          admin_action_at?: string | null
+          admin_action_by?: string | null
           created_at?: string
           expires_at?: string
           id?: string
           is_active?: boolean
+          paid_at?: string | null
           plan?: string
           price_yearly?: number
+          source?: string
           starts_at?: string
           storage_limit_gb?: number
           updated_at?: string
@@ -3317,6 +3329,10 @@ export type Database = {
       }
       admin_get_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_get_subscription_details: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_get_subscriptions: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3346,6 +3362,14 @@ export type Database = {
       }
       admin_update_setting: {
         Args: { _key: string; _value: Json }
+        Returns: undefined
+      }
+      admin_update_subscription_dates: {
+        Args: {
+          _expires_at: string
+          _starts_at: string
+          _subscription_id: string
+        }
         Returns: undefined
       }
       claim_heir_slots: { Args: Record<PropertyKey, never>; Returns: number }

@@ -79,3 +79,9 @@
 
 - [x] Telfy: cinque squilli per tutte le chiamate, una riprova automatica dopo dieci minuti e notifica finale «Richiamami»; 198 test superati, schermata e prima mancata risposta verificate nell’app, invio non autenticato respinto.
 - [ ] Telfy: ascolto dei cinque squilli e ricezione di «Richiamami» su Android/iPhone reali, anche ad app chiusa; richiede pubblicazione, dispositivi e autorizzazione notifiche.
+
+## Date e origine abbonamenti admin
+- [x] Registrare origine e data dell’intervento admin, preservando date e acquisti storici
+- [x] Mostrare inizio, pagamento verificato e azione admin; estendere modifica date
+- [x] Verificare autorizzazioni, aggiornamenti acquisto e schermata con dati di prova: 29 test superati, riepilogo admin reale e salvataggio simulato su computer/telefono; convalida acquisti aggiornata e distribuita
+- [ ] Confermare i metadati con un nuovo acquisto/rinnovo Apple o Google reale (richiede store e dispositivo; nessun pagamento eseguito nei controlli)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import AdminSettings from "@/components/AdminSettings";
 import SearchConsoleStatus from "@/components/SearchConsoleStatus";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +25,7 @@ import AdminEmailSender from "@/components/AdminEmailSender";
 import AdminOneSignalPush from "@/components/AdminOneSignalPush";
 import AdminElevenLabsUsage from "@/components/AdminElevenLabsUsage";
 import AdminModalUsage from "@/components/AdminModalUsage";
+import { subscriptionSourceLabel, subscriptionDateInput, subscriptionDateValue } from "@/lib/subscriptionAdminDates";
 
 
 interface UserProfile {
@@ -68,6 +69,10 @@ interface SubRow {
   starts_at: string | null;
   expires_at: string | null;
   is_active: boolean | null;
+  source: string | null;
+  paid_at: string | null;
+  admin_action_at: string | null;
+  admin_action_by: string | null;
 }
 
 const AdminDashboard = () => {
@@ -86,6 +91,7 @@ const AdminDashboard = () => {
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editExpirySub, setEditExpirySub] = useState<SubRow | null>(null);
   const [editExpiryDate, setEditExpiryDate] = useState("");
+  const [editStartDate, setEditStartDate] = useState("");
   const [savingExpiry, setSavingExpiry] = useState(false);
   const [editForm, setEditForm] = useState({ first_name: "", last_name: "", display_name: "" });
   const [savingUser, setSavingUser] = useState(false);
@@ -99,13 +105,14 @@ const AdminDashboard = () => {
       supabase.rpc("admin_get_profiles"),
       supabase.from("user_roles").select("*"),
       supabase.rpc("admin_get_stats"),
-      supabase.rpc("admin_get_subscriptions"),
+      supabase.rpc("admin_get_subscription_details"),
     ]);
 
     if (profilesRes.data) setProfiles(profilesRes.data as UserProfile[]);
     if (rolesRes.data) setUserRoles(rolesRes.data as UserRoleRow[]);
     if (statsRes.data) setStats(statsRes.data as Record<string, number>);
-    if (subsRes.data) setSubscriptions(subsRes.data as SubRow[]);
+    if (subsRes.data) setSubscriptions(subsRes.data as unknown as SubRow[]);
+    if (subsRes.error) toast.error("Impossibile caricare gli abbonamenti");
     setLoading(false);
   };
 
@@ -164,37 +171,32 @@ const AdminDashboard = () => {
 
   const handleEditExpiry = (sub: SubRow) => {
     setEditExpirySub(sub);
-    setEditExpiryDate(sub.expires_at ? sub.expires_at.split("T")[0] : "");
+    setEditExpiryDate(subscriptionDateInput(sub.expires_at));
+    setEditStartDate(subscriptionDateInput(sub.starts_at));
   };
 
   const saveExpiry = async () => {
-    if (!editExpirySub || !editExpiryDate) return;
-    setSavingExpiry(true);
-    
-    // Find the subscription - could be active or inactive (frozen)
-    let query = supabase
-      .from("subscriptions")
-      .update({ expires_at: new Date(editExpiryDate).toISOString(), updated_at: new Date().toISOString() })
-      .eq("user_id", editExpirySub.user_id);
-    
-    // If we have a subscription_id, use it directly for precision
-    if (editExpirySub.subscription_id) {
-      query = query.eq("id", editExpirySub.subscription_id);
-    } else {
-      // Fallback: get the most recent subscription
-      query = query.order("created_at", { ascending: false }).limit(1);
-    }
-    
-    const { error } = await query;
-    if (error) {
-      toast.error("Errore nel salvataggio della scadenza");
-      console.error(error);
-    } else {
-      toast.success("Scadenza aggiornata!");
+    if (!editExpirySub?.subscription_id || !editExpiryDate || !editStartDate) return;
+    try {
+      const startsAt = subscriptionDateValue(editStartDate, editExpirySub.starts_at);
+      const expiresAt = subscriptionDateValue(editExpiryDate, editExpirySub.expires_at);
+      if (editExpirySub.plan !== "frozen" && Date.parse(expiresAt) < Date.parse(startsAt)) {
+        toast.error("La scadenza non può precedere l’inizio");
+        return;
+      }
+      setSavingExpiry(true);
+      const { error } = await supabase.rpc("admin_update_subscription_dates", {
+        _subscription_id: editExpirySub.subscription_id, _starts_at: startsAt, _expires_at: expiresAt,
+      });
+      if (error) throw error;
+      toast.success("Date aggiornate — Azione Admin registrata!");
       setEditExpirySub(null);
-      fetchData();
+      await fetchData();
+    } catch {
+      toast.error("Impossibile salvare le date dell’abbonamento");
+    } finally {
+      setSavingExpiry(false);
     }
-    setSavingExpiry(false);
   };
 
   const getUserRole = (userId: string) => {
@@ -450,7 +452,7 @@ const AdminDashboard = () => {
                           const roles = getUserRole(p.user_id);
                           const isEditing = editingUserId === p.user_id;
                           return (
-                            <>
+                            <Fragment key={p.user_id}>
                               <TableRow key={p.user_id}>
                                 <TableCell className="font-mono text-sm">{p.email || "—"}</TableCell>
                                 <TableCell>
@@ -565,7 +567,7 @@ const AdminDashboard = () => {
                                   </TableCell>
                                 </TableRow>
                               )}
-                            </>
+                            </Fragment>
                           );
                         })}
                       </TableBody>
@@ -602,6 +604,7 @@ const AdminDashboard = () => {
                 <CardTitle className="text-lg flex items-center gap-2">
                   <CreditCard className="h-5 w-5" /> Assegna Piano agli Utenti
                 </CardTitle>
+                <CardDescription>L’inizio non certifica un pagamento. I dati storici non documentati restano non registrati.</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -611,6 +614,9 @@ const AdminDashboard = () => {
                         <TableHead>Utente</TableHead>
                         <TableHead>Piano attuale</TableHead>
                         <TableHead>Storage</TableHead>
+                        <TableHead>Inizio attivazione</TableHead>
+                        <TableHead>Data pagamento</TableHead>
+                        <TableHead>Origine / Azione Admin</TableHead>
                         <TableHead>Scadenza</TableHead>
                         <TableHead>Assegna piano</TableHead>
                         <TableHead className="text-right">Azioni</TableHead>
@@ -645,6 +651,18 @@ const AdminDashboard = () => {
                           <TableCell className="text-sm">
                             {sub.storage_limit_gb ?? 1} GB
                           </TableCell>
+                          <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                            {sub.starts_at ? new Date(sub.starts_at).toLocaleDateString("it-IT") : "—"}
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                            {sub.paid_at ? new Date(sub.paid_at).toLocaleDateString("it-IT") : "Non documentata"}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="whitespace-nowrap">{subscriptionSourceLabel(sub.source)}</Badge>
+                            {sub.admin_action_at && <p className="text-xs text-muted-foreground mt-1">
+                              Ultima azione: {new Date(sub.admin_action_at).toLocaleString("it-IT")}
+                            </p>}
+                          </TableCell>
                           <TableCell className="text-sm text-muted-foreground">
                             {sub.expires_at ? new Date(sub.expires_at).toLocaleDateString("it-IT") : "—"}
                           </TableCell>
@@ -667,7 +685,7 @@ const AdminDashboard = () => {
                             </Select>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => handleEditExpiry(sub)}>
+                            <Button variant="outline" size="sm" className="text-xs gap-1" disabled={!sub.subscription_id} onClick={() => handleEditExpiry(sub)}>
                               <CalendarDays className="h-3 w-3" /> Modifica
                             </Button>
                           </TableCell>
@@ -830,7 +848,7 @@ const AdminDashboard = () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <CalendarDays className="h-5 w-5" /> Modifica Scadenza
+                <CalendarDays className="h-5 w-5" /> Modifica Date Abbonamento
               </DialogTitle>
             </DialogHeader>
             {editExpirySub && (
@@ -845,18 +863,24 @@ const AdminDashboard = () => {
                   <p className="font-medium uppercase">{editExpirySub.plan || "—"}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label>Nuova data di scadenza</Label>
+                  <Label htmlFor="subscription-start">Inizio attivazione</Label>
+                  <Input id="subscription-start" type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="subscription-expiry">Nuova data di scadenza</Label>
                   <Input
+                    id="subscription-expiry"
                     type="date"
                     value={editExpiryDate}
                     onChange={(e) => setEditExpiryDate(e.target.value)}
                   />
                 </div>
+                <p className="text-xs text-muted-foreground">Date in UTC. Il salvataggio registra un’Azione Admin, non un pagamento. La data di pagamento documentata non viene modificata.</p>
               </div>
             )}
             <DialogFooter>
               <Button variant="ghost" onClick={() => setEditExpirySub(null)}>Annulla</Button>
-              <Button onClick={saveExpiry} disabled={savingExpiry || !editExpiryDate}>
+              <Button onClick={saveExpiry} disabled={savingExpiry || !editExpiryDate || !editStartDate}>
                 {savingExpiry && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
                 Salva
               </Button>
