@@ -71,7 +71,7 @@ const PrivacyEula = () => {
               <Shield className="h-6 w-6 text-primary" />
               Privacy, Termini & EULA
             </h1>
-            <p className="text-sm text-muted-foreground">Ultimo aggiornamento: 4 dicembre 2026</p>
+            <p className="text-sm text-muted-foreground">Ultimo aggiornamento: 11 dicembre 2026</p>
           </div>
         </div>
 
@@ -127,7 +127,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Titolare del Trattamento</h3>
             <p className="text-muted-foreground leading-relaxed">
-              E.T. – Eterny Twin — <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a>
+              E.T. – Eterny Twin — <a href="/contact" className="text-primary hover:underline">modulo di contatto</a>
             </p>
 
             <h3 className="text-lg font-medium mt-6">Categorie di Dati Personali</h3>
@@ -135,7 +135,7 @@ const PrivacyEula = () => {
               <li><strong>Dati identificativi:</strong> durante la registrazione vengono richiesti esclusivamente email e password. Nome, cognome, data di nascita e altri dati possono essere aggiunti volontariamente dal profilo dopo l'accesso. Il numero di telefono non viene mai richiesto né raccolto.</li>
               <li><strong>Contenuti generati:</strong> memorie, foto, video, audio, storie</li>
               <li><strong>Campioni vocali personali:</strong> forniti con autorizzazione esplicita per la clonazione; l’articolo 9 GDPR si applica quando il trattamento serve a identificare univocamente una persona.</li>
-              <li><strong>Documenti personali caricati dall'utente:</strong> archiviati in spazio privato e cifrati con AES-256-GCM tramite una chiave derivata dalla passphrase scelta dall'utente. Non sono richiesti né trattati dati sanitari o medici: l'utente è tenuto a non caricare referti o informazioni cliniche.</li>
+              <li><strong>Documenti personali caricati dall'utente:</strong> archiviati in spazio privato e cifrati con AES-256-GCM tramite una chiave derivata dalla passphrase scelta dall'utente. L’app non è destinata all’uso clinico: non caricare referti o informazioni sanitarie. Le precedenti schermate sanitarie sono disattivate; questo non cancella i dati già presenti.</li>
               <li><strong>Dati tecnici:</strong> IP, browser, sistema operativo, log di accesso</li>
               <li><strong>Eredità digitale:</strong> informazioni sugli eredi designati</li>
             </ul>
@@ -173,50 +173,15 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">Diritti dell'Interessato (Artt. 15-22)</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a>.
+              Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, revoca del consenso. Per esercitarli: <a href="/contact" className="text-primary hover:underline">modulo di contatto</a>.
             </p>
-
-            <h3 className="text-lg font-medium mt-6">Fornitori e destinatari dei dati</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-muted-foreground border border-border rounded-lg">
-                <thead>
-                  <tr className="border-b border-border bg-muted/50">
-                    <th className="text-left p-3 font-medium">Fornitore</th>
-                    <th className="text-left p-3 font-medium">Dati trattati</th>
-                    <th className="text-left p-3 font-medium">Finalità e conservazione</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-border">
-                    <td className="p-3">Lovable Cloud</td>
-                    <td className="p-3">Account, contenuti, file, log</td>
-                    <td className="p-3">Hosting database, autenticazione e archiviazione. Conservati fino alla cancellazione dell'account.</td>
-                  </tr>
-                  <tr className="border-b border-border">
-                    <td className="p-3">Google Gemini e MiniMax (tramite Lovable AI Gateway)</td>
-                    <td className="p-3">Testo, trascrizioni e contesto personale della funzione, inclusi ricordi e dati del profilo nella chat del gemello</td>
-                    <td className="p-3">Generazione delle risposte, dopo consenso revocabile. Cronologia nell’account; trattamento del fornitore secondo le sue condizioni.</td>
-                  </tr>
-                  <tr className="border-b border-border">
-                    <td className="p-3">OneSignal (USA, SCC)</td>
-                    <td className="p-3">Identificativo del dispositivo, token push, ID utente interno, lingua e piattaforma</td>
-                    <td className="p-3">Invio delle notifiche push. Dati cancellati alla disattivazione delle notifiche o alla chiusura dell'account.</td>
-                  </tr>
-                  <tr>
-                    <td className="p-3">ElevenLabs (USA, SCC)</td>
-                    <td className="p-3">Testo da sintetizzare e campioni vocali per la clonazione autorizzata</td>
-                    <td className="p-3">Sintesi vocale personalizzata. Solo con consenso esplicito; cancellati alla revoca.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
 
             <h3 className="text-lg font-medium mt-6">Sicurezza</h3>
             <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-4">
               <li>Cifratura <strong>in transito</strong> (HTTPS/TLS) per tutte le comunicazioni</li>
               <li>Cifratura <strong>a riposo</strong> AES-256-GCM per backup <code>.gdtwin</code> e documenti personali, con chiave derivata via PBKDF2-SHA256 (100.000 iterazioni) dalla passphrase dell'utente: questi contenuti non sono leggibili dai nostri server</li>
               <li>Gli altri contenuti (memorie, chat, foto) sono cifrati a riposo dal provider di archiviazione ma <strong>tecnicamente leggibili dal server</strong>: per questo <em>non</em> li descriviamo come cifratura end-to-end</li>
-              <li>Autenticazione a più fattori con WebAuthn/passkey (ECDSA P-256)</li>
+              <li>Accesso con WebAuthn/passkey sui dispositivi compatibili; una passkey non equivale da sola a una configurazione multifattore</li>
               <li>Row Level Security: separazione dei dati fra utenti applicata lato server</li>
               <li>File in bucket privati accessibili solo tramite URL firmati a scadenza breve (1 ora)</li>
               <li>Intestazioni di sicurezza HTTP attive (CSP, HSTS, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy)</li>
@@ -271,7 +236,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">6. Nessun dato sanitario</h3>
             <p className="text-muted-foreground leading-relaxed">
-              L'app <strong>non raccoglie, non elabora e non archivia dati sanitari o medici</strong>. Le funzioni di fitness importano dati esclusivamente da Apple Fitness/Google Fit su richiesta dell'utente e non vengono trasmesse a server esterni.
+              L’app non è destinata a raccogliere referti, cartelle cliniche o dati medici. Le precedenti schermate e importazioni sanitarie sono disattivate. Questa disattivazione non cancella i dati già presenti nell’account; per eliminarli utilizza la cancellazione dell’account. Attività motoria e allenamento non sostituiscono servizi medici.
             </p>
 
             <h3 className="text-lg font-medium mt-6">7. Avvertenze su contenuti non medici (Guideline 1.4.1)</h3>
@@ -346,7 +311,7 @@ const PrivacyEula = () => {
 
             <h4 className="text-base font-medium mt-3">12.8 Sviluppatore / Developer</h4>
             <p className="text-muted-foreground leading-relaxed text-sm">
-              E.T. – Eterny Twin — <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
+              E.T. – Eterny Twin — <a href="/contact" className="text-primary hover:underline">modulo di contatto</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
             </p>
 
             <h4 className="text-base font-medium mt-3">12.9 Termini di Terze Parti / Third Party Terms</h4>
@@ -418,7 +383,7 @@ const PrivacyEula = () => {
 
             <h3 className="text-lg font-medium mt-6">8. Utilizzo del Microfono</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali al gemello digitale, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio può essere elaborato sul dispositivo o dai servizi di riconoscimento vocale del browser o del sistema operativo; i campioni destinati alla clonazione autorizzata sono inviati a ElevenLabs tramite TLS.
+              Il microfono è utilizzato per: (1) registrare messaggi vocali da inviare al tuo Gemello AGI, (2) dettare testi tramite riconoscimento vocale Speech-to-Text, (3) impartire comandi vocali al gemello digitale, (4) acquisire campioni audio per la clonazione della tua voce. Esempio: premi il pulsante 🎤 nella chat per registrare un messaggio vocale che verrà trascritto e inviato al tuo Gemello. L'audio può essere elaborato sul dispositivo o dai servizi di riconoscimento vocale del browser o del sistema operativo; i campioni destinati alla clonazione autorizzata possono essere inviati a ElevenLabs o, nelle prove Telfy abilitate, resi disponibili temporaneamente a Modal. I fornitori e i dati sono descritti nella tabella di trasparenza.
             </p>
 
             <h3 className="text-lg font-medium mt-6">9. Utilizzo della Fotocamera</h3>
@@ -488,7 +453,7 @@ const PrivacyEula = () => {
 
             <h4 className="text-base font-medium mt-3">13.8 Sviluppatore / Developer</h4>
             <p className="text-muted-foreground leading-relaxed text-sm">
-              E.T. – Eterny Twin — <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">info@mailcripty.com</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
+              E.T. – Eterny Twin — <a href="/contact" className="text-primary hover:underline">modulo di contatto</a> — <a href="https://gemellodigitale.io" className="text-primary hover:underline">gemellodigitale.io</a>. Indirizzo postale completo su richiesta / Full postal address upon request.
             </p>
 
             <h4 className="text-base font-medium mt-3">13.9 Termini di Terze Parti / Third Party Terms</h4>

@@ -3,6 +3,7 @@ import SEOHead from "@/components/SEOHead";
 import AuthForm from "@/components/AuthForm";
 import GoldBrandTitle from "@/components/GoldBrandTitle";
 import HeroSection from "@/components/HeroSection";
+import DataTrustSection from "@/components/DataTrustSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
 import MemoriesSection from "@/components/MemoriesSection";
@@ -118,6 +119,7 @@ const Index = ({ lang }: { lang?: LocalizedLang } = {}) => {
         </section>
         {/* Navbar removed from landing */}
         <HeroSection />
+        <DataTrustSection />
         <FeaturesSection />
         <FunctionsShowcase />
         <MemoriesSection />

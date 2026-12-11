@@ -1,4 +1,8 @@
 # Roadmap Capacitor
+- [x] Privacy: promesse sanitarie/end-to-end bonificate nei testi pubblici e statici; distinte cifratura locale, contenuti leggibili dal server e servizi esterni.
+- [x] Privacy: aggiunti «Dove vivono i tuoi dati?» e tabella condivisa dei fornitori, incluse prove Modal/Fish Audio, senza promesse di residenza UE o conservazione non verificate.
+- [x] Privacy: homepage, informative condivise e consenso verificati su computer/telefono in IT/EN nella versione pubblicabile; testi statici e compilazione verificati. In anteprima persiste un errore della scena 3D preesistente, non riprodotto nella versione pubblicabile.
+- [x] Privacy: vecchi ingressi sanitari disattivati senza cancellare dati; collegamento autenticato verificato dopo la schermata iniziale. Test del blocco e consenso superati (3).
 - [x] Monitoraggio Telfy: corretto l’annullamento di «Richiamami» dopo la seconda chiamata persa ad app chiusa; correzione verificata su Lovable Cloud e 34 test superati, inclusi annullamenti e assenza di duplicati. Ricezione reale sul telefono ancora da confermare nella prova già prevista.
 - [x] Collegare la prova Modal a Telfy personale/admin con campione privato, quote e ripiego dispositivo; sintesi autenticata reale riuscita, 8,2 secondi di audio decodificato.
 - [x] Contatore Modal nelle statistiche admin: 45 test superati, conteggio reale verificato (1 sintesi, 64 caratteri), accesso non admin respinto e aspetto verificato con dati simulati.

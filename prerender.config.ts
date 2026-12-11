@@ -41,6 +41,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       "Gemello AGI conserva ricordi, voce, preferenze e contenuti personali in un gemello digitale accessibile dal tuo account.",
       "La piattaforma unisce memoria AI, agenda, gestione del tempo, backup crittografati, eredi digitali e sincronizzazione tra web app, desktop e app native.",
       "Puoi iniziare gratis, esplorare le funzioni pubbliche e poi scegliere il piano cloud più adatto al tuo archivio personale.",
+      "Dove vivono i tuoi dati? L’account usa Lovable Cloud; AI, voce e notifiche possono coinvolgere fornitori esterni. I backup .gdtwin sono cifrati sul dispositivo, mentre ricordi, chat e foto ordinari restano leggibili dal server per erogare il servizio.",
     ],
   },
   {
@@ -77,7 +78,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     h1: "Privacy Policy ed EULA di Gemello AGI",
     body: [
       "L'informativa descrive quali dati raccogliamo (account, memorie, contenuti multimediali, campioni vocali) e le finalità del trattamento secondo il GDPR.",
-      "I contenuti sensibili sono cifrati AES-256-GCM e protetti da Row-Level Security; le password non lasciano mai il dispositivo.",
+      "I backup .gdtwin e i documenti cifrati sul dispositivo usano AES-256-GCM; i contenuti ordinari non sono tutti end-to-end. La tabella fornitori descrive dati, finalità e limiti di conservazione. Le precedenti schermate sanitarie sono disattivate senza cancellare i dati esistenti.",
       "L'EULA definisce la licenza d'uso personale e non trasferibile dell'applicazione, i limiti di responsabilità, gli abbonamenti e la cancellazione dell'account con eliminazione completa dei dati.",
       "Puoi esercitare in qualsiasi momento i diritti di accesso, rettifica, portabilità e cancellazione scrivendo a info@eternytwin.com.",
     ],
@@ -172,8 +173,8 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     h1: "Eliminazione dell'account Gemello AGI",
     body: [
       "Puoi eliminare l'account direttamente dall'app: la cancellazione rimuove in modo definitivo memorie, media, campioni vocali e preferenze.",
-      "In alternativa invia la richiesta a info@eternytwin.com indicando l'email dell'account: la cancellazione avviene entro 30 giorni.",
-      "L'eliminazione è irreversibile e non dà diritto a rimborsi per gli abbonamenti già attivi.",
+      "Per assistenza usa il modulo di contatto integrato; non inserire referti o dati clinici. Le precedenti schermate sanitarie sono disattivate senza cancellare i dati già presenti.",
+      "L’eliminazione è irreversibile e non dà diritto a rimborsi totali o parziali per gli abbonamenti già attivi, fatti salvi i diritti inderogabili previsti dalla legge.",
     ],
   },
   {

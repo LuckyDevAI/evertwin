@@ -365,8 +365,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Metriche Vitali',
     'health.metrics.desc': 'Pressione, glicemia, peso e altro.',
     'health.encryption': 'Crittografia',
-    'health.encryption.desc': 'Protezione AES-256 end-to-end.',
-    'health.encrypted': 'Dati protetti con crittografia end-to-end',
+    'health.encryption.desc': 'Cifratura AES-256 sul dispositivo con passphrase.',
+    'health.encrypted': 'Dati cifrati sul dispositivo con passphrase',
     
     // Work Section
     'work.title': 'Sicurezza Lavoro',
@@ -899,8 +899,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -1212,8 +1212,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Métricas Vitales',
     'health.metrics.desc': 'Presión arterial, glucosa, peso y más.',
     'health.encryption': 'Encriptación',
-    'health.encryption.desc': 'Protección AES-256 de extremo a extremo.',
-    'health.encrypted': 'Datos protegidos con encriptación de extremo a extremo',
+    'health.encryption.desc': 'Cifrado AES-256 en el dispositivo con frase de contraseña.',
+    'health.encrypted': 'Datos cifrados en el dispositivo con frase de contraseña',
     
     // Work Section
     'work.title': 'Seguridad Laboral',
@@ -1629,8 +1629,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Métriques Vitales',
     'health.metrics.desc': 'Tension artérielle, glycémie, poids et plus.',
     'health.encryption': 'Chiffrement',
-    'health.encryption.desc': 'Protection AES-256 de bout en bout.',
-    'health.encrypted': 'Données protégées par chiffrement de bout en bout',
+    'health.encryption.desc': 'Chiffrement AES-256 sur l’appareil avec phrase secrète.',
+    'health.encrypted': 'Données chiffrées sur l’appareil avec phrase secrète',
     
     // Work Section
     'work.title': 'Sécurité au Travail',
@@ -2046,8 +2046,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vitalmetriken',
     'health.metrics.desc': 'Blutdruck, Blutzucker, Gewicht und mehr.',
     'health.encryption': 'Verschlüsselung',
-    'health.encryption.desc': 'Ende-zu-Ende AES-256-Schutz.',
-    'health.encrypted': 'Daten mit Ende-zu-Ende-Verschlüsselung geschützt',
+    'health.encryption.desc': 'AES-256-Verschlüsselung auf dem Gerät mit Passphrase.',
+    'health.encrypted': 'Daten auf dem Gerät mit Passphrase verschlüsselt',
     
     // Work Section
     'work.title': 'Arbeitssicherheit',
@@ -2577,8 +2577,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -3004,8 +3004,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -3431,8 +3431,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -3858,8 +3858,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -4285,8 +4285,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -4712,8 +4712,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',
@@ -5139,8 +5139,8 @@ export const translations: Record<string, Record<string, string>> = {
     'health.metrics': 'Vital Metrics',
     'health.metrics.desc': 'Blood pressure, glucose, weight and more.',
     'health.encryption': 'Encryption',
-    'health.encryption.desc': 'End-to-end AES-256 protection.',
-    'health.encrypted': 'Data protected with end-to-end encryption',
+    'health.encryption.desc': 'On-device AES-256 encryption with a passphrase.',
+    'health.encrypted': 'Data encrypted on the device with a passphrase',
     
     // Work Section
     'work.title': 'Workplace Safety',

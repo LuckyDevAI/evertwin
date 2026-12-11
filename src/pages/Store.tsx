@@ -33,7 +33,7 @@ function useCountdown(target: Date) {
 
 const features = [
   { icon: Brain, label: "20+ Funzioni AI", desc: "Voce del gemello, clonazione voce, gemello digitale conversazionale" },
-  { icon: Shield, label: "Privacy Assoluta", desc: "Crittografia AES-256 end-to-end per tutti i tuoi dati" },
+  { icon: Shield, label: "Protezione dei dati", desc: "HTTPS/TLS per le comunicazioni cloud; backup .gdtwin cifrati con AES-256-GCM. Non tutti i contenuti sono end-to-end." },
   { icon: Infinity, label: "Eredità Eterna", desc: "I tuoi ricordi, la tua voce, preservati per le generazioni future" },
   
 ];

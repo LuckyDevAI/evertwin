@@ -278,7 +278,6 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
                     { id: "games" as const, icon: Gamepad2, label: "Giochi" },
                     { id: "cuckoo" as const, icon: Bird, label: "Cucù" },
                     { id: "faq" as const, icon: HelpCircle, label: "F.A.Q." },
-                    { id: "health" as const, icon: Heart, label: t('tab.health') },
                     { id: "heirs" as const, icon: Shield, label: t('tab.heirs') },
                     { id: "language" as const, icon: Globe, label: t('tab.language') || "Lingua" },
                     { id: "music" as const, icon: Music, label: "Musica" },

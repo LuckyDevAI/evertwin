@@ -65,7 +65,7 @@ const DataDeletionPage = () => {
             <ul className="space-y-2 list-disc list-inside">
               <li>Profilo, foto, impostazioni e preferenze</li>
               <li>Ricordi, storie, chat, promemoria e contenuti</li>
-              <li>Dati sanitari, sport, lavoro e abitudini</li>
+              <li>Attività motoria, sport, lavoro e abitudini personali</li>
               <li>Carte fedeltà, social, meteo e altre funzioni</li>
               <li>File e backup caricati nello storage</li>
             </ul>
@@ -73,7 +73,7 @@ const DataDeletionPage = () => {
               L'eliminazione è irreversibile. I dati non potranno essere recuperati.
             </p>
             <p className="text-sm">
-              Gli abbonamenti attivi non vengono rimborsati automaticamente; contatta il supporto per eventuali richieste di rimborso.
+              La cancellazione volontaria dell’account non dà diritto a un rimborso totale o parziale dell’abbonamento in corso, fatti salvi i diritti inderogabili previsti dalla legge.
             </p>
           </CardContent>
         </Card>
@@ -100,7 +100,7 @@ const DataDeletionPage = () => {
               ) : (
                 <div className="w-full max-w-md space-y-3">
                   <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-center text-sm text-destructive font-semibold">
-                    Sei sicuro? Questa azione è irreversibile.
+                    Sei sicuro? Questa azione è irreversibile e non dà diritto a un rimborso dell’abbonamento, fatti salvi i diritti inderogabili previsti dalla legge.
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Button variant="outline" onClick={() => setConfirming(false)} className="w-full">
@@ -130,7 +130,7 @@ const DataDeletionPage = () => {
         </div>
 
         <div className="mt-10 text-center text-sm text-muted-foreground">
-          Hai bisogno di aiuto? Scrivi a <a href="mailto:support@mailcripty.com" className="text-primary hover:underline">support@mailcripty.com</a>
+          Hai bisogno di aiuto? Usa il <a href="/contact" className="text-primary hover:underline">modulo di contatto</a>.
         </div>
       </main>
       <Footer />
