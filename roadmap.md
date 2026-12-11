@@ -1,4 +1,5 @@
 # Roadmap Capacitor
+- [x] Monitoraggio Telfy: corretto l’annullamento di «Richiamami» dopo la seconda chiamata persa ad app chiusa; correzione verificata su Lovable Cloud e 34 test superati, inclusi annullamenti e assenza di duplicati. Ricezione reale sul telefono ancora da confermare nella prova già prevista.
 - [x] Collegare la prova Modal a Telfy personale/admin con campione privato, quote e ripiego dispositivo; sintesi autenticata reale riuscita, 8,2 secondi di audio decodificato.
 - [x] Contatore Modal nelle statistiche admin: 45 test superati, conteggio reale verificato (1 sintesi, 64 caratteri), accesso non admin respinto e aspetto verificato con dati simulati.
 - [ ] Modal: ascolto in una chiamata Telfy sul telefono di Luca e apertura statistiche con account admin; richiede dispositivo e accesso admin (anteprima autenticata nell’account vocale non admin).
