@@ -1,0 +1,1 @@
+ALTER TABLE public.voice_samples ADD COLUMN IF NOT EXISTS fish_voice_id text;

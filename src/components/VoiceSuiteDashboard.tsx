@@ -4,7 +4,7 @@ import Transcriber from '@/components/Transcriber';
 import TTSPlayer from '@/components/TTSPlayer';
 import VoiceClonePanel from '@/components/VoiceClonePanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mic, Volume2, AudioLines, Upload, SlidersHorizontal, Copy, Sparkles } from 'lucide-react';
+import { Mic, Volume2, AudioLines, SlidersHorizontal, Copy, Sparkles } from 'lucide-react';
 
 const STTAgent = lazy(() => import('@/components/STTAgent'));
 const VoiceSamplesUploader = lazy(() => import('@/components/VoiceSamplesUploader'));
@@ -37,7 +37,7 @@ const VoiceSuiteDashboard = () => {
       <div className="text-center space-y-1">
         <h2 className="text-lg font-display font-bold">🎙️ VoiceSuite</h2>
         <p className="text-xs text-muted-foreground">
-          STT · TTS · Studio · Agent · Campioni Vocali
+          STT · TTS · Studio · Agent · Addestra con la tua voce
         </p>
       </div>
 
@@ -61,8 +61,8 @@ const VoiceSuiteDashboard = () => {
             Agent
           </TabsTrigger>
           <TabsTrigger value="samples" className="gap-1 text-xs">
-            <Upload className="h-3 w-3" />
-            Voce
+            <Mic className="h-3 w-3" />
+            Addestra
           </TabsTrigger>
         </TabsList>
 

@@ -65,6 +65,7 @@ serve(async (req) => {
     formData.append("name", `Digital Twin Voice - ${user.id.substring(0, 8)}`);
     formData.append("description", "Voice clone for Digital Twin memorial");
 
+    const audioFiles: { blob: Blob; name: string }[] = [];
     for (let i = 0; i < samples.length; i++) {
       const sample = samples[i];
       
@@ -83,6 +84,7 @@ serve(async (req) => {
       const audioBlob = await audioResponse.blob();
 
       formData.append("files", audioBlob, sample.file_name);
+      audioFiles.push({ blob: audioBlob, name: sample.file_name });
     }
 
     // Call ElevenLabs voice cloning API
@@ -96,33 +98,42 @@ serve(async (req) => {
 
     await logElevenLabsUsage({ userId: user.id, functionName: "clone-voice", kind: "clone", success: cloneResponse.ok });
 
-    if (!cloneResponse.ok) {
-      const errorText = await cloneResponse.text();
-      console.error("ElevenLabs error:", errorText);
-      
-      // Update samples to error status
-      await supabase
-        .from("voice_samples")
-        .update({ status: "error" })
-        .in("id", sampleIds);
-      
-      throw new Error(`Voice cloning failed: ${cloneResponse.status}`);
+    let voiceId: string | null = null;
+    if (cloneResponse.ok) {
+      voiceId = (await cloneResponse.json()).voice_id ?? null;
+    } else {
+      console.error("ElevenLabs clone failed:", cloneResponse.status);
+      await cloneResponse.body?.cancel();
     }
 
-    const cloneResult = await cloneResponse.json();
-    const voiceId = cloneResult.voice_id;
+    // Fish Audio: private voice from the same recordings (trial reserved to admins).
+    let fishVoiceId: string | null = null;
+    const FISH_AUDIO_API_KEY = Deno.env.get("FISH_AUDIO_API_KEY");
+    if (FISH_AUDIO_API_KEY && audioFiles.length) {
+      const { data: adminRow } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+      if (adminRow) {
+        try {
+          const fish = new FormData();
+          fish.append("type", "tts");
+          fish.append("title", `Gemello ${user.id.substring(0, 8)}`);
+          fish.append("train_mode", "fast");
+          fish.append("visibility", "private");
+          for (const f of audioFiles) fish.append("voices", f.blob, f.name);
+          const fRes = await fetch("https://api.fish.audio/model", { method: "POST", headers: { Authorization: `Bearer ${FISH_AUDIO_API_KEY}` }, body: fish });
+          if (fRes.ok) fishVoiceId = (await fRes.json())._id ?? null;
+          else { console.error("Fish Audio model failed:", fRes.status); await fRes.body?.cancel(); }
+        } catch (e) { console.error("Fish Audio model error:", e instanceof Error ? e.message : "unknown"); }
+      }
+    }
 
-    // Update samples with voice ID and ready status
+    // Samples become the reference for Modal even when a cloud clone fails.
     await supabase
       .from("voice_samples")
-      .update({ 
-        status: "ready",
-        elevenlabs_voice_id: voiceId 
-      })
+      .update({ status: "ready", elevenlabs_voice_id: voiceId, fish_voice_id: fishVoiceId })
       .in("id", sampleIds);
 
     // Also store voice ID in user's profile for later use
-    await supabase
+    if (voiceId) await supabase
       .from("profiles")
       .update({ voice_id: voiceId })
       .eq("user_id", user.id);
@@ -131,7 +142,9 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         voiceId,
-        message: "Voice cloned successfully" 
+        fishVoiceId,
+        engines: { elevenlabs: Boolean(voiceId), modal: true, fish: Boolean(fishVoiceId) },
+        message: "Voice training saved" 
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },

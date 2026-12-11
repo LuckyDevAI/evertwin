@@ -92,7 +92,7 @@ const VoiceSamplesUploader = () => {
   const [cloning, setCloning] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [audioElements, setAudioElements] = useState<Map<string, HTMLAudioElement>>(new Map());
-  const [scriptOpen, setScriptOpen] = useState(false);
+  const [scriptOpen, setScriptOpen] = useState(true);
   const [selectedScriptId, setSelectedScriptId] = useState(READING_SCRIPTS[0].id);
 
   // Recording state
@@ -264,7 +264,9 @@ const VoiceSamplesUploader = () => {
 
       if (response.error) throw response.error;
 
-      toast.success("Voce clonata con successo!");
+      const engines = response.data?.engines ?? {};
+      const ready = [engines.elevenlabs && "ElevenLabs", engines.modal && "Modal", engines.fish && "Fish Audio"].filter(Boolean).join(", ");
+      toast.success(`Voce addestrata: ${ready || "Modal"}`);
       await loadSamples();
     } catch (error: any) {
       console.error("Clone error:", error);
@@ -402,9 +404,9 @@ const VoiceSamplesUploader = () => {
         <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center">
           <Mic className="h-8 w-8 text-white" />
         </div>
-        <h3 className="font-display text-xl font-bold">Campioni Vocali</h3>
+        <h3 className="font-display text-xl font-bold">Addestra con la tua voce</h3>
         <p className="text-sm text-muted-foreground">
-          Carica registrazioni della tua voce per creare un clone vocale
+          Leggi ad alta voce uno dei due testi e registra: la stessa voce serve a ElevenLabs, Modal e Fish Audio
         </p>
       </div>
 
@@ -646,12 +648,12 @@ const VoiceSamplesUploader = () => {
           {cloning ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              Clonazione in corso...
+              Addestramento in corso...
             </>
           ) : (
             <>
               <Mic className="h-4 w-4 mr-2" />
-              Crea Clone Vocale
+              Addestra voce per il Gemello
             </>
           )}
         </Button>

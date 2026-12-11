@@ -100,7 +100,8 @@ serve(async (req) => {
     if (context === 'telfy' && FISH_AUDIO_API_KEY) {
       const { data: adminRow } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
       if (adminRow) {
-        const fishVoice = Deno.env.get('FISH_AUDIO_VOICE_ID') || '2200b51039864c1eab22bde6abd38f43';
+        const { data: ownFish } = await supabase.from('voice_samples').select('fish_voice_id').eq('user_id', user.id).not('fish_voice_id', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
+        const fishVoice = ownFish?.fish_voice_id || Deno.env.get('FISH_AUDIO_VOICE_ID') || '2200b51039864c1eab22bde6abd38f43';
         const fishModel = Deno.env.get('FISH_AUDIO_MODEL') || 's2.1-pro-free';
         const { data: quota, error: quotaError } = await supabase.rpc('reserve_tts_usage', {
           _user_id: user.id, _provider: 'fish', _chars: text.length, _user_daily_cap: 20000, _monthly_cap: 300000,

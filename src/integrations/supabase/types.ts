@@ -3153,6 +3153,7 @@ export type Database = {
           file_name: string
           file_path: string
           file_type: string
+          fish_voice_id: string | null
           id: string
           is_deleted: boolean
           status: string
@@ -3168,6 +3169,7 @@ export type Database = {
           file_name: string
           file_path: string
           file_type: string
+          fish_voice_id?: string | null
           id?: string
           is_deleted?: boolean
           status?: string
@@ -3182,6 +3184,7 @@ export type Database = {
           file_name?: string
           file_path?: string
           file_type?: string
+          fish_voice_id?: string | null
           id?: string
           is_deleted?: boolean
           status?: string
