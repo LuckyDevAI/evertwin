@@ -14,10 +14,10 @@ import { Loader2, Crown, AlertTriangle, Search, ArrowLeft, Users, Clock, CheckCi
 import { useNavigate } from "react-router-dom";
 import { format, differenceInDays, isPast } from "date-fns";
 import { it, enUS, es, fr, de } from "date-fns/locale";
+import { subscriptionPlanLabel } from "@/lib/subscriptionRules";
 
 const PLANS = [
   { value: "free", label: "PIANO GRATUITO", storage: 1, price: 0 },
-  { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
   { value: "oro", label: "ORO", storage: 15, price: 20 },
   { value: "platino", label: "PLATINO", storage: 30, price: 30 },
   { value: "palladio", label: "PALLADIO", storage: 70, price: 50 },
@@ -109,11 +109,11 @@ const SubscriptionsDashboard = () => {
 
   const handleEdit = (row: SubRow) => {
     setEditRow(row);
-    setEditPlan(row.plan || "free");
+    setEditPlan(PLANS.some(p => p.value === row.plan) ? row.plan! : "");
   };
 
   const handleSave = async () => {
-    if (!editRow) return;
+    if (!editRow || !editPlan) return;
     setSaving(true);
     const planInfo = PLANS.find(p => p.value === editPlan) || PLANS[0];
 
@@ -275,7 +275,7 @@ const SubscriptionsDashboard = () => {
                           {row.plan ? (() => {
                             const isExpired = row.expires_at && new Date(row.expires_at) < new Date();
                             const isFrozen = row.plan === "free" && isExpired;
-                            const planLabel = isFrozen ? "FROZEN" : (PLANS.find(p => p.value === row.plan)?.label || row.plan);
+                            const planLabel = isFrozen ? "FROZEN" : (PLANS.find(p => p.value === row.plan)?.label || subscriptionPlanLabel(row.plan));
                             return (
                               <Badge variant={isFrozen ? "destructive" : "outline"} className="uppercase text-xs">
                                 {planLabel}
@@ -361,7 +361,7 @@ const SubscriptionsDashboard = () => {
 
                 <div>
                   <Label className="text-sm text-muted-foreground">{t('admsub.currentPlan')}</Label>
-                  <p className="font-medium uppercase">{editRow.plan || "—"}</p>
+                  <p className="font-medium uppercase">{subscriptionPlanLabel(editRow.plan)}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -387,7 +387,7 @@ const SubscriptionsDashboard = () => {
             )}
             <DialogFooter>
               <Button variant="ghost" onClick={() => setEditRow(null)}>{t('admsub.cancel')}</Button>
-              <Button onClick={handleSave} disabled={saving}>
+              <Button onClick={handleSave} disabled={saving || !editPlan}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
                 {t('admsub.save')}
               </Button>

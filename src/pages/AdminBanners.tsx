@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Loader2, Package } from "lucide-react";
 import { toast } from "sonner";
 import SEOHead from "@/components/SEOHead";
+import { currentPromoArchive } from "@/lib/promoArchive";
 
 const LANGUAGES: { code: string; label: string; flag: string }[] = [
   { code: "it", label: "Italiano", flag: "🇮🇹" },
@@ -29,7 +30,9 @@ async function downloadFile(path: string, filename: string) {
   if (error || !data?.signedUrl) throw error ?? new Error("URL non disponibile");
   // Fetch as blob to force download (avoid opening in tab)
   const res = await fetch(data.signedUrl);
-  const blob = await res.blob();
+  if (!res.ok) throw new Error("Download non disponibile");
+  const bytes = currentPromoArchive(new Uint8Array(await res.arrayBuffer()));
+  const blob = new Blob([bytes as BlobPart], { type: "application/zip" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -37,7 +40,7 @@ async function downloadFile(path: string, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 const AdminBanners = () => {
@@ -62,8 +65,8 @@ const AdminBanners = () => {
         <header className="space-y-2">
           <h1 className="text-3xl font-bold">Banner Promozionali</h1>
           <p className="text-muted-foreground text-sm">
-            Scarica tutti i banner (7 piani × 1024×1024 + 1 banner wide 2256×1179) per ogni lingua in un solo clic.
-            Ogni ZIP contiene <code>silver/gold/platinum/palladium/uranium/plutonium/einsteinium.png</code> + <code>wide-2256x1179.png</code>.
+            Scarica i banner dei 6 piani attuali per ogni lingua in un solo clic.
+            Ogni ZIP contiene i banner Oro, Platino, Palladio, Uranio, Plutonio ed Einstenio LifeTime. Le grafiche dei piani ritirati e i vecchi riepiloghi sono esclusi.
           </p>
         </header>
 
@@ -78,7 +81,7 @@ const AdminBanners = () => {
             <div>
               <p className="font-semibold">Tutti i banner, tutte le lingue</p>
               <p className="text-xs text-muted-foreground">
-                13 lingue × (7 banner 1024×1024 + 1 banner 2256×1179) — ~18 MB
+                13 lingue × 6 banner dei piani attuali
               </p>
             </div>
             <Button

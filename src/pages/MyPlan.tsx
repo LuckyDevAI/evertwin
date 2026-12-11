@@ -1,7 +1,7 @@
 import SEOHead from "@/components/SEOHead";
 import SubscriptionManager from "@/components/SubscriptionManager";
 import SubscriptionTrialTerms from "@/components/SubscriptionTrialTerms";
-import { isFreeAccess } from "@/lib/subscriptionRules";
+import { isFreeAccess, subscriptionPlanLabel } from "@/lib/subscriptionRules";
 import AppFooter from "@/components/AppFooter";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -138,7 +138,7 @@ const Plans = () => {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Piano</span>
                 <Badge variant="outline" className="uppercase font-bold">
-                  {sub.plan}
+                  {subscriptionPlanLabel(sub.plan)}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">

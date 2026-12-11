@@ -7,3 +7,4 @@
 - Mirror the 24-hour device alert plan into Capacitor LocalNotifications (per-group stable ids, max 60 pending for iOS's 64 cap, Telfy-owned categories excluded); the OS clock rings with the app closed without a resident process.
 - Permission monitoring is read-only (query/checkPermissions, never request) on start, resume, permission change and every 60s while visible, saving device_permissions_status only on change; prompts stay contextual per App Store/Play rules.
 - Subscription admin dates preserve unchanged UTC instants; payment dates come only from documented production store transactions, never activation or admin edits. The server stamps admin actions and leaves historical provenance unknown.
+- Keep retired plan ids only for historical entitlement validation; presentation uses a legacy label and promo exports filter retired creatives and obsolete collages so hidden products cannot be redistributed.

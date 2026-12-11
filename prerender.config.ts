@@ -86,7 +86,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: "/plans",
     title: "Piani e prezzi | Gemello AGI",
     description:
-      "Piani di Gemello AGI: accesso gratuito, abbonamenti annuali Argento, Oro, Platino, Palladio, Uranio, Plutonio e licenza lifetime Einstenio.",
+      "Piani di Gemello AGI: accesso gratuito, abbonamenti annuali Oro, Platino, Palladio, Uranio, Plutonio e licenza LifeTime Einstenio.",
     h1: "Piani e prezzi di Gemello AGI",
     body: [
       "Il piano gratuito consente di provare le funzioni principali: memorie, chat con il gemello, promemoria e strumenti quotidiani.",

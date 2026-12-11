@@ -85,3 +85,7 @@
 - [x] Mostrare inizio, pagamento verificato e azione admin; estendere modifica date
 - [x] Verificare autorizzazioni, aggiornamenti acquisto e schermata con dati di prova: 29 test superati, riepilogo admin reale e salvataggio simulato su computer/telefono; convalida acquisti aggiornata e distribuita
 - [ ] Confermare i metadati con un nuovo acquisto/rinnovo Apple o Google reale (richiede store e dispositivo; nessun pagamento eseguito nei controlli)
+
+## Rimozione Argento ovunque
+- [x] Rimuovere Argento da cataloghi admin, impostazioni, diciture pubbliche e download promozionali, conservando compatibilità storica
+- [x] Verificare schermate, download e acquisti precedenti: 20 test superati, offerte pubbliche verificate, catalogo admin e download verificati con dati simulati; nessun privilegio né acquisto reale modificato

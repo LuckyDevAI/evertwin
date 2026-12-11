@@ -26,6 +26,7 @@ import AdminOneSignalPush from "@/components/AdminOneSignalPush";
 import AdminElevenLabsUsage from "@/components/AdminElevenLabsUsage";
 import AdminModalUsage from "@/components/AdminModalUsage";
 import { subscriptionSourceLabel, subscriptionDateInput, subscriptionDateValue } from "@/lib/subscriptionAdminDates";
+import { subscriptionPlanLabel } from "@/lib/subscriptionRules";
 
 
 interface UserProfile {
@@ -48,7 +49,6 @@ interface UserRoleRow {
 const PLANS = [
   { value: "frozen", label: "FROZEN", storage: 0, price: 0 },
   { value: "free", label: "PIANO GRATUITO", storage: 1, price: 0 },
-  { value: "argento", label: "ARGENTO", storage: 5, price: 10 },
   { value: "oro", label: "ORO", storage: 15, price: 20 },
   { value: "platino", label: "PLATINO", storage: 30, price: 30 },
   { value: "palladio", label: "PALLADIO", storage: 70, price: 50 },
@@ -481,7 +481,7 @@ const AdminDashboard = () => {
                                     if (!sub?.plan) return <span className="text-xs text-muted-foreground">—</span>;
                                     const isExpired = sub.expires_at && new Date(sub.expires_at) < new Date();
                                     const isFrozen = sub.plan === "free" && isExpired;
-                                    const planLabel = isFrozen ? "FROZEN" : (PLANS.find(pl => pl.value === sub.plan)?.label || sub.plan.toUpperCase());
+                                    const planLabel = isFrozen ? "FROZEN" : (PLANS.find(pl => pl.value === sub.plan)?.label || subscriptionPlanLabel(sub.plan).toUpperCase());
                                     return (
                                       <div>
                                         <Badge variant={isFrozen ? "destructive" : "outline"} className="uppercase text-[10px]">{planLabel}</Badge>
@@ -633,7 +633,7 @@ const AdminDashboard = () => {
                           </TableCell>
                           <TableCell>
                             {(() => {
-                              const planName = (sub.plan || "free").toUpperCase();
+                              const planName = subscriptionPlanLabel(sub.plan).toUpperCase();
                               const isExpired = sub.expires_at && new Date(sub.expires_at) < new Date();
                               const isFrozen = sub.plan === "frozen";
                               return (
@@ -668,12 +668,12 @@ const AdminDashboard = () => {
                           </TableCell>
                           <TableCell>
                             <Select
-                              value={sub.plan || "free"}
+                              value={PLANS.some(p => p.value === sub.plan) ? sub.plan : undefined}
                               onValueChange={(value) => assignPlan(sub.user_id, value)}
                               disabled={assigningPlan === sub.user_id}
                             >
                               <SelectTrigger className="w-36 h-8 text-xs">
-                                <SelectValue />
+                                <SelectValue placeholder="Scegli piano" />
                               </SelectTrigger>
                               <SelectContent className="bg-popover z-50">
                                 {PLANS.map((p) => (
@@ -860,7 +860,7 @@ const AdminDashboard = () => {
                 </div>
                 <div>
                   <Label className="text-sm text-muted-foreground">Piano attuale</Label>
-                  <p className="font-medium uppercase">{editExpirySub.plan || "—"}</p>
+                  <p className="font-medium uppercase">{subscriptionPlanLabel(editExpirySub.plan)}</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="subscription-start">Inizio attivazione</Label>
