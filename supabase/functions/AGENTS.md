@@ -4,3 +4,4 @@
 - Expose Modal aggregate counters only through the server-authorized admin_modal_usage RPC; use UTC calendar periods and never infer billing from character counts.
 
 - Telfy uses five rings, one automatic ten-minute retry and an idempotent final callback push; keep frontend and SQL expiry aligned, preserve original event metadata and allow explicit manual snoozes. Callback metadata updates must not invalidate their own queued notification.
+- clone-voice feeds ElevenLabs, Modal and admin-only Fish Audio from the same samples; a cloud clone failure still marks samples ready so Modal keeps a reference.
