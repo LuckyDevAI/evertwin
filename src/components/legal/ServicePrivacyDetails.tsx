@@ -1,10 +1,12 @@
 import { useLanguage } from '@/hooks/useLanguage';
 import ProviderPrivacyTable from './ProviderPrivacyTable';
+import SecuritySummary from './SecuritySummary';
 
 export default function ServicePrivacyDetails() {
   const { currentLanguage } = useLanguage();
   const it = currentLanguage === 'it';
   return <div className="space-y-4 text-muted-foreground leading-relaxed">
+    <SecuritySummary />
     <ProviderPrivacyTable />
     <h3 className="text-lg font-medium text-foreground">{it ? 'Dati nelle funzioni AI e vocali' : 'Data in AI and voice features'}</h3>
     <p>{it ? 'Le funzioni AI cloud inviano la richiesta, le trascrizioni e il contesto personale utilizzato dalla funzione tramite Lovable ai fornitori del modello selezionato, tra cui Google, MiniMax e OpenAI. In Chat con il Gemello il contesto può includere dati del profilo, pensieri memorizzati, ricordi, promemoria e altre informazioni dell’account usate per personalizzare la risposta. Le funzioni eseguite interamente sul dispositivo non inviano il testo a un modello cloud.' : 'Cloud AI features send requests, transcripts and the personal context used by the feature through Lovable to the selected model provider, including Google, MiniMax and OpenAI. In digital twin chat, context may include profile details, saved thoughts, memories, reminders and other account information used to personalize responses. Features running entirely on your device do not send text to a cloud model.'}</p>

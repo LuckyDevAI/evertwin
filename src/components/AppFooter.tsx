@@ -13,6 +13,7 @@ const AppFooter = () => {
         <div className="flex flex-wrap justify-center gap-3">
           <a href={lang ? localizedPath(lang) : "/"} className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">{t("footer.home")}</a>
           <a href={lang ? localizedPath(lang, "/faq") : "/faq"} className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">F.A.Q.</a>
+          <a href="/privacy-eula#security" className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">🔒 {t("footer.security")}</a>
           <a href="/sitemap" className="px-4 py-1.5 rounded-full border-2 border-primary bg-secondary/50 hover:text-foreground transition-colors">{t("footer.sitemap")}</a>
           <ShareMenu compact variant="pill" />
 
