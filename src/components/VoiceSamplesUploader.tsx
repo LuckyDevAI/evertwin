@@ -268,6 +268,7 @@ const VoiceSamplesUploader = () => {
       const engines = response.data?.engines ?? {};
       const ready = [engines.elevenlabs && "ElevenLabs", engines.modal && "Modal", engines.fish && "Fish Audio"].filter(Boolean).join(", ");
       toast.success(`Voce addestrata: ${ready || "Modal"}`);
+      if (!engines.elevenlabs) toast.warning("ElevenLabs non ha accettato la nuova registrazione: resta attiva la voce clonata precedente, se presente.");
       await loadSamples();
     } catch (error: any) {
       console.error("Clone error:", error);

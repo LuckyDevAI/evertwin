@@ -129,7 +129,7 @@ serve(async (req) => {
     // Samples become the reference for Modal even when a cloud clone fails.
     await supabase
       .from("voice_samples")
-      .update({ status: "ready", elevenlabs_voice_id: voiceId, fish_voice_id: fishVoiceId })
+      .update({ status: "ready", ...(voiceId ? { elevenlabs_voice_id: voiceId } : {}), ...(fishVoiceId ? { fish_voice_id: fishVoiceId } : {}) })
       .in("id", sampleIds);
 
     // Also store voice ID in user's profile for later use
