@@ -765,7 +765,7 @@ const Home = () => {
   if (isFrozen) {
     return (
       <BiometricAccessProvider key={user.id} userId={user.id}>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-start justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center space-y-4">
             <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
@@ -781,11 +781,12 @@ const Home = () => {
             <FrozenPlans userId={user.id} />
           </Suspense>
 
-          <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleLogout}>
-            <LogOut className="h-4 w-4" />
-            {t('dashboard.logout') || 'Esci'}
+          <Button variant="outline" size="lg" className="w-full gap-2 h-12" onClick={handleLogout}>
+            <LogOut className="h-5 w-5" />
+            Esci dall'account
           </Button>
           <a href="/faq" className="text-center text-xs text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors cursor-pointer block">{t('frozen.contact')}</a>
+          <a href="/delete-account" className="text-center text-xs text-destructive hover:underline underline-offset-2 block pt-4">Elimina il mio account e i dati</a>
         </div>
       </div>
       </BiometricAccessProvider>
