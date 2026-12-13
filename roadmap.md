@@ -98,3 +98,7 @@
 ## Rimozione Argento ovunque
 - [x] Rimuovere Argento da cataloghi admin, impostazioni, diciture pubbliche e download promozionali, conservando compatibilità storica
 - [x] Verificare schermate, download e acquisti precedenti: 20 test superati, offerte pubbliche verificate, catalogo admin e download verificati con dati simulati; nessun privilegio né acquisto reale modificato
+
+## Sicurezza delle dipendenze
+- [x] Gemello AGI: aggiornamenti mirati applicati; avvisi applicativi ridotti da 134 a 29. Restano 25 segnalazioni nella libreria vocale locale Kokoro e 4 negli strumenti PWA per cui non esiste ancora una versione compatibile con la correzione; nessuna versione forzata. 684 test superati, compilazione e pagine Home/Accesso/Esplora verificate.
+- [ ] Altri 27 progetti accessibili: ripetere scansione e correzioni dentro ciascun progetto; gli snapshot disponibili qui sono in sola lettura e le impostazioni GitHub sono separate per repository.
