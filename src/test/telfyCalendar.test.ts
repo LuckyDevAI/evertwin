@@ -69,7 +69,6 @@ describe('Telfy — calendario e orari',()=>{
   });
   it.each(['http://127.0.0.1/a','http://10.0.0.1/a','http://[::1]/a','http://169.254.169.254/a'])('rifiuta destinazioni private %s',url=>expect(()=>safeCalendarUrl(url)).toThrow());
 });
-import { safeCalendarUrl } from '../../supabase/functions/_shared/telfy-calendar-feed';
 describe('Calendario — fornitori ammessi', () => {
   it('rifiuta siti non appartenenti a un fornitore di calendari', () => {
     expect(() => safeCalendarUrl('https://evil.example/feed.ics')).toThrow();
