@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { z } from 'zod';
 import { describe, expect, it, vi } from 'vitest';
-import { useTelfyModal } from '../../supabase/functions/_shared/telfy-modal';
+import { TELFY_MODAL_OWNER_ACCOUNT } from '../../supabase/functions/_shared/telfy-modal';
 import { validReminderSpeech } from '../../supabase/functions/_shared/telfy-speech-text';
 function handler({ admin=true, quota='ok', failed=false }={}) {
   const modal = failed ? vi.fn().mockRejectedValue(new Error('private details')) : vi.fn().mockResolvedValue({ provider:'modal', audioContent:'AAAA' });
@@ -13,7 +13,7 @@ function handler({ admin=true, quota='ok', failed=false }={}) {
   const compiled=ts.transpileModule(source,{ compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None} }).outputText;
   new Function('serve','createClient','Deno','z','corsHeaders','validReminderSpeech','useTelfyModal','telfyModalAudio','ELEVENLABS_TTS_ENABLED',compiled)(
     (fn: typeof callback)=>callback=fn, (_url:string,_key:string,options:unknown)=>options?{rpc:async()=>({data:admin})}:client,
-    {env:{get:()=> 'fixture'}},z,{},validReminderSpeech,useTelfyModal,modal,false);
+    {env:{get:()=> 'fixture'}},z,{},validReminderSpeech,(c,a,u)=>c==='telfy'&&(a||u===TELFY_MODAL_OWNER_ACCOUNT),modal,false);
   const call=(context: string | null='telfy')=>callback(new Request('https://edge.fixture',{method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({text:'Ciao Luca.',...(context ? {context} : {})})}));
   return {call,modal,rpc};
 }

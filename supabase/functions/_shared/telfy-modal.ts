@@ -1,7 +1,7 @@
 import { splitGpuSpeech } from './voice-provider-policy.ts';
 
 // Configuration choice for the owner's trial, never a failure fallback.
-export const TELFY_MODAL_ADMIN_TRIAL = true;
+export const TELFY_MODAL_ADMIN_TRIAL = false;
 export const TELFY_MODAL_OWNER_ACCOUNT = 'b67a76aa-e3fc-4f8d-b116-b83a407f6d94';
 export function useTelfyModal(context: unknown, admin: boolean, userId?: string): boolean {
   return TELFY_MODAL_ADMIN_TRIAL && context === 'telfy' && (admin || userId === TELFY_MODAL_OWNER_ACCOUNT);

@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { telfyModalAudio, useTelfyModal, TELFY_MODAL_OWNER_ACCOUNT } from '../../supabase/functions/_shared/telfy-modal';
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe('Prova Modal Telfy', () => {
-  it('è riservata a Telfy admin, mai chat personale o altri utenti', () => {
-    expect(useTelfyModal('telfy', true)).toBe(true);
+  it('è spenta: Telfy usa Fish Audio per admin e titolare, mai Modal', () => {
+    expect(useTelfyModal('telfy', true)).toBe(false);
     expect(useTelfyModal('telfy', false)).toBe(false);
     expect(useTelfyModal('self', true)).toBe(false);
     expect(useTelfyModal(undefined, true)).toBe(false);
-    expect(useTelfyModal('telfy', false, TELFY_MODAL_OWNER_ACCOUNT)).toBe(true);
+    expect(useTelfyModal('telfy', false, TELFY_MODAL_OWNER_ACCOUNT)).toBe(false);
     expect(useTelfyModal('telfy', false, 'other-account')).toBe(false);
   });
   it('legge tutti i blocchi senza troncare, richiede il campione privato', async () => {
