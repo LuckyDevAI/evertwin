@@ -95,6 +95,15 @@ serve(async (req: Request) => {
   // Destination comes only from the caller's saved settings, never from the request body
   const baseUrl = (await getLmStudioUrl(supabase, user.id)).replace(/\/+$/, "");
 
+  // Server-chosen allowlist: only hosts configured in the LMSTUDIO_ALLOWED_HOSTS secret
+  const allowedHosts = (Deno.env.get("LMSTUDIO_ALLOWED_HOSTS") ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  let hostAllowed = false;
+  try { hostAllowed = allowedHosts.includes(new URL(baseUrl).hostname.toLowerCase()); } catch { hostAllowed = false; }
+  if (!hostAllowed) {
+    return new Response(JSON.stringify({ error: "Server LM Studio non autorizzato dall'amministratore." }), {
+      status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
   if (!isSafeUrl(baseUrl)) {
     return new Response(JSON.stringify({ error: "URL LM Studio non valido. Usa un host pubblico (http/https), non IP privati o loopback." }), {
       status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },

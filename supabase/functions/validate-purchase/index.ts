@@ -283,7 +283,7 @@ async function verifyGoogleSubscription(
     });
 
     const bodyText = await res.text();
-    console.log("Google Play API response:", res.status, bodyText);
+    console.log("Google Play API response:", res.status);
 
     if (!res.ok) {
       return { valid: false, reason: `http_${res.status}` };
@@ -351,7 +351,7 @@ async function verifyAppleTransaction(transactionId: string): Promise<{ valid: b
   try {
     jwtTeam = await createAppleJWT("team");
     jwtInapp = await createAppleJWT("inapp");
-    console.log(`[APPLE] JWT created OK (len=${jwtTeam.length}) for tx=${transactionId}`);
+    console.log(`[APPLE] JWT created OK (len=${jwtTeam.length})`);
   } catch (err: any) {
     console.error(`[APPLE] JWT creation FAILED: ${err?.message || err}`);
     return { valid: false, reason: "jwt_creation_failed", detail: String(err?.message || err) };
@@ -502,7 +502,7 @@ serve(async (req) => {
     }
 
 
-    console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, tx=${transactionId}, restore=${!!restore}`);
+    console.log(`Processing purchase: user=${userId}, product=${productId}, platform=${platform}, restore=${!!restore}`);
 
     // Calculate dates
     const now = new Date();
@@ -593,7 +593,7 @@ serve(async (req) => {
         .eq("id", existingSub.id).eq("user_id", userId);
       if (updateError) throw new Error("Failed to update verified subscription metadata");
       // Idempotent: Apple/StoreKit 2 may resend the same transaction. Treat as success.
-      console.log(`[IAP] Idempotent re-validation: user=${userId}, product=${productId}, tx=${transactionId} — already active, returning success`);
+      console.log(`[IAP] Idempotent re-validation: user=${userId}, product=${productId} — already active, returning success`);
       return new Response(
         JSON.stringify({
           success: true,

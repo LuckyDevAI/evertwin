@@ -74,8 +74,9 @@ serve(async (req) => {
     }
 
     // Di default usa la voce clonata dell'utente, se ne ha una pronta
-    let selectedVoice = voiceId || DEFAULT_VOICE_ID;
-    if (!voiceId) {
+    // Caller-supplied voiceId is ignored: only the default or the caller's own clone are used
+    let selectedVoice = DEFAULT_VOICE_ID;
+    {
       const admin = createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,

@@ -49,8 +49,10 @@ serve(async (req) => {
       });
     }
 
-    const LANG_RE = /^[A-Za-z][A-Za-z\- ()]{1,39}$/;
-    if (typeof targetLang !== "string" || !LANG_RE.test(targetLang) || (sourceLang && (typeof sourceLang !== "string" || !LANG_RE.test(sourceLang)))) {
+    const KNOWN = ["arabic","bengali","bulgarian","chinese","croatian","czech","danish","dutch","english","estonian","finnish","french","german","greek","hebrew","hindi","hungarian","indonesian","irish","italian","japanese","korean","latvian","lithuanian","malay","maltese","norwegian","persian","polish","portuguese","romanian","russian","slovak","slovenian","spanish","swahili","swedish","tagalog","thai","turkish","ukrainian","urdu","vietnamese"];
+    const CODE_RE = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
+    const okLang = (v: unknown) => typeof v === "string" && (CODE_RE.test(v) || KNOWN.includes(v.trim().toLowerCase().split(/[ (]/)[0]) && /^[A-Za-z ()-]{2,40}$/.test(v) && v.trim().split(/\s+/).length <= 3);
+    if (!okLang(targetLang) || (sourceLang && !okLang(sourceLang))) {
       return new Response(JSON.stringify({ error: "invalid language" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

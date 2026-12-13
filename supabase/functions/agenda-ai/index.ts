@@ -1,3 +1,4 @@
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { aiChat } from "../_shared/ai-provider.ts";
@@ -41,6 +42,8 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    if (!(await hasActiveSubscription(user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const body = await req.json();

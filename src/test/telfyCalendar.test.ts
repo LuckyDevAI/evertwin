@@ -60,12 +60,19 @@ describe('Telfy — calendario e orari',()=>{
   it('una sola lettura del feed restituisce eventi lontani ma non li passa alla preparazione Telfy', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(feed(event(':20261024T100000Z'), event(':20261205T100000Z').replace('UID:test', 'UID:far'))));
     vi.stubGlobal('fetch', fetcher);
-    const result = await loadCalendarView({ calendar_url: 'https://calendar.example/feed' }, '', 'Europe/Rome', now, false);
+    const result = await loadCalendarView({ calendar_url: 'https://calendar.google.com/feed' }, '', 'Europe/Rome', now, false);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(result.events.map(row => row.uid)).toEqual(['test', 'far']);
     expect(result.alertEvents.map(row => row.uid)).toEqual(['test']);
     fetcher.mockResolvedValue(new Response(feed(event(':20261205T100000Z'))));
-    expect(await loadTelfyCalendar({ calendar_url: 'https://calendar.example/feed' }, '', 'Europe/Rome', now, false)).toEqual([]);
+    expect(await loadTelfyCalendar({ calendar_url: 'https://calendar.google.com/feed' }, '', 'Europe/Rome', now, false)).toEqual([]);
   });
   it.each(['http://127.0.0.1/a','http://10.0.0.1/a','http://[::1]/a','http://169.254.169.254/a'])('rifiuta destinazioni private %s',url=>expect(()=>safeCalendarUrl(url)).toThrow());
+});
+import { safeCalendarUrl } from '../../supabase/functions/_shared/telfy-calendar-feed';
+describe('Calendario — fornitori ammessi', () => {
+  it('rifiuta siti non appartenenti a un fornitore di calendari', () => {
+    expect(() => safeCalendarUrl('https://evil.example/feed.ics')).toThrow();
+    expect(safeCalendarUrl('webcal://p01-caldav.icloud.com/x.ics').hostname).toBe('p01-caldav.icloud.com');
+  });
 });

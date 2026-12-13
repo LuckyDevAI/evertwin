@@ -237,30 +237,8 @@ AGGIORNAMENTI RECENTI DELL'APP (usa queste informazioni quando l'utente chiede d
           .eq("user_id", userId)
           .maybeSingle();
 
-        if (convo) {
-          const { count } = await supabase
-            .from("faq_conversations")
-            .select("*", { count: "exact", head: true })
-            .ilike("question", `%${convo.question.slice(0, 30)}%`)
-            .eq("was_helpful", true);
-
-          if (count && count >= 3) {
-            const { data: existing } = await supabase
-              .from("faq_entries")
-              .select("id")
-              .ilike("question", `%${convo.question.slice(0, 30)}%`)
-              .limit(1);
-
-            if (!existing?.length) {
-              await supabase.from("faq_entries").insert({
-                question: convo.question,
-                answer: convo.answer,
-                source: "learned",
-                category: category || "generale",
-              });
-            }
-          }
-        }
+        // Helpful answers are no longer auto-published: public FAQ entries are curated by admins only.
+        void convo; void category;
       }
 
       return new Response(JSON.stringify({ success: true }), {

@@ -225,6 +225,9 @@ serve(async (req: Request) => {
         use_speaker_boost = true,
       } = body as Record<string, unknown>;
 
+      const ALLOWED_VOICES = new Set(["JBFqnCBsd6RMkjVDRZzb"]);
+      if (typeof voice_id !== "string" || !ALLOWED_VOICES.has(voice_id)) return json({ error: "Voce non consentita" }, 400);
+      if (typeof format !== "string" || !/^(mp3|pcm|ulaw)_[0-9_]+$/.test(format)) return json({ error: "Formato non valido" }, 400);
       if (typeof text !== "string" || !text.trim()) {
         return json({ error: "Parametro 'text' mancante o vuoto" }, 400);
       }

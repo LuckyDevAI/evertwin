@@ -8,6 +8,8 @@ export function safeCalendarUrl(raw: string) {
     const [a,b] = h.split('.').map(Number);
     if (a === 0 || a === 10 || a === 127 || a >= 224 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168 || a === 100 && b >= 64 && b <= 127) throw new Error('URL calendario non consentito');
   }
+  const allowed = ['calendar.google.com','www.google.com','icloud.com','outlook.office365.com','outlook.office.com','outlook.live.com','calendar.yahoo.com','export.calendar.yahoo.com','fastmail.com','calendar.zoho.com','calendar.zoho.eu', ...(((globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get('CALENDAR_ALLOWED_HOSTS')) ?? '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)];
+  if (!allowed.some(a => h === a || h.endsWith('.' + a))) throw new Error('Fornitore calendario non supportato');
   return url;
 }
 async function decrypt(encoded: string | null | undefined, keyHex: string) {

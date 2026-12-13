@@ -7,3 +7,5 @@
 - clone-voice feeds ElevenLabs, Modal and admin-only Fish Audio from the same samples; a cloud clone failure still marks samples ready so Modal keeps a reference.
 - Paid AI functions gate on the shared server entitlement check (has_active_subscription, admins exempt) and return 402; client freeze screens alone are bypassable.
 - Heir access in functions requires a claimed heir_user_id; claiming requires a used emailed heir code because auto-confirmed emails do not prove mailbox ownership.
+- Outbound fetches to user-saved URLs use server-chosen host allowlists (calendar providers + CALENDAR_ALLOWED_HOSTS, LMSTUDIO_ALLOWED_HOSTS); blocklists alone allow arbitrary destinations.
+- Public FAQ entries are admin-curated; user feedback never auto-publishes.

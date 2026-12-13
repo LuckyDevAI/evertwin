@@ -191,7 +191,7 @@ serve(async (req) => {
         if (typeof key !== "string" || key.includes("..") || key.length > 512 || typeof b64Data !== "string") {
           return new Response(JSON.stringify({ error: "Invalid key" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }
-        if (contentType && !ALLOWED_TYPES.test(String(contentType))) {
+        if (!contentType || !ALLOWED_TYPES.test(String(contentType))) {
           return new Response(JSON.stringify({ error: "File type not allowed" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }
         if (b64Data.length * 0.75 > MAX_BYTES) {
@@ -202,7 +202,7 @@ serve(async (req) => {
         const binaryData = Uint8Array.from(atob(b64Data), (c) => c.charCodeAt(0));
 
         const reqHeaders: Record<string, string> = {
-          "content-type": contentType || "application/octet-stream",
+          "content-type": String(contentType),
         };
 
         const signedHeaders = await signS3Request("PUT", path, "", reqHeaders, binaryData, accessKey, secretKey, endpoint);

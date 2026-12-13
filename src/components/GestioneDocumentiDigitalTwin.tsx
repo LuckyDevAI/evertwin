@@ -41,6 +41,22 @@ const statoIniziale = (): Record<TipoDocumento, StatoDocumento> => ({
   codice_fiscale: { tipo: 'codice_fiscale', nomeFile: '', datiEstratti: null, stato: 'idle' },
 });
 
+async function encryptDati(dati: DatiEstratti, key: CryptoKey): Promise<{ enc: string; iv: string }> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const buf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(dati)));
+  return { enc: ivToBase64(new Uint8Array(buf)), iv: ivToBase64(iv) };
+}
+
+async function decryptDati(raw: unknown, key: CryptoKey): Promise<DatiEstratti | null> {
+  const r = raw as { enc?: string; iv?: string } | null;
+  if (!r?.enc || !r.iv) return null;
+  try {
+    const b = (x: string) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(r.iv) }, key, b(r.enc));
+    return JSON.parse(new TextDecoder().decode(plain)) as DatiEstratti;
+  } catch { return null; }
+}
+
 function ivToBase64(iv: Uint8Array): string {
   let binary = '';
   iv.forEach((b) => { binary += String.fromCharCode(b); });
@@ -85,16 +101,26 @@ export function GestioneDocumentiDigitalTwin() {
       .eq('user_id', user.id)
       .eq('is_deleted', false)
       .order('created_at', { ascending: false });
-    if (!data) return;
+    if (!data || !cryptoKey) return;
+    const decrypted = await Promise.all(data.map(async (row) => {
+      const raw = row.dati as { enc?: string } | null;
+      if (raw && !raw.enc && Object.keys(raw).length) {
+        // Legacy plaintext row: encrypt it in place so details stay behind the PIN
+        const enc = await encryptDati(raw as DatiEstratti, cryptoKey);
+        await supabase.from('documenti_gemello').update({ dati: enc as never }).eq('id', row.id);
+        return raw as DatiEstratti;
+      }
+      return decryptDati(raw, cryptoKey);
+    }));
     setStatoDocumenti((prev) => {
       const next = { ...prev };
-      for (const row of data) {
+      for (const [idx, row] of data.entries()) {
         const tipo = row.tipo as TipoDocumento;
         if (!next[tipo] || next[tipo].rowId) continue;
         next[tipo] = {
           tipo,
           nomeFile: row.nome_file,
-          datiEstratti: (row.dati ?? null) as DatiEstratti | null,
+          datiEstratti: decrypted[idx],
           rowId: row.id,
           storagePath: row.storage_path,
           stato: 'success',
@@ -102,7 +128,7 @@ export function GestioneDocumentiDigitalTwin() {
       }
       return next;
     });
-  }, []);
+  }, [cryptoKey]);
 
   useEffect(() => {
     if (cryptoKey) void caricaDocumenti();
@@ -184,7 +210,7 @@ export function GestioneDocumentiDigitalTwin() {
         nome_file: file.name,
         storage_path: storagePath,
         iv: ivToBase64(iv),
-        dati: datiEstratti as never,
+        dati: (await encryptDati(datiEstratti, cryptoKey)) as never,
       }).select('id').single();
       if (dbError) throw dbError;
 
