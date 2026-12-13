@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { aiChat } from "../_shared/ai-provider.ts";
 
@@ -59,6 +60,8 @@ serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    if (!(await hasActiveSubscription(authData.user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY non configurata");

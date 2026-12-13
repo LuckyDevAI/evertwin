@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -94,13 +95,11 @@ serve(async (req) => {
 
     // Heir security check — MUST run before any action that uses targetUserId (incl. checkUnread)
     if (ownerId && ownerId !== authenticatedUserId) {
-      const heirUser = (await supabase.auth.getUser(authHeader!.replace("Bearer ", ""))).data.user;
-      // Only a confirmed mailbox can prove heir identity
-      const heirUserEmail = heirUser?.email_confirmed_at ? (heirUser.email || "").toLowerCase() : "__unverified__";
+      // Only an heir slot already claimed by this account (after the emailed code) grants access
       const { data: heirCheck } = await supabase
         .from("heirs").select("id")
         .eq("owner_id", ownerId)
-        .eq("heir_email", heirUserEmail)
+        .eq("heir_user_id", authenticatedUserId)
         .eq("is_deleted", false)
         .not("access_granted_at", "is", null)
         .single();
@@ -112,6 +111,9 @@ serve(async (req) => {
         );
       }
       console.info(`[AUDIT] Heir access granted: heir=${authenticatedUserId} accessing owner=${ownerId}`);
+    }
+    else if (!(await hasActiveSubscription(authenticatedUserId))) {
+      return subscriptionRequiredResponse(corsHeaders);
     }
 
     // === CHECK UNREAD action: detect new data since last learning ===

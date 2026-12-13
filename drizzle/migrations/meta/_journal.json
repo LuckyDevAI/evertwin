@@ -281,6 +281,13 @@
       "when": 1797003252045,
       "tag": "0039_voice_samples_fish_voice",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797178084076,
+      "tag": "0040_entitlement_and_heir_claim_hardening",
+      "breakpoints": true
     }
   ]
 }

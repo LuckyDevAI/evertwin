@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -32,6 +33,8 @@ serve(async (req) => {
     );
     const { data: u, error: aErr } = await sb.auth.getUser(authHeader.replace("Bearer ", ""));
     if (aErr || !u?.user) return json({ error: "Invalid token" }, 401);
+
+    if (!(await hasActiveSubscription(u.user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     const { imageDataUrl, tipo } = await req.json();
     if (typeof imageDataUrl !== "string" || !imageDataUrl.startsWith("data:image/")) {

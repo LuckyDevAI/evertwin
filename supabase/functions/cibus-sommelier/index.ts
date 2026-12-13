@@ -1,5 +1,6 @@
 // Scheda Sommelier per vini e alcolici scansionati in Cibus.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -33,6 +34,8 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
   const { data: u, error: aErr } = await sb.auth.getUser(auth.slice(7));
   if (aErr || !u?.user) return json({ error: "Accesso richiesto" }, 401);
+
+    if (!(await hasActiveSubscription(u.user.id))) return subscriptionRequiredResponse(corsHeaders);
 
   const key = Deno.env.get("LOVABLE_API_KEY");
   if (!key) return json({ error: "Servizio non configurato" }, 500);

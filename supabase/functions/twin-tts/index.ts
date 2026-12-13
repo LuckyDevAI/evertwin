@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
@@ -43,6 +44,8 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    if (!(await hasActiveSubscription(userData.user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     if (!ELEVENLABS_TTS_ENABLED) {
       return new Response(JSON.stringify({ error: 'elevenlabs_paused' }), {

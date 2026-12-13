@@ -5,3 +5,5 @@
 
 - Telfy uses five rings, one automatic ten-minute retry and an idempotent final callback push; keep frontend and SQL expiry aligned, preserve original event metadata and allow explicit manual snoozes. Callback metadata updates must not invalidate their own queued notification.
 - clone-voice feeds ElevenLabs, Modal and admin-only Fish Audio from the same samples; a cloud clone failure still marks samples ready so Modal keeps a reference.
+- Paid AI functions gate on the shared server entitlement check (has_active_subscription, admins exempt) and return 402; client freeze screens alone are bypassable.
+- Heir access in functions requires a claimed heir_user_id; claiming requires a used emailed heir code because auto-confirmed emails do not prove mailbox ownership.

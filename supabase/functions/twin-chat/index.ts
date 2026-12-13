@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/entitlement.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -26,6 +27,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Autenticazione richiesta" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+
+    if (!(await hasActiveSubscription(user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     const token = authHeader.replace("Bearer ", "");
 

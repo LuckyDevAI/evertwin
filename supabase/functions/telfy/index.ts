@@ -49,6 +49,8 @@ Deno.serve(async req => {
       const enabled=typeof player.notification_types!=='number' || player.notification_types>0;
       const tokenPresent=typeof player.identifier==='string' && player.identifier.length>0;
       // A subscription belongs to exactly one account: the latest signed-in user on that phone.
+      const {data:existing}=await admin.from('telfy_push_devices').select('user_id').eq('subscription_id',body.subscriptionId).maybeSingle();
+      if(existing && existing.user_id!==user.id) return json({registered:false,reason:'device_owned_by_other_account'},409);
       const {error}=await admin.from('telfy_push_devices').upsert({subscription_id:body.subscriptionId,user_id:user.id,platform:body.platform,updated_at:new Date().toISOString()},{onConflict:'subscription_id'});
       if(error) throw error;
       return json({registered:true,enabled,tokenPresent});

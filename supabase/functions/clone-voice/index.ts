@@ -58,6 +58,7 @@ serve(async (req) => {
     await supabase
       .from("voice_samples")
       .update({ status: "processing" })
+      .eq("user_id", user.id)
       .in("id", sampleIds);
 
     // Download audio files and prepare for ElevenLabs
@@ -130,6 +131,7 @@ serve(async (req) => {
     await supabase
       .from("voice_samples")
       .update({ status: "ready", ...(voiceId ? { elevenlabs_voice_id: voiceId } : {}), ...(fishVoiceId ? { fish_voice_id: fishVoiceId } : {}) })
+      .eq("user_id", user.id)
       .in("id", sampleIds);
 
     // Also store voice ID in user's profile for later use
