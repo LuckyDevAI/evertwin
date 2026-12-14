@@ -1,12 +1,17 @@
 import { useLanguage } from "@/hooks/useLanguage";
+import { useState } from "react";
+import FooterToggle from "@/components/FooterToggle";
 
 
 const Footer = () => {
   const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
 
   return (
-    <footer className="py-12 pb-32 md:pb-12 border-t border-border relative z-20">
+    <footer className="py-6 pb-32 md:pb-8 border-t border-border relative z-20">
       <div className="container mx-auto px-6">
+        <FooterToggle open={open} onToggle={() => setOpen((v) => !v)} controls="site-footer-menu" />
+        {open && (<div id="site-footer-menu" className="mt-6">
         {/* Navigation Links - moved from navbar */}
         <div className="flex flex-wrap justify-center gap-8 mb-12 pb-8 border-b border-border">
           <a href="/#features" className="text-sm text-vivid-red hover:text-foreground transition-colors">
@@ -25,7 +30,7 @@ const Footer = () => {
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <div className="h-8 w-8 rounded-lg bg-gradient-primary" />
-              <span className="font-display text-xl font-bold">Gemello</span>
+              <span className="font-display text-xl font-bold">Gemello AGI</span>
             </div>
             <p className="text-sm text-muted-foreground mb-3">
               {t("footer.brandDescription")}
@@ -80,6 +85,7 @@ const Footer = () => {
             © 2026 Gemello AGI. {t('footer.rights')}
           </p>
         </div>
+        </div>)}
 
       </div>
     </footer>
