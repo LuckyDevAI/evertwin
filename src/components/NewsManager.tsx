@@ -188,7 +188,7 @@ const NewsManager = () => {
             <Radio className="h-5 w-5 text-destructive" />
             <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-destructive animate-pulse" />
           </div>
-          <h2 className="text-lg font-display font-bold tracking-tight">World Alert</h2>
+          <h2 className="text-lg font-display font-bold tracking-tight">Globe Alert</h2>
           <Badge variant="destructive" className="text-[10px] px-1.5 py-0 h-4 animate-pulse font-mono uppercase tracking-wider">
             Live
           </Badge>

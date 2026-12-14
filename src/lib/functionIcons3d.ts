@@ -62,7 +62,7 @@ export const functionIcons3d: Record<string, string> = {
   "Spesa": spesa,
   "Storie": storie,
   "Timer": timer,
-  "World Alert": worldalert,
+  "Globe Alert": worldalert,
   "Foto": foto,
   "Video": video,
   "Carte Fedeltà": fedeltaAsset.url,

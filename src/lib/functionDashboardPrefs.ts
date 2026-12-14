@@ -7,6 +7,7 @@ export type DashboardPrefs = {
 const LABEL_RENAMES: Record<string, string> = {
   Cibus: "Spesa Smart",
   VoiceSuite: "Addestrami",
+  "World Alert": "Globe Alert",
 };
 
 const currentLabel = (label: string) => LABEL_RENAMES[label] ?? label;

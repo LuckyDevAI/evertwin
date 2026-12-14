@@ -1,3 +1,3 @@
 // Single source for the version label shown in every footer.
 export const APP_NAME = "Gemello AGI";
-export const APP_VERSION = "v10.20";
+export const APP_VERSION = "v10.20.0";

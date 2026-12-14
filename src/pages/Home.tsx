@@ -473,7 +473,7 @@ const Home = () => {
       { id: "uazap" as TabId, icon: MessageCircle, label: t('tab.uazap') },
       
       { id: "blog" as TabId, icon: BookOpen, label: "Blog" },
-      { id: "news" as TabId, icon: Newspaper, label: "World Alert" },
+      { id: "news" as TabId, icon: Newspaper, label: "Globe Alert" },
       { id: "indispensabili" as TabId, icon: Download, label: "Indispensabili" },
       { id: "diet" as TabId, icon: Apple, label: "Dieta Smart" },
       { id: "supermemory" as TabId, icon: BrainCircuit, label: "TeraMemory" },
@@ -495,7 +495,7 @@ const Home = () => {
   const FAV_LABEL_TO_TAB: Record<string, string> = {
     "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
     "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Spesa Smart": "cibus", "Cibus": "cibus",
-    "Storie": "stories", "Timer": "timer", "World Alert": "news", "Foto": "photo", "Video": "video",
+    "Storie": "stories", "Timer": "timer", "Globe Alert": "news", "Foto": "photo", "Video": "video",
     "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
     "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
     "Parlo con me stesso": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
@@ -1112,7 +1112,7 @@ const Home = () => {
                   { icon: "📖", label: "Diario pubblico" }, { icon: "🎬", label: "Film preferiti" },
                   { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "CV ATS Lavoro" }, { icon: "📧", label: "Lettere future" },
                   { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
-                  { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "World Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
+                  { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "Globe Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
                   { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
                   { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" },
                   { icon: "✈️", label: "Viaggi" },
