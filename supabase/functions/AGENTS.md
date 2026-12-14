@@ -10,5 +10,5 @@
 - Outbound fetches to user-saved URLs use server-chosen host allowlists (calendar providers + CALENDAR_ALLOWED_HOSTS, LMSTUDIO_ALLOWED_HOSTS); blocklists alone allow arbitrary destinations.
 - Public FAQ entries are admin-curated; user feedback never auto-publishes.
 
-- Globe Alert scheduled callbacks use managed cron authentication; user requests verify sessions, approximate saved coordinates, and generate calls only from server-fetched GDACS events with known local footprints.
+- Globe Alert checks are device-driven (60/10/3 min while open, on focus); no global cron job, since per-device checks scale without nightly timeouts. Any future scheduled caller must use managed cron authentication; user requests verify sessions, approximate saved coordinates, and generate calls only from server-fetched GDACS events with known local footprints.
 - Keep Globe source severity and spatial rules shared with the UI; lease the six-minute feed cache and deduplicate calls per account/event/level so polling cannot repeat alerts.
