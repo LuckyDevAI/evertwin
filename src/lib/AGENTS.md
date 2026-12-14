@@ -9,3 +9,4 @@
 - Subscription admin dates preserve unchanged UTC instants; payment dates come only from documented production store transactions, never activation or admin edits. The server stamps admin actions and leaves historical provenance unknown.
 - Keep retired plan ids only for historical entitlement validation; presentation uses a legacy label and promo exports filter retired creatives and obsolete collages so hidden products cannot be redistributed.
 - App name and version for footers come only from src/lib/appVersion; footers start collapsed behind FooterToggle so the bar stays short on mobile.
+- Permission requests run only from explicit buttons via src/lib/devicePermissions; welcome dialog has Continue/Done, no skip, never blocks (Apple 5.1.1(iv)).

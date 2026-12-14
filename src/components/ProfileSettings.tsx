@@ -11,6 +11,7 @@ import AIConsentToggle from "@/components/AIConsentToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 import { updateProfileFields } from "@/lib/profileSync";
 import { BiometricSettings } from "@/components/BiometricAccess";
+import PermissionsCenter from "@/components/PermissionsCenter";
 
 interface ProfileData {
   birth_date: string | null;
@@ -114,6 +115,10 @@ const ProfileSettings = ({ onSave }: ProfileSettingsProps) => {
   return (
     <div className="space-y-6">
       <BiometricSettings />
+      <div className="space-y-2">
+        <p className="font-semibold text-sm">Permessi / Permissions</p>
+        <PermissionsCenter />
+      </div>
       <div>
         <h3 className="font-display text-xl font-semibold flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />
