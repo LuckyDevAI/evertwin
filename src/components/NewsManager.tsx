@@ -12,6 +12,8 @@ import {
   Zap, AlertTriangle, Radio, Bell
 } from "lucide-react";
 
+import GlobeAlertMonitor from "./GlobeAlertMonitor";
+
 interface Article {
   title?: string;
   description?: string;
@@ -180,7 +182,8 @@ const NewsManager = () => {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
+      <GlobeAlertMonitor />
       {/* Header with LIVE indicator */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">

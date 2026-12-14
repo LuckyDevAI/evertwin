@@ -9,3 +9,6 @@
 - Heir access in functions requires a claimed heir_user_id; claiming requires a used emailed heir code because auto-confirmed emails do not prove mailbox ownership.
 - Outbound fetches to user-saved URLs use server-chosen host allowlists (calendar providers + CALENDAR_ALLOWED_HOSTS, LMSTUDIO_ALLOWED_HOSTS); blocklists alone allow arbitrary destinations.
 - Public FAQ entries are admin-curated; user feedback never auto-publishes.
+
+- Globe Alert scheduled callbacks use managed cron authentication; user requests verify sessions, approximate saved coordinates, and generate calls only from server-fetched GDACS events with known local footprints.
+- Keep Globe source severity and spatial rules shared with the UI; lease the six-minute feed cache and deduplicate calls per account/event/level so polling cannot repeat alerts.

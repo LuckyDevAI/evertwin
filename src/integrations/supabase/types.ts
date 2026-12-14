@@ -762,6 +762,79 @@ export type Database = {
         }
         Relationships: []
       }
+      globe_alert_feed: {
+        Row: {
+          coverage: NonNullable<Json>
+          events: NonNullable<Json>
+          fetched_at: string | null
+          id: number
+          lease_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          coverage?: NonNullable<Json>
+          events?: NonNullable<Json>
+          fetched_at?: string | null
+          id: number
+          lease_until?: string | null
+        }
+        Update: {
+          coverage?: NonNullable<Json>
+          events?: NonNullable<Json>
+          fetched_at?: string | null
+          id?: number
+          lease_until?: string | null
+        }
+        Relationships: []
+      }
+      globe_alert_settings: {
+        Row: {
+          language: string
+          last_check_at: string | null
+          latitude: number
+          level: string
+          location_name: string
+          longitude: number
+          next_check_at: string
+          radius_km: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          language?: string
+          last_check_at?: string | null
+          latitude: number
+          level?: string
+          location_name?: string
+          longitude: number
+          next_check_at?: string
+          radius_km?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          language?: string
+          last_check_at?: string | null
+          latitude?: number
+          level?: string
+          location_name?: string
+          longitude?: number
+          next_check_at?: string
+          radius_km?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "globe_alert_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       grocery_items: {
         Row: {
           created_at: string
@@ -3387,6 +3460,41 @@ export type Database = {
       current_verified_email: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      globe_claim_feed: { Args: Record<PropertyKey, never>; Returns: boolean }
+      globe_enqueue_call: {
+        Args: {
+          _event_key: string
+          _level: string
+          _message: string
+          _user: string
+        }
+        Returns: {
+          answered_at: string | null
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          due_at: string
+          event_due_at: string | null
+          id: string
+          joke_id: number | null
+          kind: string
+          lead_minutes: number
+          message: string | null
+          occurrence_key: string
+          push_attempts: number
+          push_error: string | null
+          push_id: string | null
+          push_sent_at: string | null
+          status: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "telfy_calls"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
       has_role: {

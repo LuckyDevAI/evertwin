@@ -70,6 +70,8 @@
 	<string>group.com.lucadev3ai.gemellodigitale.onesignal</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usa Face ID per confermare l'accesso al tuo gemello digitale con una passkey. L'app non riceve i tuoi dati biometrici. Dettagli: gemellodigitale.io/privacy-eula.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Quando scegli Vicino a me, la posizione approssimativa serve per mostrarti gli eventi di Globe Alert. Puoi scegliere una città invece di autorizzare la posizione. Non richiediamo localizzazione continua.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Il microfono serve, quando scegli di registrare, per messaggi vocali, pensieri e clonazione della tua voce nel tuo account. Dettagli: gemellodigitale.io/privacy-eula.</string>
 	<key>NSCameraUsageDescription</key>

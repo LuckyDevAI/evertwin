@@ -106,3 +106,9 @@
 ## Sicurezza delle dipendenze
 - [x] Gemello AGI: aggiornamenti mirati applicati; avvisi applicativi ridotti da 134 a 29. Restano 25 segnalazioni nella libreria vocale locale Kokoro e 4 negli strumenti PWA per cui non esiste ancora una versione compatibile con la correzione; nessuna versione forzata. 684 test superati, compilazione e pagine Home/Accesso/Esplora verificate.
 - [ ] Altri 27 progetti accessibili: ripetere scansione e correzioni dentro ciascun progetto; gli snapshot disponibili qui sono in sola lettura e le impostazioni GitHub sono separate per repository.
+
+## Globe Alert
+- [x] Monitor vicino a me, raggi 10/50/300 km e controlli 60/10/3 minuti: città, salvataggio account e riapertura verificati nel browser; dati mancanti grigi.
+- [x] Avvisi Telfy gialli/rossi da GDACS con deduplicazione per evento e livello; 13 controlli superati, attività condivisa ogni 3 minuti e feed reale verificati. Il testo rimanda alle istruzioni ufficiali senza inventare consigli.
+- [ ] Copertura locale tsunami/meteo: fonti dedicate ancora da integrare; categorie grigie, non dichiarate operative.
+- [ ] Ricezione e ascolto su telefono reale: richiede dispositivo di Luca.

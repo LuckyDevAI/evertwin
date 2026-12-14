@@ -302,6 +302,20 @@
       "when": 1797238376492,
       "tag": "0042_fix_heir_otp_access_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797244463419,
+      "tag": "0043_globe_alert_monitor_and_calls",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797244896364,
+      "tag": "0044_globe_profile_account_reference",
+      "breakpoints": true
     }
   ]
 }
