@@ -295,6 +295,13 @@
       "when": 1797182979274,
       "tag": "0041_security_hardening_batch2",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797238376492,
+      "tag": "0042_fix_heir_otp_access_grant",
+      "breakpoints": true
     }
   ]
 }

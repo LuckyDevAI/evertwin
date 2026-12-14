@@ -237,11 +237,7 @@ const HeirViewer = () => {
         return;
       }
 
-      // Mark token as used
-      await supabase
-        .from("heir_access_tokens")
-        .update({ used_at: new Date().toISOString() })
-        .eq("id", validToken.token_id);
+      // The verified RPC atomically consumes the token and grants this heir access.
 
       // Load owner's public data
       const ownerId = validToken.owner_id;

@@ -28,8 +28,6 @@ serve(async (req) => {
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    if (!(await hasActiveSubscription(user.id))) return subscriptionRequiredResponse(corsHeaders);
-
     const token = authHeader.replace("Bearer ", "");
 
     // Use anon key client to validate user token
@@ -42,6 +40,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Utente non trovato" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+
+    if (!(await hasActiveSubscription(user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     // Service role client for DB operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);

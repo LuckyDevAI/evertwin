@@ -62,12 +62,13 @@ serve(async (req) => {
     // (never trust client-supplied email — prevents email relay abuse)
     const { data: heir, error: heirError } = await supabase
       .from("heirs")
-      .select("id, owner_id, heir_email, heir_name, access_granted_at")
+      .select("id, owner_id, heir_email, heir_name")
       .eq("id", heirId)
       .eq("owner_id", user.id)
+      .eq("is_deleted", false)
       .single();
 
-    if (heirError || !heir || !heir.heir_email || !heir.access_granted_at) {
+    if (heirError || !heir || !heir.heir_email) {
       return new Response(JSON.stringify({ error: "Heir not found or unauthorized" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

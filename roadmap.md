@@ -1,5 +1,9 @@
 # Roadmap Capacitor
 
+## Monitoraggio: chat del gemello e codici eredi
+- [x] Ripristinare «Parla con il tuo Gemello» eseguendo il controllo dell’abbonamento solo dopo l’autenticazione; funzione distribuita e caricamento conversazioni verificato con account reale di prova.
+- [x] Ripristinare invio e utilizzo del codice erede: il titolare autorizza l’invio; il codice valido viene consumato e concede l’accesso all’account erede corretto. Sette controlli automatici superati, inclusi riuso e account non autorizzato.
+
 ## Addestrami
 - [x] Sostituire il laboratorio VoiceSuite con la sola esperienza «Addestrami», mantenendo ID, icona, preferiti, recenti e utilizzi esistenti.
 - [x] Mostrare la voce memorizzata nell’account, il riascolto del campione e il pulsante «Riaddestrami»; catalogo, 12 traduzioni e 183 controlli superati, schermata autenticata verificata sul formato telefono. Riascolto reale non eseguito perché l’account di anteprima non ha campioni.
