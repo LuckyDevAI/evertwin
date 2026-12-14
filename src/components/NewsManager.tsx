@@ -37,7 +37,8 @@ const CATEGORIES = [
   { id: "politics", label: "Politica", icon: Landmark },
 ];
 
-const AUTO_REFRESH_MS = 60_000; // 60s
+const AUTO_REFRESH_MS = 50 * 60_000; // 50 minuti: protegge la quota APITube
+const newsCache = new Map<string, { at: number; results: Article[] }>();
 const NEWS_PAGE_SIZE = 10;
 
 const getTimeDiff = (dateStr?: string): string => {
@@ -92,7 +93,7 @@ const NewsManager = () => {
   const [newCount, setNewCount] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const fetchNews = useCallback(async (pageNum = 1, reset = true, silent = false) => {
+  const fetchNews = useCallback(async (pageNum = 1, reset = true, silent = false, force = false) => {
     if (!silent) setLoading(true);
     try {
       const params: Record<string, string | number> = {
@@ -116,15 +117,23 @@ const NewsManager = () => {
         }
       }
 
-      const { data, error } = await supabase.functions.invoke("news-feed", {
-        body: { endpoint, params },
-      });
-
-      if (error || !data?.success) {
-        throw new Error(data?.error || error?.message || "Errore nel caricamento");
+      const cacheKey = `${category}|${currentLanguage}|${search.trim()}|${pageNum}`;
+      const cached = newsCache.get(cacheKey);
+      let results: Article[];
+      if (cached && !force && Date.now() - cached.at < AUTO_REFRESH_MS) {
+        results = cached.results;
+      } else {
+        const { data, error } = await supabase.functions.invoke("news-feed", {
+          body: { endpoint, params },
+        });
+        if (error || !data?.success) {
+          if (!cached) throw new Error(data?.error || error?.message || "Errore nel caricamento");
+          results = cached.results; // quota esaurita: mostra le ultime notizie salvate
+        } else {
+          results = prioritizeByLanguage(data.results || [], currentLanguage);
+          newsCache.set(cacheKey, { at: Date.now(), results });
+        }
       }
-
-      const results = prioritizeByLanguage(data.results || [], currentLanguage);
 
       if (silent && reset && articles.length > 0) {
         // Count genuinely new articles
@@ -144,7 +153,7 @@ const NewsManager = () => {
     } catch (err: any) {
       if (!silent) {
         console.error("News fetch error:", err);
-        toast.error(err.message || "Impossibile caricare le notizie");
+        toast.info("Notizie momentaneamente non disponibili, riprova più tardi");
       }
     } finally {
       setLoading(false);
@@ -178,7 +187,7 @@ const NewsManager = () => {
 
   const handleManualRefresh = () => {
     setNewCount(0);
-    fetchNews(1, true);
+    fetchNews(1, true, false, true);
   };
 
   return (
