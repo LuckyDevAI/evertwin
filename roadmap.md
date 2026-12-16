@@ -1,5 +1,11 @@
 # Roadmap Capacitor
 
+## Autorizzazioni — preparazione senza pubblicazione
+- [x] Riproporre la schermata revisionata e spiegare tutti i permessi richiesti, senza bloccare l'app; nuovo avvio nativo con autorizzazioni mancanti, senza riapertura continua durante l'uso.
+- [x] Aggiungere impostazioni per permessi bloccati, riscontro delle richieste e verifica al ritorno; scorciatoia Capacitor e istruzioni manuali per browser/vecchi pacchetti.
+- [x] Verificare regole e schermata: 9 controlli automatici, richiesta fotocamera rifiutata, istruzioni e chiusura/riapertura browser verificati con account autenticato. Nessuna pubblicazione o compilazione store oggi.
+- [ ] Prova su Android/iPhone reali della nuova scorciatoia impostazioni: attende il futuro rilascio e i dispositivi di Luca.
+
 ## Monitoraggio: chat del gemello e codici eredi
 - [x] Ripristinare «Parla con il tuo Gemello» eseguendo il controllo dell’abbonamento solo dopo l’autenticazione; funzione distribuita e caricamento conversazioni verificato con account reale di prova.
 - [x] Ripristinare invio e utilizzo del codice erede: il titolare autorizza l’invio; il codice valido viene consumato e concede l’accesso all’account erede corretto. Sette controlli automatici superati, inclusi riuso e account non autorizzato.

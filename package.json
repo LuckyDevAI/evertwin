@@ -79,6 +79,7 @@
     "@tanstack/react-query": "^5.83.0",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
+    "capacitor-native-settings": "8.2.0",
     "capacitor-webauthn": "8.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
