@@ -1,0 +1,16 @@
+# Pronto per gli store
+- Lovable pubblica la webapp; il pacchetto nativo si crea fuori da Lovable avvolgendo l'URL pubblicato con Capacitor (iOS/Android), Electron o Tauri (Windows/macOS/Linux), oppure PWA (skill `pwa`). Dillo chiaramente all'utente.
+- Header secondo `header.md`: logo, nome, ingranaggio; nei desktop controlli reali Riduci, Allarga/Ripristina e Chiudi subito dopo. Nel browser nascondi i controlli non supportati. Non duplicare i controlli nativi macOS quando sono a sinistra.
+- Layout responsive, `viewport-fit=cover`, `env(safe-area-inset-*)` per barre in alto/basso, nessun hover indispensabile, tap ≥44 px.
+- `manifest.webmanifest` con nome, colori, icone 192/512 e maskable; favicon coerente col logo.
+- Deep link/OAuth: redirect sullo stesso dominio pubblicato; nel guscio nativo usare browser di sistema per OAuth.
+- Permessi nelle app native, da richiedere sempre tutti:
+  - Dichiara nel manifest Android e in Info.plist ogni permesso usato (fotocamera, microfono, posizione approssimativa, notifiche, biometria, altri del progetto); un permesso non dichiarato non può comparire nelle impostazioni del telefono. Testi pronti in `docs/store-permissions.md`.
+  - Al primo accesso mostra la schermata «Autorizzazioni» che li elenca tutti, con spiegazione per ciascuno e pulsante che apre la richiesta di sistema. Testo fisso: «Per il funzionamento completo dell'app, attiva tutte le autorizzazioni richieste. Se ne rifiuti una, le funzioni che la utilizzano potrebbero non funzionare correttamente.»
+  - Riproponi la schermata a ogni nuova versione che aggiunge o cambia permessi, e ogni volta che un controllo all'avvio trova un permesso mancante.
+  - Se il sistema ha bloccato la richiesta (non mostra più la finestrella), offri un pulsante che apre le impostazioni dell'app e mostra lo stato reale; dopo un tocco senza esito dai sempre un riscontro visibile.
+  - Tieni un centro «Permessi» nel profilo con lo stato di ciascuno, salvato nell'account.
+  - L'app non si blocca se l'utente rifiuta (regole Apple e Google): restano inattive solo le funzioni che usano quel permesso. Internet non richiede autorizzazione.
+  - Notifiche Android: verifica che il servizio push abbia le credenziali Firebase caricate, altrimenti i telefoni non risultano raggiungibili anche con il permesso attivo.
+- Nessun tracciamento pubblicitario non dichiarato; banner cookie solo se servono analytics/ads (skill `lovable-cookie-consent-banner`).
+- Per la revisione Apple usa la skill `apple-developer-ios-review`.
