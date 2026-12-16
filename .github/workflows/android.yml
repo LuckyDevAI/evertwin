@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: Versione visibile (es. 1.20.10)
+        description: Versione visibile (es. 40.10.10)
         type: string
         required: true
-        default: '1.20.10'
+        default: '40.10.10'
       version_code:
         description: Numero versione Android, piu alto di quello gia su Google Play
         type: string
