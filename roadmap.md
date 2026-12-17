@@ -118,3 +118,8 @@
 - [x] Avvisi Telfy gialli/rossi da GDACS con deduplicazione per evento e livello; 13 controlli superati, attività condivisa ogni 3 minuti e feed reale verificati. Il testo rimanda alle istruzioni ufficiali senza inventare consigli.
 - [ ] Copertura locale tsunami/meteo: fonti dedicate ancora da integrare; categorie grigie, non dichiarate operative.
 - [ ] Ricezione e ascolto su telefono reale: richiede dispositivo di Luca.
+
+## Telfy — ritorno a ElevenLabs
+- [x] Telfy collegata alla voce clonata dell’account con Turbo v2.5; funzione distribuita, chat personale e notifiche invariate.
+- [x] 14 test superati: scelta voce, isolamento account, ripiego dispositivo senza altri addebiti; sintesi reale ElevenLabs riuscita con MIA VOCE VASCO e Turbo v2.5 (HTTP 200, 26.374 byte audio).
+- [ ] Confermare ascolto nella chiamata Telfy sul telefono di Luca; il controllo della funzione con la sessione anteprima è respinto (token non valido). Nessuna compilazione store avviata.

@@ -2,7 +2,7 @@
 
 - Normalize renamed function labels through the shared dashboard-preferences adapter while preserving tab IDs and Cloud resource names; saved favorites, recents and usage must survive presentation-only renames.
 - Keep experimental third-party AI model checks in isolated authenticated edge functions so production AI behavior cannot change accidentally.
-- OpenRouter speech trials require server-verified sessions and an account-scoped opt-in; chat-with-self stays on ElevenLabs; Telfy uses Google TTS if its key is set (config-only choice); other twin speech callers may use OpenRouter. Persist terminal access blocks and never retry synthesis or switch paid providers on failure.
+- OpenRouter speech trials require server-verified sessions and an account-scoped opt-in; chat-with-self stays on ElevenLabs; Telfy uses ElevenLabs; other twin speech callers may use OpenRouter. Persist terminal access blocks and never retry synthesis or switch paid providers on failure.
 - Notification badges use an account-scoped IndexedDB event ledger shared with messaging workers; count delivered events, not active tasks, and mark a function read when opened to avoid misleading counts.
 - Desktop badges cross a narrow validated Electron preload IPC bridge; keep renderer isolation and sandbox enabled.
 - Native app icon badges are managed by OneSignal push payloads, not undocumented WebToNative bridge methods.

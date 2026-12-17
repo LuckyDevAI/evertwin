@@ -77,8 +77,11 @@ serve(async (req) => {
       );
     }
 
+    // Keep previous trials in standby; Telfy now uses the account's ElevenLabs voice.
+    const useAlternativeTelfyProvider = false;
+
     // The caller-scoped role check cannot trust client flags or profile metadata.
-    if (context === 'telfy') {
+    if (context === 'telfy' && useAlternativeTelfyProvider) {
       const caller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
       const { data: admin, error: roleError } = await caller.rpc('has_role', { _user_id: user.id, _role: 'admin' });
       if (roleError) return new Response(JSON.stringify({ error: 'voice_access_check_failed', fallback: 'system' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -97,7 +100,7 @@ serve(async (req) => {
 
     // Prova Fish Audio: voce clonata del titolare, solo per account admin e solo per Telfy. Nessun ripiego a pagamento su errore.
     const FISH_AUDIO_API_KEY = Deno.env.get('FISH_AUDIO_API_KEY');
-    if (context === 'telfy' && FISH_AUDIO_API_KEY) {
+    if (context === 'telfy' && useAlternativeTelfyProvider && FISH_AUDIO_API_KEY) {
       const { data: adminRow } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
       if (adminRow) {
         const { data: ownFish } = await supabase.from('voice_samples').select('fish_voice_id').eq('user_id', user.id).not('fish_voice_id', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -126,7 +129,7 @@ serve(async (req) => {
 
     // Telfy usa Google Cloud TTS quando la chiave è configurata; scelta per configurazione, mai come ripiego dopo un errore.
     const GOOGLE_TTS_API_KEY = Deno.env.get('GOOGLE_TTS_API_KEY');
-    if (context === 'telfy' && GOOGLE_TTS_API_KEY) {
+    if (context === 'telfy' && useAlternativeTelfyProvider && GOOGLE_TTS_API_KEY) {
       const googleVoice = Deno.env.get('GOOGLE_TTS_VOICE') || 'it-IT-Wavenet-D';
       // Quote: per utente nelle ultime 24 ore e totale mensile; oltre soglia il telefono usa la voce di sistema.
       const userDailyCap = Number(Deno.env.get('GOOGLE_TTS_USER_DAILY_CHARS')) || 20000;
@@ -162,7 +165,7 @@ serve(async (req) => {
     }
 
     if (!ELEVENLABS_TTS_ENABLED) {
-      return new Response(JSON.stringify({ error: 'elevenlabs_paused' }), {
+      return new Response(JSON.stringify({ error: 'elevenlabs_paused', fallback: 'system' }), {
         status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -205,7 +208,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text,
-          model_id: "eleven_multilingual_v2",
+          model_id: context === "telfy" ? "eleven_turbo_v2_5" : "eleven_multilingual_v2",
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.75,
@@ -232,7 +235,8 @@ serve(async (req) => {
         success: true, 
         audioContent: audioBase64,
         voiceId,
-        isClonedVoice: voiceId !== "JBFqnCBsd6RMkjVDRZzb"
+        isClonedVoice: voiceId !== "JBFqnCBsd6RMkjVDRZzb",
+        provider: "elevenlabs"
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -242,7 +246,7 @@ serve(async (req) => {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error("Error in speak-reminder:", errorMessage);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: 'speech_unavailable', fallback: 'system' }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -2,38 +2,53 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { z } from 'zod';
 import { describe, expect, it, vi } from 'vitest';
-import { TELFY_MODAL_OWNER_ACCOUNT } from '../../supabase/functions/_shared/telfy-modal';
 import { validReminderSpeech } from '../../supabase/functions/_shared/telfy-speech-text';
-function handler({ admin=true, quota='ok', failed=false }={}) {
-  const modal = failed ? vi.fn().mockRejectedValue(new Error('private details')) : vi.fn().mockResolvedValue({ provider:'modal', audioContent:'AAAA' });
-  const rpc = vi.fn().mockResolvedValue({ data: quota });
-  const client = { auth: { getUser: async () => ({ data: { user: { id: '11111111-1111-4111-8111-111111111111' } } }) }, rpc, from: vi.fn() };
+
+function handler({ failed=false, ownVoice='6ebONxRn3PPONicAuNJ5', authenticated=true, enabled=true }={}) {
+  const userId='11111111-1111-4111-8111-111111111111';
+  const filters: [string, unknown][]=[];
+  const query: any = {};
+  for (const name of ['select','eq','in','not','order','limit']) query[name]=vi.fn((...args)=>{filters.push([name,args]);return query;});
+  query.maybeSingle=vi.fn().mockResolvedValue({data:ownVoice?{elevenlabs_voice_id:ownVoice}:null});
+  const client={auth:{getUser:async()=>({data:{user:authenticated?{id:userId}:null}})},from:vi.fn(()=>query),rpc:vi.fn()};
+  const modal=vi.fn();
+  const fetchMock=vi.fn().mockImplementation(async()=>failed?new Response('private provider details',{status:429}):new Response(new Uint8Array([73,68,51,1,2])));
+  const usage=vi.fn();
   let callback: (req: Request)=>Promise<Response>;
   const source=readFileSync('supabase/functions/speak-reminder/index.ts','utf8').replace(/^import .*;\n/gm,'');
-  const compiled=ts.transpileModule(source,{ compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None} }).outputText;
-  new Function('serve','createClient','Deno','z','corsHeaders','validReminderSpeech','useTelfyModal','telfyModalAudio','ELEVENLABS_TTS_ENABLED',compiled)(
-    (fn: typeof callback)=>callback=fn, (_url:string,_key:string,options:unknown)=>options?{rpc:async()=>({data:admin})}:client,
-    {env:{get:()=> 'fixture'}},z,{},validReminderSpeech,(c,a,u)=>c==='telfy'&&(a||u===TELFY_MODAL_OWNER_ACCOUNT),modal,false);
-  const call=(context: string | null='telfy')=>callback(new Request('https://edge.fixture',{method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({text:'Ciao Luca.',...(context ? {context} : {})})}));
-  return {call,modal,rpc};
+  const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
+  new Function('serve','createClient','Deno','z','corsHeaders','validReminderSpeech','useTelfyModal','telfyModalAudio','ELEVENLABS_TTS_ENABLED','fetch','logElevenLabsUsage','base64Encode',compiled)(
+    fn=>callback=fn,()=>client,{env:{get:()=> 'fixture'}},z,{},validReminderSpeech,()=>true,modal,enabled,fetchMock,usage,()=> 'SUQzAQI=');
+  const call=(context: string | null='telfy',target=userId)=>callback(new Request('https://edge.fixture',{method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({text:'Ciao Luca.',...(context?{context}:{}),userId:target})}));
+  return {call,fetchMock,modal,client,filters,usage};
 }
-describe('Telfy Modal handler',()=>{
-  it('riserva quota e sceglie Modal prima degli altri servizi',async()=>{
+describe('Telfy ElevenLabs — provider e voce personale',()=>{
+  it('usa il clone del proprio account con Turbo, anche con tutti gli altri servizi configurati',async()=>{
     const h=handler(); const response=await h.call();
-    expect(response.status).toBe(200);expect(await response.json()).toMatchObject({provider:'modal'});
-    expect(h.rpc).toHaveBeenCalledWith('reserve_tts_usage',expect.objectContaining({_provider:'modal',_user_daily_cap:20000,_monthly_cap:300000}));
-    expect(h.modal).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({provider:'elevenlabs',voiceId:'6ebONxRn3PPONicAuNJ5',isClonedVoice:true,audioContent:'SUQzAQI='});
+    expect(h.fetchMock).toHaveBeenCalledTimes(1);
+    expect(h.fetchMock.mock.calls[0][0]).toContain('/6ebONxRn3PPONicAuNJ5?output_format=mp3_44100_128');
+    expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_turbo_v2_5');
+    expect(h.filters).toContainEqual(['eq',['user_id','11111111-1111-4111-8111-111111111111']]);
+    expect(h.modal).not.toHaveBeenCalled();expect(h.client.rpc).not.toHaveBeenCalled();expect(h.usage).toHaveBeenCalledWith(expect.objectContaining({success:true}));
   });
-  it('quota esaurita non avvia nessuna sintesi',async()=>{
-    const h=handler({quota:'monthly_quota'});const response=await h.call();
-    expect(response.status).toBe(429);expect(await response.json()).toMatchObject({fallback:'system'});expect(h.modal).not.toHaveBeenCalled();
+  it('chat personale conserva Multilingual v2',async()=>{
+    const h=handler();await h.call(null);expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_multilingual_v2');
   });
-  it('fallimento passa solo alla voce del dispositivo senza ripetere',async()=>{
-    const h=handler({failed:true});const response=await h.call();
-    expect(response.status).toBe(502);expect(await response.json()).toEqual({error:'modal_speech_unavailable',fallback:'system'});expect(h.modal).toHaveBeenCalledTimes(1);
+  it('non usa la voce del titolare per un account senza clone',async()=>{
+    const h=handler({ownVoice:''});const response=await h.call();expect(await response.json()).toMatchObject({voiceId:'JBFqnCBsd6RMkjVDRZzb',isClonedVoice:false});
   });
-  it('Parla con me stesso non usa Modal',async()=>{
-    const h=handler();const response=await h.call(null);
-    expect(response.status).toBe(503);expect(h.modal).not.toHaveBeenCalled();expect(h.rpc).not.toHaveBeenCalled();
+  it('fallimento usa solo ripiego dispositivo, senza ripetere o esporre dettagli',async()=>{
+    const h=handler({failed:true});const response=await h.call();expect(response.status).toBe(500);expect(await response.json()).toEqual({error:'speech_unavailable',fallback:'system'});expect(h.fetchMock).toHaveBeenCalledTimes(1);expect(h.modal).not.toHaveBeenCalled();
+  });
+  it('non permette la voce di un altro account',async()=>{
+    const h=handler();expect((await h.call('telfy','22222222-2222-4222-8222-222222222222')).status).toBe(403);expect(h.fetchMock).not.toHaveBeenCalled();
+  });
+  it('richiede accesso verificato',async()=>{
+    const h=handler({authenticated:false});expect((await h.call()).status).toBe(401);expect(h.fetchMock).not.toHaveBeenCalled();
+  });
+  it('rispetta la sospensione ElevenLabs senza avviare altri provider',async()=>{
+    const h=handler({enabled:false});const response=await h.call();expect(response.status).toBe(503);expect(await response.json()).toMatchObject({fallback:'system'});expect(h.fetchMock).not.toHaveBeenCalled();expect(h.modal).not.toHaveBeenCalled();
   });
 });
