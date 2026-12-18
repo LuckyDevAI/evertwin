@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
 import { normalizeDashboardPrefs, type DashboardPrefs } from "@/lib/functionDashboardPrefs";
+import { organizerConfig, personalFeatures } from "@/lib/personalOrganizers";
 import { useIsNativeIOS } from "@/hooks/useIsNativeApp";
 import { PREF_KEYS, hydrate, persist, readLocal, writeLocal, flushPendingPreferences } from "@/lib/userPreferences";
 import { forceAccountSync } from "@/lib/forceSync";
@@ -30,6 +31,7 @@ type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
 
 
 const labelToTab: Record<string, string> = {
+  ...Object.fromEntries(personalFeatures.map(id => [organizerConfig[id].it, id])),
   "Promemoria": "reminders",
   "Sveglie": "alarms",
   "Cucù": "cuckoo",
@@ -90,6 +92,15 @@ type Category = {
 };
 
 const categories: Category[] = [
+  {
+    id: "personale", title: "Organizzazione personale", icon: <NotebookPen className="h-4 w-4" />,
+    gradient: "from-blue-400 to-blue-600", shadow: "shadow-blue-900/20",
+    items: personalFeatures.map((id, index) => {
+      const icons = [Timer, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck];
+      const Icon = icons[index];
+      return { icon: <Icon className="h-6 w-6" />, label: organizerConfig[id].it, tab: id };
+    }),
+  },
   {
     id: "ogni-giorno",
     title: "Ogni giorno",
@@ -248,7 +259,7 @@ const fnColors: Record<string, string> = {
   "CV ATS Lavoro": "#38bdf8",
   "Lettere future": "#fca5a5",
   "Libri": "#34d399",
-  "Luoghi del cuore": "#fb7185",
+  "Luoghi del cuore": "#0305ff",
   "Mio Film": "#0ea5e9",
   "Mia Serie": "#3b82f6",
   "Ricette di famiglia": "#f97316",

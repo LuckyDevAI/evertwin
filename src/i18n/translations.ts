@@ -1,4 +1,5 @@
 import { faqChatTranslations } from './faqChatTranslations';
+import { personalTranslations } from './personalTranslations';
 
 export type LanguageId = 'it' | 'en' | 'en-us' | 'es' | 'fr' | 'de' | 'pt' | 'nl' | 'pl' | 'sv' | 'da' | 'no' | 'fi';
 
@@ -5337,6 +5338,10 @@ export const translations: Record<string, Record<string, string>> = {
 };
 
 for (const [language, dictionary] of Object.entries(faqChatTranslations)) {
+  Object.assign(translations[language], dictionary);
+}
+
+for (const [language, dictionary] of Object.entries(personalTranslations)) {
   Object.assign(translations[language], dictionary);
 }
 

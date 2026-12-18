@@ -14,6 +14,16 @@ export interface FaqFunctionKnowledge {
  * che una persona può aprire oggi.
  */
 export const FAQ_FUNCTION_CATALOG: FaqFunctionKnowledge[] = [
+  {"name": "Conto alla rovescia", "category": "Organizzazione personale", "description": "Crea eventi con data, contatore giorni/ore/minuti/secondi e avviso facoltativo in Promemoria.", "location": "/home?tab=countdown"},
+  {"name": "Cinema e serie TV", "category": "Organizzazione personale", "description": "Gestisce film e serie da vedere, in corso e visti; voto, note, stagione, episodio e uscita manuale. Nessun catalogo automatico.", "location": "/home?tab=watchlist"},
+  {"name": "Diario della gratitudine", "category": "Organizzazione personale", "description": "Conserva da uno a tre momenti positivi per voce e permette di rileggere per mese.", "location": "/home?tab=gratitude"},
+  {"name": "Spese e abbonamenti", "category": "Organizzazione personale", "description": "Registra spese personali, frequenza, scadenze e avvisi; stima totale mensile e annuale. Non gestisce addebiti o il piano dell’app.", "location": "/home?tab=bills"},
+  {"name": "Luoghi del cuore", "category": "Organizzazione personale", "description": "Mappa Leaflet/OpenStreetMap, coordinate selezionabili, città, note e ricordi. Nessuna ricerca automatica di luoghi.", "location": "/home?tab=places"},
+  {"name": "Cura delle piante", "category": "Organizzazione personale", "description": "Registra ultima annaffiatura, frequenza ed esposizione, calcola la prossima e crea un avviso facoltativo.", "location": "/home?tab=plants"},
+  {"name": "Biblioteca personale", "category": "Organizzazione personale", "description": "Libri da leggere, in lettura, letti e da acquistare; autore, pagine, voto e citazioni.", "location": "/home?tab=books"},
+  {"name": "Squadra del cuore", "category": "Organizzazione personale", "description": "Calendario partite, risultati e classifica inseriti manualmente dall’utente. Nessun risultato in diretta.", "location": "/home?tab=team"},
+  {"name": "Menu settimanale", "category": "Organizzazione personale", "description": "Organizza pranzo e cena dal lunedì alla domenica e trasferisce gli ingredienti alla Spesa senza doppioni attivi. Non richiede dati sanitari.", "location": "/home?tab=menu"},
+  {"name": "Checklist da non dimenticare", "category": "Organizzazione personale", "description": "Liste preimpostate e personalizzabili con spunte, contatore e azzeramento per riutilizzo.", "location": "/home?tab=checklists"},
   { name: "Promemoria", category: "Ogni giorno", description: "Crea e gestisci promemoria vocali o testuali.", location: "Home → Ogni giorno → Promemoria (/home?tab=reminders)" },
   { name: "Sveglie", category: "Ogni giorno", description: "Imposta e gestisci sveglie personalizzate.", location: "Home → Ogni giorno → Sveglie (/home?tab=alarms)" },
   { name: "Cucù", category: "Ogni giorno", description: "Avvisa l'ora con una sveglia parlante e volume crescente.", location: "Home → Ogni giorno → Cucù (/home?tab=cuckoo)" },

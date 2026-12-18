@@ -32,6 +32,7 @@ import { clearSessionStart, isSessionExpired, recordSessionStart } from "@/lib/a
 
 import GoldBrandTitle from "@/components/GoldBrandTitle";
 import FunctionsShowcase from "@/components/FunctionsShowcase";
+import { personalFeatures, organizerConfig, type PersonalFeature } from "@/lib/personalOrganizers";
 import StarfieldBackground from "@/components/StarfieldBackground";
 import VoiceCloneBanner from "@/components/VoiceCloneBanner";
 import { BiometricAccessProvider, BiometricSettings } from "@/components/BiometricAccess";
@@ -90,6 +91,7 @@ const SupermemoryManager = lazy(() => import("@/components/SupermemoryManager"))
 const FlightAwareManager = lazy(() => import("@/components/FlightAwareManager"));
 const TimeMachine = lazy(() => import("@/components/TimeMachine"));
 const Telfy = lazy(() => import("@/components/Telfy"));
+const PersonalOrganizer = lazy(() => import("@/components/personal/PersonalOrganizer"));
 const DeleteAccountButton = lazy(() => import("@/components/DeleteAccountButton"));
 
 const BackupSuggestionBanner = lazy(() => import("@/components/BackupSuggestionBanner"));
@@ -121,7 +123,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine" | "telfy";
+type TabId = PersonalFeature | null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine" | "telfy";
 
 interface ProfileData {
   first_name: string | null;
@@ -195,6 +197,7 @@ const Home = () => {
 
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
+    ...personalFeatures, "grocery",
     "chat", "localai", "heirs", "profile",
     "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights", "timemachine", "telfy",
   ]);
@@ -203,7 +206,7 @@ const Home = () => {
   // Deep link: /home?tab=xxx, /home?voice=true
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice", "native", "tab", "game", "telfyCall"]);
+    const allowedParams = new Set(["voice", "native", "tab", "game", "telfyCall", "personalPage", "personalSearch", "personalWeek", "personalMonth"]);
     const sanitizedParams = new URLSearchParams();
 
     for (const [key, value] of searchParams.entries()) {
@@ -438,6 +441,7 @@ const Home = () => {
 
   const tabs = useMemo<{ id: TabId; icon: typeof MessageCircle; label: string }[]>(() => {
     const rest = [
+      ...personalFeatures.map(id => ({ id: id as TabId, icon: CalendarCheck2, label: t(`personal.${id}`) })),
       { id: "localai" as TabId, icon: Cpu, label: t('tab.localai') },
       { id: "agenda" as TabId, icon: CalendarCheck2, label: t('tab.agenda') },
       { id: "avvocato" as TabId, icon: Scale, label: t('tab.avvocato') },
@@ -493,6 +497,7 @@ const Home = () => {
   // Rows 2-3: up to 6 favorites
   // Rows 4-5: 6 most-frequently used
   const FAV_LABEL_TO_TAB: Record<string, string> = {
+    ...Object.fromEntries(personalFeatures.map(id => [organizerConfig[id].it, id])),
     "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
     "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Spesa Smart": "cibus", "Cibus": "cibus",
     "Storie": "stories", "Timer": "timer", "Globe Alert": "news", "Foto": "photo", "Video": "video",
@@ -737,6 +742,7 @@ const Home = () => {
     : tab === "flights" ? <FlightAwareManager />
     : tab === "timemachine" ? <TimeMachine />
     : tab === "telfy" ? <Telfy />
+    : personalFeatures.includes(tab as PersonalFeature) && userId ? <PersonalOrganizer key={`${userId}:${tab}`} feature={tab as PersonalFeature} userId={userId} />
     : null;
 
     return <LazyErrorBoundary>{content}</LazyErrorBoundary>;
@@ -1073,17 +1079,11 @@ const Home = () => {
               { icon: "🧬", label: "Clone" },
               { icon: "🧠", label: "Diario privato" },
               { icon: "📖", label: "Diario pubblico" },
-              { icon: "🎬", label: "Film preferiti" },
               { icon: "🎓", label: "Formazione" },
               { icon: "💼", label: "CV ATS Lavoro" },
               { icon: "📧", label: "Lettere future" },
-              { icon: "📚", label: "Libri" },
-              { icon: "📍", label: "Luoghi del cuore" },
-              { icon: "🎥", label: "Mio Film" },
-              { icon: "📺", label: "Mia Serie" },
               { icon: "🍳", label: "Ricette di famiglia" },
               { icon: "🎂", label: "Ricorrenze" },
-              { icon: "📺", label: "Serie preferite" },
               { icon: "📊", label: "Statistiche" },
               { icon: "📜", label: "Testamento digitale" },
               { icon: "✈️", label: "Viaggi" },
@@ -1109,11 +1109,8 @@ const Home = () => {
                 {(() => { const item = [
                   { icon: "🌳", label: "Albero genealogico" }, { icon: "📸", label: "Album condiviso" }, { icon: "🐾", label: "Animali domestici" },
                   { icon: "🖨️", label: "3D Print" }, { icon: "🏠", label: "Casa smart" }, { icon: "🍕", label: "Cibi preferiti" }, { icon: "🧬", label: "Clone" }, { icon: "🧠", label: "Diario privato" },
-                  { icon: "📖", label: "Diario pubblico" }, { icon: "🎬", label: "Film preferiti" },
-                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "CV ATS Lavoro" }, { icon: "📧", label: "Lettere future" },
-                  { icon: "📚", label: "Libri" }, { icon: "📍", label: "Luoghi del cuore" }, { icon: "🎥", label: "Mio Film" },
-                  { icon: "📺", label: "Mia Serie" }, { icon: "🌍", label: "Globe Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" },
-                  { icon: "📺", label: "Serie preferite" }, { icon: "🏋️", label: "Sport" },
+                  { icon: "📖", label: "Diario pubblico" },
+                  { icon: "🎓", label: "Formazione" }, { icon: "💼", label: "CV ATS Lavoro" }, { icon: "📧", label: "Lettere future" }, { icon: "🌍", label: "Globe Alert" }, { icon: "🍳", label: "Ricette di famiglia" }, { icon: "🎂", label: "Ricorrenze" }, { icon: "🏋️", label: "Sport" },
                   { icon: "📊", label: "Statistiche" }, { icon: "📜", label: "Testamento digitale" },
                   { icon: "✈️", label: "Viaggi" },
                 ].find(i => i.label === selectedUpcoming); return item ? `${item.icon} ${item.label}` : selectedUpcoming; })()}

@@ -743,6 +743,105 @@ export type Database = {
         }
         Relationships: []
       }
+      favorite_places: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          latitude: number
+          longitude: number
+          notes: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          created_at?: string
+          id?: string
+          latitude: number
+          longitude: number
+          notes?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          notes?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorite_places_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      favorite_team_matches: {
+        Row: {
+          created_at: string
+          id: string
+          match_at: string
+          notes: string
+          opponent: string
+          reminder_at: string | null
+          result: string
+          sport: string
+          standings: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          match_at: string
+          notes?: string
+          opponent?: string
+          reminder_at?: string | null
+          result?: string
+          sport?: string
+          standings?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_at?: string
+          notes?: string
+          opponent?: string
+          reminder_at?: string | null
+          result?: string
+          sport?: string
+          standings?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorite_team_matches_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       gift_email_log: {
         Row: {
           created_at: string
@@ -830,6 +929,54 @@ export type Database = {
             foreignKeyName: "globe_alert_settings_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      gratitude_entries: {
+        Row: {
+          created_at: string
+          entry_date: string
+          id: string
+          moment_one: string
+          moment_three: string
+          moment_two: string
+          notes: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          moment_one?: string
+          moment_three?: string
+          moment_two?: string
+          notes?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          moment_one?: string
+          moment_three?: string
+          moment_two?: string
+          notes?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gratitude_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
@@ -1553,6 +1700,240 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      personal_bills: {
+        Row: {
+          amount_cents: number
+          billing_interval: string
+          created_at: string
+          due_at: string
+          id: string
+          notes: string
+          reminder_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number
+          billing_interval?: string
+          created_at?: string
+          due_at: string
+          id?: string
+          notes?: string
+          reminder_at?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          billing_interval?: string
+          created_at?: string
+          due_at?: string
+          id?: string
+          notes?: string
+          reminder_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_bills_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      personal_books: {
+        Row: {
+          author: string
+          created_at: string
+          id: string
+          notes: string
+          pages_read: number
+          pages_total: number
+          quotation: string
+          rating: number
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string
+          created_at?: string
+          id?: string
+          notes?: string
+          pages_read?: number
+          pages_total?: number
+          quotation?: string
+          rating?: number
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          id?: string
+          notes?: string
+          pages_read?: number
+          pages_total?: number
+          quotation?: string
+          rating?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_books_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      personal_checklists: {
+        Row: {
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          notes: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          notes?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          notes?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_checklists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      personal_countdowns: {
+        Row: {
+          category: string
+          created_at: string
+          event_at: string
+          id: string
+          notes: string
+          reminder_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          event_at: string
+          id?: string
+          notes?: string
+          reminder_at?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          event_at?: string
+          id?: string
+          notes?: string
+          reminder_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_countdowns_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      personal_plants: {
+        Row: {
+          created_at: string
+          exposure: string
+          id: string
+          last_watered_at: string
+          notes: string
+          reminder_enabled: boolean
+          title: string
+          updated_at: string
+          user_id: string
+          watering_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exposure?: string
+          id?: string
+          last_watered_at?: string
+          notes?: string
+          reminder_enabled?: boolean
+          title: string
+          updated_at?: string
+          user_id: string
+          watering_days?: number
+        }
+        Update: {
+          created_at?: string
+          exposure?: string
+          id?: string
+          last_watered_at?: string
+          notes?: string
+          reminder_enabled?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+          watering_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -3266,6 +3647,63 @@ export type Database = {
         }
         Relationships: []
       }
+      watchlist_items: {
+        Row: {
+          created_at: string
+          episode: number
+          id: string
+          kind: string
+          notes: string
+          rating: number
+          release_at: string | null
+          reminder_at: string | null
+          season: number
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          episode?: number
+          id?: string
+          kind?: string
+          notes?: string
+          rating?: number
+          release_at?: string | null
+          reminder_at?: string | null
+          season?: number
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          episode?: number
+          id?: string
+          kind?: string
+          notes?: string
+          rating?: number
+          release_at?: string | null
+          reminder_at?: string | null
+          season?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watchlist_items_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       webauthn_challenges: {
         Row: {
           challenge: string
@@ -3330,6 +3768,54 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      weekly_meals: {
+        Row: {
+          created_at: string
+          id: string
+          ingredients: string[]
+          meal_slot: string
+          notes: string
+          title: string
+          updated_at: string
+          user_id: string
+          week_start: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ingredients?: string[]
+          meal_slot?: string
+          notes?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          week_start: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ingredients?: string[]
+          meal_slot?: string
+          notes?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_meals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       work_experiences: {
         Row: {
@@ -3510,6 +3996,7 @@ export type Database = {
         Returns: undefined
       }
       is_granted_heir: { Args: { _owner_id: string }; Returns: boolean }
+      personal_bill_totals: { Args: Record<PropertyKey, never>; Returns: Json }
       reserve_tts_usage: {
         Args: {
           _chars: number
@@ -3670,6 +4157,7 @@ export type Database = {
         Returns: boolean
       }
       telfy_word_count: { Args: { _text: string }; Returns: number }
+      valid_personal_checklist: { Args: { _items: Json }; Returns: boolean }
       verify_health_otp: {
         Args: { _otp_hash: string }
         Returns: {
@@ -3687,6 +4175,7 @@ export type Database = {
           token_id: string
         }[]
       }
+      weekly_menu_to_grocery: { Args: { _week: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "manager"

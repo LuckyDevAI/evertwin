@@ -8,9 +8,9 @@ import {
 } from "../../supabase/functions/_shared/faq-function-catalog";
 
 describe("Base conoscenza F.A.Q.", () => {
-  it("copre esattamente tutte le 43 funzioni attive, senza doppioni", () => {
-    expect(FAQ_FUNCTION_CATALOG).toHaveLength(43);
-    expect(new Set(activeFunctionNames).size).toBe(43);
+  it("copre esattamente tutte le 53 funzioni attive, senza doppioni", () => {
+    expect(FAQ_FUNCTION_CATALOG).toHaveLength(53);
+    expect(new Set(activeFunctionNames).size).toBe(53);
     expect(FAQ_FUNCTION_CATALOG.map((fn) => fn.name).sort()).toEqual([...activeFunctionNames].sort());
   });
 

@@ -123,3 +123,12 @@
 - [x] Telfy collegata alla voce clonata dell’account con Turbo v2.5; funzione distribuita, chat personale e notifiche invariate.
 - [x] 14 test superati: scelta voce, isolamento account, ripiego dispositivo senza altri addebiti; sintesi reale ElevenLabs riuscita con MIA VOCE VASCO e Turbo v2.5 (HTTP 200, 26.374 byte audio).
 - [ ] Confermare ascolto nella chiamata Telfy sul telefono di Luca; il controllo della funzione con la sessione anteprima è respinto (token non valido). Nessuna compilazione store avviata.
+
+## Dieci funzioni di organizzazione personale
+- [x] Creare dieci archivi privati, controlli di accesso e collegamento ai promemoria; riattivazione degli avvisi solo alla modifica della scadenza, non delle note.
+- [x] Realizzare le dieci schermate con modifica/eliminazione, menu → spesa e checklist riutilizzabili; paginazione corretta e spunte immediate.
+- [x] Integrare ricerca, preferiti, catalogo FAQ (53 funzioni), interfacce IT/EN e nomi nelle lingue esistenti; FAQ distribuita e informativa mappe aggiornata.
+- [x] Verificare calcoli, accesso privato, salvataggi e schermate desktop/telefono: 52 test superati e tutte le dieci funzioni create/modificate/riaperte/eliminate realmente in anteprima; ricerca e trasferimento menu senza doppioni verificati. Revisione indipendente: due problemi corretti e coperti da test.
+- [ ] Opzionale: risultati sportivi in diretta e cataloghi cinema/libri automatici; richiedono richiesta esplicita e fornitore autorizzato. Le funzioni approvate usano inserimento manuale.
+
+- [ ] Nuove funzioni: ascolto degli avvisi su Android/iPhone reali dopo il rilascio; attende i dispositivi di Luca. Nessuna compilazione o distribuzione store avviata.
