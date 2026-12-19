@@ -23,7 +23,6 @@ import NativeBottomNav from "./components/NativeBottomNav";
 import OnboardingScreen, { ONBOARDING_KEY } from "./components/OnboardingScreen";
 import NativeSplashScreen, { SPLASH_KEY } from "./components/NativeSplashScreen";
 import AIConsentDialog from "./components/AIConsentDialog";
-import PermissionsWelcome from "./components/PermissionsWelcome";
 import { isNativeApp } from "./hooks/useIsNativeApp";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -346,7 +345,6 @@ const App = () => {
           <BrowserRouter>
             <NotificationBadgeSync />
             <TelfyRuntime />
-            <PermissionsWelcome />
             <OnboardingGate>
               <NativeBottomNav />
               <Suspense fallback={<AppRouteFallback />}>
