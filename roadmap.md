@@ -132,3 +132,8 @@
 - [ ] Opzionale: risultati sportivi in diretta e cataloghi cinema/libri automatici; richiedono richiesta esplicita e fornitore autorizzato. Le funzioni approvate usano inserimento manuale.
 
 - [ ] Nuove funzioni: ascolto degli avvisi su Android/iPhone reali dopo il rilascio; attende i dispositivi di Luca. Nessuna compilazione o distribuzione store avviata.
+
+## Versione 30.10.10 e fotocamera Spesa Smart
+- [x] Allineare footer e valori predefiniti Android/iPhone a 30.10.10, senza pubblicare.
+- [x] Correggere richiesta fotocamera, impostazioni ed errori di compatibilità: 12 test superati, compilazione senza errori. Verifica visiva non eseguibile: Chromium del sandbox non disponibile.
+- [ ] Verificare sul POCO reale dopo il futuro pacchetto; richiede dispositivo e autorizzazione al rilascio.
