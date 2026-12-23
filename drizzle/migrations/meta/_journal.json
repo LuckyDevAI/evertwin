@@ -351,6 +351,13 @@
       "when": 1797595947479,
       "tag": "0049_personal_reminder_preserve_disabled",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798015271202,
+      "tag": "0050_globe_feed_server_only",
+      "breakpoints": true
     }
   ]
 }

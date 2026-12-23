@@ -14,7 +14,7 @@ describe('Globe Alert rules',()=>{
  it('shows a verified local alert even when other source coverage is incomplete',()=>{const rows=globeMonitor({events:[{...event,level:'red'}],coverage:{EQ:false},fetched_at:new Date(now).toISOString()},p,now);expect(rows[0].level).toBe('red');});
  it('does not treat a cyclone centroid as the local impact area',()=>{expect(eventNear({...event,category:'TC',spatialKnown:false},p)).toBe(false);expect(eventNear({...event,category:'TC',polygons:[[[8.9,44.9],[9.1,44.9],[9.1,45.1],[8.9,45.1],[8.9,44.9]]]},p)).toBe(true);});
  it('ignores old or inactive events and never promotes magnitude into red',()=>{const feature={geometry:{type:'Point',coordinates:[9,45]},properties:{eventtype:'EQ',eventid:1,iscurrent:true,alertlevel:'Green',fromdate:'2026-12-14T11:00:00',severitydata:{severity:6}}};expect(normalizeGlobeFeature(feature,now)).toBeNull();expect(normalizeGlobeFeature({...feature,properties:{...feature.properties,alertlevel:'Red',iscurrent:false}},now)).toBeNull();expect(normalizeGlobeFeature({...feature,properties:{...feature.properties,alertlevel:'Orange'}},now)?.level).toBe('yellow');});
- it('deduplicates account/event/level calls and does not call again on de-escalation',async()=>{
+ it('deduplicates account/event/level calls and does not call again on de-escalation; the hazard feed is server-only',async()=>{
   const db=new PGlite();try{
    await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE SCHEMA auth;CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;CREATE TABLE public.profiles(id uuid primary key,user_id uuid UNIQUE);CREATE TABLE public.telfy_calls(id uuid default gen_random_uuid(),user_id uuid,occurrence_key text,kind text,message text,due_at timestamptz,event_due_at timestamptz,lead_minutes integer,UNIQUE(user_id,occurrence_key));CREATE FUNCTION public.telfy_wake_dispatch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;`);
    await db.exec(readFileSync('drizzle/migrations/0043_globe_alert_monitor_and_calls.sql','utf8'));
@@ -23,6 +23,10 @@ describe('Globe Alert rules',()=>{
    const enqueue=(level:string)=>db.query('select * from globe_enqueue_call($1,$2,$3,$4)',[user,'EQ:1',level,'Official alert']);
    expect((await enqueue('yellow')).rows).toHaveLength(1);expect((await enqueue('yellow')).rows).toHaveLength(0);expect((await enqueue('red')).rows).toHaveLength(1);expect((await enqueue('yellow')).rows).toHaveLength(0);expect((await enqueue('red')).rows).toHaveLength(0);await expect(enqueue('green')).rejects.toThrow('Invalid alert');
    expect((await db.query('select * from telfy_calls')).rows).toHaveLength(2);
+   await db.exec(readFileSync('drizzle/migrations/0050_globe_feed_server_only.sql','utf8'));
+   await db.exec('ALTER ROLE service_role BYPASSRLS');
+   for(const role of ['anon','authenticated']){await db.exec(`SET ROLE ${role}`);await expect(db.query('select * from globe_alert_feed')).rejects.toThrow('permission denied');await db.exec('RESET ROLE');}
+   await db.exec('SET ROLE service_role');expect((await db.query('select * from globe_alert_feed')).rows).toHaveLength(1);expect((await db.query('update globe_alert_feed set fetched_at=now() where id=1 returning id')).rows).toHaveLength(1);await db.exec('RESET ROLE');
   }finally{await db.close();}
  });
 });
