@@ -16,7 +16,7 @@ on:
         description: Versione iPhone (uguale o successiva a quella in App Store Connect)
         type: string
         required: true
-        default: '30.10.10'
+        default: '27.1.10'
       build_number:
         description: Numero compilazione mai usato su Apple (vuoto = numero esecuzione GitHub)
         type: string
