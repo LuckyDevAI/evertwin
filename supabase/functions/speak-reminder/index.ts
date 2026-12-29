@@ -172,6 +172,23 @@ serve(async (req) => {
     const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
     if (!ELEVENLABS_API_KEY) throw new Error('ELEVENLABS_API_KEY non configurata');
 
+    // Tetto di spesa: caratteri per utente nelle ultime 24 ore e totale mensile.
+    // Oltre soglia il telefono usa la voce di sistema, senza addebiti a ElevenLabs.
+    const { data: ttsQuota, error: ttsQuotaError } = await supabase.rpc('reserve_tts_usage', {
+      _user_id: user.id,
+      _provider: 'elevenlabs',
+      _chars: String(text).length,
+      _user_daily_cap: 2500,
+      _monthly_cap: 100000,
+    });
+    if (ttsQuotaError || ttsQuota !== 'ok') {
+      console.warn('ElevenLabs quota block:', ttsQuotaError ? 'check_failed' : ttsQuota);
+      return new Response(
+        JSON.stringify({ error: 'tts_quota_exceeded', reason: ttsQuotaError ? 'check_failed' : ttsQuota, fallback: 'system' }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Cerca la voce clonata dell'utente (default: usa voce clonata se disponibile)
     let voiceId = "JBFqnCBsd6RMkjVDRZzb"; // George - voce di default
     const shouldUseCloned = useClonedVoice !== false; // default true
@@ -208,7 +225,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text,
-          model_id: context === "telfy" ? "eleven_turbo_v2_5" : "eleven_multilingual_v2",
+          model_id: "eleven_flash_v2_5",
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.75,

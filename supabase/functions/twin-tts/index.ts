@@ -13,8 +13,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Deep Italian-capable male voice using eleven_multilingual_v2
-// George (JBFqnCBsd6RMkjVDRZzb) - baritone male, excellent Italian with multilingual model
+// Deep Italian-capable male voice using eleven_flash_v2_5
+// George (JBFqnCBsd6RMkjVDRZzb) - baritone male, excellent Italian with the flash model
 const DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
 
 serve(async (req) => {
@@ -95,7 +95,26 @@ serve(async (req) => {
       }
     }
 
-    // Call ElevenLabs with eleven_multilingual_v2 — automatically speaks Italian
+    // Tetto di spesa condiviso con speak-reminder: oltre soglia la pagina resta senza audio.
+    const quotaAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: ttsQuota, error: ttsQuotaError } = await quotaAdmin.rpc('reserve_tts_usage', {
+      _user_id: userData.user.id,
+      _provider: 'elevenlabs',
+      _chars: text.substring(0, 800).length,
+      _user_daily_cap: 2500,
+      _monthly_cap: 100000,
+    });
+    if (ttsQuotaError || ttsQuota !== 'ok') {
+      console.warn('twin-tts quota block:', ttsQuotaError ? 'check_failed' : ttsQuota);
+      return new Response(JSON.stringify({ error: 'tts_quota_exceeded', reason: ttsQuotaError ? 'check_failed' : ttsQuota }), {
+        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Call ElevenLabs with eleven_flash_v2_5 — automatically speaks Italian
     // when the input text is in Italian, no accent issues
     const response = await fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}?output_format=mp3_44100_128`,
@@ -107,7 +126,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text: text.substring(0, 800),
-          model_id: "eleven_multilingual_v2",
+          model_id: "eleven_flash_v2_5",
           voice_settings: {
             stability: 0.55,
             similarity_boost: 0.80,
