@@ -23,21 +23,21 @@ function handler({ failed=false, ownVoice='6ebONxRn3PPONicAuNJ5', authenticated=
   return {call,fetchMock,modal,client,filters,usage};
 }
 describe('Telfy ElevenLabs — provider, voce personale e tetto di spesa',()=>{
-  it('usa il clone del proprio account con Eleven v4 Turbo, anche con tutti gli altri servizi configurati',async()=>{
+  it('usa il clone del proprio account con ElevenLabs Flash v2.5, anche con tutti gli altri servizi configurati',async()=>{
     const h=handler(); const response=await h.call();
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({provider:'elevenlabs',voiceId:'6ebONxRn3PPONicAuNJ5',isClonedVoice:true,audioContent:'SUQzAQI='});
     expect(h.fetchMock).toHaveBeenCalledTimes(1);
     expect(h.fetchMock.mock.calls[0][0]).toContain('/6ebONxRn3PPONicAuNJ5?output_format=mp3_44100_128');
-    expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_v4_turbo');
+    expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_flash_v2_5');
     expect(h.filters).toContainEqual(['eq',['user_id','11111111-1111-4111-8111-111111111111']]);
     expect(h.client.rpc).toHaveBeenCalledWith('reserve_tts_usage', expect.objectContaining({
       _provider:'elevenlabs', _user_id:'11111111-1111-4111-8111-111111111111', _user_daily_cap:2500, _monthly_cap:100000,
     }));
     expect(h.modal).not.toHaveBeenCalled();expect(h.usage).toHaveBeenCalledWith(expect.objectContaining({success:true}));
   });
-  it('chat personale usa Eleven v4 Turbo',async()=>{
-    const h=handler();await h.call(null);expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_v4_turbo');
+  it('chat personale usa ElevenLabs Flash v2.5',async()=>{
+    const h=handler();await h.call(null);expect(JSON.parse(h.fetchMock.mock.calls[0][1].body).model_id).toBe('eleven_flash_v2_5');
   });
   it('oltre il tetto giornaliero usa la voce di sistema senza chiamare ElevenLabs',async()=>{
     const h=handler({quota:'user_quota'});const response=await h.call();
