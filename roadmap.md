@@ -1,5 +1,11 @@
 # Roadmap Capacitor
 
+## Prova vocale isolata ElevenLabs e Qwen3-TTS
+- [x] Generare e verificare gli audio ElevenLabs con la voce personale, senza cambiare Telfy o la chat.
+- [x] Ricevere e individuare il campione «CASA VECCHIA.m4a» per Qwen3-TTS.
+- [ ] Provare Qwen3-TTS su Modal entro il tetto di 5 $, misurare i tempi e consegnare gli audio privati.
+- [ ] Confronto di somiglianza e naturalezza: attende l’ascolto di Luca; nessuna adozione automatica.
+
 ## Autorizzazioni — preparazione senza pubblicazione
 - [x] Riproporre la schermata revisionata e spiegare tutti i permessi richiesti, senza bloccare l'app; nuovo avvio nativo con autorizzazioni mancanti, senza riapertura continua durante l'uso.
 - [x] Aggiungere impostazioni per permessi bloccati, riscontro delle richieste e verifica al ritorno; scorciatoia Capacitor e istruzioni manuali per browser/vecchi pacchetti.
