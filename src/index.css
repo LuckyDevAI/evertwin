@@ -92,17 +92,30 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     letter-spacing: 0;
   }
-  .telfy-answer, .telfy-answer:hover {
+  /* Element-qualified so the theme's hover background on the default button variant cannot recolor these. */
+  .telfy-answer, .telfy-answer:hover, .telfy-answer:focus, .telfy-answer:focus-visible,
+  button.telfy-answer, button.telfy-answer:hover, button.telfy-answer:focus, button.telfy-answer:focus-visible {
     background: hsl(var(--telfy-answer));
     color: hsl(var(--telfy-control-foreground));
   }
-  .telfy-snooze, .telfy-snooze:hover {
+  .telfy-snooze, .telfy-snooze:hover, .telfy-snooze:focus, .telfy-snooze:focus-visible,
+  button.telfy-snooze, button.telfy-snooze:hover, button.telfy-snooze:focus, button.telfy-snooze:focus-visible {
     background: hsl(var(--telfy-snooze));
     color: hsl(var(--telfy-control-foreground));
   }
-  .telfy-decline, .telfy-decline:hover {
+  .telfy-decline, .telfy-decline:hover, .telfy-decline:focus, .telfy-decline:focus-visible,
+  button.telfy-decline, button.telfy-decline:hover, button.telfy-decline:focus, button.telfy-decline:focus-visible {
     background: hsl(var(--telfy-decline));
     color: hsl(var(--notification-badge-foreground));
+  }
+  /* The call controls stay pinned above the fold and clear of the Android navigation bar. */
+  .telfy-call-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-top: 0.75rem;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 3.5rem);
+    background: hsl(var(--background));
   }
   .notification-badge {
     background: hsl(var(--notification-badge));
