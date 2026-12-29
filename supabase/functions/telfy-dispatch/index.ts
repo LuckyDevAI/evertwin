@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { safeEqual } from '../_shared/safe-equal.ts';
-import { TELFY_LOOKAHEAD_MINUTES, telfyPushPlan } from '../_shared/telfy-push-plan.ts';
+import { telfyDispatchFilter, telfyPushPlan } from '../_shared/telfy-push-plan.ts';
 import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID, telfyPushTarget, telfyPushFailure, telfyCallbackContents, telfyPushCallAvailable } from '../_shared/telfy-push.ts';
 import { loadTelfyCalendar } from '../_shared/telfy-calendar-feed.ts';
 import { telfyLeadLabel } from '../_shared/telfy-alerts.ts';
@@ -35,7 +35,7 @@ Deno.serve(async req=>{
     for(const item of cancellations??[]) {
       if(!item.message_id || await cancelTelfyPush(item.message_id,pushKey)) await db.from('telfy_push_queue').update({state:'cancelled',updated_at:now.toISOString()}).eq('id',item.id).eq('state','cancel_pending');
     }
-    const {data:calls,error}=await db.from('telfy_calls').select('*').in('status',['pending','snoozed','ringing']).lte('due_at',new Date(now.getTime()+TELFY_LOOKAHEAD_MINUTES*60_000).toISOString()).gte('due_at',new Date(now.getTime()-600_000).toISOString()).order('due_at').limit(100);
+    const {data:calls,error}=await db.from('telfy_calls').select('*').in('status',['pending','snoozed','ringing']).or(telfyDispatchFilter(now)).gte('due_at',new Date(now.getTime()-600_000).toISOString()).order('due_at').limit(100);
     if(error) throw error;
     for(const call of calls??[]) {
       const plan=telfyPushPlan(call.due_at,now,call.attempt,call.lead_minutes);

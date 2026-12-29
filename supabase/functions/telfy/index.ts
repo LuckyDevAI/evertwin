@@ -2,9 +2,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { cancelTelfyPush, TELFY_ONESIGNAL_APP_ID } from '../_shared/telfy-push.ts';
+import { validTelfySnooze } from '../_shared/telfy-snooze.ts';
 import { normalizeTelfyText, validTelfyText, telfySourceHash } from '../_shared/telfy-catalog.ts';
 
-const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke','register_device','schedule']), subscriptionId:z.string().regex(/^[A-Za-z0-9-]{8,100}$/).optional(), platform:z.enum(['ios','android']).optional(), id: z.string().uuid().optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
+const schema = z.object({ action: z.enum(['test','answer','snooze','complete','miss','cancel','add_joke','register_device','schedule']), subscriptionId:z.string().regex(/^[A-Za-z0-9-]{8,100}$/).optional(), platform:z.enum(['ios','android']).optional(), id: z.string().uuid().optional(), minutes:z.number().int().refine(validTelfySnooze,'Tempo non valido').optional(), leadMinutes:z.union([z.literal(10),z.literal(120),z.literal(1440)]).optional(), text: z.string().trim().refine(validTelfyText,'Massimo 190 parole').optional(), kind: z.enum(['barzelletta','battuta','freddura']).optional(), source: z.string().trim().max(300).optional(), language: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional() });
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type':'application/json' } });
 Deno.serve(async req => {
   if (req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -67,7 +68,8 @@ Deno.serve(async req => {
     // Every lookup and transition is scoped to the authenticated account.
     const {data:call,error:callError}=await admin.from('telfy_calls').select('*').eq('id',body.id).eq('user_id',user.id).single();
     if(callError || !call) return json({error:'Chiamata non disponibile'},404);
-    if(body.action==='cancel' && call.status==='cancelled') return json({call});
+    // Idempotent hang up: a call already closed or answered on another device needs no further action.
+    if(body.action==='cancel' && ['cancelled','completed','answered'].includes(call.status)) return json({call});
     if(body.action==='cancel'){
       const {data,error}=await admin.from('telfy_calls').update({status:'cancelled'}).eq('id',call.id).eq('user_id',user.id).in('status',['pending','ringing','snoozed','missed']).select().maybeSingle();
       if(error||!data)return json({error:'Chiamata non disponibile'},409);await cancelPendingPushes(call.id,user.id);return json({call:data});
@@ -76,7 +78,7 @@ Deno.serve(async req => {
     if(body.action==='answer' && call.status==='answered') return json({call});
     // Idempotent close: a repeated tap or another device must not fail a call already in its final state.
     if(body.action==='complete' && ['completed','cancelled'].includes(call.status)) return json({call});
-    if(body.action==='snooze' && call.status==='snoozed' && new Date(call.due_at).getTime()>Date.now()) return json({call});
+    if(body.action==='snooze' && body.minutes===undefined && call.status==='snoozed' && new Date(call.due_at).getTime()>Date.now()) return json({call});
     if(body.action==='miss' && (['missed','answered','completed','cancelled'].includes(call.status) || (call.status==='snoozed' && new Date(call.due_at).getTime()>Date.now()))) return json({call});
     if(body.action==='answer' && (!['pending','ringing','snoozed','missed'].includes(call.status) || new Date(call.due_at).getTime()>Date.now())) return json({error:'Chiamata non disponibile'},409);
     if(body.action==='answer' && call.kind!=='reminder' && !call.message) {
@@ -94,7 +96,7 @@ Deno.serve(async req => {
       const {error}=await admin.from('telfy_calls').update({joke_id:joke.id,message:greeting+joke.text}).eq('id',call.id).eq('user_id',user.id);
       if(error) throw error;
     }
-    const {data,error}=await admin.rpc('telfy_transition',{_user_id:user.id,_id:body.id,_action:body.action});
+    const {data,error}=await admin.rpc('telfy_transition',{_user_id:user.id,_id:body.id,_action:body.action,...(body.action==='snooze'&&body.minutes!==undefined?{_minutes:body.minutes}:{})});
     if(error) return json({error:'La chiamata è già stata gestita o non è ancora disponibile'},409);
     await cancelPendingPushes(call.id,user.id);
     return json({call:data});

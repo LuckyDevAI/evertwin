@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useUserRole } from '@/hooks/useUserRole';
-import { TELFY_MINUTES, validateTelfySchedule, isTelfyMissed } from '@/lib/telfyRules';
+import { TELFY_MINUTES, validateTelfySchedule, isTelfyMissed, telfyCallTitle } from '@/lib/telfyRules';
 import { telfyAction, openTelfyCall, type TelfySettings, type TelfyCall } from '@/lib/telfy';
 import telfyIcon from '@/assets/icons3d/telfy.png';
 import { toast } from 'sonner';
@@ -82,8 +82,8 @@ export default function Telfy(){
     if(error||!data?.success)toast.error(en?'Joke not saved':'Battuta non salvata');else{setText('');setSource('');toast.success(en?'Archive updated':'Archivio aggiornato');void queryClient.invalidateQueries({queryKey:['telfy-catalog',userId]});}setBusy(false);
   }
   const missed=isTelfyMissed;
-  const status=(call:TelfyCall)=>missed(call)?(en?'Missed':'Persa'):({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back in 10 min':'Rinvio di 10 min',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
-  const historyTitle=(call:TelfyCall)=>call.lead_minutes>0?`${en?'Prealert':'Preavviso'} · ${telfyLeadLabel(call.lead_minutes,en)}`:call.kind==='reminder'?(en?'Reminder':'Promemoria'):call.kind==='test'?(en?'Test call':'Chiamata di prova'):(en?'Daily joke':'Battuta del giorno');
+  const status=(call:TelfyCall)=>missed(call)?(en?'Missed':'Persa'):({completed:en?'Completed':'Conclusa',answered:en?'Answered':'Risposta',snoozed:en?'Call back scheduled':'Da richiamare',pending:en?'Scheduled':'Programmata',ringing:en?'Incoming':'In arrivo',cancelled:en?'Cancelled':'Annullata'}[call.status]??call.status);
+  const historyTitle=(call:TelfyCall)=>call.lead_minutes>0?`${en?'Prealert':'Preavviso'} · ${telfyLeadLabel(call.lead_minutes,en)}`:telfyCallTitle(call,en);
   const visibleHistory=historyView==='missed'?history.filter(missed):history;
   const shownHistory=historyExpanded?visibleHistory:visibleHistory.slice(0,5);
   if(error)return <div className="py-8 text-center"><p>{en?'Telfy could not load':'Telfy non si è caricato'}</p><Button variant="outline" className="mt-4" onClick={()=>void queryClient.invalidateQueries({queryKey:['telfy-settings',userId]})}>{en?'Retry':'Riprova'}</Button></div>;

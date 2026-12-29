@@ -4124,7 +4124,12 @@ export type Database = {
         Returns: undefined
       }
       telfy_transition: {
-        Args: { _action: string; _id: string; _user_id: string }
+        Args: {
+          _action: string
+          _id: string
+          _minutes?: number
+          _user_id: string
+        }
         Returns: {
           answered_at: string | null
           attempt: number

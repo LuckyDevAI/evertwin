@@ -17,3 +17,16 @@ export function localDateKey(date: Date, timezone: string): string {
 export function isTelfyMissed(call: {status: string}): boolean {
   return call.status === "missed";
 }
+// The occurrence key names the function that created the call; its content stays hidden until the answer.
+export function telfyCallTitle(call: {kind: string; occurrence_key: string; message: string | null}, en = false): string {
+  if (call.kind === 'test') return en ? 'Test call' : 'Chiamata di prova';
+  switch (call.occurrence_key.split(':')[0]) {
+    case 'joke': return en ? 'Joke of the day' : 'Battuta del giorno';
+    case 'agenda': return 'Agenda AI';
+    case 'alarm': return en ? 'Alarm' : 'Sveglia';
+    case 'routine': return 'Routine';
+    case 'globe': return 'Globe Alert';
+    case 'function': return call.message?.includes('Mio Calendario: ') ? (en ? 'My Calendar' : 'Mio Calendario') : 'Timer';
+    default: return call.kind === 'joke' ? (en ? 'Joke of the day' : 'Battuta del giorno') : (en ? 'Reminder' : 'Promemoria');
+  }
+}

@@ -17,10 +17,10 @@ function table(sql: string, name: string) {
 type Call = { id: string; status: string; attempt: number; message: string; joke_id: number; delay: number };
 const db = new PGlite();
 
-async function transition(action: string, userId = owner) {
+async function transition(action: string, userId = owner, minutes: number | null = null) {
   const result = await db.query<Call>(
     `SELECT c.*, extract(epoch FROM c.due_at-now())::float8 AS delay
-     FROM public.telfy_transition($1::uuid,$2::uuid,$3) c`, [userId, callId, action],
+     FROM public.telfy_transition($1::uuid,$2::uuid,$3,$4) c`, [userId, callId, action, minutes],
   );
   const call = result.rows[0];
   if (!call) throw new Error('Missing call');
@@ -37,6 +37,7 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
       ${sqlFile('0034_telfy_five_rings_retry_callback.sql').split('DO $$ DECLARE signature')[0]}
       ${sqlFile('0038_telfy_preserve_missed_callback.sql')}
       ${sqlFile('0045_telfy_ten_rings.sql')}
+      ${sqlFile('0051_telfy_choose_callback_delay.sql')}
       INSERT INTO public.telfy_jokes(text,source_hash) VALUES ('Battuta di prova','test');`);
   }, 30000);
   beforeEach(async () => {
@@ -57,6 +58,28 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
       expect(call.message).toBe('Stesso messaggio');
       expect(call.joke_id).toBe(1);
     }
+  });
+
+  it.each([10, 20, 30, 40, 50, 60, 180, 360, 720])('richiama dopo i %s minuti scelti', async minutes => {
+    const call = await transition('snooze', owner, minutes);
+    expect(call.status).toBe('snoozed');
+    expect(call.delay).toBe(minutes * 60);
+  });
+
+  it('la scelta vale anche se nel frattempo è partita la riprova automatica', async () => {
+    await transition('miss');
+    expect((await transition('snooze', owner, 180)).delay).toBe(180 * 60);
+  });
+
+  it.each([0, 5, 15, 1440])('rifiuta un rinvio di %s minuti non previsto', async minutes => {
+    await expect(transition('snooze', owner, minutes)).rejects.toThrow('Invalid delay');
+  });
+
+  it('una chiamata chiusa definitivamente non si può più rinviare', async () => {
+    await db.exec("UPDATE public.telfy_calls SET status='cancelled'");
+    await expect(transition('snooze', owner, 10)).rejects.toThrow('Call unavailable');
+    await db.exec("SELECT public.telfy_expire_calls(now()+interval '1 day')");
+    expect((await db.query<{status:string}>('SELECT status FROM public.telfy_calls')).rows[0]?.status).toBe('cancelled');
   });
 
   it('rifiuta un ulteriore rinvio prima dei 10 minuti', async () => {
@@ -162,7 +185,7 @@ describe('Telfy — transizioni PostgreSQL reali', () => {
 
   it('mantiene le transizioni riservate al servizio autenticato del server', async () => {
     const result = await db.query<{allowed:boolean}>(`SELECT has_function_privilege('authenticated',
-      'public.telfy_transition(uuid,uuid,text)','EXECUTE') AS allowed`);
+      'public.telfy_transition(uuid,uuid,text,integer)','EXECUTE') AS allowed`);
     expect(result.rows[0]?.allowed).toBe(false);
   });
 });

@@ -358,6 +358,13 @@
       "when": 1798015271202,
       "tag": "0050_globe_feed_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798568812864,
+      "tag": "0051_telfy_choose_callback_delay",
+      "breakpoints": true
     }
   ]
 }

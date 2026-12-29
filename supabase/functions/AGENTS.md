@@ -2,7 +2,7 @@
 - Fish, Google TTS and Modal branches remain in standby for Telfy; their credentials, quotas and account samples are preserved for future explicit trials.
 - Expose Modal aggregate counters only through the server-authorized admin_modal_usage RPC; use UTC calendar periods and never infer billing from character counts.
 
-- Telfy uses ten rings over 30 seconds, one automatic ten-minute retry and an idempotent final callback push; keep frontend and SQL expiry aligned, preserve original event metadata and allow explicit manual snoozes. Callback metadata updates must not invalidate their own queued notification.
+- Telfy uses ten rings over 30 seconds, one automatic ten-minute retry and an idempotent final callback push; keep frontend and SQL expiry aligned, preserve original event metadata and allow explicit manual snoozes. Snooze choices live in _shared/telfy-snooze.ts and are repeated in the SQL transition; hand snoozed calls to the push provider immediately, because the dispatcher pauses at night. Callback metadata updates must not invalidate their own queued notification.
 - clone-voice feeds ElevenLabs, Modal and admin-only Fish Audio from the same samples; a cloud clone failure still marks samples ready so Modal keeps a reference.
 - Paid AI functions gate on the shared server entitlement check (has_active_subscription, admins exempt) and return 402; client freeze screens alone are bypassable.
 - Heir access in functions requires a claimed heir_user_id; claiming requires a used emailed heir code because auto-confirmed emails do not prove mailbox ownership.

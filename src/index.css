@@ -54,6 +54,7 @@
     --vivid-blue: 240 100% 51%;
     --telfy-answer: var(--vivid-green);
     --telfy-decline: var(--vivid-red);
+    --telfy-snooze: var(--golden-yellow);
     --telfy-control-foreground: 0 0% 0%;
     --golden-yellow: 51 100% 50%;
     
@@ -93,6 +94,10 @@
   }
   .telfy-answer, .telfy-answer:hover {
     background: hsl(var(--telfy-answer));
+    color: hsl(var(--telfy-control-foreground));
+  }
+  .telfy-snooze, .telfy-snooze:hover {
+    background: hsl(var(--telfy-snooze));
     color: hsl(var(--telfy-control-foreground));
   }
   .telfy-decline, .telfy-decline:hover {

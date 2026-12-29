@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneOff, Volume2, VolumeX, RotateCcw, Loader2 } from 'lucide-react';
+import { Phone, PhoneOff, Volume2, VolumeX, RotateCcw, Loader2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { speakWithTwinVoice, stopDeviceVoice, type TwinSpeakResult } from '@/lib/twinVoice';
 import { telfyAction, type TelfyCall, type TelfySettings } from '@/lib/telfy';
@@ -11,11 +11,17 @@ import { vibrateTelfy } from '@/lib/telfyNative';
 import { startTelfyRinging } from '@/lib/telfyRinging';
 import { telfySpeechChunks } from '@/lib/telfySpeech';
 import { telfyLeadLabel } from '../../../supabase/functions/_shared/telfy-alerts';
+import { TELFY_SNOOZE_OPTIONS, telfySnoozeLabel } from '../../../supabase/functions/_shared/telfy-snooze';
+import { telfyCallTitle } from '@/lib/telfyRules';
 import AITransparencyNotice from '@/components/AITransparencyNotice';
+
+// Long enough to choose calmly; an abandoned choice must not block later calls.
+const PICKER_IDLE_MS=60_000;
 
 export default function TelfyCallScreen({ call, settings, onClose }: {call:TelfyCall; settings:TelfySettings|null; onClose:()=>void}) {
   const {currentLanguage}=useLanguage(); const en=currentLanguage.startsWith('en');
   const [active,setActive]=useState(call.status==='answered'); const [busy,setBusy]=useState(false);
+  const [picking,setPicking]=useState(false);
   const [message,setMessage]=useState(call.message??''); const [seconds,setSeconds]=useState(0);
   const [voice,setVoice]=useState(''); const [reading,setReading]=useState(false); const [muted,setMuted]=useState(false);
   const speech=useRef<TwinSpeakResult|null>(null); const mounted=useRef(true); const generation=useRef(0);
@@ -28,6 +34,11 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
   },[]);
   useEffect(()=>{
     if(active||busy) return;
+    const miss=()=>{
+      stopRing();
+      void telfyAction('miss',call.id).catch(()=>{}).finally(()=>{if(mounted.current)closeRef.current();});
+    };
+    if(picking){const idle=window.setTimeout(miss,PICKER_IDLE_MS);return ()=>window.clearTimeout(idle);}
     const ring=()=>{
       if(settings?.vibration_enabled!==false) vibrateTelfy();
       if(settings?.sound_enabled===false) return;
@@ -41,12 +52,9 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
         }
       } catch { /* iOS may require a touch before allowing audio. */ }
     };
-    const stop=startTelfyRinging(ring,()=>{
-      stopRing();
-      void telfyAction('miss',call.id).catch(()=>{}).finally(()=>{if(mounted.current)closeRef.current();});
-    },call.lead_minutes>0);
+    const stop=startTelfyRinging(ring,miss,call.lead_minutes>0);
     return ()=>{stop();stopRing();};
-  },[active,busy,call.id,call.lead_minutes,settings?.sound_enabled,settings?.vibration_enabled]);
+  },[active,busy,picking,call.id,call.lead_minutes,settings?.sound_enabled,settings?.vibration_enabled]);
   useEffect(()=>{if(!active) return; const timer=window.setInterval(()=>setSeconds(n=>n+1),1000);return ()=>window.clearInterval(timer);},[active]);
   async function read(text:string) {
     stopSpeech(); const ownGeneration=generation.current; setReading(true);
@@ -69,9 +77,9 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
       if(mounted.current)onClose();
     }finally{if(mounted.current)setBusy(false);}
   }
-  async function close(action:'snooze'|'complete') {
+  async function close(action:'snooze'|'complete'|'cancel',minutes?:number) {
     setBusy(true);stopSpeech();stopRing();
-    try {await telfyAction(action,call.id);if(action==='snooze')toast.success(en?'I’ll call back in 10 minutes':'Ti richiamo tra 10 minuti');onClose();}
+    try {await telfyAction(action,call.id,undefined,minutes);if(minutes)toast.success(`${en?'I’ll call back in':'Ti richiamo tra'} ${telfySnoozeLabel(minutes,en)}`);onClose();}
     catch(error){
       // The server already treats already-handled calls as success, so a failure here is real
       // (no session, network error, server error): warn and keep the screen open so the user can retry.
@@ -84,16 +92,22 @@ export default function TelfyCallScreen({ call, settings, onClose }: {call:Telfy
       <div className="mx-auto flex min-h-full w-full max-w-lg flex-col items-center gap-6 px-6 py-8 text-center">
         <p className="text-sm font-semibold text-muted-foreground">TELFY · {en?'VIRTUAL CALL':'CHIAMATA VIRTUALE'}</p>
         <AITransparencyNotice audio />
-        <img src={telfyIcon} width={160} height={160} alt="" className="h-32 w-32 object-contain sm:h-40 sm:w-40" />
-        <div><h2 className="font-display text-4xl font-bold">{en?'My Twin':'Mio Gemello'}</h2><p className="mt-2 text-muted-foreground">{active?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:(en?'Incoming call…':'Chiamata in arrivo…')}</p>{call.lead_minutes>0&&<p className="mt-2 text-sm font-semibold">{en?'Prealert':'Preavviso'} · {telfyLeadLabel(call.lead_minutes,en)}</p>}</div>
+        {!picking&&<img src={telfyIcon} width={160} height={160} alt="" className="h-32 w-32 object-contain sm:h-40 sm:w-40" />}
+        <div><h2 className="font-display text-4xl font-bold">{en?'My Twin':'Mio Gemello'}</h2><p className="text-golden-yellow mt-2 text-2xl font-bold">{telfyCallTitle(call,en)}</p><p className="mt-2 text-muted-foreground">{active?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:(en?'Incoming call…':'Chiamata in arrivo…')}</p>{call.lead_minutes>0&&<p className="mt-2 text-sm font-semibold">{en?'Prealert':'Preavviso'} · {telfyLeadLabel(call.lead_minutes,en)}</p>}</div>
         {active?<>
           <div className="w-full flex-1 space-y-5 py-4"><p className="whitespace-pre-wrap break-words text-xl leading-relaxed text-foreground" aria-live="polite">{message}</p><p className="text-sm text-muted-foreground">{voice}</p></div>
           <div className="flex gap-5"><Button variant="outline" size="icon" className="h-14 w-14 rounded-full" aria-label={muted?(en?'Enable sound':'Attiva audio'):(en?'Mute':'Disattiva audio')} onClick={()=>{if(!muted){stopSpeech();setReading(false);}else void read(message);setMuted(!muted);}}>{muted?<VolumeX/>:<Volume2/>}</Button><Button variant="outline" size="icon" className="h-14 w-14 rounded-full" aria-label={en?'Listen again':'Riascolta'} disabled={busy||reading} onClick={()=>{setMuted(false);void read(message);}}><RotateCcw/></Button></div>
           <Button className="telfy-decline h-16 w-16 rounded-full" aria-label={en?'End call':'Chiudi chiamata'} disabled={busy} onClick={()=>void close('complete')}><PhoneOff className="!h-7 !w-7"/></Button>
         </>:<>
-          <div className="min-h-16 flex-1"/>
-          <div className="grid w-full grid-cols-2 gap-6 pb-6">
-            <div className="flex flex-col items-center gap-3"><Button className="telfy-decline h-16 w-16 rounded-full" aria-label={en?'Call back in 10 minutes':'Richiamami tra 10 minuti'} disabled={busy} onClick={()=>void close('snooze')}><PhoneOff className="!h-7 !w-7"/></Button><span className="text-sm font-medium">{en?'Call back in':'Richiamami tra'}<br/>10 {en?'minutes':'minuti'}</span></div>
+          <div className="flex min-h-8 w-full flex-1 flex-col items-center justify-center">
+            {picking&&<div id="telfy-snooze-options" role="group" aria-labelledby="telfy-snooze-title" className="w-full max-w-[18rem]">
+              <h3 id="telfy-snooze-title" className="mb-3 text-xl font-bold">{en?'Call back in:':'Richiama tra:'}</h3>
+              <div className="grid grid-cols-3 gap-2">{TELFY_SNOOZE_OPTIONS.map(minutes=><Button key={minutes} className="telfy-snooze aspect-square h-auto w-full flex-col gap-0 rounded-xl p-0" disabled={busy} aria-label={`${en?'Call back in':'Richiama tra'} ${telfySnoozeLabel(minutes,en)}`} onClick={()=>void close('snooze',minutes)}><span className="text-3xl font-bold leading-none">{minutes<60?minutes:`${minutes/60}h`}</span>{minutes<60&&<span className="mt-1 text-sm font-semibold leading-none">min</span>}</Button>)}</div>
+            </div>}
+          </div>
+          <div className="grid w-full grid-cols-3 gap-3 pb-6">
+            <div className="flex flex-col items-center gap-3"><Button className="telfy-decline h-16 w-16 rounded-full" aria-label={en?'End call':'Chiudi chiamata'} disabled={busy} onClick={()=>void close('cancel')}><PhoneOff className="!h-7 !w-7"/></Button><span className="text-sm font-medium">{en?'End':'Chiudi'}</span></div>
+            <div className="flex flex-col items-center gap-3"><Button className="telfy-snooze h-16 w-16 rounded-full" aria-label={en?'Choose when to call back':'Scegli quando richiamare'} aria-expanded={picking} aria-controls={picking?'telfy-snooze-options':undefined} disabled={busy} onClick={()=>setPicking(open=>!open)}><Clock className="!h-7 !w-7"/></Button><span className="text-sm font-medium">{en?'Call back':'Richiama'}</span></div>
             <div className="flex flex-col items-center gap-3"><Button autoFocus className="telfy-answer h-16 w-16 rounded-full" aria-label={en?'Answer':'Rispondi'} disabled={busy} onClick={()=>void answer()}>{busy?<Loader2 className="animate-spin"/>:<Phone className="!h-7 !w-7"/>}</Button><span className="text-sm font-medium">{en?'Answer':'Rispondi'}</span></div>
           </div>
         </>}
