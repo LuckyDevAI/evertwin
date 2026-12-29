@@ -1,4 +1,4 @@
-- speak-reminder: Telfy and self-chat both use the ElevenLabs Flash model with the latest ready/cloned voice of the authenticated account, behind the server-side reserve_tts_usage cap for the elevenlabs provider; over cap return the system fallback without calling the provider. Never use another account's clone or switch paid providers on failure; return system fallback. Existing usage logging remains active.
+- speak-reminder: Telfy and self-chat both use the ElevenLabs Eleven v4 Turbo model (`eleven_v4_turbo`) with the latest ready/cloned voice of the authenticated account, behind the server-side reserve_tts_usage cap for the elevenlabs provider; over cap return the system fallback without calling the provider. Never use another account's clone or switch paid providers on failure; return system fallback. Existing usage logging remains active.
 - Fish, Google TTS and Modal branches remain in standby for Telfy; their credentials, quotas and account samples are preserved for future explicit trials.
 - Expose Modal aggregate counters only through the server-authorized admin_modal_usage RPC; use UTC calendar periods and never infer billing from character counts.
 

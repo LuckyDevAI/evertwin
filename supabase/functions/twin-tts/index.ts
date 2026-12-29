@@ -13,8 +13,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Deep Italian-capable male voice using eleven_flash_v2_5
-// George (JBFqnCBsd6RMkjVDRZzb) - baritone male, excellent Italian with the flash model
+// Deep Italian-capable male voice using eleven_v4_turbo
+// George (JBFqnCBsd6RMkjVDRZzb) - baritone male, excellent Italian with Eleven v4 Turbo
 const DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
 
 serve(async (req) => {
@@ -114,7 +114,7 @@ serve(async (req) => {
       });
     }
 
-    // Call ElevenLabs with eleven_flash_v2_5 — automatically speaks Italian
+    // Call ElevenLabs with eleven_v4_turbo — automatically speaks Italian
     // when the input text is in Italian, no accent issues
     const response = await fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}?output_format=mp3_44100_128`,
@@ -126,7 +126,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text: text.substring(0, 800),
-          model_id: "eleven_flash_v2_5",
+          model_id: "eleven_v4_turbo",
           voice_settings: {
             stability: 0.55,
             similarity_boost: 0.80,
