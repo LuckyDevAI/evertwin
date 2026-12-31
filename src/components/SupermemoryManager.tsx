@@ -1,353 +1,138 @@
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Trash2, ExternalLink, Brain, Lock, Eye, EyeOff } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { BrainCircuit, BookOpen, Check, Copy, ExternalLink, KeyRound, Loader2, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
+import { useLanguage } from '@/hooks/useLanguage';
+import { toast } from 'sonner';
+import { callSupermemory, SOCIAL_MEMORY_EXPORTS, removeLegacySocialCredentials } from '@/lib/supermemory';
 
-interface ExternalMemory {
-  id: string;
-  supermemory_id: string;
-  source_url: string | null;
-  platform: string | null;
-  title: string | null;
-  summary: string | null;
-  tags: string[] | null;
-  size_bytes: number | null;
-  created_at: string;
+type Memory = {id:string;title:string|null;summary:string|null;platform:string|null;source_url:string|null;source_note_id:string|null;created_at:string};
+type CopyResult={accepted:number;unchanged:number;failures:{title:string;code:string}[];next_cursor:string|null};
+const platforms=['web','instagram','facebook','x','tiktok','linkedin','youtube'];
+export default function SupermemoryManager({userId}:{userId:string}) {
+ const {currentLanguage}=useLanguage();const it=currentLanguage==='it';const text=(a:string,b:string)=>it?a:b;
+ const client=useQueryClient();
+ const [apiKey,setApiKey]=useState('');const [consent,setConsent]=useState(false);
+ const [content,setContent]=useState('');const [url,setUrl]=useState('');const [title,setTitle]=useState('');const [platform,setPlatform]=useState('web');
+ const [sendConsent,setSendConsent]=useState(false);const [requestId,setRequestId]=useState(()=>crypto.randomUUID());
+ const [after,setAfter]=useState<string|undefined>();const [query,setQuery]=useState('');const [filter,setFilter]=useState('');
+ const [results,setResults]=useState<{id?:string;content:string;score?:number}[]|null>(null);
+ const [dialog,setDialog]=useState<'copy'|'disconnect'|Memory|null>(null);const [copyConsent,setCopyConsent]=useState(false);
+ const [copyResult,setCopyResult]=useState<CopyResult|null>(null);const [busy,setBusy]=useState(false);const stop=useRef(false);
+ const [statuses,setStatuses]=useState<Record<string,string>>({});const [operationError,setOperationError]=useState('');
+ const errorText=(code:string)=>({
+  unauthorized:text('Accedi al tuo account Gemello AGI.','Sign in to your Gemello AGI account.'),
+  no_personal_key:text('Collega la tua chiave personale Supermemory. Nessuna chiave condivisa viene usata.','Connect your personal Supermemory key. No shared key is used.'),
+  invalid_key:text('Supermemory ha rifiutato la chiave. Controlla il tuo account e crea una chiave valida.','Supermemory rejected this key. Check your account and create a valid key.'),
+  key_permission_denied:text('La chiave non può accedere al tuo spazio. Controlla i permessi nella Console Supermemory.','This key cannot access your namespace. Check permissions in the Supermemory Console.'),
+  credits_exhausted:text('Crediti Supermemory esauriti: controlla il piano nel tuo account Supermemory.','Supermemory credits exhausted. Check the plan in your Supermemory account.'),
+  rate_limit:text('Supermemory limita le richieste. Riprova più tardi: non facciamo tentativi automatici.','Supermemory is limiting requests. Try later; we do not retry automatically.'),
+  delete_not_confirmed:text('Supermemory non ha confermato l’eliminazione. Il documento potrebbe essere ancora in elaborazione: il ricordo resta visibile.','Supermemory did not confirm deletion. The document may still be processing; the memory remains visible.'),
+  processing_failed:text('Supermemory non ha elaborato il documento. Controlla nella Console prima di riprovare.','Supermemory failed to process the document. Check the Console before retrying.'),
+  reconnect_required:text('Scollega e ricollega la tua chiave personale.','Disconnect and reconnect your personal key.'),
+  disconnect_first:text('Scollega prima la chiave attuale.','Disconnect the current key first.'),
+  note_too_large:text('Questo pensiero supera il limite di 100.000 caratteri.','This thought exceeds the 100,000 character limit.'),
+  invalid_input:text('Controlla i campi e il consenso.','Check the fields and consent.'),
+  invalid_public_url:text('Inserisci un link pubblico HTTPS senza credenziali.','Enter a public HTTPS link without credentials.'),
+ }[code]||text('Operazione non riuscita. I tuoi originali restano nel Gemello. Riprova più tardi.','The operation failed. Your originals remain in Gemello. Try again later.'));
+ const fail=(e:unknown)=>{const message=errorText(e instanceof Error?e.message:'');setOperationError(message);toast.error(message);};
+ const base=['supermemory',userId];
+ const account=useQuery({queryKey:[...base,'account'],enabled:!!userId,queryFn:()=>callSupermemory<{connected:boolean;connection_id:string|null;namespace:string}>('account',{action:'status'}),retry:false});
+ const connected=!!account.data?.connected;const connectionId=account.data?.connection_id;
+ const list=useQuery({queryKey:[...base,connectionId,'list',after],enabled:connected,queryFn:()=>callSupermemory<{memories:Memory[];next_cursor:string|null}>('account',{action:'list',...(after?{after}:{})}),retry:false});
+ const preview=useQuery({queryKey:[...base,connectionId,'notes-preview'],enabled:connected&&dialog==='copy',queryFn:()=>callSupermemory<{count:number;through:string|null}>('account',{action:'notes_preview'}),retry:false,staleTime:0});
+ useEffect(()=>{removeLegacySocialCredentials();return()=>{stop.current=true;};},[]);
+ const refresh=()=>{setAfter(undefined);void client.invalidateQueries({queryKey:base});};
+ const keyMutation=useMutation({mutationFn:()=>callSupermemory('account',{action:'save_key',api_key:apiKey,consent}),onSuccess:()=>{setApiKey('');setConsent(false);setOperationError('');refresh();toast.success(text('Chiave personale collegata','Personal key connected'));},onError:fail});
+ const ingest=useMutation({mutationFn:()=>callSupermemory('ingest',{consent:sendConsent,request_id:requestId,content:content.trim()||undefined,url:url.trim()||undefined,title:title.trim()||undefined,platform,privacy_tier:'training'}),onSuccess:()=>{setContent('');setUrl('');setTitle('');setSendConsent(false);setRequestId(crypto.randomUUID());setOperationError('');refresh();toast.success(text('Documento accettato. Indicizzazione in corso su Supermemory.','Document accepted. Supermemory indexing is in progress.'));},onError:fail});
+ const search=useMutation({mutationFn:()=>callSupermemory('search',{query,limit:10,...(filter?{platform:filter}:{})}),onSuccess:r=>{setResults(r.results);setOperationError('');},onError:fail});
+ const action=useMutation({mutationFn:async()=>dialog==='disconnect'?callSupermemory('account',{action:'delete_key'}):callSupermemory('delete',{memory_id:(dialog as Memory).id}),onSuccess:()=>{setDialog(null);setResults(null);setStatuses({});setCopyResult(null);setOperationError('');refresh();toast.success(text('Operazione confermata','Operation confirmed'));},onError:fail});
+ const status=useMutation({mutationFn:async(row:Memory)=>({id:row.id,...await callSupermemory('account',{action:'document_status',memory_id:row.id})}),onSuccess:r=>{setStatuses(old=>({...old,[r.id]:r.status==='done'&&r.dreaming_status==='done'?text('Indicizzato','Indexed'):r.status==='failed'?text('Elaborazione non riuscita','Processing failed'):text('Elaborazione in corso','Processing in progress')}));setOperationError('');},onError:fail});
+ const startCopy=async()=>{
+  if(!copyConsent||!preview.data?.through)return;
+  const through=preview.data.through;setDialog(null);setBusy(true);stop.current=false;setOperationError('');
+  const total:CopyResult={accepted:0,unchanged:0,failures:[],next_cursor:null};let cursor:string|undefined;
+  try {do {const r=await callSupermemory<CopyResult>('account',{action:'copy_notes',through,consent:true,...(cursor?{after:cursor}:{})});total.accepted+=r.accepted;total.unchanged+=r.unchanged;total.failures.push(...r.failures);total.next_cursor=r.next_cursor;setCopyResult({...total});cursor=r.next_cursor||undefined;if(r.failures.length)break;}while(cursor&&!stop.current);}catch(e){fail(e);}finally{setBusy(false);refresh();}
+ };
+ const change=()=>{setRequestId(crypto.randomUUID());setSendConsent(false);};
+ const safeLink=(raw:string|null)=>{try{const u=new URL(raw||'');return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}};
+ return <div className="space-y-4 text-sm" aria-label="TeraMemory">
+  <header className="space-y-2"><h2 className="text-xl font-display font-semibold flex gap-2 items-center"><BrainCircuit className="h-6 w-6 text-primary"/>TeraMemory · Supermemory</h2>
+   <p className="text-muted-foreground">{text('Una copia testuale ricercabile nel tuo account Supermemory. Non è un backup completo del Gemello AGI.','A searchable text copy in your own Supermemory account. Not a complete Gemello AGI backup.')}</p>
+  </header>
+  <Card className="p-4 space-y-3">
+   <h3 className="font-semibold flex items-center gap-2"><KeyRound className="h-4 w-4"/>{text('Il tuo account Supermemory','Your Supermemory account')}</h3>
+   {account.isPending?<p>{text('Verifica collegamento…','Checking connection…')}</p>:account.isError?<div><p role="alert">{errorText(account.error.message)}</p><Button variant="outline" onClick={()=>account.refetch()}>{text('Riprova','Retry')}</Button></div>:connected?<>
+    <p className="flex items-center gap-2"><Check className="h-4 w-4 text-vivid-green"/>{text('Chiave personale collegata','Personal key connected')}</p>
+    <p className="text-xs break-all text-muted-foreground">{text('Il tuo spazio (namespace):','Your namespace:')} {account.data?.namespace}</p>
+    <div className="flex gap-2 flex-wrap"><Button variant="outline" disabled={busy||action.isPending} onClick={()=>setDialog('disconnect')}>{text('Scollega Supermemory','Disconnect Supermemory')}</Button><a className="inline-flex items-center gap-1 underline text-primary p-2" href="https://console.supermemory.ai" target="_blank" rel="noopener noreferrer">{text('Apri la Console','Open Console')}<ExternalLink className="h-4 w-4"/></a></div>
+   </>:<>
+    <p className="text-muted-foreground">{text('Ogni utente usa solo la propria chiave. Senza collegamento non inviamo nulla; le altre funzioni del Gemello restano indipendenti.','Each user uses only their own key. Nothing is sent without a connection; other Gemello features remain independent.')}</p>
+    <Label htmlFor="sm-key">{text('Chiave API personale','Personal API key')}</Label><Input id="sm-key" type="password" autoComplete="off" value={apiKey} maxLength={500} onChange={e=>setApiKey(e.target.value)} placeholder={text('Incolla la chiave dalla Console Supermemory','Paste the key from the Supermemory Console')}/>
+    <label className="flex items-start gap-2"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/><span>{text('Autorizzo Gemello AGI a custodire la mia chiave cifrata e a usarla solo per le operazioni Supermemory che richiedo.','I authorize Gemello AGI to store my key encrypted and use it only for Supermemory operations I request.')}</span></label>
+    <Button disabled={!apiKey.trim()||!consent||keyMutation.isPending} onClick={()=>keyMutation.mutate()}>{keyMutation.isPending?<Loader2 className="h-4 w-4 animate-spin"/>:text('Collega il mio account','Connect my account')}</Button>
+   </>}
+   {!connected&&account.data?.namespace&&<p className="text-xs break-all text-muted-foreground">{text('Spazio da autorizzare per una chiave limitata:','Namespace to authorize for a restricted key:')} {account.data.namespace}</p>}
+   <p className="text-xs text-muted-foreground">{text('La chiave è cifrata in Lovable Cloud, non viene salvata nel browser né mostrata dopo il collegamento. Costi e limiti Supermemory dipendono dal tuo piano, separato dall’abbonamento Gemello.','Your key is encrypted in Lovable Cloud, not saved in the browser or shown after connection. Supermemory costs and limits depend on your own plan, separate from your Gemello subscription.')}</p>
+  </Card>
+  {operationError&&<p role="alert" className="p-3 rounded-lg border border-destructive text-destructive">{operationError}</p>}
+  <Card className="p-4 space-y-3"><h3 className="font-semibold flex gap-2 items-center"><BookOpen className="h-4 w-4"/>{text('Guida rapida all’utilizzo','Quick-start guide')}</h3>
+   <ol className="list-decimal pl-5 space-y-2">
+    <li>{text('Apri il tuo account nella','Open your account in the')} <a href="https://console.supermemory.ai" target="_blank" rel="noopener noreferrer" className="underline text-primary">Console Supermemory</a>. {text('Apri “API Keys” e crea una chiave personale.','Open “API Keys” and create a personal key.')}</li>
+    <li>{text('Incolla la chiave qui sopra e conferma il collegamento. Per una chiave limitata, autorizza lo spazio indicato dopo il collegamento, nel formato user: seguito dal tuo ID Gemello.','Paste the key above and confirm the connection. For a restricted key, authorize your Gemello namespace in the format user: followed by your Gemello user ID.')}</li>
+    <li>{text('Scegli un testo o un link pubblico e autorizza l’invio. Puoi anche copiare i tuoi pensieri memorizzati, dopo la conferma.','Choose text or a public link and authorize sending it. You can also copy your saved thoughts after confirmation.')}</li>
+    <li>{text('Aspetta l’indicizzazione, poi cerca per significato. “Controlla stato” verifica il documento senza inviarlo di nuovo.','Wait for indexing, then search by meaning. “Check status” checks a document without sending it again.')}</li>
+    <li>{text('Elimina singoli ricordi con conferma, oppure scollega la chiave. Scollegare non elimina le copie già presenti su Supermemory.','Delete individual memories with confirmation, or disconnect the key. Disconnecting does not delete existing Supermemory copies.')}</li>
+   </ol>
+   <div className="flex flex-wrap gap-x-4 gap-y-2">{[['https://app.supermemory.ai',text('App personale Supermemory','Supermemory personal app')],['https://supermemory.ai/pricing/',text('Piani e limiti','Plans and limits')],['https://supermemory.ai/privacy/',text('Privacy Supermemory','Supermemory privacy')]].map(([href,label])=><a key={href} href={href} target="_blank" rel="noopener noreferrer" className="underline text-primary">{label}</a>)}</div>
+   <p className="text-xs text-muted-foreground">{text('Console API e app personale sono prodotti distinti: i documenti inviati via API non compaiono necessariamente nell’app personale. Nella Console usa lo spazio del tuo account Gemello.','The API Console and personal app are separate products: documents sent through the API do not necessarily appear in the personal app. Use your Gemello namespace in the Console.')}</p>
+  </Card>
+  <Card className="p-4 space-y-3"><h3 className="font-semibold flex items-center gap-2"><Copy className="h-4 w-4"/>{text('Copia dei pensieri testuali','Copy your text thoughts')}</h3>
+   <p className="text-muted-foreground">{text('Copia le note salvate con “memorizza” in Parlo con me stesso. Gli originali non cambiano. Le copie identiche vengono saltate; quelle modificate vengono aggiornate quando premi di nuovo il pulsante.','Copy notes saved with “memorizza” in Talk with myself. Originals stay unchanged. Identical copies are skipped; changed ones are updated when you press the button again.')}</p>
+   <Button className="w-full h-auto min-h-11 whitespace-normal" disabled={!connected||busy} onClick={()=>{setCopyConsent(false);setCopyResult(null);setDialog('copy');}}>{text('Invia una copia dei miei pensieri su Supermemory','Send a copy of my thoughts to Supermemory')}</Button>
+   {busy&&<div role="status" className="space-y-2"><p>{text('Copia in corso…','Copy in progress…')}</p><Button variant="outline" onClick={()=>{stop.current=true;}}>{text('Ferma dopo il gruppo in corso','Stop after the current group')}</Button></div>}
+   {copyResult&&<div role="status" className="space-y-2"><p>{text('Accettati','Accepted')}: {copyResult.accepted} · {text('Invariati','Unchanged')}: {copyResult.unchanged} · {text('Errori','Errors')}: {copyResult.failures.length}</p>{copyResult.failures.map((f,i)=><p key={i} className="text-destructive">{f.title}: {errorText(f.code)}</p>)}<p className="text-xs text-muted-foreground">{text('Accettato non significa già indicizzato. L’invio è manuale: non aggiorniamo né cancelliamo le copie in automatico.','Accepted does not mean already indexed. Sending is manual: copies are not updated or deleted automatically.')}</p></div>}
+  </Card>
+  <Card className="p-4 space-y-3"><h3 className="font-semibold flex gap-2 items-center"><Plus className="h-4 w-4"/>{text('Aggiungi un ricordo','Add a memory')}</h3>
+   <Label htmlFor="sm-title">{text('Titolo facoltativo','Optional title')}</Label><Input id="sm-title" value={title} maxLength={250} onChange={e=>{setTitle(e.target.value);change();}}/>
+   <Label htmlFor="sm-url">{text('Link pubblico HTTPS','Public HTTPS link')}</Label><Input id="sm-url" type="url" value={url} maxLength={2048} placeholder="https://…" onChange={e=>{setUrl(e.target.value);change();}}/>
+   <Label htmlFor="sm-content">{text('Oppure incolla il testo','Or paste text')}</Label><Textarea id="sm-content" value={content} maxLength={100000} rows={4} onChange={e=>{setContent(e.target.value);change();}}/>
+   <Label htmlFor="sm-platform">{text('Origine del ricordo','Memory source')}</Label><select id="sm-platform" value={platform} onChange={e=>{setPlatform(e.target.value);change();}} className="w-full bg-background border border-border rounded-md p-2">{platforms.map(p=><option key={p} value={p}>{p==='web'?'Web':p==='x'?'X':p[0].toUpperCase()+p.slice(1)}</option>)}</select>
+   <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={sendConsent} onChange={e=>setSendConsent(e.target.checked)}/><span>{text('Confermo che posso condividere questo contenuto e autorizzo l’invio al mio account Supermemory come contenuto di Addestramento.','I confirm I may share this content and authorize sending it to my Supermemory account as Training content.')}</span></label>
+   <p className="text-xs text-muted-foreground">{text('Non inviare dati locali, contenuti riservati di terzi o password. I contenuti Solo locale non lasciano il dispositivo. Supermemory conserva ed elabora i testi inviati, non solo i link.','Do not send local data, third-party private content or passwords. Local-only content never leaves the device. Supermemory stores and processes submitted text, not just links.')}</p>
+   <Button disabled={!connected||busy||!sendConsent||(!content.trim()&&!url.trim())||ingest.isPending} onClick={()=>ingest.mutate()}>{ingest.isPending?<Loader2 className="h-4 w-4 animate-spin"/>:text('Invia il ricordo a Supermemory','Send memory to Supermemory')}</Button>
+  </Card>
+  <Card className="p-4 space-y-3"><h3 className="font-semibold flex items-center gap-2"><Search className="h-4 w-4"/>{text('Cerca nella mia Supermemory','Search my Supermemory')}</h3>
+   <Label htmlFor="sm-query">{text('Cosa vuoi ricordare?','What would you like to remember?')}</Label><Input id="sm-query" value={query} maxLength={2000} onChange={e=>setQuery(e.target.value)} placeholder={text('Es. cosa avevo raccontato del mio viaggio?','E.g. what did I say about my trip?')}/>
+   <Label htmlFor="sm-filter">{text('Filtra per origine','Filter by source')}</Label><select id="sm-filter" value={filter} onChange={e=>setFilter(e.target.value)} className="w-full bg-background border border-border rounded-md p-2"><option value="">{text('Tutte le origini','All sources')}</option>{[...platforms,'pensieri'].map(p=><option key={p} value={p}>{p==='pensieri'?text('Pensieri','Thoughts'):p}</option>)}</select>
+   <Button disabled={!connected||!query.trim()||search.isPending} onClick={()=>search.mutate()}>{text('Cerca','Search')}</Button>
+   {results?.length===0&&<p role="status">{text('Nessun risultato. Se hai appena inviato un documento, attendi l’indicizzazione.','No results. If you just sent a document, wait for indexing.')}</p>}
+   {results?.map((r,i)=><article key={r.id||i} className="border border-border rounded-lg p-3 whitespace-pre-wrap break-words">{r.content}</article>)}
+  </Card>
+  {connected&&<Card className="p-4 space-y-3"><h3 className="font-semibold">{text('I miei ricordi inviati','My submitted memories')}</h3>
+   {list.isPending?<p>{text('Caricamento…','Loading…')}</p>:list.isError?<p role="alert">{errorText(list.error.message)}</p>:list.data?.memories.length===0?<p>{text('Nessun ricordo su questa pagina.','No memories on this page.')}</p>:list.data?.memories.map(m=><article key={m.id} className="border border-border rounded-lg p-3 space-y-2"><h4 className="font-semibold break-words">{m.title||text('Ricordo','Memory')}</h4><p className="text-xs text-muted-foreground">{m.platform}</p><p className="whitespace-pre-wrap break-words">{m.summary}</p>
+    {safeLink(m.source_url)&&<a href={safeLink(m.source_url)!} target="_blank" rel="noopener noreferrer" className="underline text-primary">{text('Apri originale','Open original')}</a>}
+    <div className="flex gap-2 flex-wrap"><Button size="sm" variant="outline" disabled={status.isPending} onClick={()=>status.mutate(m)}><RefreshCw className="h-4 w-4 mr-1"/>{text('Controlla stato','Check status')}</Button><Button size="sm" variant="outline" disabled={busy||action.isPending} onClick={()=>setDialog(m)}><Trash2 className="h-4 w-4 mr-1"/>{text('Elimina copia','Delete copy')}</Button></div>{statuses[m.id]&&<p role="status">{statuses[m.id]}</p>}
+   </article>)}
+   <div className="flex gap-2"><Button variant="outline" disabled={!after||list.isFetching} onClick={()=>setAfter(undefined)}>{text('Prima pagina','First page')}</Button><Button variant="outline" disabled={!list.data?.next_cursor||list.isFetching} onClick={()=>setAfter(list.data?.next_cursor||undefined)}>{text('Altri ricordi','More memories')}</Button></div>
+  </Card>}
+  <Card className="p-4 space-y-3"><h3 className="font-semibold flex items-center gap-2"><ExternalLink className="h-4 w-4"/>{text('Scarica i miei ricordi dai social','Download my social memories')}</h3>
+   <p className="text-muted-foreground">{text('Apri il sito ufficiale, accedi lì e richiedi una copia dei tuoi dati sul dispositivo. Non chiediamo mai la password del social.','Open the official site, sign in there and request a copy of your data on your device. We never ask for social passwords.')}</p>
+   <div className="grid grid-cols-2 gap-2">{SOCIAL_MEMORY_EXPORTS.map(s=><div key={s.name} className="rounded-lg border border-border p-3 min-w-0 space-y-2"><a className="font-medium underline text-primary inline-flex gap-1 items-center break-words" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}<ExternalLink className="h-3 w-3 shrink-0"/></a><a href={s.help} target="_blank" rel="noopener noreferrer" className="block text-xs underline">{text('Guida ufficiale','Official guide')}</a></div>)}</div>
+   <p className="text-xs text-muted-foreground">{text('Scegli i tuoi post e, quando disponibile, il formato JSON. Su Google Takeout seleziona YouTube, non l’intero account. Ogni social prepara l’archivio con i propri tempi: alcuni passaggi richiedono un browser o l’app del social.','Choose your own posts and JSON when available. In Google Takeout select YouTube, not the whole account. Each social prepares the archive on its own schedule; some steps require its website or app.')}</p>
+   <p>{text('Questi link scaricano sul tuo dispositivo: non importano automaticamente lo ZIP in Gemello o Supermemory. Apri l’archivio, scegli un tuo testo e incollalo in “Aggiungi un ricordo”, oppure usa il link pubblico del tuo post.','These links download to your device; they do not automatically import the ZIP into Gemello or Supermemory. Open the archive, select your own text and paste it into “Add a memory”, or use your post’s public link.')}</p>
+  </Card>
+  <p className="text-xs text-muted-foreground">{text('Supermemory è un servizio esterno e conserva i dati negli Stati Uniti per impostazione predefinita, secondo la propria documentazione. Una copia ricercabile può cambiare con l’elaborazione dei ricordi: conserva gli originali e usa','Supermemory is an external service and stores data in the United States by default according to its documentation. Searchable memory can change during processing; keep your originals and use')} <Link to="/home?tab=storage" className="underline text-primary">{text('Spazio e Backup','Storage and Backup')}</Link> {text('per il backup del Gemello. Eliminare il tuo account Gemello non elimina l’account Supermemory né le copie che hai scelto di conservarvi.','for Gemello backup. Deleting your Gemello account does not delete your independent Supermemory account or copies you chose to keep there.')}</p>
+  <AlertDialog open={!!dialog} onOpenChange={open=>{if(!open&&!action.isPending)setDialog(null);}}><AlertDialogContent className="max-h-[85dvh] overflow-y-auto"><AlertDialogHeader><AlertDialogTitle>{dialog==='copy'?text('Conferma la copia dei pensieri','Confirm copying thoughts'):dialog==='disconnect'?text('Scollega la chiave personale','Disconnect personal key'):text('Elimina la copia Supermemory','Delete the Supermemory copy')}</AlertDialogTitle><AlertDialogDescription>{dialog==='copy'?text('Invieremo i testi delle tue note a Supermemory, che li conserva ed elabora secondo la propria privacy. Foto, audio, video e originali non vengono toccati. L’operazione può consumare i crediti del tuo piano Supermemory.','We will send your notes’ text to Supermemory, which stores and processes it under its privacy policy. Photos, audio, videos and originals are untouched. This operation may use your Supermemory plan credits.'):dialog==='disconnect'?text('Rimuoviamo la chiave custodita dal Gemello. Le copie su Supermemory restano nel tuo account: gestiscile dalla Console. Ricollegare una nuova chiave apre un nuovo collegamento, senza recuperare automaticamente il vecchio elenco.','We remove the key stored by Gemello. Supermemory copies remain in your account; manage them in the Console. Reconnecting a new key starts a new connection and does not automatically restore the old list.'):text('Questa azione elimina definitivamente il documento e i ricordi derivati su Supermemory. Il pensiero originale nel Gemello resta invariato.','This permanently deletes the document and derived memories on Supermemory. The original thought in Gemello is unchanged.')}</AlertDialogDescription></AlertDialogHeader>
+   {dialog==='copy'&&<div className="space-y-3">{preview.isPending?<p>{text('Conta dei pensieri…','Counting thoughts…')}</p>:preview.isError?<p role="alert">{errorText(preview.error.message)}</p>:<p>{text('Pensieri da copiare','Thoughts to copy')}: {preview.data?.count||0}</p>}<label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={copyConsent} onChange={e=>setCopyConsent(e.target.checked)}/><span>{text('Autorizzo l’invio dei miei pensieri testuali al mio account Supermemory.','I authorize sending my text thoughts to my Supermemory account.')}</span></label></div>}
+   {operationError&&<p role="alert" className="text-destructive">{operationError}</p>}
+   <AlertDialogFooter><AlertDialogCancel disabled={action.isPending}>{text('Annulla','Cancel')}</AlertDialogCancel><Button disabled={action.isPending||(dialog==='copy'&&(!copyConsent||!preview.data?.through||preview.isFetching))} onClick={()=>dialog==='copy'?void startCopy():action.mutate()}>{dialog==='copy'?text('Conferma e invia','Confirm and send'):dialog==='disconnect'?text('Scollega','Disconnect'):text('Elimina definitivamente','Permanently delete')}</Button></AlertDialogFooter>
+  </AlertDialogContent></AlertDialog>
+ </div>;
 }
-
-interface SearchResult {
-  id?: string;
-  content?: string;
-  score?: number;
-  metadata?: Record<string, unknown>;
-}
-
-const PLATFORMS = ["instagram", "facebook", "x", "tiktok", "linkedin", "youtube", "web"];
-
-const SupermemoryManager = () => {
-  const [memories, setMemories] = useState<ExternalMemory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [ingesting, setIngesting] = useState(false);
-  const [searching, setSearching] = useState(false);
-  const [url, setUrl] = useState("");
-  const [content, setContent] = useState("");
-  const [platform, setPlatform] = useState("instagram");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [credUser, setCredUser] = useState("");
-  const [credPass, setCredPass] = useState("");
-  const [showPass, setShowPass] = useState(false);
-  const [showCreds, setShowCreds] = useState(false);
-
-  const credKey = (p: string) => `teramemory_cred_${p}`;
-
-  // Load saved credentials when platform changes (sessionStorage only — cleared on tab close)
-  useEffect(() => {
-    try {
-      // Migrate away from any legacy localStorage value
-      const legacy = localStorage.getItem(credKey(platform));
-      if (legacy) localStorage.removeItem(credKey(platform));
-      const raw = sessionStorage.getItem(credKey(platform));
-      if (raw) {
-        const { u, p } = JSON.parse(raw);
-        setCredUser(u ?? "");
-        setCredPass(p ?? "");
-      } else {
-        setCredUser("");
-        setCredPass("");
-      }
-    } catch {
-      setCredUser("");
-      setCredPass("");
-    }
-  }, [platform]);
-
-  const saveCreds = () => {
-    if (!credUser && !credPass) {
-      sessionStorage.removeItem(credKey(platform));
-      toast.success("Credenziali rimosse");
-      return;
-    }
-    sessionStorage.setItem(credKey(platform), JSON.stringify({ u: credUser, p: credPass }));
-    toast.success(`Credenziali ${platform} salvate per questa sessione`);
-  };
-
-  const load = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("external_memories")
-      .select("*")
-      .eq("is_deleted", false)
-      .order("created_at", { ascending: false });
-    if (error) toast.error(error.message);
-    setMemories((data as ExternalMemory[]) ?? []);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const handleIngest = async () => {
-    if (!url && !content) {
-      toast.error("Inserisci un URL o un testo");
-      return;
-    }
-    setIngesting(true);
-    try {
-      // Read fresh creds for the platform (session-only)
-      let creds: { username?: string; password?: string } | undefined;
-      try {
-        const raw = sessionStorage.getItem(credKey(platform));
-        if (raw) {
-          const { u, p } = JSON.parse(raw);
-          if (u || p) creds = { username: u, password: p };
-        }
-      } catch { /* ignore */ }
-
-      const invokeIngest = (extraCreds?: { username: string; password: string }) =>
-        supabase.functions.invoke("supermemory-ingest", {
-          body: {
-            url: url || undefined,
-            content: content || undefined,
-            platform,
-            privacy_tier: "training",
-            metadata: extraCreds || creds ? { credentials: extraCreds ?? creds } : undefined,
-          },
-        });
-
-      let { data, error } = await invokeIngest();
-      const errMsg = (error as { message?: string } | null)?.message || data?.error || "";
-
-      // If the server signals that credentials are required, prompt the user inline
-      if (errMsg && /credenzial|credential|auth required|login required|401|unauthorized|private/i.test(errMsg)) {
-        const u = window.prompt(`TeraMemory richiede le credenziali per ${platform}.\nNome utente / email:`, credUser);
-        if (!u) throw new Error(errMsg);
-        const p = window.prompt(`Password per ${platform}:`, credPass);
-        if (!p) throw new Error(errMsg);
-        // persist for this session only and retry
-        sessionStorage.setItem(credKey(platform), JSON.stringify({ u, p }));
-        setCredUser(u);
-        setCredPass(p);
-        ({ data, error } = await invokeIngest({ username: u, password: p }));
-      }
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      toast.success("Ricordo salvato su TeraMemory");
-      setUrl("");
-      setContent("");
-      load();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Errore");
-    } finally {
-      setIngesting(false);
-    }
-  };
-
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
-    setSearching(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("supermemory-search", {
-        body: { query: searchQuery, limit: 5 },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      setSearchResults(data.results ?? []);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Errore");
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    try {
-      const { error } = await supabase.functions.invoke("supermemory-delete", {
-        body: { memory_id: id },
-      });
-      if (error) throw error;
-      toast.success("Ricordo eliminato");
-      load();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Errore");
-    }
-  };
-
-  const totalSize = memories.reduce((acc, m) => acc + (m.size_bytes ?? 0), 0);
-  const fmtSize = (b: number) =>
-    b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1024 / 1024).toFixed(2)} MB`;
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Brain className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-display font-bold">Memoria Estesa (TeraMemory)</h2>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Indicizza post social lunghi senza occupare spazio: il contenuto vive su TeraMemory, qui salviamo solo il link.
-        Solo contenuti <strong>Training</strong>.
-      </p>
-
-      {/* Ingest */}
-      <Card className="p-4 space-y-3">
-        <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Plus className="h-4 w-4" /> Aggiungi ricordo
-        </h3>
-        <Input placeholder="URL del post (https://…)" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <Textarea
-          placeholder="Oppure incolla il testo del post"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={3}
-        />
-        <div className="flex gap-2 items-center">
-          <select
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value)}
-            className="bg-background border border-border rounded-md px-3 py-2 text-sm"
-          >
-            {PLATFORMS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-          <Button onClick={handleIngest} disabled={ingesting} className="flex-1">
-            {ingesting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salva su TeraMemory"}
-          </Button>
-        </div>
-
-        {/* Credenziali social (opzionali) */}
-        <div className="border-t border-border pt-3">
-          <button
-            type="button"
-            onClick={() => setShowCreds((v) => !v)}
-            className="text-xs flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-          >
-            <Lock className="h-3 w-3" />
-            Credenziali {platform} {credUser ? "(salvate)" : "(opzionali)"}
-            <span className="ml-1">{showCreds ? "▾" : "▸"}</span>
-          </button>
-          {showCreds && (
-            <div className="mt-2 space-y-2">
-              <p className="text-[10px] text-muted-foreground">
-                Necessarie solo se TeraMemory richiede l'accesso al tuo account social per leggere contenuti privati.
-                Salvate solo su questo dispositivo.
-              </p>
-              <Input
-                placeholder="Nome utente / email"
-                value={credUser}
-                onChange={(e) => setCredUser(e.target.value)}
-                autoComplete="off"
-              />
-              <div className="flex gap-2">
-                <Input
-                  type={showPass ? "text" : "password"}
-                  placeholder="Password"
-                  value={credPass}
-                  onChange={(e) => setCredPass(e.target.value)}
-                  autoComplete="off"
-                />
-                <Button type="button" variant="outline" size="icon" onClick={() => setShowPass((v) => !v)}>
-                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-              </div>
-              <Button type="button" variant="secondary" size="sm" onClick={saveCreds}>
-                Salva credenziali {platform}
-              </Button>
-            </div>
-          )}
-        </div>
-      </Card>
-
-
-      {/* Search */}
-      <Card className="p-4 space-y-3">
-        <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Search className="h-4 w-4" /> Cerca nella TeraMemory
-        </h3>
-        <div className="flex gap-2">
-          <Input
-            placeholder="Es. cosa ho postato sulle vacanze?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          />
-          <Button onClick={handleSearch} disabled={searching}>
-            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cerca"}
-          </Button>
-        </div>
-        {searchResults.length > 0 && (
-          <div className="space-y-2 mt-2">
-            {searchResults.map((r, i) => (
-              <div key={i} className="border border-border rounded-md p-2 text-xs">
-                <div className="text-muted-foreground line-clamp-3">{r.content}</div>
-                {r.score !== undefined && (
-                  <Badge variant="outline" className="mt-1">
-                    score {r.score.toFixed(2)}
-                  </Badge>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {/* List */}
-      <Card className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold">I miei ricordi ({memories.length})</h3>
-          <span className="text-xs text-muted-foreground">Indicizzati: {fmtSize(totalSize)}</span>
-        </div>
-        {loading ? (
-          <Loader2 className="h-5 w-5 animate-spin mx-auto" />
-        ) : memories.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-4">Nessun ricordo indicizzato.</p>
-        ) : (
-          <div className="space-y-2 max-h-96 overflow-auto">
-            {memories.map((m) => (
-              <div key={m.id} className="border border-border rounded-md p-3 flex items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {m.platform && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        {m.platform}
-                      </Badge>
-                    )}
-                    {m.size_bytes !== null && (
-                      <span className="text-[10px] text-muted-foreground">{fmtSize(m.size_bytes)}</span>
-                    )}
-                  </div>
-                  <p className="text-xs mt-1 line-clamp-2">{m.summary ?? "(nessun sommario)"}</p>
-                  {m.source_url && (
-                    <a
-                      href={m.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[10px] text-primary inline-flex items-center gap-1 mt-1"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      Apri originale
-                    </a>
-                  )}
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(m.id)}>
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-    </div>
-  );
-};
-
-export default SupermemoryManager;

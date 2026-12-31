@@ -11,7 +11,7 @@ import {
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2, ScanBarcode,
   Sun, Wrench, Sparkles, IdCard,
-  Search, Grid3X3, Hash, Star, X, ChevronDown, ChevronUp, History
+  Search, Grid3X3, Hash, Star, X, BrainCircuit, ChevronDown, ChevronUp, History
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
@@ -51,6 +51,7 @@ const labelToTab: Record<string, string> = {
   "VideoChiama con Uazap": "uazap",
   "Traduttore": "translator",
   "FlightAware": "flights",
+  "TeraMemory": "supermemory",
   "Time Machine": "timemachine",
   "Telfy": "telfy",
   "Socials": "social",
@@ -172,6 +173,7 @@ const categories: Category[] = [
       { icon: <Dumbbell className="h-6 w-6" />, label: "Sport" },
       { icon: <HardDrive className="h-6 w-6" />, label: "Spazio e Backup" },
       { icon: <Plane className="h-6 w-6" />, label: "FlightAware" },
+      { icon: <BrainCircuit className="h-6 w-6" />, label: "TeraMemory" },
     ],
   },
   {
@@ -233,6 +235,7 @@ const fnColors: Record<string, string> = {
   "VideoChiama con Uazap": "#25D366",
   "Traduttore": "#0ea5e9",
   "FlightAware": "#0305ff",
+  "TeraMemory": "#05ff03",
   "Socials": "#0284c7",
   "Sport": "#f97316",
   "Spazio e Backup": "#94a3b8",
@@ -308,6 +311,7 @@ const fnDescriptions: Record<string, string> = {
   "VideoChiama con Uazap": "Videochiamata via WhatsApp.",
   "Traduttore": "Traduci frasi e testi.",
   "FlightAware": "Stato voli e tabelloni aeroporto.",
+  "TeraMemory": "Copia ricercabile dei pensieri nel tuo account Supermemory.",
   "Socials": "I tuoi social e condivisioni.",
   "Sport": "Allenamenti e tracking fitness.",
   "Spazio e Backup": "Backup, storage e ripristino.",

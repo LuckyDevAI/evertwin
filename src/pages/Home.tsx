@@ -508,7 +508,7 @@ const Home = () => {
     "Word Hunt": "games", "Cruciverba": "games", "Sudoku": "games", "Scacchi": "games",
     "Abbonamento": "profile", "Eredi": "heirs", "Documenti": "documenti", "Cassaforte": "cassaforte", "Lavora con noi": "careers",
     "Lingua": "language", "Profilo": "profile", "Avi e Prole": "settings", "Tema": "theme",
-    "FlightAware": "flights", "Time Machine": "timemachine",
+    "FlightAware": "flights", "Time Machine": "timemachine", "TeraMemory": "supermemory",
     "Telfy": "telfy",
   };
 
@@ -738,7 +738,7 @@ const Home = () => {
     : tab === "news" ? <NewsManager />
     : tab === "indispensabili" ? <IndispensabiliManager />
     : tab === "diet" ? <DietPlanner />
-    : tab === "supermemory" ? <SupermemoryManager />
+    : tab === "supermemory" ? <SupermemoryManager key={userId} userId={userId!} />
     : tab === "flights" ? <FlightAwareManager />
     : tab === "timemachine" ? <TimeMachine />
     : tab === "telfy" ? <Telfy />

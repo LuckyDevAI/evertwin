@@ -11,3 +11,5 @@
 
 - Globe Alert checks are device-driven (60/10/3 min while open, on focus); no global cron job, since per-device checks scale without nightly timeouts. Any future scheduled caller must use managed cron authentication; user requests verify sessions, approximate saved coordinates, and generate calls only from server-fetched GDACS events with known local footprints.
 - Keep Globe source severity and spatial rules shared with the UI; lease the six-minute feed cache and deduplicate calls per account/event/level so polling cannot repeat alerts.
+
+- Supermemory uses only the authenticated user’s encrypted personal key and server-selected namespace. Scope pointers to the key connection, require explicit consent for note copies, use stable note IDs and hashes, and confirm remote deletion before removing pointers; disconnected legacy copies are never accessed through another key.

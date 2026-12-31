@@ -44,6 +44,7 @@ import documenti3dAsset from "@/assets/icons3d/documenti-3d.jpg.asset.json";
 import cassaforte from "@/assets/icons3d/cassaforte.png";
 import spesaSmart from "@/assets/icons3d/spesa-smart-3d.jpg";
 import telfy from "@/assets/icons3d/telfy.png";
+import teramemory from "@/assets/icons3d/teramemory.png.asset.json";
 
 export const functionIcons3d: Record<string, string> = {
   // Giochi
@@ -81,6 +82,7 @@ export const functionIcons3d: Record<string, string> = {
   "VideoChiama con Uazap": uazap,
   "Traduttore": traduttoreAsset.url,
   "FlightAware": flightawar3dAsset.url,
+  "TeraMemory": teramemory.url,
   "Socials": socials,
   "Sport": sport,
   "Spazio e Backup": backup,

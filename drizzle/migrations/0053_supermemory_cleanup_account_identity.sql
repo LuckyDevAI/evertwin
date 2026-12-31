@@ -1,0 +1,1 @@
+CREATE OR REPLACE FUNCTION public.cleanup_supermemory_connection() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN DELETE FROM public.user_api_keys WHERE user_id=OLD.user_id AND provider='supermemory'; RETURN OLD; END; $$;

@@ -539,6 +539,8 @@ export type Database = {
       }
       external_memories: {
         Row: {
+          api_key_id: string | null
+          content_hash: string | null
           created_at: string
           deleted_at: string | null
           id: string
@@ -546,6 +548,7 @@ export type Database = {
           platform: string | null
           privacy_tier: string
           size_bytes: number | null
+          source_note_id: string | null
           source_url: string | null
           summary: string | null
           supermemory_id: string
@@ -556,6 +559,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          api_key_id?: string | null
+          content_hash?: string | null
           created_at?: string
           deleted_at?: string | null
           id?: string
@@ -563,6 +568,7 @@ export type Database = {
           platform?: string | null
           privacy_tier?: string
           size_bytes?: number | null
+          source_note_id?: string | null
           source_url?: string | null
           summary?: string | null
           supermemory_id: string
@@ -572,6 +578,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          api_key_id?: string | null
+          content_hash?: string | null
           created_at?: string
           deleted_at?: string | null
           id?: string
@@ -579,6 +587,7 @@ export type Database = {
           platform?: string | null
           privacy_tier?: string
           size_bytes?: number | null
+          source_note_id?: string | null
           source_url?: string | null
           summary?: string | null
           supermemory_id?: string
@@ -587,7 +596,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "external_memories_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "user_api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       family_tree_members: {
         Row: {

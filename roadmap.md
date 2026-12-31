@@ -143,3 +143,10 @@
 - [x] Allineare footer e valori predefiniti Android/iPhone a 30.10.10, senza pubblicare.
 - [x] Correggere richiesta fotocamera, impostazioni ed errori di compatibilità: 12 test superati, compilazione senza errori. Verifica visiva non eseguibile: Chromium del sandbox non disponibile.
 - [ ] Verificare sul POCO reale dopo il futuro pacchetto; richiede dispositivo e autorizzazione al rilascio.
+
+## Supermemory personale v5
+- [x] Collegamento solo con chiave personale cifrata, senza riserva condivisa
+- [x] Migrare salvataggio, ricerca ed eliminazione; preservare isolamento e fallimenti parziali
+- [x] Copia volontaria dei pensieri, senza doppioni, guida IT/EN e link ufficiali social
+- [x] Controlli automatici, browser e distribuzione delle funzioni: 185 test passati, blocchi senza chiave e rifiuto chiave falsa verificati dal vivo, IT/EN e Home controllati; copia/ricerca/eliminazione/scollegamento provati con risposte simulate. Revisione indipendente completata, rimozione chiave corretta e verificata in SQL isolato.
+- [ ] Invio, ricerca ed eliminazione reali su Supermemory: attende una chiave personale valida collegata dall’utente in TeraMemory; la chiave condivisa salvata è rifiutata e non viene usata.
