@@ -44,9 +44,11 @@ import documenti3dAsset from "@/assets/icons3d/documenti-3d.jpg.asset.json";
 import cassaforte from "@/assets/icons3d/cassaforte.png";
 import spesaSmart from "@/assets/icons3d/spesa-smart-3d.jpg";
 import telfy from "@/assets/icons3d/telfy.png";
+import personale from "@/assets/icons3d/personale.png.asset.json";
 import teramemory from "@/assets/icons3d/teramemory.png.asset.json";
 
 export const functionIcons3d: Record<string, string> = {
+  "Personale": personale.url,
   // Giochi
   "Word Hunt": wordhunt,
   "Cruciverba": cruciverba,

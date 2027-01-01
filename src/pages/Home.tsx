@@ -48,7 +48,6 @@ const FamilyTreeBuilder = lazy(() => import("@/components/FamilyTreeBuilder"));
 const SocialTimelineUnified = lazy(() => import("@/components/SocialTimelineUnified"));
 const ProfilePhotoUploader = lazy(() => import("@/components/ProfilePhotoUploader"));
 const RemindersManager = lazy(() => import("@/components/RemindersManager"));
-const AlarmsManager = lazy(() => import("@/components/AlarmsManager"));
 const RoutinesManager = lazy(() => import("@/components/RoutinesManager"));
 const ChatWithSelf = lazy(() => import("@/components/ChatWithSelf"));
 const StoriesManager = lazy(() => import("@/components/StoriesManager"));
@@ -62,6 +61,8 @@ const CuckooClock = lazy(() => import("@/components/CuckooClock"));
 const CallManager = lazy(() => import("@/components/CallManager"));
 const WhatsAppManager = lazy(() => import("@/components/WhatsAppManager"));
 const TimerManager = lazy(() => import("@/components/TimerManager"));
+const AlarmsHub = lazy(() => import("@/components/AlarmsHub"));
+const PersonalHub = lazy(() => import("@/components/personal/PersonalHub"));
 const LocalAIManager = lazy(() => import("@/components/LocalAIManager"));
 const GroceryManager = lazy(() => import("@/components/GroceryManager"));
 const WeatherManager = lazy(() => import("@/components/WeatherManager"));
@@ -123,7 +124,7 @@ class LazyErrorBoundary extends Component<{ children: ReactNode; fallback?: Reac
   }
 }
 
-type TabId = PersonalFeature | null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine" | "telfy";
+type TabId = PersonalFeature | "personal" | null | "photo" | "video" | "voice" | "chat" | "stories" | "reminders" | "alarms" | "routines" | "heirs" | "documenti" | "cassaforte" | "cibus" | "timeline" | "settings" | "export" | "sport" | "health" | "work" | "profile" | "music" | "cuckoo" | "localai" | "theme" | "language" | "call" | "uazap" | "timer" | "grocery" | "storage" | "subscription" | "social" | "weather" | "voicesuite" | "stt" | "faq" | "tips" | "careers" | "translator" | "agenda" | "calendar" | "avvocato" | "games" | "loyalty" | "blog" | "trash" | "news" | "indispensabili" | "diet" | "supermemory" | "flights" | "timemachine" | "telfy";
 
 interface ProfileData {
   first_name: string | null;
@@ -197,7 +198,7 @@ const Home = () => {
 
   // Tabs visible on the public website (non-native). All others are native-only.
   const WEB_TABS: Set<TabId> = new Set([
-    ...personalFeatures, "grocery",
+    "personal", "alarms", "grocery",
     "chat", "localai", "heirs", "profile",
     "subscription", "export", "settings", "storage", "faq", "trash", "sport", "theme", "news", "indispensabili", "supermemory", "flights", "timemachine", "telfy",
   ]);
@@ -206,7 +207,7 @@ const Home = () => {
   // Deep link: /home?tab=xxx, /home?voice=true
   // Also sanitize malformed/legacy OAuth query strings on /home.
   useEffect(() => {
-    const allowedParams = new Set(["voice", "native", "tab", "game", "telfyCall", "personalPage", "personalSearch", "personalWeek", "personalMonth"]);
+    const allowedParams = new Set(["voice", "native", "tab", "game", "telfyCall", "personalPage", "personalSearch", "personalWeek", "personalMonth", "personalTool", "alarmTool"]);
     const sanitizedParams = new URLSearchParams();
 
     for (const [key, value] of searchParams.entries()) {
@@ -441,7 +442,7 @@ const Home = () => {
 
   const tabs = useMemo<{ id: TabId; icon: typeof MessageCircle; label: string }[]>(() => {
     const rest = [
-      ...personalFeatures.map(id => ({ id: id as TabId, icon: CalendarCheck2, label: t(`personal.${id}`) })),
+      { id: "personal" as TabId, icon: UserPen, label: t('tab.personal') },
       { id: "localai" as TabId, icon: Cpu, label: t('tab.localai') },
       { id: "agenda" as TabId, icon: CalendarCheck2, label: t('tab.agenda') },
       { id: "avvocato" as TabId, icon: Scale, label: t('tab.avvocato') },
@@ -468,7 +469,6 @@ const Home = () => {
       { id: "trash" as TabId, icon: Trash2, label: "Cestino" },
       { id: "stories" as TabId, icon: BookOpen, label: t('tab.stories') },
       { id: "theme" as TabId, icon: Palette, label: t('tab.theme') },
-      { id: "timer" as TabId, icon: Timer, label: t('tab.timer') },
       { id: "translator" as TabId, icon: Languages, label: t('tab.translator') },
       { id: "video" as TabId, icon: Video, label: t('tab.video') },
       { id: "voicesuite" as TabId, icon: Mic, label: t('tab.voicesuite') },
@@ -497,10 +497,11 @@ const Home = () => {
   // Rows 2-3: up to 6 favorites
   // Rows 4-5: 6 most-frequently used
   const FAV_LABEL_TO_TAB: Record<string, string> = {
-    ...Object.fromEntries(personalFeatures.map(id => [organizerConfig[id].it, id])),
+    ...Object.fromEntries(personalFeatures.map(id => [organizerConfig[id].it, "personal"])),
+    "Personale": "personal",
     "Promemoria": "reminders", "Sveglie": "alarms", "Cucù": "cuckoo", "Routine": "routines",
     "Meteo": "weather", "Mio Calendario": "calendar", "Musica": "music", "Spesa": "grocery", "Spesa Smart": "cibus", "Cibus": "cibus",
-    "Storie": "stories", "Timer": "timer", "Globe Alert": "news", "Foto": "photo", "Video": "video",
+    "Storie": "stories", "Timer": "alarms", "Globe Alert": "news", "Foto": "photo", "Video": "video",
     "Carte Fedeltà": "loyalty", "Chiama": "call", "VideoChiama con Uazap": "uazap",
     "Traduttore": "translator", "Socials": "social", "Sport": "sport", "Spazio e Backup": "storage",
     "Parlo con me stesso": "chat", "AI in locale": "localai", "Agenda AI": "agenda", "Avvocato AI": "avvocato",
@@ -545,14 +546,17 @@ const Home = () => {
       const out: typeof tabs = [];
       for (const id of ids) {
         if (out.length >= max) break;
-        const tab = byId.get(id as TabId);
-        if (tab && !used.has(id)) { used.add(id); out.push(tab); }
+        const groupedId = personalFeatures.includes(id as PersonalFeature) ? "personal" : id === "timer" ? "alarms" : id;
+        const tab = byId.get(groupedId as TabId);
+        if (tab && !used.has(groupedId)) { used.add(groupedId); out.push(tab); }
       }
       return out;
     };
 
     // Frequents (last 2 rows)
-    const freqSorted = Object.entries(freqMap)
+    const groupedFrequency: Record<string, number> = {};
+    for (const [id, count] of Object.entries(freqMap)) { const groupedId = personalFeatures.includes(id as PersonalFeature) ? "personal" : id === "timer" ? "alarms" : id; groupedFrequency[groupedId] = (groupedFrequency[groupedId] || 0) + count; }
+    const freqSorted = Object.entries(groupedFrequency)
       .sort((a, b) => b[1] - a[1])
       .map(([id]) => id);
     const frequents = takeFrom(freqSorted, 6);
@@ -594,7 +598,7 @@ const Home = () => {
   }, [tabs.length, currentLanguage]);
 
   // Swipe left/right between tabs (native only)
-  const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || '';
+  const activeTabLabel = tabs.find(t => t.id === activeTab)?.label || (personalFeatures.includes(activeTab as PersonalFeature) ? t(`personal.${activeTab}`) : activeTab === "timer" ? "Timer" : "");
   const activeTabIcon = tabs.find(t => t.id === activeTab)?.icon;
 
   // Native horizontal swipe intentionally disabled: project rule is vertical-only scroll on native apps.
@@ -608,7 +612,8 @@ const Home = () => {
     : tab === "chat" ? <ChatWithSelf autoStartVoice={autoStartVoice} onVoiceStarted={() => setAutoStartVoice(false)} />
     : tab === "stories" ? <StoriesManager onSave={() => {}} />
     : tab === "reminders" ? <RemindersManager onSave={() => {}} />
-    : tab === "alarms" ? <AlarmsManager onSave={() => {}} />
+    : tab === "alarms" ? <AlarmsHub preset={timerPreset} onPresetUsed={() => setTimerPreset(null)} />
+    : tab === "personal" && userId ? <PersonalHub userId={userId} />
     : tab === "routines" ? <RoutinesManager onSave={() => {}} />
     : tab === "heirs" ? (
       <div className="space-y-6">
@@ -885,7 +890,8 @@ const Home = () => {
           onOpenDashboard={() => {}}
           onNavigateTab={(tab) => setActiveTab(tab as TabId)}
           onTimerCommand={(minutes, seconds) => {
-            setActiveTab('timer');
+            setActiveTab('alarms');
+            setSearchParams(previous => { const next = new URLSearchParams(previous); next.set('tab', 'alarms'); next.set('alarmTool', 'timer'); return next; });
             setTimerPreset({ minutes, seconds });
           }}
           onGroceryAdd={(item) => {

@@ -26,7 +26,7 @@ const cases: [string, string, string?][] = [
   ["Promemoria", "reminders"],
   ["Sveglie", "alarms"],
   ["Meteo", "weather"],
-  ["Timer", "timer"],
+  ["Personale", "personal"],
   ["Spesa Smart", "cibus"],
   ["Parlo con me stesso", "chat"],
   ["Avvocato AI", "avvocato"],

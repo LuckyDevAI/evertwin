@@ -14,3 +14,6 @@ const titles: Record<string,string[]> = {
  fi:['Lähtölaskenta','Elokuvat ja sarjat','Kiitollisuuspäiväkirja','Kulut ja tilaukset','Suosikkipaikat','Kasvien hoito','Oma kirjasto','Suosikkijoukkue','Viikon ruokalista','Uudelleenkäytettävät listat']
 };
 export const personalTranslations=Object.fromEntries(Object.entries(titles).map(([lang,labels])=>[lang,Object.fromEntries(ids.map((id,i)=>[`personal.${id}`,labels[i]]))]));
+
+const hubTitles: Record<string, string> = { it: "Personale", en: "Personal", es: "Personal", fr: "Personnel", de: "Persönlich", pt: "Pessoal", nl: "Persoonlijk", pl: "Osobiste", sv: "Personligt", da: "Personligt", no: "Personlig", fi: "Henkilökohtainen" };
+for (const [language, dictionary] of Object.entries(personalTranslations)) dictionary["tab.personal"] = hubTitles[language] || "Personal";

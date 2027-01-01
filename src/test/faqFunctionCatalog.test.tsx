@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { organizerConfig, personalFeatures } from "@/lib/personalOrganizers";
 import { activeFunctionNames } from "@/components/FunctionsShowcase";
 import {
   FAQ_FUNCTION_CATALOG,
@@ -8,10 +9,11 @@ import {
 } from "../../supabase/functions/_shared/faq-function-catalog";
 
 describe("Base conoscenza F.A.Q.", () => {
-  it("copre esattamente tutte le 54 funzioni attive, senza doppioni", () => {
+  it("copre le funzioni e gli strumenti raggruppati, mantenendo i collegamenti precedenti", () => {
     expect(FAQ_FUNCTION_CATALOG).toHaveLength(54);
-    expect(new Set(activeFunctionNames).size).toBe(54);
-    expect(FAQ_FUNCTION_CATALOG.map((fn) => fn.name).sort()).toEqual([...activeFunctionNames].sort());
+    const expanded = activeFunctionNames.filter(name => name !== "Personale").concat(personalFeatures.map(id => organizerConfig[id].it), "Timer");
+    expect(new Set(expanded).size).toBe(54);
+    expect(FAQ_FUNCTION_CATALOG.map((fn) => fn.name).sort()).toEqual(expanded.sort());
   });
 
   it("spiega scopo e percorso di apertura di ogni funzione", () => {

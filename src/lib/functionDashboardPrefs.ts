@@ -1,3 +1,5 @@
+import { organizerConfig, personalFeatures } from './personalOrganizers';
+
 export type DashboardPrefs = {
   recent: string[];
   usage: Record<string, number>;
@@ -8,6 +10,9 @@ const LABEL_RENAMES: Record<string, string> = {
   Cibus: "Spesa Smart",
   VoiceSuite: "Addestrami",
   "World Alert": "Globe Alert",
+  Timer: "Sveglie",
+  Cronometro: "Sveglie",
+  ...Object.fromEntries(personalFeatures.map(id => [organizerConfig[id].it, 'Personale'])),
 };
 
 const currentLabel = (label: string) => LABEL_RENAMES[label] ?? label;

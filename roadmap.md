@@ -150,3 +150,8 @@
 - [x] Copia volontaria dei pensieri, senza doppioni, guida IT/EN e link ufficiali social
 - [x] Controlli automatici, browser e distribuzione delle funzioni: 185 test passati, blocchi senza chiave e rifiuto chiave falsa verificati dal vivo, IT/EN e Home controllati; copia/ricerca/eliminazione/scollegamento provati con risposte simulate. Revisione indipendente completata, rimozione chiave corretta e verificata in SQL isolato.
 - [ ] Invio, ricerca ed eliminazione reali su Supermemory: attende una chiave personale valida collegata dall’utente in TeraMemory; la chiave condivisa salvata è rifiutata e non viene usata.
+
+## Personale e Sveglie
+- [x] Raggruppare i dieci strumenti in Personale con l’icona allegata, preservando archivi e collegamenti.
+- [x] Inserire Timer e Cronometro dentro Sveglie, anche sul web, senza cambiare gli avvisi.
+- [x] Verificare catalogo, preferiti, apertura e formato telefono: 35 test superati, Personale/biblioteca/Sveglie/Timer/Cronometro aperti nel browser autenticato, riapertura e sessione cronometro conservate; nessuno scorrimento orizzontale a 390 px. Nessuna prova su dispositivo nativo reale.

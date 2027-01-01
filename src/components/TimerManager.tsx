@@ -22,12 +22,15 @@ const formatTime = (ms: number) => {
 };
 
 interface TimerManagerProps {
+  modeOverride?: Mode;
+  hideModeToggle?: boolean;
   preset?: { minutes: number; seconds: number } | null;
   onPresetUsed?: () => void;
 }
 
-const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
+const TimerManager = ({ preset, onPresetUsed, modeOverride, hideModeToggle }: TimerManagerProps) => {
   const [mode, setMode] = useState<Mode>("countdown");
+  useEffect(() => { if (modeOverride) setMode(modeOverride); }, [modeOverride]);
   const telfy = useTelfyAlertMode();
   const timerLink = useRef<ReturnType<typeof createTelfyTimerLink> | null>(null);
   const linkedUser = useRef<string | null>(null);
@@ -232,10 +235,10 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-display font-bold">Timer</h3>
+      <h3 className="text-lg font-display font-bold">{mode === 'stopwatch' ? 'Cronometro' : 'Timer'}</h3>
 
       {/* Mode toggle */}
-      <div className="flex gap-2">
+      {!hideModeToggle && <div className="flex gap-2">
         <Button
           variant={mode === "countdown" ? "default" : "outline"}
           size="sm"
@@ -254,7 +257,7 @@ const TimerManager = ({ preset, onPresetUsed }: TimerManagerProps) => {
           <Clock className="h-4 w-4" />
           Cronometro
         </Button>
-      </div>
+      </div>}
 
       {mode === "countdown" ? (
         <div className="space-y-4">

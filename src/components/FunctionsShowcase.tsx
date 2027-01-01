@@ -43,6 +43,7 @@ const labelToTab: Record<string, string> = {
   "Spesa Smart": "cibus",
   "Storie": "stories",
   "Timer": "timer",
+  "Personale": "personal",
   "Globe Alert": "news",
   "Foto": "photo",
   "Video": "video",
@@ -94,21 +95,13 @@ type Category = {
 
 const categories: Category[] = [
   {
-    id: "personale", title: "Organizzazione personale", icon: <NotebookPen className="h-4 w-4" />,
-    gradient: "from-blue-400 to-blue-600", shadow: "shadow-blue-900/20",
-    items: personalFeatures.map((id, index) => {
-      const icons = [Timer, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck];
-      const Icon = icons[index];
-      return { icon: <Icon className="h-6 w-6" />, label: organizerConfig[id].it, tab: id };
-    }),
-  },
-  {
     id: "ogni-giorno",
     title: "Ogni giorno",
     icon: <Sun className="h-4 w-4" />,
     gradient: "from-blue-400 to-blue-600",
     shadow: "shadow-blue-900/20",
     items: [
+      { icon: <User className="h-6 w-6" />, label: "Personale" },
       { icon: <Bell className="h-6 w-6" />, label: "Promemoria" },
       { icon: <AlarmClock className="h-6 w-6" />, label: "Sveglie" },
       { icon: <Bird className="h-6 w-6" />, label: "Cucù" },
@@ -119,7 +112,6 @@ const categories: Category[] = [
       { icon: <ShoppingCart className="h-6 w-6" />, label: "Spesa" },
       { icon: <ScanBarcode className="h-6 w-6" />, label: "Spesa Smart" },
       { icon: <BookOpen className="h-6 w-6" />, label: "Storie" },
-      { icon: <Timer className="h-6 w-6" />, label: "Timer" },
       { icon: <Newspaper className="h-6 w-6" />, label: "Globe Alert" },
       { icon: <Camera className="h-6 w-6" />, label: "Foto" },
       { icon: <Video className="h-6 w-6" />, label: "Video" },
@@ -284,7 +276,8 @@ const fnDescriptions: Record<string, string> = {
   "Scacchi": "Gioca a scacchi contro l'AI.",
   // Ogni giorno
   "Promemoria": "Crea promemoria vocali o testuali.",
-  "Sveglie": "Imposta sveglie personalizzate.",
+  "Sveglie": "Sveglie, timer e cronometro.",
+  "Personale": "Tutti i tuoi strumenti di organizzazione personale.",
   "Cucù": "Sveglia parlante con volume crescente.",
   "Routine": "Gestisci routine giornaliere.",
   "Meteo": "Previsioni meteo per la tua zona.",
@@ -525,7 +518,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
     const base = visibleCategories
       .map(cat => {
         let items = cat.items;
-        if (nquery) items = items.filter(it => norm(it.label).includes(nquery));
+        if (nquery) items = items.filter(it => norm(it.label).includes(nquery) || (it.label === "Personale" && personalFeatures.some(id => norm(organizerConfig[id].it).includes(nquery))) || (it.label === "Sveglie" && ["timer", "cronometro", "cronometri"].some(name => norm(name).includes(nquery))));
         else items = items.filter(it => !highlighted.has(it.label));
         return { ...cat, items };
       })
