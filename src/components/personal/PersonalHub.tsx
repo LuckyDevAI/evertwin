@@ -7,7 +7,7 @@ import { personalFeatures, personalHubFeatures, type PersonalFeature } from '@/l
 import personale from '@/assets/icons3d/personale.png.asset.json';
 
 const PersonalOrganizer = lazy(() => import('./PersonalOrganizer'));
-const icons = [CookingPot, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck];
+const icons = [UtensilsCrossed, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, CookingPot, CalendarCheck];
 
 export default function PersonalHub({ userId }: { userId: string }) {
   const { t, currentLanguage } = useLanguage();
