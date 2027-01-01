@@ -28,8 +28,8 @@ export default function PersonalHub({ userId }: { userId: string }) {
       </Suspense>
     </> : <>
       <div className="flex items-center gap-3"><img src={personale.url} alt="" className="h-16 w-16 rounded-xl object-contain" /><h2 className="text-xl font-bold">{t('tab.personal')}</h2></div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {personalFeatures.map((id, index) => { const Icon = icons[index]; return <Button key={id} variant="outline" onClick={() => select(id)} className="h-auto min-h-24 flex-col gap-2 whitespace-normal rounded-xl p-3 text-center"><Icon className="h-7 w-7 text-primary" /><span>{t(`personal.${id}`)}</span></Button>; })}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {personalFeatures.map((id, index) => { const Icon = icons[index]; return <Button key={id} variant="outline" onClick={() => select(id)} className="h-auto min-h-20 justify-start gap-3 whitespace-normal rounded-xl p-3 text-left"><span className="personal-tool-icon" aria-hidden="true"><Icon className="h-8 w-8" strokeWidth={2} /></span><span className="min-w-0 flex-1">{t(`personal.${id}`)}</span></Button>; })}
       </div>
     </>}
   </section>;

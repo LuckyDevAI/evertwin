@@ -57,6 +57,9 @@
     --telfy-snooze: var(--golden-yellow);
     --telfy-control-foreground: 0 0% 0%;
     --golden-yellow: 51 100% 50%;
+    --personal-icon-top: 213 100% 77%;
+    --personal-icon-bottom: 213 72% 59%;
+    --personal-icon-foreground: 0 0% 100%;
     
     --sidebar-background: 220 20% 6%;
     --sidebar-foreground: 210 40% 98%;
@@ -80,6 +83,23 @@
 }
 
 @layer utilities {
+  .personal-tool-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 22%;
+    color: hsl(var(--personal-icon-foreground));
+    background: linear-gradient(160deg, hsl(var(--personal-icon-top)), hsl(var(--personal-icon-bottom)));
+    box-shadow: inset 0 2px 1px hsl(var(--personal-icon-foreground) / .4), 0 4px 10px hsl(var(--background) / .25);
+  }
+  button .personal-tool-icon svg {
+    width: 2rem;
+    height: 2rem;
+    filter: drop-shadow(0 2px 2px hsl(var(--background) / .3));
+  }
   .telfy-call-screen {
     position: fixed;
     inset: 0;
