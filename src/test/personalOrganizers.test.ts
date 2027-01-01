@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { checklistFromText,resetChecklist,readingProgress,countdownParts,nextWatering,nextBillDate,weekMonday,personalFeatures,organizerConfig,lastValidPage } from '@/lib/personalOrganizers';
+import { checklistFromText,resetChecklist,readingProgress,countdownParts,nextWatering,nextBillDate,weekMonday,personalFeatures,personalHubFeatures,organizerConfig,lastValidPage } from '@/lib/personalOrganizers';
 import { matchVoiceFunction } from '@/lib/voiceFunctionMatch';
 describe('Personal organizer rules',()=>{
+ it('replaces the countdown tile with restaurants while retaining legacy countdown access',()=>{
+  expect(personalHubFeatures).toHaveLength(10);
+  expect(personalHubFeatures[0]).toBe('restaurants');
+  expect(personalHubFeatures).not.toContain('countdown');
+  expect(personalFeatures).toContain('countdown');
+  expect(organizerConfig.countdown.table).toBe('personal_countdowns');
+  expect(organizerConfig.restaurants.table).toBe('personal_restaurants');
+ });
  it('counts remaining days, hours, minutes and seconds',()=>expect(countdownParts('2027-01-02T02:03:04Z',Date.parse('2027-01-01T00:00:00Z'))).toEqual({days:1,hours:2,minutes:3,seconds:4}));
  it('never shows negative countdown values',()=>expect(countdownParts('2026-01-01T00:00:00Z',Date.parse('2027-01-01T00:00:00Z'))).toEqual({days:0,hours:0,minutes:0,seconds:0}));
  it('calculates reading progress from pages',()=>expect(readingProgress(30,120)).toBe(25));

@@ -14,7 +14,7 @@ export interface FaqFunctionKnowledge {
  * che una persona può aprire oggi.
  */
 export const FAQ_FUNCTION_CATALOG: FaqFunctionKnowledge[] = [
-  {"name": "Conto alla rovescia", "category": "Organizzazione personale", "description": "Crea eventi con data, contatore giorni/ore/minuti/secondi e avviso facoltativo in Promemoria.", "location": "/home?tab=countdown"},
+  {"name": "Ristoranti", "category": "Organizzazione personale", "description": "Archivio privato dei ristoranti con nome, città, indirizzo, cucina, piatti preferiti, voto e note. Inserimento manuale, nessuna prenotazione automatica. I vecchi conti alla rovescia restano accessibili dai collegamenti precedenti.", "location": "/home?tab=personal&personalTool=restaurants"},
   {"name": "Cinema e serie TV", "category": "Organizzazione personale", "description": "Gestisce film e serie da vedere, in corso e visti; voto, note, stagione, episodio e uscita manuale. Nessun catalogo automatico.", "location": "/home?tab=watchlist"},
   {"name": "Diario della gratitudine", "category": "Organizzazione personale", "description": "Conserva da uno a tre momenti positivi per voce e permette di rileggere per mese.", "location": "/home?tab=gratitude"},
   {"name": "Spese e abbonamenti", "category": "Organizzazione personale", "description": "Registra spese personali, frequenza, scadenze e avvisi; stima totale mensile e annuale. Non gestisce addebiti o il piano dell’app.", "location": "/home?tab=bills"},

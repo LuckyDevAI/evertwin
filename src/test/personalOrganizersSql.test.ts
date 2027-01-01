@@ -21,10 +21,29 @@ beforeAll(async()=>{
  await db.exec(readFileSync('docs/personal-organizer-validation.sql','utf8'));
  await db.exec(readFileSync('docs/personal-checklist-required.sql','utf8'));
  await db.exec(readFileSync('drizzle/migrations/0049_personal_reminder_preserve_disabled.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0054_personal_restaurants.sql','utf8'));
  await db.exec(`set role authenticated;set request.jwt.claim.sub='${a}';`);
 });
 afterAll(async()=>db?.close());
 describe('Applied personal organizer SQL',()=>{
+ it('stores and edits private restaurant details without changing countdown data',async()=>{
+  await db.exec(`insert into personal_restaurants(id,user_id,title,city,address,cuisine,favorite_dishes,rating,notes) values('55555555-5555-5555-5555-555555555555','${a}','Trattoria','Bergamo','Via Roma','Italiana','Risotto',4,'Da tornare');update personal_restaurants set favorite_dishes='Pasta' where id='55555555-5555-5555-5555-555555555555';`);
+  const {rows}=await db.query<{city:string;favorite_dishes:string}>(`select city,favorite_dishes from personal_restaurants where id='55555555-5555-5555-5555-555555555555'`);
+  expect(rows).toEqual([{city:'Bergamo',favorite_dishes:'Pasta'}]);
+ });
+ it('isolates restaurant reads writes and deletes across accounts',async()=>{
+  await db.exec(`set request.jwt.claim.sub='${b}'`);
+  expect((await db.query('select * from personal_restaurants')).rows).toHaveLength(0);
+  await expect(db.exec(`insert into personal_restaurants(user_id,title) values('${a}','Intrusione')`)).rejects.toThrow();
+  expect((await db.query(`update personal_restaurants set title='Intrusione' returning id`)).rows).toHaveLength(0);
+  expect((await db.query('delete from personal_restaurants returning id')).rows).toHaveLength(0);
+  await db.exec(`set request.jwt.claim.sub='${a}'`);
+  expect((await db.query('delete from personal_restaurants returning id')).rows).toHaveLength(1);
+ });
+ it('rejects invalid restaurant ratings and blank names',async()=>{
+  await expect(db.exec(`insert into personal_restaurants(user_id,title,rating) values('${a}','Test',6)`)).rejects.toThrow();
+  await expect(db.exec(`insert into personal_restaurants(user_id,title) values('${a}','  ')`)).rejects.toThrow();
+ });
  it('creates a reminder and updates its date without duplication',async()=>{
   await db.exec(`insert into personal_countdowns(id,user_id,title,event_at,reminder_at) values('11111111-1111-1111-1111-111111111111','${a}','Vacanza','2027-01-10T10:00:00Z','2027-01-09T10:00:00Z');update personal_countdowns set reminder_at='2027-01-08T10:00:00Z' where title='Vacanza';`);
   const {rows}=await db.query<{title:string;due:string}>(`select title,remind_at::text as due from reminders`);expect(rows).toHaveLength(1);expect(rows[0].due).toContain('2027-01-08');

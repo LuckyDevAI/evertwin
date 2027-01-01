@@ -379,6 +379,13 @@
       "when": 1798741479661,
       "tag": "0053_supermemory_cleanup_account_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798806491580,
+      "tag": "0054_personal_restaurants",
+      "breakpoints": true
     }
   ]
 }

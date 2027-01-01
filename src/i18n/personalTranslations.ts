@@ -17,3 +17,5 @@ export const personalTranslations=Object.fromEntries(Object.entries(titles).map(
 
 const hubTitles: Record<string, string> = { it: "Personale", en: "Personal", es: "Personal", fr: "Personnel", de: "Persönlich", pt: "Pessoal", nl: "Persoonlijk", pl: "Osobiste", sv: "Personligt", da: "Personligt", no: "Personlig", fi: "Henkilökohtainen" };
 for (const [language, dictionary] of Object.entries(personalTranslations)) dictionary["tab.personal"] = hubTitles[language] || "Personal";
+const restaurantTitles: Record<string,string> = {it:'Ristoranti',en:'Restaurants',es:'Restaurantes',fr:'Restaurants',de:'Restaurants',pt:'Restaurantes',nl:'Restaurants',pl:'Restauracje',sv:'Restauranger',da:'Restauranter',no:'Restauranter',fi:'Ravintolat'};
+for (const [language,dictionary] of Object.entries(personalTranslations)) dictionary['personal.restaurants']=restaurantTitles[language]||'Restaurants';

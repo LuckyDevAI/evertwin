@@ -1952,6 +1952,57 @@ export type Database = {
           },
         ]
       }
+      personal_restaurants: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          cuisine: string
+          favorite_dishes: string
+          id: string
+          notes: string
+          rating: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          created_at?: string
+          cuisine?: string
+          favorite_dishes?: string
+          id?: string
+          notes?: string
+          rating?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          cuisine?: string
+          favorite_dishes?: string
+          id?: string
+          notes?: string
+          rating?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_restaurants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

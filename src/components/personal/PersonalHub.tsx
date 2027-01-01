@@ -1,13 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Timer, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck } from 'lucide-react';
+import { CookingPot, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/useLanguage';
-import { personalFeatures, type PersonalFeature } from '@/lib/personalOrganizers';
+import { personalFeatures, personalHubFeatures, type PersonalFeature } from '@/lib/personalOrganizers';
 import personale from '@/assets/icons3d/personale.png.asset.json';
 
 const PersonalOrganizer = lazy(() => import('./PersonalOrganizer'));
-const icons = [Timer, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck];
+const icons = [CookingPot, Film, Heart, CreditCard, MapPin, TreePine, Library, Dumbbell, UtensilsCrossed, CalendarCheck];
 
 export default function PersonalHub({ userId }: { userId: string }) {
   const { t, currentLanguage } = useLanguage();
@@ -28,8 +28,8 @@ export default function PersonalHub({ userId }: { userId: string }) {
       </Suspense>
     </> : <>
       <div className="flex items-center gap-3"><img src={personale.url} alt="" className="h-16 w-16 rounded-xl object-contain" /><h2 className="text-xl font-bold">{t('tab.personal')}</h2></div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {personalFeatures.map((id, index) => { const Icon = icons[index]; return <Button key={id} variant="outline" onClick={() => select(id)} className="h-auto min-h-20 justify-start gap-3 whitespace-normal rounded-xl p-3 text-left"><span className="personal-tool-icon" aria-hidden="true"><Icon className="h-8 w-8" strokeWidth={2} /></span><span className="min-w-0 flex-1">{t(`personal.${id}`)}</span></Button>; })}
+      <div className="grid grid-cols-2 gap-3">
+        {personalHubFeatures.map((id, index) => { const Icon = icons[index]; return <Button key={id} variant="outline" onClick={() => select(id)} className="h-auto min-h-32 min-w-0 flex-col justify-center gap-3 whitespace-normal rounded-xl p-3 text-center"><span className="personal-tool-icon" aria-hidden="true"><Icon className="h-8 w-8" strokeWidth={2} /></span><span className="w-full min-w-0 break-words">{t(`personal.${id}`)}</span></Button>; })}
       </div>
     </>}
   </section>;

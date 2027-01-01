@@ -155,3 +155,7 @@
 - [x] Raggruppare i dieci strumenti in Personale con l’icona allegata, preservando archivi e collegamenti.
 - [x] Inserire Timer e Cronometro dentro Sveglie, anche sul web, senza cambiare gli avvisi.
 - [x] Verificare catalogo, preferiti, apertura e formato telefono: 35 test superati, Personale/biblioteca/Sveglie/Timer/Cronometro aperti nel browser autenticato, riapertura e sessione cronometro conservate; nessuno scorrimento orizzontale a 390 px. Nessuna prova su dispositivo nativo reale.
+
+## Disposizione Personale e Ristoranti
+- [x] Disporre gli strumenti in due colonne con il testo sotto le icone.
+- [x] Creare e verificare l’archivio privato Ristoranti, conservando dati e collegamenti precedenti del conto alla rovescia: 53 test passati, salvataggio/modifica/riapertura/eliminazione reali e due colonne a 393 px verificati; revisione senza problemi gravi.
