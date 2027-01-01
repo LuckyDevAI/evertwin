@@ -18,6 +18,9 @@ import { speakWithTwinVoice } from "@/lib/twinVoice";
 import { extractMemorizeCommand, buildTwinNote } from "@/lib/twinNotes";
 import TwinNotesPanel from "@/components/chat/TwinNotesPanel";
 import AITransparencyNotice from '@/components/AITransparencyNotice';
+import FreeTwinVoicePicker from '@/components/FreeTwinVoicePicker';
+import { hasCloudVoiceAccess } from '@/lib/freeTwinVoice';
+import { useCloudVoiceAccess } from '@/hooks/useCloudVoiceAccess';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -134,6 +137,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
   const queryClient = useQueryClient();
   const kokoroTTS = useTTS();
   const voiceClone = useVoiceClone();
+  const { allowed: cloudVoiceAllowed } = useCloudVoiceAccess();
   const hasCloneProfile = voiceClone.activeProfile !== null;
 
   // Advanced STT hook (replaces manual SpeechRecognition)
@@ -320,6 +324,12 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
     };
 
     const chunks = splitTextIntoChunks(text);
+    if (!(await hasCloudVoiceAccess())) {
+      if (playId !== speakPlayIdRef.current) return;
+      const result = await speakWithTwinVoice(text, { context: 'self', onEnded: onDone, onError: onDone });
+      if (!result.usedDeviceVoice && !result.audio) onDone();
+      return;
+    }
     // Indice del primo chunk non ancora pronunciato: evita ripetizioni nei fallback
     let nextIndex = 0;
 
@@ -753,6 +763,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
         {/* Personality selector */}
         <AITransparencyNotice />
         <AITransparencyNotice audio />
+        <FreeTwinVoicePicker />
         <div className="p-3 rounded-lg border border-border bg-card space-y-2">
           <span className="text-sm font-medium">🎭 Personalità Gemello AGI</span>
           <Select value={personality} onValueChange={setPersonality}>
@@ -800,7 +811,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
               {ttsEnabled ? "Attiva" : "Disattiva"}
             </Button>
           </div>
-          {ttsEnabled && (
+          {ttsEnabled && cloudVoiceAllowed && (
             <div className="space-y-2">
               <div className="flex gap-2">
                 <Button variant={useClonedVoice ? "default" : "outline"} size="sm" onClick={() => setUseClonedVoice(true)} className="flex-1 text-xs">🎙️ La mia voce</Button>
@@ -918,6 +929,7 @@ const ChatWithSelf = ({ autoStartVoice, onVoiceStarted }: ChatWithSelfProps = {}
       {/* Orb visual (voice mode) */}
       <AITransparencyNotice />
       <AITransparencyNotice audio />
+      <FreeTwinVoicePicker />
       {mode === "voice" && (
         <button type="button" onClick={toggleVoice} aria-label={isVoiceActive ? "Ferma microfono" : "Parla"} className="block mx-auto rounded-full">
           <OrbVisual state={isVoiceActive ? "listening" : isSpeaking ? "speaking" : isLoading ? "thinking" : "idle"} />

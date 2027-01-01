@@ -11,7 +11,7 @@ import {
   FileText, Mail, Library, MapPin, Clapperboard, Tv, BarChart3,
   Dumbbell, CalendarHeart, Heart, Plane, Printer, Gamepad2, ScanBarcode,
   Sun, Wrench, Sparkles, IdCard,
-  Search, Grid3X3, Hash, Star, X, BrainCircuit, ChevronDown, ChevronUp, History
+  Search, Grid3X3, Hash, Star, X, BrainCircuit, ChevronDown, ChevronUp, History, Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { functionIcons3d } from "@/lib/functionIcons3d";
@@ -26,6 +26,7 @@ import { markNotificationsRead } from '@/lib/notificationBadges';
 import { Button } from '@/components/ui/button';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { matchVoiceFunction, stripVoiceCommand } from '@/lib/voiceFunctionMatch';
+import { useCloudVoiceAccess } from '@/hooks/useCloudVoiceAccess';
 
 type Fn = { icon: JSX.Element; label: string; tab?: string; route?: string };
 
@@ -374,6 +375,7 @@ interface FunctionsShowcaseProps {
 }
 
 const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsShowcaseProps = {}) => {
+  const { allowed: cloudVoiceAllowed } = useCloudVoiceAccess();
   const notificationCounts = useNotificationBadges();
   useEffect(() => {
     if (activeTab) markNotificationsRead(activeTab);
@@ -383,12 +385,13 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
 
   const visibleCategories = useMemo(
     () =>
-      categories.map(cat =>
+      [...categories.map(cat =>
         isNativeIOS
           ? { ...cat, items: cat.items.filter(it => it.label !== "AI in locale") }
           : cat
-      ),
-    [isNativeIOS]
+      ).map(cat => cloudVoiceAllowed ? cat : { ...cat, items: cat.items.filter(it => it.label !== 'Addestrami') }),
+      ...(!cloudVoiceAllowed ? [{ id: 'in-arrivo', title: 'In arrivo', icon: <Clock className="h-4 w-4" />, gradient: 'from-blue-400 to-blue-600', shadow: 'shadow-blue-900/20', items: [{ icon: <Mic className="h-6 w-6" />, label: 'Addestrami' }] }] : [])],
+    [isNativeIOS, cloudVoiceAllowed]
   );
 
   // ------- Recents / Favorites / Usage (local + cloud per account) -------
@@ -717,6 +720,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                       </button>
                       <div className="flex items-start justify-center gap-0.5 px-0.5">
                         <span className="text-[12px] font-semibold leading-tight line-clamp-2 text-center">{fn.label}</span>
+                        {fn.label === 'Addestrami' && !cloudVoiceAllowed && <span className="text-xs text-muted-foreground">In arrivo</span>}
                         {hasTab && (
                           <button
                             type="button"
@@ -951,6 +955,7 @@ const FunctionsShowcase = ({ activeTab, onSelectTab, renderContent }: FunctionsS
                                   isActiveFn ? "text-primary" : "text-foreground/90"
                                 )}>
                                   {fn.label}
+                                  {fn.label === 'Addestrami' && !cloudVoiceAllowed && <span className="block text-xs text-muted-foreground">In arrivo</span>}
                                 </span>
                                 {hasTab && (
                                   <button

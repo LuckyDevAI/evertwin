@@ -17,6 +17,7 @@ import { synthesizePersonalVoice } from '@/lib/personalPiperVoice';
 import { generateOpenRouterVoice, openRouterVoiceEnabled } from '@/lib/openRouterVoice';
 import voiceConfig from '@/config/voice-config.json';
 import { ELEVENLABS_TTS_ENABLED, splitGpuSpeech } from '../../supabase/functions/_shared/voice-provider-policy';
+import { hasCloudVoiceAccess, applyFreeTwinVoice } from '@/lib/freeTwinVoice';
 
 function base64ToArrayBuffer(base64: string): ArrayBuffer {
   const binary = atob(base64);
@@ -75,7 +76,9 @@ export interface TwinSpeakOptions {
 }
 
 /** Interrompe un'eventuale lettura in corso con la voce del dispositivo. */
+let deviceSpeechGeneration = 0;
 export function stopDeviceVoice() {
+  deviceSpeechGeneration++;
   try {
     window.speechSynthesis?.cancel();
   } catch {
@@ -87,10 +90,10 @@ export function stopDeviceVoice() {
  * Ultima rete di sicurezza: se la voce cloud non produce audio, il gemello
  * parla comunque con la sintesi vocale del dispositivo. Non deve mai restare muto.
  */
-function speakWithDeviceVoice(
+async function speakWithDeviceVoice(
   text: string,
   options?: TwinSpeakOptions,
-): TwinSpeakResult {
+): Promise<TwinSpeakResult> {
   const silent: TwinSpeakResult = {
     audio: null, objectUrl: null, usedClonedVoice: false, usedDeviceVoice: false,
   };
@@ -101,6 +104,7 @@ function speakWithDeviceVoice(
   }
   try {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+    const generation = ++deviceSpeechGeneration;
     if (!synth || !text.trim()) {
       options?.onError?.();
       return silent;
@@ -108,6 +112,8 @@ function speakWithDeviceVoice(
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = document.documentElement.lang || 'it-IT';
+    await applyFreeTwinVoice(utterance);
+    if (generation !== deviceSpeechGeneration) return silent;
     utterance.onend = () => options?.onEnded?.();
     utterance.onerror = () => options?.onError?.();
     synth.speak(utterance);
@@ -173,7 +179,7 @@ async function speakOnDevice(text: string, handlers?: TwinSpeakOptions): Promise
 /** Piper (personale e base) in standby: resta nel codice, non viene usato. */
 export const PIPER_STANDBY = true;
 
-function speakFallback(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult> | TwinSpeakResult {
+function speakFallback(text: string, handlers?: TwinSpeakOptions): Promise<TwinSpeakResult> {
   return PIPER_STANDBY ? speakWithDeviceVoice(text, handlers) : speakOnDevice(text, handlers);
 }
 
@@ -201,6 +207,7 @@ export async function speakWithTwinVoice(
 ): Promise<TwinSpeakResult> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) return speakFallback(text, handlers);
+  if (!(await hasCloudVoiceAccess())) return speakWithDeviceVoice(text, handlers);
 
   // Account opt-in OpenRouter trial for every caller except Telfy and chat with self.
   if (!handlers?.context && await openRouterVoiceEnabled(session.user.id)) {

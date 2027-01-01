@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasElevenLabsAccess, deviceVoiceResponse } from '../_shared/elevenlabs-access.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 type Action =
   | "get_settings"
@@ -18,12 +20,6 @@ interface RequestBody {
   action: Action;
   [key: string]: unknown;
 }
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -214,6 +210,7 @@ serve(async (req: Request) => {
     }
 
     case "tts": {
+      if (!(await hasElevenLabsAccess(supabase, userId))) return deviceVoiceResponse(corsHeaders);
       const {
         text,
         voice_id = "JBFqnCBsd6RMkjVDRZzb", // George — voce italiana di default (VoiceSuite)

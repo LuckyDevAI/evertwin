@@ -12,6 +12,7 @@ import {
   type VoiceCloneStatus,
 } from "@/lib/voiceCloneStatus";
 import { isMicPermissionErrorMessage } from "@/lib/microphonePermission";
+import { useCloudVoiceAccess } from '@/hooks/useCloudVoiceAccess';
 
 const SESSION_DISMISS_KEY = "voice_clone_banner_dismissed";
 
@@ -36,6 +37,7 @@ interface Props {
 }
 
 const VoiceCloneBanner = ({ onOpen }: Props) => {
+  const { allowed } = useCloudVoiceAccess();
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
   /** Nota microfono bloccato: solo testo informativo, mai persistito. */
@@ -86,7 +88,7 @@ const VoiceCloneBanner = ({ onOpen }: Props) => {
     };
   }, []);
 
-  if (!visible) return null;
+  if (!visible || !allowed) return null;
 
   const stage: VoiceCloneStage = status?.stage ?? "not_started";
   const isError = stage === "error";

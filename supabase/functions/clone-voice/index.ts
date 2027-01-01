@@ -1,12 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { hasElevenLabsAccess, deviceVoiceResponse } from '../_shared/elevenlabs-access.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -37,7 +34,10 @@ serve(async (req) => {
       throw new Error("Unauthorized");
     }
 
-    const { sampleIds } = await req.json();
+    if (!(await hasElevenLabsAccess(supabase, user.id))) return deviceVoiceResponse(corsHeaders);
+    const parsed = z.object({ sampleIds: z.array(z.string().uuid()).min(1).max(100) }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'invalid_sample_ids' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const { sampleIds } = parsed.data;
 
     if (!sampleIds || sampleIds.length === 0) {
       throw new Error("No sample IDs provided");

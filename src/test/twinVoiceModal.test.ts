@@ -5,7 +5,9 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(), listProfiles: vi.fn(), pull: vi.fn(), play: vi.fn(),
   createUrl: vi.fn(), revokeUrl: vi.fn(), fetch: vi.fn(), deviceSpeak: vi.fn(), personal: vi.fn(),
   openRouterEnabled: vi.fn(), openRouterSpeech: vi.fn(),
+  cloudAccess: vi.fn(), applyPreference: vi.fn(),
 }));
+vi.mock('@/lib/freeTwinVoice', () => ({ hasCloudVoiceAccess: mocks.cloudAccess, applyFreeTwinVoice: mocks.applyPreference }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSession: mocks.getSession } } }));
 vi.mock('@/utils/voiceProfileStore', () => ({ listProfiles: mocks.listProfiles }));
 vi.mock('@/lib/voiceProfileSync', () => ({ pullVoiceProfiles: mocks.pull }));
@@ -14,7 +16,7 @@ vi.mock('@/utils/voiceTransformer', () => ({ applyVoiceProfileToBuffer: vi.fn(),
 vi.mock('@/lib/personalPiperVoice', () => ({ synthesizePersonalVoice: mocks.personal }));
 vi.mock('@/lib/openRouterVoice', () => ({ openRouterVoiceEnabled: mocks.openRouterEnabled, generateOpenRouterVoice: mocks.openRouterSpeech }));
 vi.mock('@/lib/onDeviceVoice', () => ({ synthesizeOnDevice: () => Promise.reject(new Error('on-device off')) }));
-import { speakWithTwinVoice, PIPER_STANDBY } from '@/lib/twinVoice';
+import { speakWithTwinVoice, PIPER_STANDBY, stopDeviceVoice } from '@/lib/twinVoice';
 
 const audios: { onended?: () => void; onerror?: () => void; play: typeof mocks.play }[] = [];
 class FakeAudio {
@@ -31,6 +33,8 @@ class FakeContext {
 }
 beforeEach(() => {
   vi.clearAllMocks(); audios.length = 0;
+  mocks.cloudAccess.mockResolvedValue(true);
+  mocks.applyPreference.mockResolvedValue(undefined);
   mocks.openRouterEnabled.mockResolvedValue(false);
   mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'test-session', user: { id: 'test-user' } } } });
   mocks.fetch.mockImplementation(async () => new Response(new Blob(['wav'], { type: 'audio/wav' }), { headers: { 'X-Voice-Cloned': 'true' } }));
@@ -46,6 +50,20 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('Voce del gemello — ElevenLabs prima, Modal e Piper in standby', () => {
+  it('closing speech during preference loading cannot start a late device voice', async () => {
+    mocks.cloudAccess.mockResolvedValue(false);
+    let release!: () => void; let entered!: () => void;
+    const started = new Promise<void>(r => entered = r);
+    mocks.applyPreference.mockImplementation(() => { entered(); return new Promise<void>(r => release = r); });
+    const pending = speakWithTwinVoice('Ciao.', { context: 'telfy' });
+    await started; stopDeviceVoice(); release(); await pending;
+    expect(mocks.deviceSpeak).not.toHaveBeenCalled();
+  });
+  it('un nuovo account parla con voce gratuita senza provider anche con opt-in OpenRouter', async () => {
+    mocks.cloudAccess.mockResolvedValue(false); mocks.openRouterEnabled.mockResolvedValue(true);
+    expect((await speakWithTwinVoice('Ciao.', { context: 'self' })).provider).toBe('device');
+    expect(mocks.deviceSpeak).toHaveBeenCalledTimes(1); expect(mocks.fetch).not.toHaveBeenCalled(); expect(mocks.openRouterSpeech).not.toHaveBeenCalled();
+  });
   it('Piper è in standby', () => { expect(PIPER_STANDBY).toBe(true); });
   it('riproduce WAV Modal e mostra il fornitore corretto', async () => {
     mocks.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ audioContent: 'AAAA', contentType: 'audio/wav', isClonedVoice: true, provider: 'modal' })));

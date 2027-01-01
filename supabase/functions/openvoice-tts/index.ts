@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { hasElevenLabsAccess, deviceVoiceResponse } from '../_shared/elevenlabs-access.ts';
 
 const MAX_TEXT_LENGTH = 800;
 // Bounded wait below Modal's 150s HTTP limit, including the response body.
@@ -65,6 +66,8 @@ serve(async (req) => {
       });
     }
 
+    const accessClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
+    if (!(await hasElevenLabsAccess(accessClient, userData.user.id))) return deviceVoiceResponse(corsHeaders);
     const OPENVOICE_API_URL = Deno.env.get("OPENVOICE_API_URL");
     const OPENVOICE_API_KEY = Deno.env.get("OPENVOICE_API_KEY");
     if (!OPENVOICE_API_URL || !OPENVOICE_API_KEY) {

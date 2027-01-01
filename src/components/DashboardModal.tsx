@@ -12,7 +12,7 @@ import FAQChatbot from "./FAQChatbot";
 import ProfileSettings from "./ProfileSettings";
 import SocialTimelineUnified from "./SocialTimelineUnified";
 import ProfilePhotoUploader from "./ProfilePhotoUploader";
-import VoiceSamplesUploader from "./VoiceSamplesUploader";
+import VoiceSuiteDashboard from "./VoiceSuiteDashboard";
 import RemindersManager from "./RemindersManager";
 import AlarmsManager from "./AlarmsManager";
 import RoutinesManager from "./RoutinesManager";
@@ -339,7 +339,7 @@ const DashboardModal = ({ isOpen, onClose, initialTab, onTabConsumed }: Dashboar
               ) : activeTab === "video" ? (
                 <VideoUploader onSave={onClose} />
               ) : activeTab === "voice" ? (
-                <VoiceSamplesUploader />
+                <VoiceSuiteDashboard />
               ) : activeTab === "chat" ? (
                 <ChatWithSelf />
               ) : activeTab === "stories" ? (

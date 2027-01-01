@@ -7,6 +7,7 @@ import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
 import { useTelfyModal, telfyModalAudio } from '../_shared/telfy-modal.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { hasElevenLabsAccess, deviceVoiceResponse } from '../_shared/elevenlabs-access.ts';
 
 function validateUUID(id: unknown): id is string {
   if (typeof id !== 'string') return false;
@@ -76,6 +77,8 @@ serve(async (req) => {
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    if (!(await hasElevenLabsAccess(supabase, user.id))) return deviceVoiceResponse(corsHeaders);
 
     // Keep previous trials in standby; Telfy now uses the account's ElevenLabs voice.
     const useAlternativeTelfyProvider = false;

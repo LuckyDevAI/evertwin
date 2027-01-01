@@ -22,6 +22,7 @@ import TelfyCatalogStatus from '@/components/telfy/TelfyCatalogStatus';
 import TelfyAlertSettings from '@/components/telfy/TelfyAlertSettings';
 import { readTelfyAlertPreferences, validTelfyAlertPreferences, telfyLeadLabel } from '../../supabase/functions/_shared/telfy-alerts';
 import { deviceAlertQueryOptions, useDeviceAlertRefresh } from '@/hooks/useDeviceAlertSchedule';
+import FreeTwinVoicePicker from '@/components/FreeTwinVoicePicker';
 
 export default function Telfy(){
   const {currentLanguage}=useLanguage();const en=currentLanguage!=='it';const {isAdmin}=useUserRole();const queryClient=useQueryClient();
@@ -90,6 +91,7 @@ export default function Telfy(){
   if(isLoading||!draft)return <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary"/></div>;
   const days=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
   return <div className="mx-auto w-full max-w-2xl space-y-8 pb-8">
+    <FreeTwinVoicePicker />
     <header className="flex items-center gap-4"><img src={telfyIcon} width={88} height={88} alt="" className="h-20 w-20 shrink-0 object-contain"/><div><h2 className="font-display text-3xl font-bold">TELFY</h2><p className="text-muted-foreground">{en?'Call from your twin':'Chiamata dal tuo Gemello'}</p></div></header>
     <section className="space-y-3 border-t border-border pt-3">
       <div className="flex items-center justify-between gap-4"><Label htmlFor="telfy-enabled" className="text-base font-semibold">{en?'Daily joke':'Battuta del giorno'}</Label><Switch id="telfy-enabled" checked={draft.enabled} onCheckedChange={enabled=>setDraft({...draft,enabled})}/></div>

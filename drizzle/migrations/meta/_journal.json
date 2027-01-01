@@ -386,6 +386,20 @@
       "when": 1798806491580,
       "tag": "0054_personal_restaurants",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798811595491,
+      "tag": "0055_legacy_elevenlabs_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798811694259,
+      "tag": "0056_voice_access_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,11 @@
 # Roadmap Capacitor
 
+## Voce gratuita per nuovi utenti
+- [x] Conservare ElevenLabs ai dieci account confermati e bloccare nuove abilitazioni automatiche; account eliminato assente, dieci abilitazioni verificate in Cloud.
+- [x] Mostrare Addestrami «In arrivo» ai nuovi e scelta gratuita gemello/gemella sincronizzata nell’account.
+- [x] Verificare autorizzazioni e ripieghi: 41 test superati, inclusi SQL/RLS e blocchi dei provider; funzioni distribuite, revisione senza problemi gravi. Browser: account esistente reale e nuovo account simulato, scelta/ascolto simulato/riapertura/Telfy/chat verificati a 1280 e 390 px.
+- [ ] Confermare ascolto reale gratuito su Android/iPhone dopo pubblicazione; richiede i dispositivi di Luca. Nessun clone né campione esistente cancellato.
+
 ## Prova vocale isolata ElevenLabs e Qwen3-TTS
 - [x] Generare e verificare gli audio ElevenLabs con la voce personale, senza cambiare Telfy o la chat.
 - [x] Ricevere e individuare il campione «CASA VECCHIA.m4a» per Qwen3-TTS.

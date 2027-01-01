@@ -3,8 +3,9 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { describe, expect, it, vi } from 'vitest';
 import { validReminderSpeech } from '../../supabase/functions/_shared/telfy-speech-text';
+import { deviceVoiceResponse } from '../../supabase/functions/_shared/elevenlabs-access';
 
-function handler({ failed=false, ownVoice='6ebONxRn3PPONicAuNJ5', authenticated=true, enabled=true, quota='ok' }={}) {
+function handler({ failed=false, ownVoice='6ebONxRn3PPONicAuNJ5', authenticated=true, enabled=true, quota='ok', access=true }={}) {
   const userId='11111111-1111-4111-8111-111111111111';
   const filters: [string, unknown][]=[];
   const query: any = {};
@@ -17,12 +18,17 @@ function handler({ failed=false, ownVoice='6ebONxRn3PPONicAuNJ5', authenticated=
   let callback: (req: Request)=>Promise<Response>;
   const source=readFileSync('supabase/functions/speak-reminder/index.ts','utf8').replace(/^import .*;\n/gm,'');
   const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-  new Function('serve','createClient','Deno','z','corsHeaders','validReminderSpeech','useTelfyModal','telfyModalAudio','ELEVENLABS_TTS_ENABLED','fetch','logElevenLabsUsage','base64Encode',compiled)(
-    fn=>callback=fn,()=>client,{env:{get:()=> 'fixture'}},z,{},validReminderSpeech,()=>true,modal,enabled,fetchMock,usage,()=> 'SUQzAQI=');
+  new Function('serve','createClient','Deno','z','corsHeaders','validReminderSpeech','useTelfyModal','telfyModalAudio','ELEVENLABS_TTS_ENABLED','fetch','logElevenLabsUsage','base64Encode','hasElevenLabsAccess','deviceVoiceResponse',compiled)(
+    fn=>callback=fn,()=>client,{env:{get:()=> 'fixture'}},z,{},validReminderSpeech,()=>true,modal,enabled,fetchMock,usage,()=> 'SUQzAQI=',async()=>access,deviceVoiceResponse);
   const call=(context: string | null='telfy',target=userId)=>callback(new Request('https://edge.fixture',{method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({text:'Ciao Luca.',...(context?{context}:{}),userId:target})}));
   return {call,fetchMock,modal,client,filters,usage};
 }
 describe('Telfy ElevenLabs — provider, voce personale e tetto di spesa',()=>{
+  it('un nuovo utente non chiama provider, non riserva caratteri e usa la voce gratuita', async()=>{
+    const h=handler({access:false}); const response=await h.call();
+    expect(response.status).toBe(403); expect(await response.json()).toEqual({error:'device_voice_only',fallback:'system'});
+    expect(h.fetchMock).not.toHaveBeenCalled(); expect(h.client.rpc).not.toHaveBeenCalled(); expect(h.usage).not.toHaveBeenCalled();
+  });
   it('usa il clone del proprio account con ElevenLabs Flash v2.5, anche con tutti gli altri servizi configurati',async()=>{
     const h=handler(); const response=await h.call();
     expect(response.status).toBe(200);

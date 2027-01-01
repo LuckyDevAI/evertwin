@@ -3,15 +3,12 @@ import { hasActiveSubscription, subscriptionRequiredResponse } from "../_shared/
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logElevenLabsUsage } from "../_shared/elevenlabs-usage.ts";
 import { ELEVENLABS_TTS_ENABLED } from '../_shared/voice-provider-policy.ts';
+import { hasElevenLabsAccess, deviceVoiceResponse } from '../_shared/elevenlabs-access.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
 // Allowlist of valid ElevenLabs voice IDs (20-char alphanumeric)
 const VOICE_ID_REGEX = /^[A-Za-z0-9]{20}$/;
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
 
 // Deep Italian-capable male voice using eleven_flash_v2_5
 // George (JBFqnCBsd6RMkjVDRZzb) - baritone male, excellent Italian with ElevenLabs Flash v2.5
@@ -45,6 +42,8 @@ serve(async (req) => {
       });
     }
 
+    const accessClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
+    if (!(await hasElevenLabsAccess(accessClient, userData.user.id))) return deviceVoiceResponse(corsHeaders);
     if (!(await hasActiveSubscription(userData.user.id))) return subscriptionRequiredResponse(corsHeaders);
 
     if (!ELEVENLABS_TTS_ENABLED) {
@@ -58,7 +57,9 @@ serve(async (req) => {
       throw new Error("ELEVENLABS_API_KEY non configurata");
     }
 
-    const { text, voiceId } = await req.json();
+    const parsed = z.object({ text: z.string().min(1).max(100000), voiceId: z.string().optional() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'invalid_speech_parameters' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const { text, voiceId } = parsed.data;
     if (!text || typeof text !== "string") {
       return new Response(JSON.stringify({ error: "text is required" }), {
         status: 400,

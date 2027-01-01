@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { z } from 'zod';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deviceVoiceResponse } from '../../supabase/functions/_shared/elevenlabs-access';
 
 // Exercise the actual deployed handler with isolated auth/storage/provider fixtures.
 function handler(fetcher: typeof fetch) {
@@ -21,10 +22,10 @@ function handler(fetcher: typeof fetch) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
   let callback: ((req: Request) => Promise<Response>) | undefined;
-  new Function('serve', 'createClient', 'Deno', 'fetch', 'corsHeaders', 'z', compiled)(
+  new Function('serve', 'createClient', 'Deno', 'fetch', 'corsHeaders', 'z', 'hasElevenLabsAccess', 'deviceVoiceResponse', compiled)(
     (fn: typeof callback) => { callback = fn; }, () => client,
     { env: { get: (key: string) => key === 'OPENVOICE_API_URL' ? 'https://voice.fixture/tts' : 'fixture-value' } },
-    fetcher, { 'Access-Control-Allow-Origin': '*' }, z,
+    fetcher, { 'Access-Control-Allow-Origin': '*' }, z, async () => true, deviceVoiceResponse,
   );
   if (!callback) throw new Error('Handler not registered');
   return { call: callback, usage };

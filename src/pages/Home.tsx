@@ -7,6 +7,7 @@ import { resolveAvatarUrl } from "@/lib/avatarUrl";
 import { toast } from "sonner";
 import { User } from "@supabase/supabase-js";
 import { useAccountStatus } from "@/hooks/useAccountStatus";
+import { useCloudVoiceAccess } from '@/hooks/useCloudVoiceAccess';
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Shield, Calendar, Camera, Mic, Bell, AlarmClock, RotateCcw, MessageCircle, BookOpen, Video, ChevronDown, ChevronLeft, UserPen, Music, Bird, Cpu, Globe, Palette, Phone, Timer, ShoppingCart, HardDrive, Crown, CloudSun, Snowflake, HelpCircle, Lightbulb, Handshake, Languages, CalendarCheck2, Scale, CreditCard, Dumbbell, Trash2, Newspaper, Gamepad2, Download, Apple, BrainCircuit, Plane, History } from "lucide-react";
@@ -134,6 +135,7 @@ interface ProfileData {
 }
 
 const Home = () => {
+  const { allowed: cloudVoiceAllowed } = useCloudVoiceAccess();
   const notificationCounts = useNotificationBadges();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1057,6 +1059,7 @@ const Home = () => {
                   <Icon className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   <NotificationBadge count={id ? notificationCounts[id] : 0} />
                   {label}
+                  {id === 'voicesuite' && !cloudVoiceAllowed && <span className="text-xs text-muted-foreground">{currentLanguage === 'it' ? 'In arrivo' : 'Coming soon'}</span>}
                 </button>
               );
             });

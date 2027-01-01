@@ -1,0 +1,1 @@
+ALTER POLICY "Read own voice entitlement" ON public.elevenlabs_access USING ((select auth.uid()) = user_id);
